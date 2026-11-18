@@ -21,9 +21,9 @@ test('reads a comment, its author, date and range from a document Word wrote', a
   const [comment] = comments;
   assert.ok(comment instanceof Comment);
   assert.equal(comment.id, 4);
-  assert.equal(comment.authorName, 'Buck Cronk');
-  assert.equal(comment.initials, 'BC');
-  assert.equal(comment.authorEmail, 'buck.cronk@oracle.com', 'from w:people, unwrapped from the AD form');
+  assert.equal(comment.authorName, 'Example Author');
+  assert.equal(comment.initials, 'EA');
+  assert.equal(comment.authorEmail, 'example.author@example.com', 'from w:people, unwrapped from the AD form');
   assert.equal(comment.content, 'Comment');
   assert.equal(comment.paraId, '36593EBD');
   // w:date="2026-05-18T18:21:00Z" is the author's wall clock (UTC-5); w16cex:dateUtc has the true

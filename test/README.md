@@ -11,8 +11,14 @@ which is `Word.supported`. Add a member to the subset and regenerate in the same
 Fixtures under `fixtures/` come from docx4j's `docx4j-core-tests` resources (Apache-2.0):
 `loadAndSave.docx` (a current Word: comments, headers and footers, a chart with an embedded
 workbook, PNG and SVG images, custom XML, `mc:AlternateContent`), `HelloWordOnline.docx` (main
-part named `document22.xml`), `header-no-rels.docx`, `hyperlink_dupe.docx`,
-`loadAndSave.pptx`, `loadAndSave.xlsx`, `invoice.docx` (from `OpenDoPE/`: content controls at
+part named `document22.xml`), `header-no-rels.docx`, `hyperlink_dupe.docx` (its creator's user name and company
+replaced by `Example Author` and `Example Ltd` since 2026-11-19, as the editor's copy, its goldens recut likewise),
+`loadAndSave.pptx`, `loadAndSave.xlsx` (the three `loadAndSave` files no longer docx4j's bytes since 2026-11-19:
+their contributor's name, initials, Microsoft account and home folder, and the sensitivity label's and tenant's ids,
+replaced in place by made-up ones, `Example Author`, `EA`, `S::example.author@example.com::00000000-…-000000000003`
+in Word's Active Directory form, `/Users/example/`, `{00000000-…-000000000001}` and `…0002}`, in every part holding
+them, the embedded workbooks' too, every other part unchanged; their three goldens recut from docx4j 17.3.6's
+release jar, which answers as before but for those names and the files' size), `invoice.docx` (from `OpenDoPE/`: content controls at
 block, row and cell level, with data bindings and a table, the fixture of the content-control
 tests), `comments-two.docx` (from `AlteredParts/`: two comments with no w15, w16cid or
 `w:people` parts, so the comment API must cope without them), `invoice2013.docx` (from
