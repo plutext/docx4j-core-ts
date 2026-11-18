@@ -137,7 +137,7 @@ All four were decided 2026-10-22 as recommended (Jason: "CR-014 decisions D1 to 
 4. **D4, the editor** (decided 2026-10-22, as recommended: its answer below stands). Its spans are per paragraph, so this is additive for it, but its agent's verbs (`delete`,
    `replace`, `comment` over a span) could take ranges across paragraphs. Ask it, as with CR-012, before phase 1.
    - **Its answer (2026-10-21, ED-008 section 8.8):** additive. Its agent's span stays inside one paragraph's text
-     (its `docs/agent.md` section 2.3); several whole blocks go through its own verbs. The first uses it would
+     (its `docs/developer/agent.md` section 2.3); several whole blocks go through its own verbs. The first uses it would
      take, both after this CR's phase 3:
      - `comment` over an address range, a reviewer's common case, which its margin anchors already;
      - `delete` of a span crossing a paragraph's end, the mark deleted as its tracker does for Backspace.

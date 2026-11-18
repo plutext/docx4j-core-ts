@@ -802,7 +802,7 @@ case by case.
 - **Through the editor's agent.** The companion's `find` returns spans from `Paragraph.search`, and
   its `edit` deletes or replaces through the engine's `Range`. So an agent that finds text in such a
   branch and edits it gets a success for an edit that went wrong or did nothing (the editor,
-  2026-10-20; its `docs/upstream-limitations.md` item 23).
+  2026-10-20; its `docs/developer/upstream-limitations.md` item 23).
 
 ### 12.2 The rule (the editor's, as asked)
 

@@ -326,7 +326,7 @@ The editor (`docx4j-ts-editor`) reviewed this CR with the 0.5.0 release, on main
   reports that number.
 - **The agent's resolve tool** (`tools-resolve.mts`) takes an author and filters the listing
   itself. A tool's arguments are JSON, so the object form is what it needs. The editor's
-  `docs/agent.md` would adopt `authors`, `types`, `from` and `to` as the tool's filter when that
+  `docs/developer/agent.md` would adopt `authors`, `types`, `from` and `to` as the tool's filter when that
   contract next changes.
 
 **On the decisions:**
