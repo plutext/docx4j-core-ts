@@ -2840,6 +2840,43 @@ companion's `insert_ooxml` keeping whole blocks at a container's edges now that 
 `46efb66`), which completes its ED-005 proposal 46. CI passed on `75ab026` and on the version commit, on Node 18, 20
 and 22.
 
+**0.9.0 was released on 2026-11-18** (tag `0.9.0` at `2c4325e`, published by `push-to-npm.yml` from the GitHub
+release, run 44229391058, with SLSA provenance, sigstore log index 3959819933). The tarball's shasum, `8519e3db`, is the
+one a `npm pack --dry-run` of the version commit gave after a clean `npm ci`, typecheck and 2,077 of 2,077 tests, 360
+files. npm took about four minutes to list it after accepting the publish. A clean consumer install from npm, which
+brought `@docx4j/generated-objects-ts` 0.9.0 and `@docx4j/jsonix` 3.13.0, was smoke-tested by the package's name:
+- a file holding two `w:body` read as Word's save reads;
+- the picture placeholder's exports present;
+- `shadingColor` written and read through `Word.run`, `Word.supported` listing it;
+- a save.
+
+It carries:
+- section 67: Office JS `shadingColor` on `Table`, `TableRow` and `TableCell`, as Word 365 writes and reads it in the
+  portfolio's round core-ts-table-shading;
+- CR-005 section 10.2: the picture placeholder exported for the editor, and a mapped picture control's picture fitted
+  inside its box as Word 365 fits it;
+- CR-028 phase 2: a child given more than once read as Word 365 reads it, through the objects package's 0.9.0 (its
+  CR-022), held to Word's saves of docx4j 17.3.6's `repeated/`;
+- CR-031 section 9, which changes no code.
+
+It raises `@docx4j/generated-objects-ts` to ^0.9.0, over `@docx4j/jsonix` ^3.13.0 as before. Jason's word was: "push,
+then ask the editor whether it wants anything else from us prior to a release. if no, then let's release". When the
+editor's first run was cut short, he chose "Wait for the editor". It is a minor version, and the release notes set out
+first what now behaves differently, with no switch for any of the three:
+- a repeated child is joined or merged where 0.8.0 kept the last copy;
+- a mapped picture control's picture is fitted inside the drawing's box where 0.8.0 kept the box;
+- `Table.getCell` throws `ItemNotFound` at a vertical merge's continuation, where 0.8.0 returned it.
+
+The editor asked for nothing more. Its first run against `5a9a642` stopped partway, when the machine ran short of memory;
+build, typecheck and its locales check had passed. Its rerun, on a trial of its main `8bc92bb` with its picture-placeholder
+and shading-color branches merged, objects 0.9.0 from npm and this package packed from `5a9a642`, passed everything:
+model 1,667 (8 skipped), relay 11, editor 292, companion 44 and Chromium 323 of 323. Its round-trip tests ran unchanged,
+and none of its own files repeats an element. CI passed on `5a9a642` and on the version commit, on Node 18, 20 and 22.
+After the release the editor installed 0.9.0 from npm with objects 0.9.0 (its `aa27324`), whose dist is file for file
+the `5a9a642` build it tried, and merged both branches (`df96540`, `1326b7a`), every suite passing. Its record is its
+ED-005 section 1.16 (`355ff17`). None of the 266 Word files its tests read gives one of the containers twice in one
+parent, so the joins are tested here, not there.
+
 **0.5.0 was released on 2026-10-19** (tag `0.5.0` at `05e1370`, published by `push-to-npm.yml`
 from the GitHub release; the tarball checked identical, file for file, to a pack of the built tag, and a
 clean consumer install smoke-tested with the jsonix factory compiled strict) with sections 43 to 52
