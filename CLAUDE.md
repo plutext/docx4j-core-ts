@@ -319,7 +319,7 @@ Key mechanics:
   listing pairs each other branch's changes with the selected branch's as twins, resolved with them (`Listing`,
   `pairTwins`; resolve-all lists every branch's on their own, CR-013 phase 3). Kept, a Word text box's VML Fallback is unmarshalled, so jsonix decodes its
   `o:gfxdata`, which needs `@docx4j/jsonix` 3.4.2 under strict mode; objects 0.4.1's range brings
-  it (CR-010 section 14.4). The floor is objects 0.9.0, over `@docx4j/jsonix` 3.13.0, whose marshal declares the
+  it (CR-010 section 14.4). The floor is objects 0.9.1, over `@docx4j/jsonix` 3.13.0, whose marshal declares the
   prefixes a kept `mc:Choice`'s `Requires` names (0.4.2, CR-010 section 14.8), from the source where
   only the source bound them (its CR-011, section 14.9), on the `mc:Choice` itself, as Word does (0.5.0, its CR-012);
   which reads and writes run properties as Word 365 does (0.5.0, its CR-013; CR-015); and which reads a highlight in
@@ -332,6 +332,8 @@ Key mechanics:
   refuses on a marshal a character XML 1.0 excludes (its CR-020), and walks a container built by hand without its `TYPE_NAME`; and `@docx4j/jsonix` 3.12.0 skips
   and reports an unknown element where it used to fail the part (its CR-015; CR-026 here). Since 0.9.0 it reads a child
   given more than once as Word does (its CR-022 over jsonix 3.13.0's `onOverwrittenElement`; CR-028 phase 2 here).
+  Since 0.9.1 a marshal finds a report's path only when it reports, in time linear in the part (its CR-024, the editor's
+  ED-015: every save passes `onMisplaced`, which made each save quadratic in the body's length); nothing it writes or reports changes.
   WD REQ-306's two sets are on `./opc`: `UNDERSTOOD_NAMESPACES` is the objects package's, docx4j's published 114, and decides
   every markup compatibility question; `TRAVERSAL_NAMESPACES`, docx4j's 118, is what a reader here can traverse and decides
   nothing about selection. Its first 107 are a hand-kept copy of the generated modules' namespaces, plus the slicer namespaces
