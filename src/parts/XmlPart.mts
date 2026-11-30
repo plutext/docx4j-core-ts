@@ -251,6 +251,15 @@ export class XmlPart<T = unknown> extends Part {
     return (await this.readElement()).value;
   }
 
+  /**
+   * `readContents()` with its root's name: the live element where the part is unmarshalled, else a private tree read
+   * from the part's bytes, the part left untouched (extension, for a reader that marshals what it reads: CR-036's
+   * inspector).
+   */
+  async readTypedElement(): Promise<Jsonix.TypedNamedValue<T>> {
+    return this.readElement();
+  }
+
   /** `readContents`'s typed element: the live one, else a private tree from the part's bytes. */
   private async readElement(): Promise<Jsonix.TypedNamedValue<T>> {
     if (this.element !== undefined) return this.element;

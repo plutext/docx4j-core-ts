@@ -4,7 +4,8 @@
 2026-11-30 that its Text tab show the full inspection. D4 to D9 decided by Jason on 2026-11-30, as recommended ("D4 to
 D9 as recommended"), and D1 to D3 the same day, as recommended ("D1 to D3 as recommended"); section 6.1. Every
 decision is taken. Phase 0, the suite at the 17.3.7 release, done 2026-11-30 (Jason: "start CR-036 phase 0"; section
-5.1); phases 1 to 4 not built.
+5.1). Phase 1, the frame, the inventory and the payloads, done 2026-12-01 (Jason: "start CR-036 phase 1"; section 5.2);
+phases 2 to 4 not built. D10, a resolving load, decided 2026-12-01 as recommended (section 6.1).
 Phases 0 to 4 (section 5). Phase 2's addresses for 7 of the table's rows wait on CR-012's phases 5c and 5d (D7).
 
 **Counterparts:**
@@ -359,6 +360,77 @@ changes.
 - **Since then (CR-012 section 31, 2026-12-01).** Resolve-all reads the eight files, so the `refused` outcome is gone and
   all 82 are compared. Three of `broken-part/`'s labels are claimed, so 564 of its rows pass.
 
+### 5.2 Phase 1 done (2026-12-01)
+
+Jason, 2026-12-01: "start phase 1". Ported from docx4j 17.3.7's `Inspect`, `Inspection`, `InspectFinding` (with `Visible`,
+`Reveal` and `Group`), `InspectRun`, `InspectXml`, `InspectPackage`, `InspectPayloads` and the inventory half of
+`InspectWalk`. Nothing in extraction changes.
+
+- **What is built,** in `src/model/text/`:
+  - `Inspect.mts`: `Inspect.of(pkg)`, the `InspectPackage` input (D2), and the main part read after the walk
+    (`part.unexpected_root`, `unreadable`). Before the walk, the load's findings are skipped entries, as docx4j's
+    `getLoadFindings()` are: a duplicate entry, the main parts, a relationships part read by local name or read short.
+    So is a custom XML store that can't be parsed.
+  - `Inspection.mts`, `InspectFinding.mts`: the result, the finding, the location, the reveal, membership and the groups
+    (REQ-905), the counts, and REQ-904's ten limitations.
+  - `InspectRun.mts`: the budgets (REQ-907), the skipped and undecided entries, the early findings and their places.
+  - `InspectXml.mts`: canonical paths under WD Table 9.1's prefixes, and the snapshot (D3). A typed part is marshalled
+    through the objects facade with normalising off and no report callbacks, each element linked to its object by
+    `onElement`, as CR-006's binder links them. The objects it reports are counted against the element budget as they come.
+  - `InspectStore.mts`: docx4j's `InspectPackage`, renamed since the input type takes that name.
+  - `InspectWalk.mts`: what Office would run or fetch, found first and placed later; the settings' `doc_vars`,
+    `settings.update_fields` and `rsids` in their place after the stories; the inventory; the chunks; the embedded
+    packages one level down; an embedded workbook's and presentation's kinds.
+  - `InspectPayloads.mts`: the tag scanner (D6), a chunk's decoding, an MHT's HTML parts, and a zip payload's bytes
+    counted as it inflates.
+  - `XmlPart.readTypedElement()`, public: `readContents()` with its root's name, for a reader that marshals what it reads.
+- **Read-only.** Every typed part is read through `readContents()` (or `readTypedElement()`, the same read). The main
+  part's contents are always read through `getMainDocumentPart()`. A DOM part is parsed without being adopted. A binary
+  part's bytes come from `getBytes()`, which keeps them in the part, as `MarkdownExporter`'s read of a picture does; a
+  save writes the same bytes.
+- **Against the table.** The six fixtures' rows of phase 1's kinds, and of `hyperlink.web`'s relationship form: 55 rows,
+  every field docx4j's. Five addresses pend on REQ-512, named by their `object:` segments (D7): case 53's hidden slide,
+  case 57's two hidden sheets, case 66's hidden row and column. The sixth embedded row of section 2.4 is a phase 2 kind.
+  Every fixture's status and skipped entries are docx4j's, without an HTML reader. The table's undecided entries (one
+  fixture's three) are phase 2's.
+- **docx4j's `InspectTest`,** mirrored where phase 1 reaches:
+  - `nothingIsFetched`: chunks, an embedded document's chunk, an external relationship. The fields are phase 2's.
+  - `theAnonymisersInventoryIsFound`: 19 parts, as docx4j's.
+  - The bounds: the total bytes, a payload, the findings, the elements at a budget of 500, the skipped list. The findings
+    limit is reached with 10,200 external hyperlink relationships, where docx4j uses hidden runs (phase 2).
+  - `nestedLocationsNameTheirPackage`: its macro half.
+  - `rsids`; `membershipOnTheFixtures`: its inventory half; `chunkEncodingsAndScriptURIs`; `theTagScannerIsLinear`;
+    `theTagScannerAgreesWithJsoup`, jsoup's answers written out; `limitationsAreStated`.
+  - Not yet: `membershipFollowsTheOptions`, `countsSurviveSplitRuns`, `rowAndCellMarksDecideMembership`,
+    `placeholderContentNeedsPlaceholders`, `notesReferencedFromHeaders`, `smartArtDataTheDrawingDoesNotShow` (phase 2);
+    `aHostileCmapCostsOneFacesBudget` (phase 3).
+- **More than the table.** The other tests:
+  - `inspectionChangesNothing`'s three halves on the six fixtures: a save entry for entry the same, no untouched part
+    unmarshalled, a live tree deep-equal.
+  - `fetch` and `XMLHttpRequest` throwing while the built document and the six fixtures are inspected.
+  - The editor's view, a proxy as `textPackageOver` makes it. Its main part's tree lacks the paragraph holding case 66's
+    workbook, so the object and its row and column aren't found, and the package's own part stays untouched (D2).
+  - `w:updateFields` placed with the settings, and `off` read as Word reads it.
+  - Outside the tests: every `.docx` and `.docm` under `test/` that loads (1,477 of 1,502) is inspected without a failure,
+    and each saves entry for entry as before (the run, its loads and saves included, took 20 s).
+- **The adapter** has the runner's `inspect` hook and `inspectionRow`, docx4j's `TextsAdapter.row`. It doesn't advertise
+  REQ-901 until phase 3's end (section 3), so the suite's counts don't move: every inspection row still pends.
+- **Departures:**
+  - An embedded package's zip is counted through fflate's streaming `Unzip`, 1 KB of compressed bytes at a time, where
+    docx4j reads a `ZipInputStream`. Both read the local entries in order and count the bytes as they inflate.
+  - docx4j records an unreadable custom XML store at the load. Here a store whose `parseDocument()` throws is one.
+- **Found on the way:**
+  - Word relates an ink part as custom XML (`relationships/customXml`, `application/inkml+xml`), and this package's
+    registry, deciding by the relationship, makes it a `CustomXmlDataStoragePart`. The inspector decides by content
+    type, so the part is `ink`, as in docx4j. A test telling parts by class has to say so.
+  - The objects facade's marshal prints a console warning where an `mc:Ignorable` names an undeclared prefix (CR-030's
+    files). The inspector's snapshot prints it as a save would. Nothing to change here.
+  - A save's zip carries the time of the save, so two saves can differ across a 2-second boundary. The tests compare
+    entries.
+- **For phase 2.** Under `mcePreprocess: true` a load takes out each `mc:AlternateContent`, and this package keeps no
+  record of it, where docx4j's `InspectXml.restore` puts each back from the load's record. So such a load's unselected
+  branches can't be inspected. D10, decided the same day: a skipped entry, the inspection `PARTIAL`.
+
 ## 6. Decisions
 
 | | Decision | Options | Recommended |
@@ -372,8 +444,9 @@ changes.
 | D7 | Addresses the text model can't give yet | (a) the `Extractor`'s record now; a finding whose container is a chart, SmartArt or an embedded package has no address until CR-012's 5c and 5d, and its row pends naming REQ-511 or REQ-512; (b) build CR-012's 5c and 5d first | (a). Seven rows' addresses wait, and every other field of theirs is checked. The WD doesn't settle it (the portfolio's reading, 2026-11-30): REQ-1204 pends a check only for the other environment, the table's own `pending`, or until all six statements are claimed, and REQ-1201's "a row that depends on a statement ... not yet built is pending" governs the REQ-1201 claim. If Jason rules (a), the portfolio drafts one sentence for REQ-1204, scoped to the field: a matched finding's `address` that depends on a statement not yet built (REQ-511, REQ-512) pends and names it, the row's kind, location and other fields still compared. Until then the inspector class can't be claimed with those seven addresses absent |
 | D8 | REQ-903's counts in `Texts.of` | (a) in this CR, phase 4: `inspect: true`, docx4j's name, off by default (docx4j measured the walk at 0.73 to 0.83 of an extraction); (b) a later CR | (a). The editor doesn't need them, but the inspector class of section 12.1 does, and the work is small once `counts` exists |
 | D9 | When it is released | (a) once phases 1 to 3 are in, so no kind is missing; (b) after phase 2, the face and metafile kinds named as missing in the release notes and in a statement of the inspection's own | (a). An inspection that says `COMPLETE` while unable to see a swapped glyph misleads on the one point the feature is for. Under (b) the editor's tab comes sooner |
+| D10 | A resolving load (`mcePreprocess: true`), which takes each `mc:AlternateContent` out before unmarshalling, at every level, and keeps only its warnings (section 5.2) | (a) docx4j's record (`ResolvedAlternateContent`, its `InspectXml.restore`): the pass keeps each element it takes out with its place, and the inspector splices it back; (b) a part a resolving load took elements out of is a skipped entry, so the inspection is `PARTIAL`, the selected branches' findings at the resolved tree's paths; (c) an untouched part re-read without the pass, an edited one as (b) | (b). No caller here resolves (the editor never does, ED-009 D3), and docx4j's own default becomes `preserve` at 17.4.0. Under (b) the inspection never reads as clean at almost no cost. (a) is the most code for the least-used mode, and bigger than docx4j's, since this package resolves at run and paragraph level too. Under (c) the inspector's objects aren't the text model's, so the part's addresses fail |
 
-### 6.1 Decided (Jason, 2026-11-30: "D4 to D9 as recommended", then "D1 to D3 as recommended")
+### 6.1 Decided (Jason, 2026-11-30: "D4 to D9 as recommended", then "D1 to D3 as recommended"; 2026-12-01: D10)
 
 - **D1 (a).** docx4j 17.3.7's inspector is the reference: its rules, names, the order of its findings and its
   statements. The oracle is read beside it where the Java is long, and the suite's table is the test.
@@ -393,6 +466,11 @@ changes.
   and 5d. The portfolio drafts REQ-1204's sentence, scoped to the field, as D7's row gives it.
 - **D8 (a).** REQ-903's counts are phase 4 of this CR, under `inspect: true`, off by default.
 - **D9 (a).** Released once phases 1 to 3 are in.
+- **D10 (b).** Jason, 2026-12-01: "(b) as recommended". A part a resolving load took elements out of is a skipped entry,
+  and the inspection is `PARTIAL`. Findings in the selected branches are reported at the paths of the tree the package
+  holds. Phase 2 has the resolving pass record on the part how many elements it took out, since its warnings say so only
+  where the branches' text differs. Phase 2 also names the reason, which is this package's own rather than docx4j's, and
+  tells the portfolio, for REQ-907's list. docx4j's record can follow if a caller needs a resolving load inspected.
 
 ## 7. Not in scope
 

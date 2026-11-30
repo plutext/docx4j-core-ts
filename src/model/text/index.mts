@@ -15,6 +15,14 @@ export {
 export { PlainText, INDENT_SPACES, LISTED_FORMAT_NOTE } from './PlainText.mjs';
 export { CaseMapping } from './CaseMapping.mjs';
 export { LinkTargets } from './LinkTargets.mjs';
+// the inspector (CR-036, WD section 9; docx4j CR-050)
+export { Inspect, type InspectPackage } from './Inspect.mjs';
+export { Inspection, INSPECT_LIMITATIONS, type InspectStatus, type InspectCounts } from './Inspection.mjs';
+export {
+  InspectFinding, InspectLocation, InspectReveal,
+  type InspectVisible, type InspectGroup, type InspectFormat, type InspectCapability,
+} from './InspectFinding.mjs';
+export { InspectEntry, InspectReason } from './InspectRun.mjs';
 export {
   MarkdownExporter, MarkdownExportOptions,
   type MarkdownExportOptionsInit, type MarkdownImage, type MarkdownImageDestination, type MarkdownBlock, type MarkdownBlocks,

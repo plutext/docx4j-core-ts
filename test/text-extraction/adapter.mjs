@@ -2,7 +2,7 @@
 // TextsAdapter (GOLDENS.md, "adapter contract"): a scenario becomes options, and only the statements this
 // package implements are advertised, so that every other row stays pending with its phase.
 import { readFileSync } from 'node:fs';
-import { WordprocessingMLPackage, Texts, PlainText, TextOptions, MarkdownExporter } from '../../dist/index.mjs';
+import { WordprocessingMLPackage, Texts, PlainText, TextOptions, MarkdownExporter, Inspect } from '../../dist/index.mjs';
 import { HTML_READER_ABSENT } from './conformance.mjs';
 
 /**
@@ -46,6 +46,34 @@ export function optionsOf(view, scenario) {
   return options;
 }
 
+/** The options and format of each of the inspection table's six outputs (INSPECTION.md), as docx4j's `TextsAdapter` makes them. */
+export const INSPECTION_OUTPUT_OPTIONS = Object.freeze({
+  plain: [() => new TextOptions(), 'plain'],
+  markdown: [() => new TextOptions(), 'markdown'],
+  blocks: [() => new TextOptions(), 'blocks'],
+  hidden: [() => Object.assign(new TextOptions(), { hidden: true }), 'plain'],
+  embedded: [() => Object.assign(new TextOptions(), { embedded: true }), 'plain'],
+  comments: [() => Object.assign(new TextOptions(), { comments: true }), 'plain'],
+});
+
+/**
+ * A finding as `expected-inspection.tsv` writes it (docx4j's `TextsAdapter.row`): its location, address, visibility,
+ * reveal, its group under each output, its excerpt's length. No capability: this package has no HTML reader (CR-036 D6).
+ */
+export function inspectionRow(f) {
+  const l = f.location;
+  const row = {
+    kind: f.kind, chain: l.chain.join('>'), part: l.part, path: l.path, start: l.start === undefined ? '' : String(l.start),
+    end_path: l.endPath, end: l.end === undefined ? '' : String(l.end), address: f.address ?? '', visible: f.visible,
+    reveal: f.reveal.toString(),
+  };
+  for (const [output, [options, format]] of Object.entries(INSPECTION_OUTPUT_OPTIONS)) row[output] = f.group(options(), format);
+  row.excerpt_length = String(f.excerptLength);
+  row.excerpt_cut = String(f.excerptCut);
+  row.parsed = f.parsed ?? '';
+  return row;
+}
+
 /** The engine: a package per fixture, loaded once; findings from the warnings and the metadata, as docx4j's adapter makes them. */
 export function textsAdapter() {
   const packages = new Map();
@@ -71,6 +99,20 @@ export function textsAdapter() {
       }
       // Markdown with the package for the quote style's indent, as docx4j's adapter writes it
       return { text: format === 'md' ? await MarkdownExporter.export(result, pkg) : PlainText.of(result), findings };
+    },
+    /**
+     * The inspection (CR-036), in the runner's form. Not advertised until phase 3's end, so the runner pends every row on
+     * REQ-901 meanwhile; `test/inspect.test.mjs` holds each phase's kinds to the table. REQ-903's `counts` is phase 4's.
+     */
+    async inspect(fixture) {
+      const i = await Inspect.of(await WordprocessingMLPackage.load(readFileSync(fixture)));
+      return {
+        findings: i.findings.map(inspectionRow),
+        status: i.status,
+        skipped: i.skipped.map(String),
+        undecided: i.undecided.map(String),
+        limitations: i.limitations,
+      };
     },
   };
 }
