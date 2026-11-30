@@ -137,11 +137,19 @@ export class PackageTrees {
   private xpath: XPathEngine | undefined;
   private anchored: Set<string> | undefined;
 
+  /**
+   * @internal Where a reading takes a story part's contents from in place of `readContents()`, undefined for the part's
+   * own: the inspector's record (CR-036 D7) reads the trees the inspection marshalled, so that its elements' objects are
+   * the reading's. An untouched part's `readContents()` gives a new private tree on every call.
+   */
+  private contentsOf: ((part: { readonly partName: { readonly name: string } }) => unknown) | undefined;
+
   private constructor(readonly pkg: TextPackage | undefined) {}
 
-  /** The trees of a package. */
-  static async read(pkg: TextPackage): Promise<PackageTrees> {
+  /** The trees of a package. `contentsOf` is internal (CR-036's record). */
+  static async read(pkg: TextPackage, contentsOf?: (part: { readonly partName: { readonly name: string } }) => unknown): Promise<PackageTrees> {
     const trees = new PackageTrees(pkg);
+    trees.contentsOf = contentsOf;
     let main: MainLike | undefined;
     try {
       main = pkg.getMainDocumentPart();
@@ -149,7 +157,7 @@ export class PackageTrees {
       main = undefined;
     }
     if (main) {
-      trees.main = { part: main, document: await main.readContents() };
+      trees.main = { part: main, document: await trees.contents(main) };
       await trees.readStylesAndNumbering(pkg, main);
       trees.settings = await trees.readOrNote(main.documentSettingsPart, 'settings');
       const footnotes = await trees.readStory(main.footnotesPart);
@@ -313,11 +321,17 @@ export class PackageTrees {
     if (tree) this.glossary = { part, tree };
   }
 
+  /** A part's contents: `readContents()`, or the tree `contentsOf` gives for it. */
+  private async contents<T>(part: { readonly partName: { readonly name: string }; readContents(): Promise<T> }): Promise<T> {
+    const given = this.contentsOf?.(part);
+    return given !== undefined ? given as T : part.readContents();
+  }
+
   /** A story part's content; undefined where it has none, and where it could not be read, then kept in `unreadable`. */
   private async readStory<T>(part: XmlPart<T> | undefined): Promise<T | undefined> {
     if (!part) return undefined;
     try {
-      return await part.readContents();
+      return await this.contents(part);
     } catch (e) {
       this.unreadable.set(part, e);
       return undefined;

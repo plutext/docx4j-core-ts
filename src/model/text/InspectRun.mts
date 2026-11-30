@@ -27,6 +27,12 @@ export const InspectReason = Object.freeze({
   UNREADABLE: 'unreadable',
   /** A main document part whose root Word opens and shows nothing of (WD REQ-320). */
   UNEXPECTED_ROOT: 'part.unexpected_root',
+  /**
+   * A part a resolving load (`mcePreprocess: true`) took `mc:AlternateContent` out of: its unselected branches are in no
+   * tree, so they can't be inspected (CR-036 D10). This package's own reason, not docx4j's, whose inspector puts each back
+   * from the load's record.
+   */
+  MCE_RESOLVED: 'mce.resolved',
   LIMIT_PAYLOAD_BYTES: 'limit.payload_bytes',
   LIMIT_TOTAL_BYTES: 'limit.total_bytes',
   LIMIT_ELEMENTS: 'limit.elements',

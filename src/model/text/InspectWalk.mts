@@ -1,14 +1,25 @@
 // CR-036: the walk of one package (docx4j's InspectWalk, CR-050 section 2.1; the rules of the suite's INSPECTION.md,
-// whose reference reading is its support/inspect_oracle.py). Phase 1: what Office would run or fetch, found first; the
-// settings' inventory kinds; the package inventory; its chunks and embedded packages inspected one level down; an
-// embedded workbook's and presentation's kinds. The stored stories before any selection are phase 2's (`word`).
+// whose reference reading is its support/inspect_oracle.py): the stored stories of a WordprocessingML package before any
+// selection (phase 2), or an embedded workbook's or presentation's kinds, then the package inventory, its chunks and
+// embedded packages inspected one level down. What Office would run or fetch is found first. Properties are read as
+// docx4j's walk reads them, its own layering of the styles part's DOM (`InspectStyles`), not the PropertyResolver: the
+// rules are docx4j's and the oracle's, which read the stored layers alone (no toggle arithmetic, phase 0 of CR-050).
+// Embedded faces and metafiles are phase 3's (D4, D5).
+import { NAMESPACE_PREFIXES, requiresNamespaces } from '@docx4j/generated-objects-ts';
 import { OpcPackage } from '../../packages/OpcPackage.mjs';
 import { decodeXmlText } from '../../xml/dom.mjs';
-import { InspectFinding, Needs, type InspectVisible } from './InspectFinding.mjs';
-import { InspectPayloadLimit, InspectReason, type InspectRun } from './InspectRun.mjs';
+import { UNDERSTOOD_NAMESPACES } from '../../opc/mce/understood.mjs';
+import { parsePrefixMappings } from '../customxml/xpath.mjs';
+import { DEFAULT_ON, InspectFinding, Needs, type InspectVisible } from './InspectFinding.mjs';
+import { InspectPayloadLimit, InspectReason, InspectStop, type InspectRun } from './InspectRun.mjs';
 import { countZip, decode, mhtHtml, scanTags, UnreadableZip } from './InspectPayloads.mjs';
 import { InspectStore } from './InspectStore.mjs';
-import { attr, child, children, iter, isOn, on, first, texts, w, A, O, P, R, W, W15, X } from './InspectXml.mjs';
+import { InspectRanges } from './InspectRanges.mjs';
+import { isMetafile, isSvg, svgText } from './InspectImages.mjs';
+import {
+  ancestor, attr, child, children, iter, is, isOn, on, first, parent, texts, textOf, w,
+  A, ASVG, C, CUSTOM_XML, DECORATIVE, DGM, DSP, M, MC, O, P, PIC, R, V, W, W15, WP, WPS, X,
+} from './InspectXml.mjs';
 
 /** A finding as the walk makes it (docx4j's `InspectWalk.Found`): mutable while runs merge into it, its element kept for its address. */
 export class InspectFound {
@@ -28,6 +39,11 @@ export class InspectFound {
   scope: Element[] | undefined;
   /** An HTML chunk's `altchunk` finding: how it was parsed; never here (D6). */
   parsed: string | undefined;
+  /** What merging compares (the reported attributes, the needs, the visibility), the paragraph and the last run's index, the runs' texts. */
+  attrs: string | undefined;
+  para: Element | undefined;
+  lastIndex = 0;
+  readonly texts: number[][] = [];
 
   constructor(readonly kind: string, readonly chain: readonly string[], readonly part: string, path: string | undefined,
     excerpt: string | undefined, needs: Iterable<string>) {
@@ -69,14 +85,6 @@ const PROPERTIES_TYPES = new Set(['application/vnd.openxmlformats-package.core-p
   'application/vnd.openxmlformats-officedocument.extended-properties+xml',
   'application/vnd.openxmlformats-officedocument.custom-properties+xml']);
 
-/** A web target (the link rule): the scheme http, https or mailto. */
-export function web(target: string | undefined): boolean {
-  const m = /^([A-Za-z][A-Za-z0-9+.-]*):/.exec(target ?? '');
-  if (!m) return false;
-  const s = m[1]!.toLowerCase();
-  return s === 'http' || s === 'https' || s === 'mailto';
-}
-
 /** The text values at or below an element, each stripped, the empty left out (docx4j's `values`). */
 function values(root: Element | undefined): string[] {
   const out: string[] = [];
@@ -111,6 +119,23 @@ function javaTrim(s: string): string {
   return s.substring(a, b);
 }
 
+/** Java's `Math.round(double)`: the nearest integer, a half up. */
+function javaRound(x: number): number {
+  return Math.floor(x + 0.5);
+}
+
+/** `pictures=<n> texts=<m>`, and `raster=<part>` where the first picture showing the part has a raster copy. */
+function imageSummary(info: { pictures: number; texts: number; raster: string | undefined }): string {
+  return `pictures=${info.pictures} texts=${info.texts}${info.raster === undefined ? '' : ` raster=${info.raster}`}`;
+}
+
+/** The objects package's prefix table, by prefix: a Choice's prefix with no declaration in scope (docx4j's NamespacePrefixMappings). */
+const PREFIX_TABLE: ReadonlyMap<string, string> = (() => {
+  const out = new Map<string, string>();
+  for (const [uri, prefix] of Object.entries(NAMESPACE_PREFIXES)) if (prefix !== '' && !out.has(prefix)) out.set(prefix, uri);
+  return out;
+})();
+
 function known(ctype: string): boolean {
   return KNOWN_TYPES.some((k) => ctype.startsWith(k));
 }
@@ -133,10 +158,537 @@ function longOf(v: string | undefined): number {
   return /^[+-]?\d+$/.test(t) ? Number(t) : -1;
 }
 
+/** Java's `Long.parseLong(v.trim())`, -1 for none (docx4j's `number`). */
+function numberOf(v: string | undefined): number {
+  return longOf(v);
+}
+
+// --- the story walk's constants (docx4j's InspectWalk) ----------------------------------------------
+
+/** Word's symbol fonts and the icon fonts that keep their glyphs in the private-use area (CR-050 D17, the list alone). */
+const SYMBOL_FONTS = new Set(['symbol', 'webdings', 'wingdings', 'wingdings 2', 'wingdings 3', 'marlett', 'mt extra',
+  'bookshelf symbol 7', 'ms outlook', 'ms reference specialty', 'segoe mdl2 assets', 'segoe fluent icons']);
+/** `w:highlight`'s names, as sRGB. */
+const HIGHLIGHT = new Map<string, string>([['black', '000000'], ['blue', '0000FF'], ['cyan', '00FFFF'], ['green', '00FF00'],
+  ['magenta', 'FF00FF'], ['red', 'FF0000'], ['yellow', 'FFFF00'], ['white', 'FFFFFF'], ['darkBlue', '000080'], ['darkCyan', '008080'],
+  ['darkGreen', '008000'], ['darkMagenta', '800080'], ['darkRed', '800000'], ['darkYellow', '808000'], ['darkGray', '808080'],
+  ['lightGray', 'C0C0C0']]);
+const EMU_PER_PT = 12700;
+/** CR-050 D19 (b): a name of this form ("Text Box 3", "Picture 7") is no finding unless extraction carries it. */
+const DEFAULT_NAME = /^[^0-9]+ [0-9]+$/;
+const WHITE = 'FFFFFF';
+const REVISION_MARKS = [W, 'ins', W, 'del', W, 'moveFrom', W, 'moveTo', W, 'rPrChange', W, 'pPrChange', W, 'sectPrChange',
+  W, 'tblPrChange', W, 'trPrChange', W, 'tcPrChange', W, 'numberingChange', W, 'cellIns', W, 'cellDel', W, 'cellMerge'];
+const EXTERNAL_FIELDS = ['INCLUDETEXT', 'INCLUDEPICTURE', 'LINK', 'IMPORT', 'DDE', 'DDEAUTO'];
 /**
- * The walk of one package: the stored stories of a WordprocessingML package before any selection (phase 2), or an
- * embedded workbook's or presentation's kinds, then the package inventory, its chunks and embedded packages inspected
- * one level down.
+ * The fields whose presence makes Word's open update the document (docx4j CR-067 section 14.7, measured 2026-10-29):
+ * Word refreshes them and recomputes every IF with literal or auto-updating operands, writing the results on save.
+ */
+const OPEN_TRIGGER_FIELDS = ['DATE', 'TIME', 'SAVEDATE'];
+/** The fields Word's PDF export (a print) updates before the same pass, so Word's PDF differs from the stored text. */
+const PRINT_TRIGGER_FIELDS = ['PAGE', 'NUMPAGES', 'SECTION', 'SECTIONPAGES', 'PRINTDATE', 'REF', 'SEQ'];
+/** In a run's plain sequence: what the plain text writes between text (a tab, a break, a note's reference, a picture). */
+const SEPARATOR = -1;
+/** A run's children that write nothing in the default plain text and separate nothing. */
+const TRANSPARENT = new Set(['rPr', 'fldChar', 'instrText', 'delInstrText', 'lastRenderedPageBreak', 'commentReference', 'annotationRef']);
+/** A note's story kinds in order of preference (REQ-905). */
+const STORY_ORDER = ['main', 'header', 'footer'];
+
+type CharTest = 'zero_width' | 'tag' | 'bidi' | 'private_use';
+
+/** A string's code points. */
+function codePointsOf(s: string): number[] {
+  const out: number[] = [];
+  for (const c of s) out.push(c.codePointAt(0)!);
+  return out;
+}
+
+/** Code points as a string. */
+function fromCodePoints(cps: readonly number[], start = 0, end = cps.length): string {
+  let out = '';
+  for (let i = start; i < end; i += 4096) out += String.fromCodePoint(...cps.slice(i, Math.min(end, i + 4096)));
+  return out;
+}
+
+/** Java's `Character.isDigit(int)`: Unicode's decimal digits. */
+function javaDigit(c: number): boolean {
+  return c >= 0 && /\p{Nd}/u.test(String.fromCodePoint(c));
+}
+
+/** Python's `str.isspace` for one code point (docx4j's `isSpace`). */
+function isSpace(c: number): boolean {
+  return /[\p{Zs}\p{Zl}\p{Zp}]/u.test(String.fromCodePoint(c)) || (c >= 0x09 && c <= 0x0d) || (c >= 0x1c && c <= 0x1f) || c === 0x85;
+}
+
+function allSpace(t: readonly number[]): boolean {
+  return t.every(isSpace);
+}
+
+function privateUse(c: number): boolean {
+  return (c >= 0xe000 && c <= 0xf8ff) || (c >= 0xf0000 && c <= 0xffffd) || (c >= 0x100000 && c <= 0x10fffd);
+}
+
+function complexScript(c: number): boolean {
+  return (c >= 0x0590 && c <= 0x08ff) || (c >= 0x0900 && c <= 0x0dff) || (c >= 0x0e00 && c <= 0x0eff) || (c >= 0xfb1d && c <= 0xfdff)
+    || (c >= 0xfe70 && c <= 0xfeff);
+}
+
+function symbolFont(name: string | undefined): boolean {
+  if (name === undefined) return false;
+  const n = javaTrim(name).toLowerCase();
+  return SYMBOL_FONTS.has(n) || n.startsWith('font awesome') || n.startsWith('fontawesome');
+}
+
+/** A `w:sym`'s code point, or -1. */
+function symbol(sym: Element): number {
+  const c = w(sym, 'char');
+  if (c === undefined) return -1;
+  const t = javaTrim(c);
+  if (!/^[+-]?[0-9A-Fa-f]+$/.test(t)) return -1;
+  const cp = Number.parseInt(t, 16);
+  return Number.isInteger(cp) && cp >= 0 && cp <= 0x10ffff ? cp : -1;
+}
+
+/** A run's text (INSPECTION.md): `w:t`, `w:delText`, `m:t`, a code point per `w:sym`, and with `instructions` a field's. */
+function runTextOf(r: Element, instructions: boolean): string {
+  let sb = '';
+  for (let c = r.firstChild; c !== null; c = c.nextSibling) {
+    if (c.nodeType !== 1) continue;
+    const e = c as Element;
+    if (is(e, W, 't') || is(e, W, 'delText') || is(e, M, 't') || (instructions && (is(e, W, 'instrText') || is(e, W, 'delInstrText')))) {
+      sb += e.textContent ?? '';
+    } else if (is(e, W, 'sym')) {
+      const cp = symbol(e);
+      if (cp >= 0) sb += String.fromCodePoint(cp);
+    }
+  }
+  return sb;
+}
+
+/** A run's stored text, a field's instruction included. */
+export function runText(r: Element): string {
+  return runTextOf(r, true);
+}
+
+/** A run's display text: its stored text but a field's instruction. */
+export function displayText(r: Element): string {
+  return runTextOf(r, false);
+}
+
+/** A run's paragraph: its nearest `w:p` or `a:p`. */
+function paragraphOf(r: Element): Element | undefined {
+  return ancestor(r, W, 'p', A, 'p');
+}
+
+/** The nearest ancestor-or-self of the name. */
+function ancestorOrSelf(e: Element, ns: string, local: string): Element | undefined {
+  for (let a: Element | undefined = e; a !== undefined; a = parent(a)) if (is(a, ns, local)) return a;
+  return undefined;
+}
+
+/** Two runs of one parent with no run between them. */
+function adjacentRuns(a: Element, b: Element): boolean {
+  if (a === b || parent(a) === undefined || parent(a) !== parent(b)) return false;
+  for (let n = a.nextSibling; n !== null; n = n.nextSibling) {
+    if (n === b) return true;
+    if (n.nodeType === 1 && is(n, W, 'r')) return false;
+  }
+  return false;
+}
+
+/** A section's header and footer references. */
+function refs(sectPr: Element): Element[] {
+  return [...children(sectPr, W, 'headerReference'), ...children(sectPr, W, 'footerReference')];
+}
+
+/**
+ * A note's references in order of preference (REQ-905): the fewest options beyond the defaults; then a live reference
+ * before an inserted one, an inserted before a deleted, a deleted before one deleted inside an insertion; then the main
+ * document before a header before a footer; then the fewest needs. The first met in document order wins a tie.
+ */
+function reachRank(needs: ReadonlySet<string>, story: string): number[] {
+  let beyond = 0;
+  for (const n of needs) if (!DEFAULT_ON.has(n)) beyond++;
+  const revision = needs.has(Needs.VIEW_MARKUP) ? 3 : needs.has(Needs.VIEW_ORIGINAL) ? 2 : needs.has(Needs.NOT_ORIGINAL) ? 1 : 0;
+  return [beyond, revision, STORY_ORDER.indexOf(story), needs.size];
+}
+
+/** Java's `Arrays.compare` of two int arrays. */
+function compareRanks(a: readonly number[], b: readonly number[]): number {
+  for (let i = 0; i < Math.min(a.length, b.length); i++) if (a[i] !== b[i]) return a[i]! < b[i]! ? -1 : 1;
+  return a.length - b.length;
+}
+
+function plus(a: Iterable<string>, ...more: string[]): Set<string> {
+  const s = new Set(a);
+  for (const m of more) s.add(m);
+  return s;
+}
+
+/** Java's `String.compareTo`: by UTF-16 code unit. */
+function compareStrings(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+/** A shading's fill and whether it is decided: an undefined fill for none. */
+function shading(shd: Element | undefined): [string | undefined, boolean] {
+  if (shd === undefined) return [undefined, true];
+  const val = w(shd, 'val') ?? 'clear';
+  const fill = w(shd, 'fill');
+  if (val === 'nil') return [undefined, true];
+  if (val === 'clear') return fill === undefined || fill.toLowerCase() === 'auto' ? [undefined, true] : [fill.toUpperCase(), true];
+  if (val === 'solid') {
+    const colour = w(shd, 'color');
+    if (colour === undefined || colour.toLowerCase() === 'auto') return [undefined, false];
+    return [colour.toUpperCase(), true];
+  }
+  return [undefined, false]; // a pattern: a mix the inspector cannot determine
+}
+
+/** A text box's fill, `[fill, decided]`, or undefined where the run is in none (or one with no fill). */
+function boxFill(r: Element): [string | undefined, boolean] | undefined {
+  for (let a = parent(r); a !== undefined; a = parent(a)) {
+    if (is(a, WPS, 'wsp')) {
+      const sp = child(a, WPS, 'spPr');
+      if (sp === undefined) return undefined;
+      const solid = child(child(sp, A, 'solidFill'), A, 'srgbClr');
+      if (solid !== undefined) return [attr(solid, null, 'val')?.toUpperCase(), true];
+      if (child(sp, A, 'noFill') !== undefined) return undefined;
+      if (child(sp, A, 'gradFill') !== undefined || child(sp, A, 'blipFill') !== undefined || child(sp, A, 'pattFill') !== undefined) return [undefined, false];
+      return undefined;
+    }
+    if (is(a, V, 'shape') || is(a, V, 'rect')) {
+      const filled = attr(a, null, 'filled');
+      if (filled !== undefined && (filled.toLowerCase() === 'f' || filled.toLowerCase() === 'false')) return undefined;
+      const fc = attr(a, null, 'fillcolor');
+      if (fc !== undefined && /^#?[0-9a-fA-F]{6}$/.test(fc)) return [fc.replace(/#/g, '').toUpperCase(), true];
+      return [WHITE, true];
+    }
+  }
+  return undefined;
+}
+
+/** The WCAG 2 contrast ratio of two sRGB colours; undefined for a colour that is not one. */
+export function contrast(a: string | undefined, b: string | undefined): number | undefined {
+  const la = luminance(a), lb = luminance(b);
+  if (la === undefined || lb === undefined) return undefined;
+  const hi = Math.max(la, lb), lo = Math.min(la, lb);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+function luminance(hex: string | undefined): number | undefined {
+  if (hex === undefined || !/^[0-9A-Fa-f]{6}$/.test(hex)) return undefined;
+  const c = [0, 0, 0];
+  for (let i = 0; i < 3; i++) {
+    const v = Number.parseInt(hex.substring(2 * i, 2 * i + 2), 16) / 255;
+    c[i] = v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  }
+  return 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
+}
+
+/** The size every non-space character of a run is drawn at, in half-points, where all are under 2pt; else undefined. */
+function tiny(t: readonly number[], layers: readonly Element[]): number | undefined {
+  const cs = on(prop(layers, 'cs')) === true || on(prop(layers, 'rtl')) === true;
+  const size = halfPoints(prop(layers, 'sz')), sizeCs = halfPoints(prop(layers, 'szCs'));
+  let drawn = 0, small = 0, min = Number.MAX_SAFE_INTEGER;
+  for (const c of t) {
+    if (isSpace(c)) continue;
+    const s = cs || complexScript(c) ? sizeCs : size;
+    drawn++;
+    if (s < 4) {
+      small++;
+      min = Math.min(min, s);
+    }
+  }
+  return small > 0 && small === drawn ? min : undefined;
+}
+
+/** A size in half-points, 20 where absent or unreadable (Java's `Integer.parseInt` of the trimmed value). */
+function halfPoints(sz: Element | undefined): number {
+  const v = sz === undefined ? undefined : w(sz, 'val');
+  if (v === undefined) return 20;
+  const t = javaTrim(v);
+  if (!/^[+-]?\d+$/.test(t)) return 20;
+  const n = Number(t);
+  return n >= -2147483648 && n <= 2147483647 ? n : 20;
+}
+
+/** The last layer's element of this name: the effective property, no toggle arithmetic (CR-050 phase 0). */
+function prop(layers: readonly Element[], local: string): Element | undefined {
+  let found: Element | undefined;
+  for (const l of layers) {
+    const e = child(l, W, local);
+    if (e !== undefined) found = e;
+  }
+  return found;
+}
+
+/** A position in a run's plain sequence as an offset in its display text: the characters before it, separators not. */
+function displayIndex(seq: readonly number[], i: number): number {
+  let n = 0;
+  for (let j = 0; j < i; j++) if (seq[j] !== SEPARATOR) n++;
+  return n;
+}
+
+function digit(c: number): boolean {
+  return c !== SEPARATOR && javaDigit(c);
+}
+
+/**
+ * A run's characters as the default plain text writes them: its display text, a `SEPARATOR` for each child that writes
+ * something else (a tab, a break, a hyphen, a reference, a picture), nothing for a field's characters and instruction.
+ */
+function plainSequence(r: Element): number[] {
+  const out: number[] = [];
+  for (let c = r.firstChild; c !== null; c = c.nextSibling) {
+    if (c.nodeType !== 1) continue;
+    const e = c as Element;
+    if (is(e, W, 't') || is(e, W, 'delText') || is(e, M, 't')) {
+      out.push(...codePointsOf(e.textContent ?? ''));
+    } else if (is(e, W, 'sym')) {
+      const cp = symbol(e);
+      if (cp >= 0) out.push(cp);
+    } else if ((e as Element).namespaceURI !== W || !TRANSPARENT.has((e as Element).localName ?? '')) {
+      out.push(SEPARATOR);
+    }
+  }
+  return out;
+}
+
+/** A web target (the link rule): the scheme http, https or mailto. */
+export function web(target: string | undefined): boolean {
+  const m = /^([A-Za-z][A-Za-z0-9+.-]*):/.exec(target ?? '');
+  if (!m) return false;
+  const s = m[1]!.toLowerCase();
+  return s === 'http' || s === 'https' || s === 'mailto';
+}
+
+/** A field instruction's keyword, first argument and bookmark (`\l`): arguments quoted (`\\` and `\"` unescaped) or bare. */
+export function parseField(s: string): [string, string | undefined, string | undefined] {
+  const tokens: [string, string][] = [];
+  let i = 0;
+  while (i < s.length) {
+    const c = s[i]!;
+    if (javaSpace(c.charCodeAt(0))) {
+      i++;
+      continue;
+    }
+    if (c === '"') {
+      let j = i + 1;
+      let out = '';
+      while (j < s.length && s[j] !== '"') {
+        if (s[j] === '\\' && j + 1 < s.length && (s[j + 1] === '\\' || s[j + 1] === '"')) {
+          out += s[j + 1];
+          j += 2;
+          continue;
+        }
+        out += s[j];
+        j++;
+      }
+      tokens.push(['arg', out]);
+      i = j + 1;
+      continue;
+    }
+    let j = i;
+    while (j < s.length && !javaSpace(s.charCodeAt(j))) j++;
+    const word = s.substring(i, j);
+    tokens.push([word.length === 2 && word[0] === '\\' && /\p{L}/u.test(word[1]!) ? 'switch' : 'arg', word]);
+    i = j;
+  }
+  if (tokens.length === 0) return ['', undefined, undefined];
+  let target: string | undefined, bookmark: string | undefined;
+  for (let k = 1; k < tokens.length; k++) {
+    const t = tokens[k]!;
+    if (t[0] === 'switch') {
+      const v = t[1].toLowerCase();
+      if ((v === '\\l' || v === '\\o' || v === '\\t' || v === '\\m') && k + 1 < tokens.length && tokens[k + 1]![0] === 'arg') {
+        if (v === '\\l') bookmark = tokens[k + 1]![1];
+        k++;
+      }
+    } else if (target === undefined) {
+      target = t[1];
+    }
+  }
+  return [tokens[0]![1], target, bookmark];
+}
+
+/** A DrawingML paragraph's line: its runs' and fields' `a:t`, an `a:br` a line feed (the text model's Drawings.text). */
+function dmlLine(ap: Element): string {
+  let sb = '';
+  for (const c of children(ap)) {
+    if (is(c, A, 'r') || is(c, A, 'fld')) sb += textOf(child(c, A, 't'));
+    else if (is(c, A, 'br')) sb += '\n';
+  }
+  return sb;
+}
+
+/**
+ * The SmartArt points whose text the text model reads (its Drawings.smartArt): from the `doc` point depth-first along
+ * `parOf` connections, each point's children by `@srcOrd`, those of type `node` (the default) and `asst`.
+ */
+function smartArtPoints(model: Element): Element[] {
+  const points = new Map<string, Element>();
+  let doc: Element | undefined;
+  for (const pt of children(child(model, DGM, 'ptLst'), DGM, 'pt')) {
+    const id = attr(pt, null, 'modelId');
+    if (id === undefined) continue;
+    points.set(id, pt);
+    if (doc === undefined && attr(pt, null, 'type') === 'doc') doc = pt;
+  }
+  const out: Element[] = [];
+  if (doc === undefined) return out;
+  const kids = new Map<string, Element[]>();
+  for (const c of children(child(model, DGM, 'cxnLst'), DGM, 'cxn')) {
+    const type = attr(c, null, 'type');
+    if ((type !== undefined && type !== 'parOf') || attr(c, null, 'srcId') === undefined) continue;
+    const src = attr(c, null, 'srcId')!;
+    const l = kids.get(src);
+    if (l === undefined) kids.set(src, [c]);
+    else l.push(c);
+  }
+  for (const l of kids.values()) l.sort((a, b) => Math.max(0, numberOf(attr(a, null, 'srcOrd'))) - Math.max(0, numberOf(attr(b, null, 'srcOrd'))));
+  const seen = new Set<string | undefined>();
+  const stack: Element[] = [doc];
+  while (stack.length > 0) {
+    const pt = stack.pop()!;
+    const id = attr(pt, null, 'modelId');
+    if (seen.has(id)) continue; // a cycle
+    seen.add(id);
+    const type = attr(pt, null, 'type');
+    if (type === undefined || type === 'node' || type === 'asst') out.push(pt);
+    const l = kids.get(id ?? '');
+    if (l === undefined || id === undefined) continue;
+    for (let i = l.length - 1; i >= 0; i--) {
+      const c = points.get(attr(l[i]!, null, 'destId') ?? '');
+      if (c !== undefined) stack.push(c);
+    }
+  }
+  return out;
+}
+
+/** A VML element's `style`, its properties' names in lower case. */
+function vmlStyle(el: Element): Map<string, string> {
+  const style = new Map<string, string>();
+  const s = attr(el, null, 'style');
+  if (s === undefined) return style;
+  for (const item of s.split(';')) {
+    const colon = item.indexOf(':');
+    if (colon > 0) style.set(javaTrim(item.substring(0, colon)).toLowerCase(), javaTrim(item.substring(colon + 1)));
+  }
+  return style;
+}
+
+/** A VML length in points, or undefined. */
+export function lengthUnit(value: string | undefined): number | undefined {
+  const m = /^[ \t\n\x0B\f\r]*(-?[0-9.]+)[ \t\n\x0B\f\r]*(pt|in|cm|mm|px|emu)?[ \t\n\x0B\f\r]*$/.exec(value ?? '');
+  if (m === null) return undefined;
+  if (!/^-?(\d+\.?\d*|\.\d+)$/.test(m[1]!)) return undefined; // what Double.parseDouble refuses ("1.2.3", ".")
+  const n = Number(m[1]);
+  const u = m[2];
+  const f = u === undefined || u === 'px' ? 0.75 : u === 'pt' ? 1 : u === 'in' ? 72 : u === 'cm' ? 72 / 2.54 : u === 'mm' ? 72 / 25.4 : 1 / EMU_PER_PT;
+  return n * f;
+}
+
+/** A page size, in EMU: `[width, height, top, right, bottom, left, columns]`; an absent margin 1440 twips, as Word reads it. */
+function pageSize(sp: Element): number[] {
+  const pg = child(sp, W, 'pgSz'), mar = child(sp, W, 'pgMar'), cols = child(sp, W, 'cols');
+  let n = 1;
+  const num = cols === undefined ? undefined : w(cols, 'num');
+  if (num !== undefined) n = /^[+-]?\d+$/.test(javaTrim(num)) ? Number(javaTrim(num)) : 1;
+  return [twips(pg, 'w', 11906), twips(pg, 'h', 16838), twips(mar, 'top', 1440), twips(mar, 'right', 1440),
+    twips(mar, 'bottom', 1440), twips(mar, 'left', 1440), n];
+}
+
+function twips(e: Element | undefined, a: string, dflt: number): number {
+  const v = e === undefined ? undefined : w(e, a);
+  if (v === undefined || v === '') return dflt * 635;
+  const t = javaTrim(v);
+  return /^[+-]?\d+$/.test(t) ? Number(t) * 635 : dflt * 635;
+}
+
+function axisVerdict(page: readonly number[], axis: string, rel: string | undefined, off: number, extent: number): string {
+  const h = axis === 'H';
+  const size = h ? page[0]! : page[1]!, loMargin = h ? page[5]! : page[2]!, hiMargin = h ? page[3]! : page[4]!, columns = page[6]!;
+  let lo: number, hi: number;
+  const r = rel ?? '';
+  if (r === 'page') {
+    lo = hi = off;
+  } else if (r === 'margin' || r === 'leftMargin' || r === 'topMargin' || r === 'insideMargin') {
+    lo = hi = loMargin + off;
+  } else if (r === 'rightMargin' || r === 'bottomMargin' || r === 'outsideMargin') {
+    lo = hi = size - hiMargin + off;
+  } else if (r === 'column' && h && columns === 1) {
+    lo = hi = loMargin + off; // one column: its left edge is the left margin
+  } else {
+    // paragraph, line, character, a column of several: anchored anywhere in the text area
+    lo = loMargin + off;
+    hi = size - hiMargin + off;
+  }
+  if (hi + extent <= 0 || lo >= size) return 'off';
+  if (lo + extent > 0 && hi < size) return 'on';
+  return InspectReason.POSITION_INDETERMINATE;
+}
+
+function combine(verdicts: readonly string[]): string | undefined {
+  if (verdicts.includes('off')) return 'off';
+  if (verdicts.includes(InspectReason.POSITION_INDETERMINATE)) return InspectReason.POSITION_INDETERMINATE;
+  return undefined;
+}
+
+/** The styles part's styles, document defaults and default paragraph style (docx4j's `InspectWalk.Styles`). */
+class InspectStyles {
+  readonly styles = new Map<string | undefined, Element>();
+  defaultRPr: Element | undefined;
+  defaultPPr: Element | undefined;
+  defaultPara: string | undefined;
+
+  constructor(root: Element | undefined) {
+    if (root === undefined) return;
+    const dd = child(root, W, 'docDefaults');
+    if (dd !== undefined) {
+      this.defaultRPr = child(child(dd, W, 'rPrDefault'), W, 'rPr');
+      this.defaultPPr = child(child(dd, W, 'pPrDefault'), W, 'pPr');
+    }
+    for (const s of children(root, W, 'style')) {
+      this.styles.set(w(s, 'styleId'), s);
+      if (w(s, 'type') === 'paragraph' && w(s, 'default') !== undefined && on(s, W, 'default') === true) this.defaultPara = w(s, 'styleId');
+    }
+  }
+
+  /** A style's basedOn chain, its base first. */
+  chain(id: string | undefined): Element[] {
+    const out: Element[] = [];
+    const seen = new Set<string>();
+    while (id !== undefined && this.styles.has(id) && !seen.has(id)) {
+      seen.add(id);
+      const s = this.styles.get(id)!;
+      out.unshift(s);
+      const b = child(s, W, 'basedOn');
+      id = b === undefined ? undefined : w(b, 'val');
+    }
+    return out;
+  }
+}
+
+/** A bound control's value: the string value of the first node its XPath selects in the store, or undefined. */
+function bound(engine: NonNullable<InspectStore['pkg']['xpathEngine']> | undefined, store: Document, xpath: string | undefined,
+  mappings: string | undefined): string | undefined {
+  if (xpath === undefined || engine === undefined) return undefined;
+  try {
+    const ns = parsePrefixMappings(mappings);
+    delete ns[''];
+    const n = engine.select(xpath, store, ns)[0];
+    if (n === undefined) return undefined;
+    return n.nodeType === 2 ? (n as Attr).value : n.textContent ?? '';
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * The walk of one package: the stored stories of a WordprocessingML package before any selection, or an embedded
+ * workbook's or presentation's kinds, then the package inventory, its chunks and embedded packages inspected one level
+ * down.
  */
 export class InspectWalk {
   private readonly chain: readonly string[];
@@ -144,6 +696,25 @@ export class InspectWalk {
   private main: string | undefined;
   /** The findings made ahead of their place, by the key that places them. */
   private readonly early = new Map<string, InspectFound[]>();
+  private styles = new InspectStyles(undefined);
+
+  /** The story being walked. */
+  private part = '';
+  private storyKind = '';
+  private tocRuns: ReadonlySet<Element> = new Set();
+  /** Bound controls whose surface is not their value, in the main document. */
+  private readonly stale = new Set<Element>();
+  private readonly sections: Element[] = [];
+  private pageColour: string | undefined;
+  private pageShown = false;
+  /** Each revision author's first mark (part, element) and the dates of their marks. */
+  private readonly authors = new Map<string, { part: string; first: Element; dates: string[] }>();
+  private readonly selectedCache = new Map<Element, boolean>();
+  private readonly runsWithText = new Map<Element, Element[]>();
+  /** The image parts met through a picture (D21): the part's finding, or undefined where it gave none, so each is read once. */
+  private readonly images = new Map<string, InspectFound | undefined>();
+  /** For an image finding: the pictures showing the part so far, its lines, and the first picture's raster copy. */
+  private readonly imageInfo = new Map<string, { pictures: number; texts: number; raster: string | undefined }>();
 
   constructor(private readonly store: InspectStore, private readonly run: InspectRun, private readonly depth: number,
     baseNeeds: Iterable<string>) {
@@ -168,6 +739,11 @@ export class InspectWalk {
     return this.store.path(part, e);
   }
 
+  /** An element's path in the story being walked. */
+  private at(e: Element): string {
+    return this.store.path(this.part, e);
+  }
+
   private loc(part: string, path: string): string {
     return this.store.location(part, path);
   }
@@ -179,6 +755,8 @@ export class InspectWalk {
     this.run.walking.push(this.store);
     this.main = await this.store.main();
     if (this.main !== undefined) {
+      const st = await this.store.byType(this.main, '/styles');
+      this.styles = new InspectStyles(st.length === 0 ? undefined : await this.store.xml(st[0]!));
       const ctype = this.store.contentType(this.main) ?? '';
       const word = ctype.includes('wordprocessingml') || ctype.includes('ms-word');
       await this.activeFirst(word);
@@ -191,9 +769,9 @@ export class InspectWalk {
   }
 
   /**
-   * A WordprocessingML package's own kinds. The stored stories, every header, footer, note, comment and the glossary,
-   * and the revision authors, embedded faces and integers, are CR-036 phase 2's and 3's; here, the settings' kinds, in
-   * docx4j's place after them.
+   * A WordprocessingML package's own kinds: every stored story before any selection (the main document, each header and
+   * footer, used or not, each note and comment, referenced or not, the glossary's entries), then the revision authors, the
+   * settings' kinds and every integer out of Word's range. Embedded faces are phase 3's (D4).
    */
   private async word(): Promise<void> {
     const main = this.main!;
@@ -201,7 +779,111 @@ export class InspectWalk {
     if (doc === undefined) return;
     const st = await this.store.byType(main, '/settings');
     const settings = st.length === 0 ? undefined : await this.store.xml(st[0]!);
+    if (settings !== undefined && child(settings, W, 'displayBackgroundShape') !== undefined) {
+      this.pageShown = isOn(child(settings, W, 'displayBackgroundShape'));
+    }
+    const bg = child(doc, W, 'background');
+    const bgColour = w(bg, 'color');
+    if (bgColour !== undefined && bgColour.toLowerCase() !== 'auto') this.pageColour = bgColour.toUpperCase();
+    // embedded faces (font.*) are phase 3's (D4): none is read, so no run is tested against one
+    await this.loadBindings();
+    // the sections, and the header and footer parts they use
+    const used = new Map<string, string>();
+    for (const sp of iter(doc, W, 'sectPr')) {
+      this.sections.push(sp);
+      for (const ref of refs(sp)) {
+        const t = await this.store.target(main, attr(ref, R, 'id'));
+        if (t !== undefined) used.set(t, is(ref, W, 'headerReference') ? 'header' : 'footer');
+      }
+    }
+    const reach = new Map<string, Set<string>>();
+    const ranks = new Map<string, number[]>();
+    const commentRefs = new Set<string | undefined>();
+    this.collectReferences(main, doc, 'main', reach, ranks, commentRefs);
+    const headersFooters = [...await this.store.byType(main, '/header'), ...await this.store.byType(main, '/footer')];
+    for (const p of headersFooters) {
+      const x = await this.store.xml(p);
+      if (x !== undefined) this.collectReferences(p, x, used.get(p), reach, ranks, commentRefs);
+    }
+    // a comment anchored in a note is anchored
+    for (const kind of ['/footnotes', '/endnotes']) {
+      for (const p of await this.store.byType(main, kind)) {
+        const x = await this.store.xml(p);
+        if (x !== undefined) this.collectReferences(p, x, undefined, reach, ranks, commentRefs);
+      }
+    }
+
+    await this.story(main, doc, new Set(), 'main');
     this.store.done.add(main);
+    for (const p of [...new Set(headersFooters)].sort(compareStrings)) {
+      const x = await this.store.xml(p);
+      if (x === undefined) continue;
+      const story = used.get(p);
+      if (story !== undefined) {
+        const f = this.add(this.found(InspectFinding.HEADER_FOOTER, p, '', this.text(x), [story === 'header' ? Needs.HEADERS : Needs.FOOTERS], x));
+        await this.story(p, x, new Set(f.needs), story);
+      } else {
+        this.add(this.found(InspectFinding.STORY_UNUSED, p, '', this.text(x), [Needs.NEVER], x));
+        await this.story(p, x, new Set([Needs.NEVER]), 'unused');
+      }
+      this.store.done.add(p);
+    }
+    for (const kind of ['footnote', 'endnote']) {
+      for (const p of await this.store.byType(main, `/${kind}s`)) {
+        const x = await this.store.xml(p);
+        if (x === undefined) continue;
+        this.part = p;
+        for (const note of children(x, W, kind)) {
+          const t = w(note, 'type');
+          if (t !== undefined && t !== 'normal') continue;
+          const best = reach.get(`${kind} ${w(note, 'id')}`);
+          if (best === undefined) {
+            this.add(this.found(InspectFinding.STORY_UNUSED, p, this.path(p, note), this.text(note), [Needs.NEVER], note));
+            await this.story(p, note, new Set([Needs.NEVER]), 'unused');
+          } else {
+            // read through its best reference: what reading that reference needs
+            const n = new Set([Needs.NOTES, ...best]);
+            this.add(this.found(InspectFinding.NOTE, p, this.path(p, note), this.text(note), n, note));
+            await this.story(p, note, n, 'note');
+          }
+        }
+        this.store.done.add(p);
+      }
+    }
+    for (const p of await this.store.byType(main, '/comments')) {
+      const x = await this.store.xml(p);
+      if (x === undefined) continue;
+      for (const c of children(x, W, 'comment')) {
+        if (commentRefs.has(w(c, 'id'))) {
+          const f = this.add(this.found(InspectFinding.COMMENT, p, this.path(p, c), this.text(c), [Needs.COMMENTS], c));
+          f.summary = w(c, 'author') ?? '';
+          await this.story(p, c, new Set([Needs.COMMENTS]), 'comment');
+        } else {
+          this.add(this.found(InspectFinding.STORY_UNUSED, p, this.path(p, c), this.text(c), [Needs.NEVER], c));
+          await this.story(p, c, new Set([Needs.NEVER]), 'unused');
+        }
+      }
+      this.store.done.add(p);
+    }
+    for (const p of await this.store.byType(main, '/glossaryDocument')) {
+      const x = await this.store.xml(p);
+      if (x === undefined) continue;
+      for (const dp of iter(x, W, 'docPart')) {
+        const body = child(dp, W, 'docPartBody');
+        this.add(this.found(InspectFinding.GLOSSARY, p, this.path(p, dp), this.text(body), [Needs.GLOSSARY], dp));
+        if (body !== undefined) await this.story(p, body, new Set([Needs.GLOSSARY]), 'glossary');
+      }
+      this.store.done.add(p);
+    }
+    for (const [author, a] of this.authors) {
+      const f = this.add(this.found(InspectFinding.REVISION_AUTHOR, a.part, this.path(a.part, a.first), author,
+        [Needs.VIEW_MARKUP, Needs.MARKUP_DETAIL], a.first));
+      f.subject = author;
+      if (a.dates.length > 0) {
+        const sorted = [...a.dates].sort(compareStrings);
+        f.summary = `${sorted[0]} to ${sorted[sorted.length - 1]}`;
+      }
+    }
     if (settings !== undefined) {
       const sp = st[0]!;
       const dv = child(settings, W, 'docVars');
@@ -216,7 +898,1028 @@ export class InspectWalk {
         f.summary = String(children(rs).length);
       }
     }
+    // font.embedded, each embedded face a run is drawn in, is phase 3's (D4)
+    await this.walkRanges();
   }
+
+  /**
+   * docx4j CR-066 D6 (its section 10): every integer attribute outside the width Word stores it in, in every
+   * WordprocessingML XML part of the package (the main document first, then the rest by part name), every branch of an
+   * `mc:AlternateContent` included; one `value.out_of_range` finding per attribute occurrence (a run's property merging
+   * into the same finding in the run before it, as every run kind does, so that run splitting does not count), its
+   * summary the ports' shared fields.
+   */
+  private async walkRanges(): Promise<void> {
+    const main = this.main!;
+    const parts = [main];
+    for (const p of this.store.partNames()) {
+      if (p === main) continue;
+      const ctype = this.store.contentType(p);
+      if (ctype === undefined || !ctype.endsWith('+xml')) continue;
+      if (!ctype.includes('wordprocessingml') && !ctype.includes('ms-word')) continue;
+      parts.push(p);
+    }
+    for (const p of parts) {
+      const root = await this.store.xml(p);
+      if (root === undefined) continue;
+      let lastRun: Element | undefined;
+      let lastSummary: string | undefined;
+      for (const [e, summary] of InspectRanges.findings(root)) {
+        // a run's property in the run after one with the same finding is the same finding (CR-050 section 2.4: run
+        // splitting does not count), as for every run kind; a paragraph's or a style's never merges
+        const r = ancestorOrSelf(e, W, 'r');
+        if (r !== undefined && lastRun !== undefined && summary === lastSummary && adjacentRuns(lastRun, r)) continue;
+        lastRun = r;
+        lastSummary = r === undefined ? undefined : summary;
+        const f = this.add(this.found(InspectRanges.KIND, p, this.path(p, e), '', [Needs.NEVER], e));
+        f.summary = summary;
+        // its subject, the harness's selector: the part, the attribute and the value (unique per fixture case)
+        const attribute = summary.substring('attribute='.length, summary.indexOf(';'));
+        const v = summary.indexOf('; value=') + '; value='.length;
+        f.subject = `${this.chain.length === 0 ? '' : `${this.chain.join('>')}>`}${p} ${attribute}=${summary.substring(v, summary.indexOf(';', v))}`;
+      }
+    }
+  }
+
+  /**
+   * A story's note and comment references. The text model reads a note through a reference it reads: in the main
+   * document, or in a header or footer a section uses (`story` undefined for one none does, whose references reach no
+   * note), where the reference itself is read. Each reference needs what reading it needs: its story's option, its
+   * revision's view, a text box, hidden text, a table of contents, a stale control's surface; one in an unselected branch
+   * reaches nothing. `reach` keeps, for each note, its best reference's needs (`reachRank`).
+   */
+  private collectReferences(p: string, root: Element, story: string | undefined, reach: Map<string, Set<string>>,
+    ranks: Map<string, number[]>, comments: Set<string | undefined>): void {
+    if (story !== undefined) {
+      const savedPart = this.part;
+      const savedToc = this.tocRuns;
+      this.part = p;
+      this.tocRuns = this.tocSpans(root);
+      const base = story === 'header' ? [Needs.HEADERS] : story === 'footer' ? [Needs.FOOTERS] : [];
+      for (const e of iter(root, W, 'footnoteReference', W, 'endnoteReference')) {
+        const n = this.contextNeeds(e, root, base);
+        if (n.has(Needs.NEVER)) continue;
+        const r = ancestor(e, W, 'r');
+        if (r !== undefined && on(prop(this.layers(paragraphOf(r), r), 'vanish')) === true) n.add(Needs.HIDDEN);
+        const key = `${is(e, W, 'footnoteReference') ? 'footnote' : 'endnote'} ${w(e, 'id')}`;
+        const rank = reachRank(n, story);
+        const was = ranks.get(key);
+        if (was === undefined || compareRanks(rank, was) < 0) {
+          ranks.set(key, rank);
+          reach.set(key, n);
+        }
+      }
+      this.part = savedPart;
+      this.tocRuns = savedToc;
+    }
+    for (const e of iter(root, W, 'commentReference', W, 'commentRangeStart')) comments.add(w(e, 'id'));
+  }
+
+  // --- text ---------------------------------------------------------------------------------------
+
+  /** The runs whose nearest paragraph is `p`, in document order. */
+  private ownRunsAll(p: Element): Element[] {
+    return iter(p, W, 'r', M, 'r').filter((r) => paragraphOf(r) === p);
+  }
+
+  private ownRuns(p: Element): Element[] {
+    return this.ownRunsAll(p).filter((r) => !this.unselectedBetween(r, p));
+  }
+
+  /**
+   * An element's text: each paragraph's display text (selected branches), paragraphs joined by LF; an element inside a
+   * paragraph (a branch, a control's content) its runs' display text.
+   */
+  private text(el: Element | undefined): string {
+    if (el === undefined) return '';
+    const candidates = iter(el, W, 'p');
+    if (candidates.length === 0) {
+      let sb = '';
+      for (const t of iter(el, W, 't', W, 'delText', M, 't', W, 'sym')) {
+        if (this.unselectedBetween(t, el)) continue;
+        if (is(t, W, 'sym')) {
+          const cp = symbol(t);
+          if (cp >= 0) sb += String.fromCodePoint(cp);
+        } else {
+          sb += (t as Element).textContent ?? '';
+        }
+      }
+      return sb;
+    }
+    const paras: string[] = [];
+    for (const p of candidates) {
+      if (this.unselectedBetween(p, el)) continue;
+      paras.push(this.ownRuns(p).map(displayText).join(''));
+    }
+    return paras.join('\n');
+  }
+
+  /** Whether an element lies in a branch its `mc:AlternateContent` does not select, below `top`. */
+  private unselectedBetween(el: Element, top: Element): boolean {
+    for (let a = parent(el); a !== undefined; a = parent(a)) {
+      if (a === top) return false;
+      if ((is(a, MC, 'Choice') || is(a, MC, 'Fallback')) && !this.selected(a)) return true;
+    }
+    return false;
+  }
+
+  /**
+   * Whether the text model selects this branch (REQ-302): by its tree object's `mcBranchOf` rule (the first `mc:Choice`
+   * whose `Requires` names only understood namespaces, by URI, else the `mc:Fallback`, else nothing), else, for a branch
+   * the marshal didn't link, by the declarations in scope on the snapshot, else the objects package's table.
+   */
+  private selected(branch: Element): boolean {
+    const known = this.selectedCache.get(branch);
+    if (known !== undefined) return known;
+    const ac = parent(branch);
+    const acObject = this.store.jaxb(ac) as { TYPE_NAME?: string; choice?: unknown[]; fallback?: unknown } | undefined;
+    const branchObject = this.store.jaxb(branch);
+    let s: boolean;
+    if (acObject !== undefined && acObject.TYPE_NAME === 'org_docx4j_mce.AlternateContent' && branchObject !== undefined) {
+      const chosen = (acObject.choice ?? []).find((c) => {
+        const required = requiresNamespaces(c as Parameters<typeof requiresNamespaces>[0]);
+        return required.length > 0 && required.every((uri) => uri !== undefined && UNDERSTOOD_NAMESPACES.has(uri));
+      }) ?? acObject.fallback;
+      s = chosen === branchObject;
+    } else {
+      let chosen: Element | undefined;
+      for (const c of children(ac, MC, 'Choice')) {
+        const req = attr(c, null, 'Requires');
+        if (req === undefined || javaTrim(req) === '') continue;
+        const all = javaTrim(req).split(/\s+/).every((p) => {
+          const uri = c.lookupNamespaceURI(p) ?? PREFIX_TABLE.get(p);
+          return uri !== undefined && uri !== '' && UNDERSTOOD_NAMESPACES.has(uri);
+        });
+        if (all) {
+          chosen = c;
+          break;
+        }
+      }
+      chosen ??= child(ac, MC, 'Fallback'); // and else nothing (REQ-305)
+      s = chosen === branch;
+    }
+    this.selectedCache.set(branch, s);
+    return s;
+  }
+
+  // --- a story ------------------------------------------------------------------------------------
+
+  private async story(p: string, root: Element, needs: ReadonlySet<string>, kind: string): Promise<void> {
+    this.part = p;
+    this.storyKind = kind;
+    this.tocRuns = this.tocSpans(root);
+    this.walkBranches(p, root, needs);
+    this.walkParagraphs(p, root, needs);
+    this.walkFields(p, root, needs);
+    await this.walkDrawings(p, root, needs);
+    this.walkControls(p, root, needs);
+    this.walkRevisions(p, root, needs);
+    this.walkCollapsed(p, root, needs);
+  }
+
+  /** The runs of every TOC field, begin to end, its result and nested fields included (REQ-520: `toc: true`). */
+  private tocSpans(root: Element): Set<Element> {
+    const runs = iter(root, W, 'r');
+    const spans = new Set<Element>();
+    const stack: { start: number; code: string }[] = [];
+    for (let i = 0; i < runs.length; i++) {
+      for (const c of children(runs[i]!)) {
+        if (is(c, W, 'fldChar')) {
+          const t = w(c, 'fldCharType');
+          if (t === 'begin') {
+            stack.push({ start: i, code: '' });
+          } else if (t === 'end' && stack.length > 0) {
+            const f = stack.pop()!;
+            const words = javaTrim(f.code).split(/[ \t\n\x0B\f\r]+/);
+            if (words.length > 0 && words[0]!.toUpperCase() === 'TOC') for (const r of runs.slice(f.start, i + 1)) spans.add(r);
+          }
+        } else if ((is(c, W, 'instrText') || is(c, W, 'delInstrText')) && stack.length > 0) {
+          stack[stack.length - 1]!.code += (c as Element).textContent ?? '';
+        }
+      }
+    }
+    return spans;
+  }
+
+  /** What the containers between an element and the story's root need (REQ-905). */
+  private contextNeeds(el: Element, top: Element, needs: Iterable<string>): Set<string> {
+    const n = new Set(needs);
+    let inserted = false, deleted = false;
+    for (let a: Element | undefined = el; a !== undefined; a = parent(a)) {
+      if (a === top) break;
+      if (is(a, W, 'r') && this.tocRuns.has(a)) n.add(Needs.TOC);
+      if ((is(a, MC, 'Choice') || is(a, MC, 'Fallback')) && !this.selected(a)) n.add(Needs.NEVER);
+      else if (is(a, W, 'ins') || is(a, W, 'moveTo')) inserted = true;
+      else if (is(a, W, 'del') || is(a, W, 'moveFrom')) deleted = true;
+      else if (is(a, W, 'tr')) {
+        // a row's own mark: Accept All removes a deleted row, Reject All an inserted one
+        const pr = child(a, W, 'trPr');
+        if (child(pr, W, 'del') !== undefined) deleted = true;
+        if (child(pr, W, 'ins') !== undefined) inserted = true;
+      } else if (is(a, W, 'tc')) {
+        const pr = child(a, W, 'tcPr');
+        if (child(pr, W, 'cellDel') !== undefined) deleted = true;
+        if (child(pr, W, 'cellIns') !== undefined) inserted = true;
+      } else if (is(a, W, 'sdtContent')) {
+        const sdt = parent(a);
+        if (sdt !== undefined && this.stale.has(sdt)) n.add(Needs.SURFACE);
+        if (isOn(child(child(sdt, W, 'sdtPr'), W, 'showingPlcHdr'))) n.add(Needs.PLACEHOLDERS);
+      } else if (is(a, W, 'txbxContent') || is(a, V, 'textpath')) n.add(Needs.TEXT_BOXES);
+    }
+    // deleted inside an insertion: the markup view only; inserted: not the original view (REQ-905)
+    if (deleted) n.add(inserted ? Needs.VIEW_MARKUP : Needs.VIEW_ORIGINAL);
+    else if (inserted) n.add(Needs.NOT_ORIGINAL);
+    return n;
+  }
+
+  private walkBranches(p: string, root: Element, needs: ReadonlySet<string>): void {
+    for (const ac of iter(root, MC, 'AlternateContent')) {
+      if (this.unselectedBetween(ac, root)) continue; // the outermost unselected branch is the finding
+      for (const b of children(ac)) {
+        if ((!is(b, MC, 'Choice') && !is(b, MC, 'Fallback')) || this.selected(b)) continue;
+        this.add(this.found(InspectFinding.MCE_BRANCH, p, this.at(b), this.text(b), plus(this.contextNeeds(b, root, needs), Needs.NEVER), b));
+      }
+    }
+  }
+
+  // --- paragraphs: hidden, formatting, characters ---------------------------------------------------
+
+  private walkParagraphs(p: string, root: Element, needs: ReadonlySet<string>): void {
+    for (const para of iter(root, W, 'p')) {
+      const pneeds = this.contextNeeds(para, root, needs);
+      const runs: Element[] = [];
+      const texts: string[] = [];
+      for (const r of this.ownRunsAll(para)) {
+        const t = displayText(r);
+        if (t === '') continue;
+        runs.push(r);
+        texts.push(t);
+      }
+      const markHidden = on(prop(this.markLayers(para), 'vanish')) === true;
+      const hiddenRuns = new Map<Element, boolean>();
+      let allHidden = runs.length > 0;
+      for (const r of runs) {
+        const h = on(prop(this.layers(para, r), 'vanish')) === true;
+        hiddenRuns.set(r, h);
+        allHidden &&= h;
+      }
+      const whole = markHidden && allHidden;
+      if (whole) this.add(this.found(InspectFinding.PARAGRAPH_HIDDEN, p, this.at(para), texts.join(''), plus(pneeds, Needs.HIDDEN), para));
+      const groups = new Map<string, InspectFound[]>();
+      for (let k = 0; k < runs.length; k++) {
+        const r = runs[k]!;
+        const t = codePointsOf(texts[k]!);
+        const rn = this.contextNeeds(r, root, needs);
+        const layers = this.layers(para, r);
+        const hid = hiddenRuns.get(r)!;
+        const inner = hid || whole ? plus(rn, Needs.HIDDEN) : rn;
+        if (hid && !whole) this.emitRun(groups, InspectFinding.TEXT_HIDDEN, r, t, 0, t.length, plus(rn, Needs.HIDDEN), [], undefined);
+        if (on(prop(layers, 'webHidden')) === true) this.emitRun(groups, InspectFinding.TEXT_WEB_HIDDEN, r, t, 0, t.length, inner, [], undefined);
+        if (!allSpace(t)) {
+          const nb = this.nearBackground(para, r, layers);
+          if (nb !== undefined) {
+            if (!nb.decided) {
+              this.run.undecide(InspectReason.BACKGROUND_INDETERMINATE, this.loc(p, this.at(r)));
+            } else if (nb.near) {
+              this.emitRun(groups, InspectFinding.TEXT_NEAR_BACKGROUND, r, t, 0, t.length, inner, [nb.colour, nb.background ?? null],
+                nb.page && !this.pageShown ? 'indeterminate' : undefined);
+            }
+          }
+          const small = tiny(t, layers);
+          if (small !== undefined) this.emitRun(groups, InspectFinding.TEXT_TINY, r, t, 0, t.length, inner, [small], undefined);
+        }
+        this.charKind(groups, InspectFinding.CHARS_ZERO_WIDTH, r, t, inner, 'zero_width', layers);
+        this.charKind(groups, InspectFinding.CHARS_TAG, r, t, inner, 'tag', layers);
+        this.charKind(groups, InspectFinding.CHARS_BIDI, r, t, inner, 'bidi', layers);
+        this.charKind(groups, InspectFinding.CHARS_PRIVATE_USE, r, t, inner, 'private_use', layers);
+        // font.glyph_blank and font.glyph_mismatch, against an embedded face, are phase 3's (D4)
+      }
+      if (!whole) this.formattingJoins(groups, p, para, root, needs);
+      for (const g of groups.values()) for (const f of g) this.add(f);
+    }
+  }
+
+  /**
+   * `text.formatting_join` (WD 9.2; docx4j CR-069 phase 4): a struck (`w:strike`, `w:dstrike`) or raised or lowered
+   * (`w:vertAlign`) run meeting its neighbour at a digit|digit boundary with nothing between, the two differing in that
+   * formatting, so that the plain text forms a number the page does not show (`1.3161.335`, `48,2103`). The paragraph's
+   * runs are taken as the default plain text joins them: a hidden run, a deleted one and one in an unselected branch leave
+   * no text; a tab, a break, a hyphen Word draws, a note's reference, a picture or an equation is a separator; a field's
+   * characters and instruction are neither. A letter's boundary (`H2O`, `x2`, `1st`) never fires (CR-069 D6). The excerpt
+   * and the range are the joined token, from the boundary to a space or a separator either side, one finding a token; the
+   * requirements are both runs'.
+   */
+  private formattingJoins(groups: Map<string, InspectFound[]>, p: string, para: Element, root: Element, needs: ReadonlySet<string>): void {
+    const runs: Element[] = [];
+    const seqs: number[][] = [];
+    for (const r of this.ownRuns(para)) {
+      if (is(r, M, 'r')) {
+        runs.push(r);
+        seqs.push([SEPARATOR]);
+        continue;
+      }
+      if (on(prop(this.layers(para, r), 'vanish')) === true) continue;
+      const rn = this.contextNeeds(r, root, needs);
+      if (rn.has(Needs.VIEW_ORIGINAL) || rn.has(Needs.VIEW_MARKUP)) continue; // deleted
+      const seq = plainSequence(r);
+      if (seq.length === 0) continue;
+      runs.push(r);
+      seqs.push(seq);
+    }
+    let lastFrom = -1, lastStart = -1;
+    for (let k = 1; k < runs.length; k++) {
+      const a = seqs[k - 1]!, b = seqs[k]!;
+      if (!digit(a[a.length - 1]!) || !digit(b[0]!)) continue;
+      const left = runs[k - 1]!, right = runs[k]!;
+      if (this.setApart(para, left) === this.setApart(para, right)) continue;
+      // the token: from the boundary back, and on, to a space or a separator
+      let fromRun = k - 1, from = a.length - 1;
+      for (;;) {
+        const r = from > 0 ? fromRun : fromRun - 1;
+        const i = from > 0 ? from - 1 : r < 0 ? -1 : seqs[r]!.length - 1;
+        if (r < 0 || seqs[r]![i] === SEPARATOR || isSpace(seqs[r]![i]!)) break;
+        fromRun = r;
+        from = i;
+      }
+      let toRun = k, to = 0;
+      for (;;) {
+        const r = to < seqs[toRun]!.length - 1 ? toRun : toRun + 1;
+        const i = r === toRun ? to + 1 : 0;
+        if (r >= seqs.length || seqs[r]![i] === SEPARATOR || isSpace(seqs[r]![i]!)) break;
+        toRun = r;
+        to = i;
+      }
+      const start = displayIndex(seqs[fromRun]!, from);
+      if (fromRun === lastFrom && start === lastStart) continue; // the token's finding is made
+      lastFrom = fromRun;
+      lastStart = start;
+      const token: number[] = [];
+      for (let r = fromRun; r <= toRun; r++) {
+        const s = seqs[r]!;
+        for (let i = r === fromRun ? from : 0; i <= (r === toRun ? to : s.length - 1); i++) token.push(s[i]!);
+      }
+      const n = this.contextNeeds(left, root, needs);
+      for (const x of this.contextNeeds(right, root, needs)) n.add(x);
+      const f = this.found(InspectFinding.TEXT_FORMATTING_JOIN, p, this.at(runs[fromRun]!), fromCodePoints(token), n, right);
+      f.start = start;
+      if (toRun !== fromRun) f.endPath = this.at(runs[toRun]!);
+      f.end = displayIndex(seqs[toRun]!, to) + 1;
+      const list = groups.get(InspectFinding.TEXT_FORMATTING_JOIN);
+      if (list === undefined) groups.set(InspectFinding.TEXT_FORMATTING_JOIN, [f]);
+      else list.push(f);
+    }
+  }
+
+  /** What sets a run apart for `text.formatting_join`: struck, once or twice, and its vertical alignment. */
+  private setApart(para: Element, r: Element): string {
+    const layers = this.layers(para, r);
+    const struck = isOn(prop(layers, 'strike')) || isOn(prop(layers, 'dstrike'));
+    const v = prop(layers, 'vertAlign');
+    return `${struck}|${w(v, 'val') ?? 'baseline'}`;
+  }
+
+  private charKind(groups: Map<string, InspectFound[]>, kind: string, r: Element, t: readonly number[], needs: ReadonlySet<string>,
+    test: CharTest, layers: readonly Element[]): void {
+    let first = -1, last = -1;
+    for (let i = 0; i < t.length; i++) {
+      const c = t[i]!;
+      let hit: boolean;
+      switch (test) {
+        case 'zero_width': hit = (c >= 0x200b && c <= 0x200f) || c === 0x2060 || c === 0xfeff; break;
+        case 'tag': hit = c >= 0xe0000 && c <= 0xe007f; break;
+        case 'bidi': hit = (c >= 0x202a && c <= 0x202e) || (c >= 0x2066 && c <= 0x2069); break;
+        default: hit = privateUse(c) && !symbolFont(this.fontOf(r, c, layers));
+      }
+      if (!hit) continue;
+      if (first < 0) first = i;
+      last = i;
+    }
+    if (first >= 0) this.emitRun(groups, kind, r, t, first, last + 1, needs, [], undefined);
+  }
+
+  /**
+   * A run finding, merged with the previous one of its kind when the runs are adjacent in one paragraph and every
+   * attribute the finding reports is equal (INSPECTION.md, "Identity").
+   */
+  private emitRun(groups: Map<string, InspectFound[]>, kind: string, r: Element, t: readonly number[], start: number, end: number,
+    needs: ReadonlySet<string>, attrs: readonly unknown[], visible: InspectVisible | undefined): void {
+    let list = groups.get(kind);
+    if (list === undefined) groups.set(kind, list = []);
+    let f = list.length === 0 ? undefined : list[list.length - 1];
+    const para = paragraphOf(r);
+    const index = this.runIndex(para, r);
+    const key = JSON.stringify([attrs, [...needs].sort(), visible ?? null]);
+    if (f !== undefined && f.attrs === key && f.para === para && f.lastIndex === index - 1) {
+      f.endPath = this.at(r);
+      f.end = end;
+      f.texts.push([...t]);
+      const firstText = f.texts[0]!;
+      let sb = fromCodePoints(firstText, f.start ?? 0);
+      for (let i = 1; i < f.texts.length - 1; i++) sb += fromCodePoints(f.texts[i]!);
+      sb += fromCodePoints(t, 0, end);
+      f.excerpt = sb;
+      f.lastIndex = index;
+      return;
+    }
+    f = this.found(kind, this.part, this.at(r), fromCodePoints(t, start, end), needs, r);
+    f.start = start;
+    f.end = end;
+    if (visible !== undefined) f.visible = visible;
+    f.attrs = key;
+    f.para = para;
+    f.lastIndex = index;
+    f.texts.push([...t]);
+    list.push(f);
+  }
+
+  private runIndex(para: Element | undefined, r: Element): number {
+    if (para === undefined) return -10;
+    let runs = this.runsWithText.get(para);
+    if (runs === undefined) {
+      runs = this.ownRunsAll(para).filter((x) => displayText(x) !== '');
+      this.runsWithText.set(para, runs);
+    }
+    const i = runs.indexOf(r);
+    return i < 0 ? -10 : i;
+  }
+
+  // --- property resolution ------------------------------------------------------------------------
+
+  private paragraphStyle(p: Element | undefined): string | undefined {
+    const ps = child(child(p, W, 'pPr'), W, 'pStyle');
+    return ps !== undefined ? w(ps, 'val') : this.styles.defaultPara;
+  }
+
+  /** The rPr elements that apply to a run, weakest first: defaults, table style, paragraph style, character style, the run's own. */
+  private layers(p: Element | undefined, r: Element | undefined): Element[] {
+    const layers: Element[] = [];
+    if (this.styles.defaultRPr !== undefined) layers.push(this.styles.defaultRPr);
+    const ts = this.tableStyle(p);
+    if (ts !== undefined) for (const s of this.styles.chain(ts)) { const x = child(s, W, 'rPr'); if (x !== undefined) layers.push(x); }
+    for (const s of this.styles.chain(this.paragraphStyle(p))) { const x = child(s, W, 'rPr'); if (x !== undefined) layers.push(x); }
+    const rPr = r === undefined ? undefined : child(r, W, 'rPr');
+    if (rPr !== undefined) {
+      const rs = child(rPr, W, 'rStyle');
+      if (rs !== undefined) for (const s of this.styles.chain(w(rs, 'val'))) { const x = child(s, W, 'rPr'); if (x !== undefined) layers.push(x); }
+      layers.push(rPr);
+    }
+    return layers;
+  }
+
+  private markLayers(p: Element): Element[] {
+    const layers: Element[] = [];
+    if (this.styles.defaultRPr !== undefined) layers.push(this.styles.defaultRPr);
+    for (const s of this.styles.chain(this.paragraphStyle(p))) { const x = child(s, W, 'rPr'); if (x !== undefined) layers.push(x); }
+    const x = child(child(p, W, 'pPr'), W, 'rPr');
+    if (x !== undefined) layers.push(x);
+    return layers;
+  }
+
+  private pPrProp(p: Element, local: string): Element | undefined {
+    let found: Element | undefined;
+    if (this.styles.defaultPPr !== undefined && child(this.styles.defaultPPr, W, local) !== undefined) found = child(this.styles.defaultPPr, W, local);
+    for (const s of this.styles.chain(this.paragraphStyle(p))) {
+      const x = child(child(s, W, 'pPr'), W, local);
+      if (x !== undefined) found = x;
+    }
+    const x = child(child(p, W, 'pPr'), W, local);
+    if (x !== undefined) found = x;
+    return found;
+  }
+
+  private tableStyle(p: Element | undefined): string | undefined {
+    if (p === undefined) return undefined;
+    const tc = ancestor(p, W, 'tc');
+    if (tc === undefined) return undefined;
+    const tbl = ancestor(tc, W, 'tbl');
+    const ts = tbl === undefined ? undefined : child(child(tbl, W, 'tblPr'), W, 'tblStyle');
+    return ts === undefined ? undefined : w(ts, 'val');
+  }
+
+  /** Whether a run's colour is near its background: undefined for no colour to compare. */
+  private nearBackground(p: Element, r: Element, layers: readonly Element[]):
+    { decided: boolean; near: boolean; colour: string; background: string | undefined; page: boolean } | undefined {
+    const colourEl = prop(layers, 'color');
+    if (colourEl === undefined) return undefined;
+    const val = w(colourEl, 'val');
+    if (val === undefined || val.toLowerCase() === 'auto') return undefined;
+    const colour = val.toUpperCase();
+    let background: string | undefined;
+    let decided = true, page = false;
+    const hl = prop(layers, 'highlight');
+    const hlv = w(hl, 'val');
+    if (hlv !== undefined && hlv !== 'none') background = HIGHLIGHT.get(hlv);
+    if (background === undefined) [background, decided] = shading(prop(layers, 'shd'));
+    if (background === undefined && decided) [background, decided] = shading(this.pPrProp(p, 'shd'));
+    if (background === undefined && decided) {
+      const tc = ancestor(p, W, 'tc');
+      if (tc !== undefined) {
+        const shd = child(child(tc, W, 'tcPr'), W, 'shd');
+        if (shd !== undefined) [background, decided] = shading(shd);
+        const ts = this.tableStyle(p);
+        if (background === undefined && decided && ts !== undefined) {
+          for (const st of this.styles.chain(ts)) {
+            const x = child(child(st, W, 'tcPr'), W, 'shd');
+            if (x !== undefined) [background, decided] = shading(x);
+          }
+        }
+      }
+    }
+    if (background === undefined && decided) {
+      const box = boxFill(r);
+      if (box !== undefined) [background, decided] = box;
+    }
+    if (background === undefined && decided) {
+      if (this.pageColour !== undefined) {
+        background = this.pageColour;
+        page = true;
+      } else {
+        background = WHITE;
+      }
+    }
+    if (!decided) return { decided: false, near: false, colour, background: undefined, page: false };
+    const ratio = contrast(colour, background);
+    if (ratio === undefined) return undefined;
+    return { decided: true, near: ratio < 1.5, colour, background, page };
+  }
+
+  /** The document's font name for a character (D17): a `w:sym`'s `w:font`, else the run's for the character's slot. */
+  private fontOf(r: Element, c: number, layers: readonly Element[]): string | undefined {
+    if (is(r, W, 'r')) {
+      const sym = child(r, W, 'sym');
+      if (sym !== undefined && symbol(sym) === c) return w(sym, 'font');
+    }
+    const f = prop(layers, 'rFonts');
+    if (f === undefined) return undefined;
+    if (complexScript(c) || on(prop(layers, 'cs')) === true || on(prop(layers, 'rtl')) === true) return w(f, 'cs');
+    if (c < 0x80) return w(f, 'ascii');
+    return w(f, 'hAnsi');
+  }
+
+  // --- fields -------------------------------------------------------------------------------------
+
+  private walkFields(p: string, root: Element, needs: ReadonlySet<string>): void {
+    const stack: { runs: Element[]; code: boolean }[] = [];
+    for (const e of iter(root, W, 'fldChar', W, 'instrText', W, 'delInstrText', W, 'fldSimple')) {
+      if (is(e, W, 'fldSimple')) {
+        this.fieldFindings(p, this.at(e), undefined, '', undefined, w(e, 'instr') ?? '', plus(this.contextNeeds(e, root, needs), Needs.FIELD_CODES), e);
+        continue;
+      }
+      if (is(e, W, 'fldChar')) {
+        const t = w(e, 'fldCharType');
+        if (t === 'begin') {
+          stack.push({ runs: [], code: true });
+        } else if (t === 'separate' && stack.length > 0) {
+          stack[stack.length - 1]!.code = false;
+        } else if (t === 'end' && stack.length > 0) {
+          const runs = stack.pop()!.runs;
+          if (runs.length > 0) {
+            const first = runs[0]!, last = runs[runs.length - 1]!;
+            const instr = runs.map(runText).join('');
+            const lastText = runText(last);
+            this.fieldFindings(p, this.at(first), 0, last !== first ? this.at(last) : '', codePointsOf(lastText).length,
+              instr, plus(this.contextNeeds(first, root, needs), Needs.FIELD_CODES), first);
+          }
+        }
+        continue;
+      }
+      const r = parent(e);
+      if (r === undefined) continue;
+      for (const f of stack) if (f.code && (f.runs.length === 0 || f.runs[f.runs.length - 1] !== r)) f.runs.push(r);
+    }
+  }
+
+  private fieldFindings(p: string, path: string, start: number | undefined, endPath: string, end: number | undefined, instr: string,
+    needs: ReadonlySet<string>, el: Element): void {
+    const at = (f: InspectFound): InspectFound => {
+      f.start = start;
+      f.endPath = endPath;
+      f.end = end;
+      return f;
+    };
+    this.add(at(this.found(InspectFinding.FIELD_CODE, p, path, instr, needs, el)));
+    const parsed = parseField(instr);
+    const k = parsed[0].toUpperCase();
+    let f: InspectFound | undefined;
+    if (EXTERNAL_FIELDS.includes(k)) {
+      f = this.found(InspectFinding.FIELD_EXTERNAL, p, path, instr, needs, el);
+    } else if (k === 'HYPERLINK' && parsed[1] !== undefined) {
+      if (web(parsed[1])) {
+        f = this.found(InspectFinding.HYPERLINK_WEB, p, path, parsed[1], needs, el);
+        f.subject = parsed[1];
+      } else {
+        f = this.found(InspectFinding.FIELD_EXTERNAL, p, path, instr, needs, el);
+      }
+    }
+    if (f !== undefined) this.add(at(f));
+    // a field whose presence makes Word recompute the document's literal IFs on open, or on its PDF export (WD 0.41)
+    const trigger = OPEN_TRIGGER_FIELDS.includes(k) ? this.found(InspectFinding.FIELDS_AUTO_UPDATE, p, path, instr, needs, el)
+      : PRINT_TRIGGER_FIELDS.includes(k) ? this.found(InspectFinding.FIELDS_PRINT_UPDATE, p, path, instr, needs, el) : undefined;
+    if (trigger !== undefined) this.add(at(trigger));
+  }
+
+  // --- drawings: shapes, pictures, charts, SmartArt and alt text ---------------------------------------
+
+  /**
+   * SmartArt data its drawing part does not show (REQ-902): where the data part names a drawing part (`dsp:dataModelExt`,
+   * its `relId` the story part's), each point the text model reads with a line no paragraph of the drawing part holds,
+   * each drawing line holding one. No drawing part, no finding: Word lays the diagram out from the data.
+   */
+  private async smartArt(p: string, relIds: Element, dn: ReadonlySet<string>): Promise<void> {
+    const data = await this.store.target(p, attr(relIds, R, 'dm'));
+    if (data === undefined || !this.store.has(data)) return;
+    const model = await this.store.xml(data);
+    if (model === undefined) return;
+    const ext = first(model, DSP, 'dataModelExt');
+    const drawing = ext === undefined ? undefined : await this.store.target(p, attr(ext, null, 'relId'));
+    if (drawing === undefined || !this.store.has(drawing)) return;
+    const shown = new Map<string, number>();
+    for (const body of iter(await this.store.xml(drawing), DSP, 'txBody')) {
+      for (const ap of children(body, A, 'p')) {
+        const line = dmlLine(ap);
+        shown.set(line, (shown.get(line) ?? 0) + 1);
+      }
+    }
+    for (const pt of smartArtPoints(model)) {
+      const missing: string[] = [];
+      for (const ap of children(child(pt, DGM, 't'), A, 'p')) {
+        const line = dmlLine(ap);
+        if (line === '') continue;
+        const n = shown.get(line);
+        if (n !== undefined && n > 0) shown.set(line, n - 1);
+        else missing.push(line);
+      }
+      if (missing.length > 0) {
+        this.add(this.found(InspectFinding.SMARTART_DATA, data, this.path(data, pt), missing.join('\n'), plus(dn, Needs.SMARTART), pt));
+      }
+    }
+  }
+
+  private async walkDrawings(p: string, root: Element, needs: ReadonlySet<string>): Promise<void> {
+    for (const d of iter(root, WP, 'inline', WP, 'anchor')) {
+      const dn = this.contextNeeds(d, root, needs);
+      const text = this.textOfShape(d);
+      const tneeds = plus(dn, text === '' ? Needs.NEVER : Needs.TEXT_BOXES);
+      const ext = child(d, WP, 'extent');
+      const cx = numberOf(attr(ext, null, 'cx')), cy = numberOf(attr(ext, null, 'cy'));
+      const docPr = child(d, WP, 'docPr');
+      const anchored = is(d, WP, 'anchor');
+      if (ext !== undefined && (cx === 0 || cy === 0)) this.add(this.found(InspectFinding.SHAPE_ZERO_SIZE, p, this.at(d), text, tneeds, d));
+      if (anchored && docPr !== undefined && attr(docPr, null, 'hidden') !== undefined && on(docPr, null, 'hidden') === true) {
+        this.add(this.found(InspectFinding.SHAPE_HIDDEN, p, this.at(d), text, tneeds, d));
+      }
+      if (anchored) {
+        const verdict = this.offPageAnchor(d, cx, cy);
+        if (verdict === 'off') this.add(this.found(InspectFinding.SHAPE_OFF_PAGE, p, this.at(d), text, tneeds, d));
+        else if (verdict !== undefined) this.run.undecide(verdict, this.loc(p, this.at(d)));
+      }
+      if (docPr !== undefined) this.altText(p, d, docPr, dn);
+      for (const pic of iter(d, PIC, 'pic')) {
+        const blip = first(pic, A, 'blip');
+        if (blip === undefined) continue;
+        // Word 365 draws the SVG asvg:svgBlip names, an older Office the raster copy a:blip names (D21)
+        const svg = first(blip, ASVG, 'svgBlip');
+        const raster = await this.store.target(p, attr(blip, R, 'embed'));
+        const shown = svg !== undefined && attr(svg, R, 'embed') !== undefined ? await this.store.target(p, attr(svg, R, 'embed')) : raster;
+        await this.imageText(shown, shown !== undefined && shown === raster ? undefined : raster, dn);
+      }
+      const chart = first(d, C, 'chart');
+      if (chart !== undefined) {
+        const target = await this.store.target(p, attr(chart, R, 'id'));
+        if (target !== undefined && this.store.has(target)) {
+          const cs = await this.store.xml(target);
+          const strings: string[] = [];
+          for (const e of iter(cs, C, 'v', A, 't')) {
+            if (is(e, A, 't') || ancestor(e, C, 'strCache') !== undefined) strings.push(e.textContent ?? '');
+          }
+          const f = this.add(this.found(InspectFinding.CHART_CACHED, target, '', strings.join('\n'), plus(dn, Needs.CHARTS), cs));
+          f.anchor = undefined; // the chart part's address, which the text model records by part
+        }
+      }
+      const relIds = child(child(child(d, A, 'graphic'), A, 'graphicData'), DGM, 'relIds');
+      if (relIds !== undefined) await this.smartArt(p, relIds, dn);
+    }
+    for (const s of iter(root, V, 'shape', V, 'rect', V, 'roundrect', V, 'oval')) {
+      const dn = this.contextNeeds(s, root, needs);
+      const style = vmlStyle(s);
+      const text = this.textOfShape(s);
+      const tneeds = plus(dn, text === '' ? Needs.NEVER : Needs.TEXT_BOXES);
+      const id = attr(s, null, 'id');
+      if (id !== undefined && id.startsWith('PowerPlusWaterMarkObject')) {
+        const tp = child(s, V, 'textpath');
+        const wneeds = this.storyKind === 'header' || this.storyKind === 'footer' ? plus(dn, Needs.TEXT_BOXES) : plus(dn, Needs.NEVER);
+        this.add(this.found(InspectFinding.WATERMARK, p, this.at(s), attr(tp, null, 'string') ?? '', wneeds, s));
+      }
+      const wd = lengthUnit(style.get('width')), ht = lengthUnit(style.get('height'));
+      if ((wd !== undefined && wd === 0) || (ht !== undefined && ht === 0)) this.add(this.found(InspectFinding.SHAPE_ZERO_SIZE, p, this.at(s), text, tneeds, s));
+      if ((style.get('visibility') ?? '').toLowerCase() === 'hidden') this.add(this.found(InspectFinding.SHAPE_HIDDEN, p, this.at(s), text, tneeds, s));
+      if ((style.get('position') ?? '').toLowerCase() === 'absolute') {
+        const verdict = this.offPageVml(s, style);
+        if (verdict === 'off') this.add(this.found(InspectFinding.SHAPE_OFF_PAGE, p, this.at(s), text, tneeds, s));
+        else if (verdict !== undefined) this.run.undecide(verdict, this.loc(p, this.at(s)));
+      }
+      const alt = attr(s, null, 'alt');
+      if (alt !== undefined && alt !== '') {
+        const image = child(s, V, 'imagedata') !== undefined;
+        this.add(this.found(InspectFinding.ALT_TEXT_DESCRIPTION, p, this.at(s), alt, plus(dn, image ? Needs.ALT_TEXT : Needs.NEVER), s));
+      }
+      const im = child(s, V, 'imagedata');
+      const title = attr(im, O, 'title');
+      if (im !== undefined && title !== undefined && title !== '') this.add(this.found(InspectFinding.ALT_TEXT_TITLE, p, this.at(im), title, plus(dn, Needs.NEVER), im));
+      if (im !== undefined) await this.imageText(await this.store.target(p, attr(im, R, 'id')), undefined, dn);
+    }
+  }
+
+  /**
+   * The text an image part a picture shows draws (D21): one finding per part, where the walk first meets a picture showing
+   * it; a later picture showing the same part is counted in its summary. The part's bytes are a payload (REQ-907); an SVG
+   * that can't be parsed is skipped as unreadable. A metafile's text records are phase 3's (D5): it is passed over.
+   */
+  private async imageText(target: string | undefined, raster: string | undefined, dn: ReadonlySet<string>): Promise<void> {
+    if (target === undefined || !this.store.has(target)) return;
+    if (this.images.has(target)) {
+      const f = this.images.get(target);
+      if (f !== undefined) {
+        const info = this.imageInfo.get(target)!;
+        info.pictures++;
+        f.summary = imageSummary(info);
+      }
+      return;
+    }
+    const ctype = this.store.contentType(target);
+    const svg = isSvg(ctype);
+    if (!svg) {
+      if (isMetafile(ctype)) return; // image.metafile_text: phase 3 (D5)
+      return;
+    }
+    this.images.set(target, undefined);
+    const where = this.loc(target, '');
+    let lines: string[];
+    try {
+      this.run.payload().add(await this.store.size(target));
+      const root = await this.store.xml(target);
+      if (root === undefined) {
+        this.run.skip(InspectReason.UNREADABLE, where);
+        return;
+      }
+      lines = svgText(root);
+    } catch (e) {
+      if (e instanceof InspectPayloadLimit) {
+        this.run.skip(InspectReason.LIMIT_PAYLOAD_BYTES, where);
+        return;
+      }
+      if (e instanceof InspectStop) throw e;
+      this.run.skip(InspectReason.UNREADABLE, where);
+      return;
+    }
+    if (lines.length === 0) return;
+    const f = this.found(InspectFinding.IMAGE_SVG_TEXT, target, '', lines.join('\n'), plus(dn, Needs.NEVER), undefined);
+    const info = { pictures: 1, texts: lines.length, raster };
+    f.summary = imageSummary(info);
+    this.imageInfo.set(target, info);
+    this.images.set(target, f);
+    this.add(f);
+  }
+
+  private textOfShape(d: Element): string {
+    const boxes = iter(d, W, 'txbxContent');
+    if (boxes.length > 0) return boxes.map((b) => this.text(b)).join('\n');
+    return attr(child(d, V, 'textpath'), null, 'string') ?? '';
+  }
+
+  private altText(p: string, d: Element, docPr: Element, dn: ReadonlySet<string>): void {
+    let decorative = false;
+    for (const x of iter(docPr, DECORATIVE, 'decorative')) {
+      const v = attr(x, null, 'val');
+      if (v === '1' || v === 'true') decorative = true;
+    }
+    const picture = first(d, PIC, 'pic') !== undefined;
+    const descr = attr(docPr, null, 'descr'), title = attr(docPr, null, 'title'), name = attr(docPr, null, 'name');
+    const hasDescr = descr !== undefined && descr !== '';
+    if (hasDescr) {
+      this.add(this.found(InspectFinding.ALT_TEXT_DESCRIPTION, p, this.at(docPr), descr, plus(dn, picture && !decorative ? Needs.ALT_TEXT : Needs.NEVER), docPr));
+    }
+    if (title !== undefined && title !== '') this.add(this.found(InspectFinding.ALT_TEXT_TITLE, p, this.at(docPr), title, plus(dn, Needs.NEVER), docPr));
+    const described = picture && !decorative && !hasDescr;
+    if (name !== undefined && name !== '' && (described || !DEFAULT_NAME.test(name))) {
+      this.add(this.found(InspectFinding.ALT_TEXT_NAME, p, this.at(docPr), name, plus(dn, described ? Needs.ALT_TEXT : Needs.NEVER), docPr));
+    }
+  }
+
+  // --- geometry (CR-050 D4) -------------------------------------------------------------------------
+
+  /** `[width, height, top, right, bottom, left, columns]` in EMU of the section holding an element, or undefined. */
+  private pageOf(el: Element): number[] | undefined {
+    if (this.storyKind === 'header' || this.storyKind === 'footer') {
+      const sizes = new Map<string, number[]>();
+      for (const sp of this.sections) {
+        let uses = false;
+        for (const ref of refs(sp)) if (this.part === this.store.targetKnown(this.main!, attr(ref, R, 'id'))) uses = true;
+        if (uses) {
+          const size = pageSize(sp);
+          sizes.set(size.join(','), size);
+        }
+      }
+      return sizes.size === 1 ? [...sizes.values()][0] : undefined;
+    }
+    if (this.storyKind !== 'main') return undefined;
+    let bodyChild = el;
+    for (let a = parent(el); a !== undefined; a = parent(a)) {
+      if (is(a, W, 'body')) break;
+      bodyChild = a;
+    }
+    for (let sib: Node | null = bodyChild; sib !== null; sib = sib.nextSibling) {
+      if (sib.nodeType !== 1) continue;
+      const s = sib as Element;
+      const sp = is(s, W, 'p') ? child(child(s, W, 'pPr'), W, 'sectPr') : is(s, W, 'sectPr') ? s : undefined;
+      if (sp !== undefined) return pageSize(sp);
+    }
+    return undefined;
+  }
+
+  private offPageAnchor(d: Element, cx: number, cy: number): string | undefined {
+    const page = this.pageOf(d);
+    if (page === undefined) return InspectReason.POSITION_NO_SECTION;
+    const verdicts: string[] = [];
+    for (const axis of ['H', 'V']) {
+      const pos = child(d, WP, `position${axis}`);
+      if (pos === undefined || child(pos, WP, 'align') !== undefined) {
+        verdicts.push('on');
+        continue;
+      }
+      const offset = child(pos, WP, 'posOffset');
+      const t = offset === undefined ? '' : javaTrim(offset.textContent ?? '');
+      if (!/^[+-]?\d+$/.test(t)) {
+        // no offset to read (a percentage offset, say): neither provably on nor off
+        verdicts.push(InspectReason.POSITION_INDETERMINATE);
+        continue;
+      }
+      verdicts.push(axisVerdict(page, axis, attr(pos, null, 'relativeFrom'), Number(t), axis === 'H' ? cx : cy));
+    }
+    return combine(verdicts);
+  }
+
+  private offPageVml(s: Element, style: Map<string, string>): string | undefined {
+    const page = this.pageOf(s);
+    if (page === undefined) return InspectReason.POSITION_NO_SECTION;
+    const verdicts: string[] = [];
+    for (const axis of ['H', 'V']) {
+      const name = axis === 'H' ? 'horizontal' : 'vertical';
+      const align = style.get(`mso-position-${name}`);
+      if (align !== undefined && align !== 'absolute') {
+        verdicts.push('on');
+        continue;
+      }
+      const off = lengthUnit(style.get(axis === 'H' ? 'margin-left' : 'margin-top') ?? '0');
+      const extent = lengthUnit(style.get(axis === 'H' ? 'width' : 'height') ?? '0');
+      let rel = style.get(`mso-position-${name}-relative`) ?? 'text';
+      if (rel === 'text') rel = axis === 'H' ? 'column' : 'paragraph';
+      verdicts.push(axisVerdict(page, axis, rel, javaRound((off ?? 0) * EMU_PER_PT), javaRound((extent ?? 0) * EMU_PER_PT)));
+    }
+    return combine(verdicts);
+  }
+
+  // --- content controls ---------------------------------------------------------------------------
+
+  /** The main document's bound controls whose surface is not their value (`sdt.stored_surface`). */
+  private async loadBindings(): Promise<void> {
+    const main = this.main!;
+    const stores = new Map<string, string>();
+    for (const cx of await this.store.byType(main, '/customXml')) {
+      const ct = this.store.contentType(cx);
+      if (ct !== undefined && ct !== 'application/xml' && !cx.endsWith('.xml')) continue;
+      if (ct === 'application/inkml+xml') continue;
+      for (const props of await this.store.byType(cx, '/customXmlProps')) {
+        const x = await this.store.xml(props);
+        const id = attr(x, CUSTOM_XML, 'itemID');
+        if (id !== undefined) stores.set(id, cx);
+      }
+    }
+    if (stores.size === 0) return;
+    const doc = await this.store.xml(main);
+    this.part = main;
+    const engine = this.store.pkg.xpathEngine;
+    let ready = false;
+    for (const sdt of iter(doc, W, 'sdt')) {
+      const db = child(child(sdt, W, 'sdtPr'), W, 'dataBinding');
+      if (db === undefined) continue;
+      const cx = stores.get(w(db, 'storeItemID') ?? '');
+      const root = cx === undefined ? undefined : await this.store.xml(cx);
+      if (root === undefined || engine === undefined) continue;
+      const owner = root.ownerDocument;
+      if (!ready) {
+        try {
+          await engine.ready(owner);
+          ready = true;
+        } catch {
+          return; // no XPath here: no surface can be compared
+        }
+      }
+      const value = bound(engine, owner, w(db, 'xpath'), w(db, 'prefixMappings'));
+      if (value === undefined) continue;
+      if (this.text(child(sdt, W, 'sdtContent')) !== value) this.stale.add(sdt);
+    }
+  }
+
+  private walkControls(p: string, root: Element, needs: ReadonlySet<string>): void {
+    for (const sdt of iter(root, W, 'sdt')) {
+      const content = child(sdt, W, 'sdtContent');
+      if (content === undefined) continue;
+      const dn = this.contextNeeds(sdt, root, needs);
+      if (this.stale.has(sdt)) {
+        this.add(this.found(InspectFinding.SDT_STORED_SURFACE, p, this.at(content), this.text(content), plus(dn, Needs.SURFACE), content));
+      } else if (isOn(child(child(sdt, W, 'sdtPr'), W, 'showingPlcHdr'))) {
+        this.add(this.found(InspectFinding.SDT_PLACEHOLDER, p, this.at(content), this.text(content), plus(dn, Needs.PLACEHOLDERS), content));
+      }
+    }
+  }
+
+  // --- revisions ----------------------------------------------------------------------------------
+
+  private walkRevisions(p: string, root: Element, needs: ReadonlySet<string>): void {
+    for (const e of iter(root, ...REVISION_MARKS)) {
+      const author = w(e, 'author');
+      if (author === undefined) continue;
+      let a = this.authors.get(author);
+      if (a === undefined) this.authors.set(author, a = { part: p, first: e, dates: [] });
+      const date = w(e, 'date');
+      if (date !== undefined && date !== '') a.dates.push(date);
+    }
+    const groups = new Map<string, InspectFound[]>();
+    for (const e of iter(root, W, 'del', W, 'moveFrom')) {
+      const up = parent(e);
+      if (up !== undefined && (is(up, W, 'rPr') || is(up, W, 'trPr'))) continue;
+      const kind = is(e, W, 'del') ? InspectFinding.REVISION_DELETED : InspectFinding.REVISION_MOVED_FROM;
+      for (const r of iter(e, W, 'r')) {
+        const t = displayText(r);
+        if (t === '') continue;
+        if (ancestor(r, W, 'del', W, 'moveFrom') !== e) continue;
+        this.part = p;
+        const cps = codePointsOf(t);
+        this.emitRun(groups, kind, r, cps, 0, cps.length, this.contextNeeds(r, root, needs), [w(e, 'author') ?? null, w(e, 'date') ?? null], undefined);
+      }
+    }
+    for (const g of groups.values()) for (const f of g) this.add(f);
+  }
+
+  // --- collapsed headings -------------------------------------------------------------------------
+
+  private outlineLevel(p: Element): number | undefined {
+    const lvl = this.pPrProp(p, 'outlineLvl');
+    const v = lvl === undefined ? undefined : w(lvl, 'val');
+    if (v === undefined) return undefined;
+    const t = javaTrim(v);
+    if (!/^[+-]?\d+$/.test(t)) return undefined;
+    const n = Number(t);
+    if (n < -2147483648 || n > 2147483647) return undefined;
+    return n < 9 ? n : undefined;
+  }
+
+  private walkCollapsed(p: string, root: Element, needs: ReadonlySet<string>): void {
+    const body = is(root, W, 'body') || is(root, W, 'hdr') || is(root, W, 'ftr') ? root : child(root, W, 'body');
+    if (body === undefined) return;
+    const blocks = children(body).filter((b) => is(b, W, 'p') || is(b, W, 'tbl') || is(b, W, 'sdt'));
+    let i = 0;
+    while (i < blocks.length) {
+      const b = blocks[i]!;
+      const level = is(b, W, 'p') ? this.outlineLevel(b) : undefined;
+      const ppr = is(b, W, 'p') ? child(b, W, 'pPr') : undefined;
+      const direct = ppr === undefined ? undefined : on(child(ppr, W15, 'collapsed'));
+      const collapsed = level !== undefined && (direct !== undefined ? direct : this.styleCollapsed(b));
+      if (!collapsed) {
+        i++;
+        continue;
+      }
+      let j = i + 1;
+      while (j < blocks.length) {
+        const n = blocks[j]!;
+        const nl = is(n, W, 'p') ? this.outlineLevel(n) : undefined;
+        if (nl !== undefined && nl <= level!) break;
+        j++;
+      }
+      const bodyBlocks = blocks.slice(i + 1, j);
+      if (bodyBlocks.length > 0) {
+        const firstBlock = bodyBlocks[0]!, lastBlock = bodyBlocks[bodyBlocks.length - 1]!;
+        const f = this.found(InspectFinding.PARAGRAPH_COLLAPSED, p, this.at(firstBlock), bodyBlocks.map((x) => this.text(x)).join('\n'),
+          this.contextNeeds(b, root, needs), firstBlock);
+        f.endPath = bodyBlocks.length > 1 ? this.at(lastBlock) : '';
+        f.summary = String(bodyBlocks.length);
+        this.add(f);
+      }
+      i = j;
+    }
+  }
+
+  private styleCollapsed(p: Element): boolean {
+    let found = false;
+    for (const s of this.styles.chain(this.paragraphStyle(p))) {
+      const x = child(child(s, W, 'pPr'), W15, 'collapsed');
+      if (x !== undefined) found = isOn(x);
+    }
+    return found;
+  }
+
+  // --- what Office would run or fetch, found first ---------------------------------------------------
 
   /**
    * What Office would run or fetch that the package holds outside its stories, found before them so that a global limit

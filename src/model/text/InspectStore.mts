@@ -8,14 +8,18 @@ import { XmlPart } from '../../parts/XmlPart.mjs';
 import { DefaultXmlPart } from '../../parts/DefaultXmlPart.mjs';
 import { BinaryPart } from '../../parts/BinaryPart.mjs';
 import type { RelationshipsPart } from '../../parts/RelationshipsPart.mjs';
+import { serializeXml } from '../../xml/dom.mjs';
 import { Dom, marshal, children, is, attr, REL, W } from './InspectXml.mjs';
-import { InspectStop, type InspectRun } from './InspectRun.mjs';
+import { InspectReason, InspectStop, type InspectRun } from './InspectRun.mjs';
+import { mceResolvedIn } from '../../opc/mce/preprocessor.mjs';
 
 /** As much of a package as the store reads: its parts, its relationships and, for a document, its main part. */
 export interface StoredPackage {
   readonly parts: Iterable<Part>;
   readonly relationshipsPart: RelationshipsPart | undefined;
   getMainDocumentPart?(): unknown;
+  /** What a bound control's XPath is evaluated by (`sdt.stored_surface`); a package without one reads every surface as stale-free. */
+  readonly xpathEngine?: { ready(context: Node): Promise<void>; select(xpath: string, context: Node, namespaces?: Record<string, string>): Node[] };
 }
 
 /** A relationship as stored. */
@@ -72,6 +76,10 @@ export class InspectStore {
   private readonly mainView: MainView | undefined;
   /** The parts (and relationships parts) inspected, so that a global stop can list the rest. */
   readonly done = new Set<string>();
+  /** Each typed part's tree as the inspection read and marshalled it: the text model's record reads these (D7). */
+  private readonly trees = new Map<string, Jsonix.TypedNamedValue<unknown>>();
+  /** The tree object each element of this package's snapshots was marshalled from. */
+  private readonly objects = new WeakMap<Element, unknown>();
 
   constructor(readonly pkg: StoredPackage, chain: readonly string[], readonly run: InspectRun) {
     this.chain = [...chain];
@@ -128,7 +136,11 @@ export class InspectStore {
     if (p === undefined) p = this.relationshipsPartNamed(name);
     try {
       if (p instanceof XmlPart) {
-        dom = await marshal(await this.typedElementOf(p), this.run);
+        const tree = await this.typedElementOf(p);
+        this.trees.set(name, tree);
+        dom = await marshal(tree, this.run, this.objects);
+        // a resolving load took elements out of it: their unselected branches can't be inspected (D10)
+        if (mceResolvedIn(p) > 0) this.run.skip(InspectReason.MCE_RESOLVED, this.location(name, ''));
       } else if (p instanceof DefaultXmlPart) {
         dom = Dom.of(await p.parseDocument());
       } else if (p instanceof BinaryPart) {
@@ -181,6 +193,16 @@ export class InspectStore {
     return this.doms.get(part)?.objects.get(e);
   }
 
+  /** The tree object an element of any of this package's snapshots was marshalled from (docx4j's `jaxb`), or undefined. */
+  jaxb(e: Element | undefined): unknown {
+    return e === undefined ? undefined : this.objects.get(e);
+  }
+
+  /** A typed part's contents as the inspection read them, or undefined where it hasn't read the part (D7's record reads these). */
+  treeOf(name: string): unknown {
+    return this.trees.get(name)?.value;
+  }
+
   /** A binary part's bytes, or undefined. */
   async bytes(name: string): Promise<Uint8Array | undefined> {
     const p = this.parts.get(name);
@@ -190,6 +212,21 @@ export class InspectStore {
     } catch {
       return undefined;
     }
+  }
+
+  /**
+   * A part's size in bytes, for a payload's budget: a binary part's bytes, else the bytes a save would write for it (an
+   * SVG this package's registry made an XML part), read without changing it; 0 where it has none.
+   */
+  async size(name: string): Promise<number> {
+    const p = this.parts.get(name);
+    try {
+      if (p instanceof BinaryPart) return (await p.getBytes()).length;
+      if (p instanceof DefaultXmlPart) return new TextEncoder().encode(serializeXml(await p.parseDocument())).length;
+    } catch {
+      return 0;
+    }
+    return 0;
   }
 
   /** The name of the relationships part of a part (`/` the package). */
@@ -225,6 +262,13 @@ export class InspectStore {
   async target(part: string, id: string | undefined): Promise<string | undefined> {
     if (id === undefined) return undefined;
     for (const r of await this.rels(part)) if (r.id === id) return r.target;
+    return undefined;
+  }
+
+  /** The target of a part's relationship by id, its relationships read already (`rels`); undefined otherwise. */
+  targetKnown(part: string, id: string | undefined): string | undefined {
+    if (id === undefined) return undefined;
+    for (const r of this.relsCache.get(part) ?? []) if (r.id === id) return r.target;
     return undefined;
   }
 

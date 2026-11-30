@@ -120,7 +120,7 @@ const REVEAL: readonly (readonly [string, string])[] = [
 ];
 
 /** The needs the default options meet. */
-const DEFAULT_ON = new Set<string>([Needs.NOTES, Needs.TEXT_BOXES, Needs.PLACEHOLDERS, Needs.ALTCHUNKS, Needs.CHARTS,
+export const DEFAULT_ON: ReadonlySet<string> = new Set<string>([Needs.NOTES, Needs.TEXT_BOXES, Needs.PLACEHOLDERS, Needs.ALTCHUNKS, Needs.CHARTS,
   Needs.SMARTART, Needs.NOT_ORIGINAL]);
 
 /** The code points of a string. */

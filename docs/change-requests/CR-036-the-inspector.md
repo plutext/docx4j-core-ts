@@ -4,9 +4,11 @@
 2026-11-30 that its Text tab show the full inspection. D4 to D9 decided by Jason on 2026-11-30, as recommended ("D4 to
 D9 as recommended"), and D1 to D3 the same day, as recommended ("D1 to D3 as recommended"); section 6.1. Every
 decision is taken. Phase 0, the suite at the 17.3.7 release, done 2026-11-30 (Jason: "start CR-036 phase 0"; section
-5.1). Phase 1, the frame, the inventory and the payloads, done 2026-12-01 (Jason: "start CR-036 phase 1"; section 5.2);
-phases 2 to 4 not built. D10, a resolving load, decided 2026-12-01 as recommended (section 6.1).
-Phases 0 to 4 (section 5). Phase 2's addresses for 7 of the table's rows wait on CR-012's phases 5c and 5d (D7).
+5.1). Phase 1, the frame, the inventory and the payloads, done 2026-12-01 (Jason: "start CR-036 phase 1"; section 5.2).
+D10, a resolving load, decided 2026-12-01 as recommended (section 6.1). Phase 2, the stories and the addresses, done
+2026-12-01 (Jason: "start phase 2"; section 5.3): the table's 204 rows of every kind but phase 3's docx4j's field for field,
+addresses included, but the 7 D7 names, which wait on CR-012's phases 5c and 5d. Phases 3 and 4 not built.
+Phases 0 to 4 (section 5).
 
 **Counterparts:**
 - docx4j's CR-050 (`docs/developer/change-requests/CR-050-inspect-hidden-content.md`), the reference. It is done:
@@ -431,6 +433,106 @@ Jason, 2026-12-01: "start phase 1". Ported from docx4j 17.3.7's `Inspect`, `Insp
   record of it, where docx4j's `InspectXml.restore` puts each back from the load's record. So such a load's unselected
   branches can't be inspected. D10, decided the same day: a skipped entry, the inspection `PARTIAL`.
 
+### 5.3 Phase 2 done (2026-12-01)
+
+Jason, 2026-12-01: "start phase 2". Ported from docx4j 17.3.7's `InspectWalk` (its story half), `InspectRanges`,
+`InspectAddresses` and `InspectImages`' SVG reader, with the `Extractor`'s record. Nothing in extraction's output changes.
+
+- **What is built,** in `src/model/text/`:
+  - `InspectWalk.mts`: the walk of every stored story before any selection, in docx4j's order. The main document, then each
+    header and footer by part name (`header_footer` where a section uses it, else `story.unused`), each note (`note` through
+    its best reference, REQ-905's ranking, else `story.unused`), each comment (`comment` where anchored, else
+    `story.unused`), the glossary's entries, the revision authors, the settings' kinds, then `value.out_of_range` over every
+    WordprocessingML part. In each story: the unselected branches (`mce.branch`), the paragraphs' hidden, web-hidden,
+    near-background and tiny text and the four `chars.*` kinds, merged across adjacent runs (REQ-906), `text.formatting_join`,
+    the fields (`field.code`, `field.external`, the field form of `hyperlink.web`, `fields.auto_update`,
+    `fields.print_update`), the drawings (`shape.*`, the alt text, `watermark`, `chart.cached`, `smartart.data`,
+    `image.svg_text`), the controls (`sdt.stored_surface`, `sdt.placeholder`), the deleted and moved-from text, and the
+    collapsed headings. The undecided entries are docx4j's: `background.indeterminate`, `position.indeterminate`,
+    `position.no_section`.
+  - `InspectRanges.mts` and `wordIntegerStorage.generated.mts`: `value.out_of_range` by docx4j's table, copied row for
+    row from the 17.3.7 tag by `scripts/generate-word-integer-storage.mjs` (118 rows; `--check` compares).
+  - `InspectImages.mts`: an SVG's `<text>` lines. A metafile is passed over until phase 3 (D5).
+  - `InspectAddresses.mts`: each finding's address (D7), from one reading through the text model for each reveal the
+    findings name.
+  - The `Extractor`'s record (`sources`, `record()`, internal): each paragraph of a block's chain, a table, a bound block
+    control read as its value, a WordArt shape and a drop cap's frame, to the first block made from it, as docx4j's
+    `Extractor.sources` records them. It is undefined, and nothing is recorded, unless the inspector sets it.
+  - `PackageTrees.read`'s `contentsOf` (internal): where a reading takes a story part's contents from in place of
+    `readContents()`. An untouched part's `readContents()` gives a new private tree on every call, so the inspector's
+    reading takes the trees the inspection marshalled, and a finding's element's object is the reading's (`InspectStore`
+    keeps them, `treeOf`).
+  - D10: the resolving pass records on each part how many elements it took out (`mceResolvedIn`, internal, in
+    `src/opc/mce/preprocessor.mts`), and a part holding any is a skipped entry, **`mce.resolved`**, this package's own
+    reason (`InspectReason.MCE_RESOLVED`). To tell the portfolio, for REQ-907's list.
+- **Against the table.** Every row of the six fixtures but phase 3's kinds: 204 rows, every field docx4j's, the addresses
+  among them, and every fixture's status, skipped and undecided entries. Seven addresses pend (D7, WD 0.106's REQ-1204
+  sentence), named by their segments: case 34's `chart.cached` (REQ-511); case 53's hidden slide, case 57's two hidden
+  sheets, case 63's hidden text in an embedded document and case 66's hidden row and column (REQ-512). That is section
+  2.4's seven. Left for phase 3: `font.embedded` (10 rows), `font.glyph_mismatch` (7), `font.glyph_blank` (3) and
+  `image.metafile_text` (3).
+- **docx4j's tests mirrored.**
+  - `InspectTest`: `membershipFollowsTheOptions`; `membershipOnTheFixtures`' stories half; `countsSurviveSplitRuns` (every
+    run of one `w:t` or `w:delText` split, on the four fixtures, six options and three formats);
+    `rowAndCellMarksDecideMembership`; `placeholderContentNeedsPlaceholders`; `notesReferencedFromHeaders`;
+    `smartArtDataTheDrawingDoesNotShow` (its address pending on REQ-511); `theFindingsLimitStopsTheInspection` with
+    docx4j's hidden runs; `nestedLocationsNameTheirPackage`'s hidden-text half (its address pending on REQ-512); and
+    `nothingIsFetched`'s fields. Only `aHostileCmapCostsOneFacesBudget` is left, phase 3's.
+  - `InspectRangesTest`, all five: one finding per attribute with Word's reading, adjacent runs merging, nothing logged and
+    no warning added, the values held through a save and a reload, the styles and settings after the main document.
+- **More than the table.**
+  - The record changes no output: every document the text goldens read (444, `test/fixtures/` and
+    `test/text-extraction/`), in the default reading and one with hidden text, the headers, footers, glossary, comments,
+    field codes and the markup view, gives the same blocks, plain text and Markdown with the record on and off (888
+    readings, 46,059 sources recorded).
+  - The editor's view: the main document's findings are the edited tree's, after the deleted paragraph at its paths and
+    addresses one block up.
+  - D10: a resolving load of case 1's fixture gives no `mce.branch` in the main document and `mce.resolved` at it, the
+    inspection `PARTIAL`; a document holding no `mc:AlternateContent` stays `COMPLETE`.
+  - Outside the tests: every `.docx` and `.docm` under `test/` that loads (1,477 of 1,502) is inspected without a failure,
+    none in over 3 s, and each saves entry for entry as before (the run, its loads and saves included, took 42 s).
+- **Departures, and corrections to section 2:**
+  - **Properties** are read as docx4j's walk reads them: its own layering of the styles part's DOM (document defaults,
+    table style, paragraph style, character style, the run's own; the last layer's element, no toggle arithmetic), not
+    the `PropertyResolver` that section 2.2 named. The rules are docx4j's and the oracle's (D1), and docx4j's walk doesn't
+    read its resolver either. No recorded reason was found for that, and the rule gives wrong answers; see the next item.
+  - **For Jason, and sent to the portfolio (2026-12-01): the inspector's properties contradict the text model.** docx4j's
+    CR-050 planned the walk on the text model's resolution (its section 1's table and section 2.1: "reuses the text
+    model's property resolution (style-resolved hidden, effective run properties, table-style context)"). Its phase 0 wrote
+    the contract and the oracle, which is Python and can't call docx4j's resolver, so `INSPECTION.md` gave a layering rule
+    of its own and marked it provisional: "the last that sets it wins **(phase 0: no toggle arithmetic)**". Its phase 1
+    record says the Java walk "is a port of `support/inspect_oracle.py`", so the walk took the rule over. No decision in
+    CR-050 records a reason for leaving its own plan, and this port followed docx4j's walk. The table is written by the
+    oracle, so a walk on the resolver would differ from it wherever the two rules do.
+    - **A probe.** A paragraph whose style sets `w:vanish`, holding one run whose character style sets `w:vanish` too.
+      `w:vanish` is a toggle property (ECMA-376 Part 1, 17.7.3), so the two cancel and the run is shown; the mark stays
+      hidden by the paragraph style. This package's text model, on the `PropertyResolver`, includes the run's text under
+      the default options. The inspector reports `paragraph.hidden`, `options: hidden: true`, group `omitted` under the
+      defaults: it says the text is not in the output when it is, which REQ-905's membership is meant to rule out. Built
+      in memory and read after a save and reload; not opened in Word, so what Word draws is the specification's statement,
+      not a measurement.
+    - **What else the rule misses:** `w:strike` and `w:dstrike`, toggles too, which `text.formatting_join` reads; a table
+      style's conditional formats (CR-007's cell context, a header row's shading), which `text.near_background` reads; a
+      theme colour, read as the stored `w:val` rather than the colour Word draws (CR-008 phase 2).
+    - **Proposed:** keep docx4j's rule here for now (D1; the table is the test). docx4j and the contract to consider
+      defining a property "in effect" as the text model's effective properties (the resolver with toggles, the cell context
+      and the colour resolver), the oracle following. Then this walk moves to the `PropertyResolver` too: its elements are
+      already linked to their tree objects (D3), so the change is contained.
+  - **`value.out_of_range`** reads docx4j's word-integer-storage.tsv, which the oracle reads too, not the objects
+    package's table that section 2.3 named. The tables are keyed differently (element and attribute there, type and
+    property here), and docx4j's summaries are the TSV's. `test/inspect-ranges.test.mjs` holds the two together on every
+    probe of docx4j CR-065's and CR-066's rounds: the same values out of range, part by part, and the same reading where it
+    is a plain number. There is one difference, pinned. A `-1` in the seven attributes whose 65535 Word's own save writes
+    as `-1` (`w:spacing`'s `before` and `after`, `w:pgMar`'s `left`, `right`, `header`, `footer` and `gutter`; the objects
+    table's `maxWrittenAs`) is kept by the load (CR-017), and docx4j's table, and so this inspector, reports it, Word
+    reading 65535. **Decided** (Jason, 2026-12-01): "the inspector is correct to report 65535 as out of range in those
+    cases". docx4j's table stands, and the difference stays pinned as a deliberate one between the two surfaces.
+  - A value is read as its digits, not a `BigInt` (the build's target is below ES2020): every bound is under 2^32, so a
+    value of more than 15 digits is outside every range, and its residues are taken from its digits.
+  - An SVG part's bytes for the payload budget are its bytes where it is binary, else what serialising its DOM gives.
+- **Found on the way.** A `mc:AlternateContent`'s branch is selected as `mcBranchOf` selects it, through the objects
+  package's `requiresNamespaces` on the linked objects, so the walk and the text model agree by construction (REQ-302).
+
 ## 6. Decisions
 
 | | Decision | Options | Recommended |
@@ -470,7 +572,8 @@ Jason, 2026-12-01: "start phase 1". Ported from docx4j 17.3.7's `Inspect`, `Insp
   and the inspection is `PARTIAL`. Findings in the selected branches are reported at the paths of the tree the package
   holds. Phase 2 has the resolving pass record on the part how many elements it took out, since its warnings say so only
   where the branches' text differs. Phase 2 also names the reason, which is this package's own rather than docx4j's, and
-  tells the portfolio, for REQ-907's list. docx4j's record can follow if a caller needs a resolving load inspected.
+  tells the portfolio, for REQ-907's list. docx4j's record can follow if a caller needs a resolving load inspected. Named
+  `mce.resolved` in phase 2 (section 5.3).
 
 ## 7. Not in scope
 

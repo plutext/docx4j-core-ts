@@ -7,14 +7,14 @@ import type { RelationshipsPart } from '../../parts/RelationshipsPart.mjs';
 import { CustomXmlDataStoragePart } from '../../parts/DefaultXmlPart.mjs';
 import type { TextPackage } from './TextContext.mjs';
 import { TextWarning } from './TextResult.mjs';
-import { InspectFinding, InspectLocation } from './InspectFinding.mjs';
 import { Inspection } from './Inspection.mjs';
 import {
   InspectRun, InspectStop, InspectReason, DEFAULT_INSPECT_LIMITS, INSPECT_EXCERPT, INSPECT_MAX_FINDINGS, INSPECT_MAX_PAYLOAD_BYTES,
   INSPECT_MAX_TOTAL_BYTES, INSPECT_MAX_ELEMENTS, INSPECT_MAX_SKIPPED, type InspectLimits,
 } from './InspectRun.mjs';
 import { InspectStore } from './InspectStore.mjs';
-import { InspectWalk, type InspectFound } from './InspectWalk.mjs';
+import { InspectWalk } from './InspectWalk.mjs';
+import { inspectFindings } from './InspectAddresses.mjs';
 
 /**
  * What an inspection reads (CR-036 D2): the package the text model reads (`TextPackage`), widened by the inventory's
@@ -85,15 +85,11 @@ export class Inspect {
 export async function inspectWithin(pkg: InspectPackage, limits: InspectLimits): Promise<Inspection> {
   if (pkg === undefined || pkg === null) throw new TypeError('No package');
   const run = new InspectRun(limits);
-  const stopped = await walk(pkg, run);
+  // a report a global limit stopped carries no addresses: reading the package through the text model is the cost the
+  // limit refused
+  const { stopped, store } = await walk(pkg, run);
   if (!stopped) await mainPartRead(pkg, run);
-  return new Inspection(run.found.map(findingOf), run.skipped, run.skippedBeyond, run.undecided);
-}
-
-/** A finding as the walk made it, as the API gives it; its address is CR-036 phase 2's. */
-function findingOf(f: InspectFound): InspectFinding {
-  const location = new InspectLocation(f.chain, f.part, f.path, f.start, f.endPath, f.end);
-  return new InspectFinding(f.kind, location, undefined, f.visible, f.excerpt, f.summary, f.subject, f.parsed, f.needs);
+  return new Inspection(await inspectFindings(pkg, run, store, !stopped), run.skipped, run.skippedBeyond, run.undecided);
 }
 
 /**
@@ -117,8 +113,8 @@ async function mainPartRead(pkg: InspectPackage, run: InspectRun): Promise<void>
   if ((main as { unexpectedRoot?: string }).unexpectedRoot !== undefined) run.skip(InspectReason.UNEXPECTED_ROOT, location);
 }
 
-/** The three passes; true when a global limit stopped them. */
-async function walk(pkg: InspectPackage, run: InspectRun): Promise<boolean> {
+/** The three passes: whether a global limit stopped them, and the package as they read it. */
+async function walk(pkg: InspectPackage, run: InspectRun): Promise<{ stopped: boolean; store: InspectStore }> {
   // what the load read around (docx4j CR-075 D2): reported, so the inspection reads as partial
   for (const d of pkg.duplicateEntries ?? []) run.skip(TextWarning.PACKAGE_DUPLICATE_ENTRY, `|${d.entry}|`);
   if (pkg.externalMainPart) run.skip(TextWarning.PACKAGE_EXTERNAL_MAIN_PART, `|${pkg.externalMainPart.partName}|`);
@@ -137,11 +133,11 @@ async function walk(pkg: InspectPackage, run: InspectRun): Promise<boolean> {
   const store = new InspectStore(pkg, [], run);
   try {
     await new InspectWalk(store, run, 0, []).walk();
-    return false;
+    return { stopped: false, store };
   } catch (e) {
     if (!(e instanceof InspectStop)) throw e;
     run.stopped(e.reason);
-    return true;
+    return { stopped: true, store };
   } finally {
     run.placeRest();
   }

@@ -367,6 +367,12 @@ export class Extractor {
   private readonly openBookmarks = new Map<string, Bookmark>();
   /** `fieldsAtBlocks`' walk: paragraphs read for their field characters and instructions alone, nothing emitted. */
   private fieldsOnly = false;
+  /**
+   * @internal The inspector's record (CR-036 D7, docx4j's `Extractor.sources`): each source object (a paragraph, a table,
+   * a bound control read as its value, a WordArt shape) to the address of the first block made from it; undefined, and
+   * nothing recorded, unless an inspection asks. No output changes.
+   */
+  sources: Map<object, string> | undefined;
 
   constructor(
     readonly trees: PackageTrees,
@@ -378,6 +384,11 @@ export class Extractor {
     this.mode = trees.pkg === undefined && mode === 'view' ? 'planless' : mode;
     this.plan = this.mode === 'view' && this.view !== 'markup' ? context.plan(this.view === 'accepted') : undefined;
     this.resolver = trees.resolver;
+  }
+
+  /** @internal The inspector's record: the first block made from a source object (CR-036 D7). */
+  record(source: object | undefined, address: string): void {
+    if (this.sources !== undefined && source !== undefined && !this.sources.has(source)) this.sources.set(source, address);
   }
 
   // --- the package ------------------------------------------------------------------------------
@@ -587,6 +598,7 @@ export class Extractor {
         const block = paragraphBlock(story.kind, address, bound);
         block.section = story.sections?.length ?? 0;
         block.source = sdt;
+        this.record(sdt, address);
         sink.push(block);
         this.flushIfOutsideTable(story, sink);
         return i;
@@ -736,6 +748,7 @@ export class Extractor {
       if (block.numbering !== undefined && counted !== undefined && !counted.notNumbered) block.numbering.value = counted.count;
     }
     block.section = story.sections?.length ?? 0;
+    for (const p of chain) this.record(p, block.address);
     if (dropCap === undefined || !this.joinDropCap(dropCap, block, story, sink)) sink.push(block);
     this.flushIfOutsideTable(story, sink);
     this.endSection(last, story);
@@ -800,6 +813,7 @@ export class Extractor {
     block.revisions += frame.revisions;
     block.hidden = block.hidden && frame.hidden;
     sink[at] = block;
+    if (this.sources !== undefined && frame.source !== undefined) this.sources.set(frame.source, block.address);
     this.warn(new TextWarning(TextWarning.DROP_CAP_JOINED, frame.address, undefined, undefined, story.part?.partName.name));
     return true;
   }
@@ -1018,7 +1032,10 @@ export class Extractor {
     } finally {
       story.tableDepth--;
     }
-    if (block.rows.length > 0) sink.push(block);                     // a table left with no rows goes (CR-043)
+    if (block.rows.length > 0) {
+      this.record(tbl, address);
+      sink.push(block);                                               // a table left with no rows goes (CR-043)
+    }
     this.flushIfOutsideTable(story, sink);
   }
 
@@ -1565,7 +1582,7 @@ export class Extractor {
       if (tn === 'org_docx4j_vml.CTTextPath') {
         const s = (v as { string?: string }).string;
         if (s !== undefined && s !== '') {
-          if (this.options.textBoxes) para.story.pending.push(new WordArt(s, `${para.address}/textbox:${para.boxes++}`));
+          if (this.options.textBoxes) para.story.pending.push(new WordArt(s, `${para.address}/textbox:${para.boxes++}`, shape));
           return false;
         }
       } else if (tn === 'org_docx4j_vml.CTImageData') {
@@ -1956,9 +1973,10 @@ class Box implements Anchored {
 
 /** Legacy VML WordArt: a one-paragraph text box holding its `v:textpath/@string` (REQ-511). */
 class WordArt implements Anchored {
-  constructor(private readonly text: string, readonly prefix: string) {}
+  constructor(private readonly text: string, readonly prefix: string, private readonly shape: object) {}
 
-  emit(_x: Extractor, _anchoring: Story, sink: TextBlock[]): void {
+  emit(x: Extractor, _anchoring: Story, sink: TextBlock[]): void {
+    x.record(this.shape, `${this.prefix}/0`);
     sink.push(paragraphBlock('TEXT_BOX', `${this.prefix}/0`, this.text));
   }
 }

@@ -229,12 +229,31 @@ export function mceKeep(doc: Document, part?: XmlPart<unknown>): PartWarning[] {
 
 /** The resolving preprocessor (`mcePreprocess: true`), over `UNDERSTOOD_NAMESPACES`. Returns the part's warnings. */
 export function mcePreprocess(doc: Document, part?: XmlPart<unknown>): PartWarning[] {
-  return preprocessAlternateContent(doc, { partName: part?.partName.name, wordProcessing: isWordProcessing(part) }).warnings;
+  return noteResolved(part, preprocessAlternateContent(doc, { partName: part?.partName.name, wordProcessing: isWordProcessing(part) }));
 }
 
 /** A preprocessor over a namespace set (or kept hosts) of your own. */
 export function createMcePreprocessor(options: McePreprocessOptions): (doc: Document, part?: XmlPart<unknown>) => PartWarning[] {
-  return (doc, part) => preprocessAlternateContent(doc, { wordProcessing: isWordProcessing(part), ...options, partName: part?.partName.name }).warnings;
+  return (doc, part) => noteResolved(part, preprocessAlternateContent(doc, { wordProcessing: isWordProcessing(part), ...options, partName: part?.partName.name }));
+}
+
+/** How many `mc:AlternateContent` elements a resolving pass took out of each part, the last time it read the part. */
+const resolvedIn = new WeakMap<object, number>();
+
+/** A pass's result on its part: what it took out recorded, its warnings returned. */
+function noteResolved(part: XmlPart<unknown> | undefined, result: MceResult): PartWarning[] {
+  if (part !== undefined) resolvedIn.set(part, result.resolved);
+  return result.warnings;
+}
+
+/**
+ * How many `mc:AlternateContent` elements a resolving load (`mcePreprocess: true`, or a resolving `createMcePreprocessor`)
+ * took out of a part's source, the last time it read it; 0 for none, and for a part no resolving pass read. Their
+ * unselected branches are in no tree, so an inspection lists such a part as skipped (CR-036 D10), its own warnings saying
+ * so only where the branches' text differs.
+ */
+export function mceResolvedIn(part: object): number {
+  return resolvedIn.get(part) ?? 0;
 }
 
 /** Whether a part is WordprocessingML's, by its content type (the transitional and macro-enabled forms); a bare node is taken as one. */

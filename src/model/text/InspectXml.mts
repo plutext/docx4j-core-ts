@@ -24,6 +24,13 @@ export const W15 = 'http://schemas.microsoft.com/office/word/2012/wordml';
 export const M = 'http://schemas.openxmlformats.org/officeDocument/2006/math';
 export const X = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 export const P = 'http://schemas.openxmlformats.org/presentationml/2006/main';
+/** `adec:decorative`'s namespace: a picture marked decorative (no description needed). */
+export const DECORATIVE = 'http://schemas.microsoft.com/office/drawing/2017/decorative';
+/** A custom XML properties part's namespace (`ds:itemID`). */
+export const CUSTOM_XML = 'http://schemas.openxmlformats.org/officeDocument/2006/customXml';
+/** Word 365's SVG picture (`asvg:svgBlip`) beside its raster copy. */
+export const ASVG = 'http://schemas.microsoft.com/office/drawing/2016/SVG/main';
+export const SVG = 'http://www.w3.org/2000/svg';
 
 /** The canonical prefixes (WD Table 9.1), by namespace. */
 const PREFIX = new Map<string, string>([
@@ -86,6 +93,19 @@ export class Paths {
 export function parent(e: Element): Element | undefined {
   const p = e.parentNode;
   return p !== null && p.nodeType === ELEMENT ? (p as Element) : undefined;
+}
+
+/** The nearest ancestor (not the element itself) of any of these names (`ns, local` pairs), or undefined. */
+export function ancestor(e: Element, ...names: string[]): Element | undefined {
+  for (let a = parent(e); a !== undefined; a = parent(a)) {
+    for (let i = 0; i < names.length; i += 2) if (is(a, names[i]!, names[i + 1]!)) return a;
+  }
+  return undefined;
+}
+
+/** An element's text content (a `w:t`'s text); empty for none. */
+export function textOf(e: Element | undefined): string {
+  return e === undefined ? '' : e.textContent ?? '';
 }
 
 /** The first child element of this name, or undefined. */
@@ -196,8 +216,8 @@ class Budget extends Error {}
  * inspector's own marshal reports nothing its findings report (WD's Integers NOTE, docx4j CR-066 D14). The objects
  * reported are counted against the element budget as they come, so a part far past it stops the marshal.
  */
-export async function marshal(element: Jsonix.TypedNamedValue<unknown>, run: InspectRun): Promise<Dom> {
-  const objects = new WeakMap<Element, unknown>();
+export async function marshal(element: Jsonix.TypedNamedValue<unknown>, run: InspectRun,
+  objects: WeakMap<Element, unknown> = new WeakMap()): Promise<Dom> {
   const allowed = run.limits.maxElements - run.elements;
   let reported = 0;
   let root: Element;
