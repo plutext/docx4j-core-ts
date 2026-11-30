@@ -1,0 +1,370 @@
+# CR-036: the inspector, WD section 9 (REQ-901 to REQ-907, REQ-1204), a port of docx4j's CR-050
+
+**Status:** Proposed 2026-11-30, docs only. The editor (docx4j-ts-editor) asked for it, relaying Jason's decision of
+2026-11-30 that its Text tab show the full inspection. D4 to D9 decided by Jason on 2026-11-30, as recommended ("D4 to
+D9 as recommended"), and D1 to D3 the same day, as recommended ("D1 to D3 as recommended"); section 6.1. Every
+decision is taken. Nothing is built.
+Phases 0 to 4 (section 5). Phase 2's addresses for 7 of the table's rows wait on CR-012's phases 5c and 5d (D7).
+
+**Counterparts:**
+- docx4j's CR-050 (`docs/developer/change-requests/CR-050-inspect-hidden-content.md`), the reference. It is done:
+  phases 0 to 4 on 2026-10-21 (`2853b7280`), and phase 5, the Markdown report, on 2026-10-30. The port is against the
+  17.3.7 release (tag `docx4j-17.3.7`, `6bd641973`, 2026-11-28). No inspector class or inspection table has changed
+  on `VERSION_17_3_8` since that tag (read 2026-11-30).
+- The portfolio's specification, *WordprocessingML Text Extraction*, WD 0.105 (`docs/text_extraction_specification_wd.md`),
+  cited as **WD**: section 9, REQ-901 to REQ-907; the inspector class of section 12.1; REQ-1204.
+- The suite's contract, `INSPECTION.md`, and its oracle, `support/inspect_oracle.py`, both in `test/text-extraction/suite/`.
+  The oracle is a second reading of the rules, in Python, using lxml and fontTools.
+- This package's CR-012, the text model. Its sections 5 and 9 put the inspector out of scope. The suite's inspector rows
+  pend there as "the inspector (CR-050)": 215 at the 17.3.5 copy (186 for REQ-901 to 907, 5 for REQ-1204, 24 for
+  REQ-903).
+- The editor's ED-005 section 12.138 (uncommitted there), the Text tab, and ED-008 section 3.1, its `textPackageOver`.
+- No other port has an inspector. docx4j-python's CR-011 keeps it out of scope (its section 3.7). This would be the
+  first port.
+
+## 0. Summary
+
+**The objective** is WD section 9's. The inspection reports, without judging intent, where the text an agent holds
+diverges from what a person sees, and from what Office would open. It puts each finding in one of four groups for a
+given output:
+- **unseen:** in the text but not seen (white or tiny text, zero-width and bidi characters, a box off the page, a
+  collapsed heading's body, a glyph an embedded face draws as another or as nothing);
+- **omitted:** in the file but not in the text (hidden and deleted text, an unselected branch, an unused header, field
+  codes);
+- **active:** what Office would fetch or run (macros, external fields and relationships, ActiveX, a chunk's scripts,
+  `w:updateFields`);
+- **info:** the file's other surfaces.
+
+It is no attack detector. Each finding is a channel, reported whatever its text says.
+
+**Why now.** The editor's Developer perspective has a Text tab: `Texts.of`'s text under WD section 10's options, with
+the result's warnings and metadata under it. Jason wants that report to be the full inspection, since extraction
+quality is a selling point. The editor builds no engine work itself. It would call:
+- an operation over the package it hands the text model, its unsaved edits included;
+- findings in REQ-901's form, `{kind, location, address, visible, reveal, excerpt}`, with the status, the skipped and
+  undecided entries, and the limitations;
+- all of it read-only, never fetching or computing, and safe in a browser.
+
+It doesn't need REQ-903's counts in `Texts.of`. A companion `inspect` tool could follow on the same call.
+
+**Proposed:**
+- `Inspect.of(pkg)` in `src/model/text/`, exported from `./model` and `.`;
+- `Inspection` and `InspectFinding` as docx4j's, every kind of REQ-902, and REQ-904 to REQ-907 (section 2);
+- the suite's REQ-1204 checks through the adapter's `inspect` hook, which the runner already has (section 3);
+- REQ-903's counts under `inspect: true`, docx4j's option name, off by default (phase 4).
+
+Nothing in extraction changes (REQ-904).
+
+## 1. What exists today
+
+**The text model and the engine already hold most of what the rules read.** Each row below says what the inspector would
+take, and what it lacks.
+
+| Need | Where this package has it | What it lacks for the inspector |
+|---|---|---|
+| effective run and paragraph properties | the `PropertyResolver` (parity with docx4j), table conditions (CR-007), theme colours as Word draws them (CR-008 phase 2, `WordColors`) | a contrast test (WCAG); the size slot (`w:szCs` for a complex-script character) |
+| every branch | `selectedBranchOf` by Word's 114 namespaces (CR-029), the `'every'` walks (CR-013) | a walk before any selection, in each story |
+| stories and references | the text model's notes, comments and their anchors (REQ-504), headers and footers by section, the glossary, text boxes | the stories the text model doesn't read: an unused header, an unreferenced note |
+| revisions | every story's tracked changes, authors and dates (CR-011) | the location of each occurrence |
+| fields | the text model's field reading under `fields: cached` (CR-012 section 23) | the keyword rule for `field.external`, `fields.auto_update` and `fields.print_update` |
+| links | `LinkTargets` (CR-012 sections 21 and 21.2: a target's two readings, `javascript:` refused) | the link rule's web and active kinds |
+| bindings | `StoreItemResolver` (CR-020), bound values, placeholders (CR-002 section 63) | the stored surface compared with the bound value |
+| pictures | `docPr`, extents and VML styles typed; an SVG's part found through `svgBlipOf` (CR-002 section 52) | an SVG's `<text>`; page geometry for `shape.off_page` |
+| integers | the objects package's `WORD_INTEGER_STORAGE`, read through `model/wordIntegers.mts` (CR-017) | a finding at the element's path, per occurrence |
+| parts | every part, its content type and relationships; xlsx and pptx packages load | the kinds of the inventory |
+| element paths | CR-006's binder (`binder.mts`: which object each element of a marshalled snapshot came from) | paths under WD Table 9.1's prefixes |
+
+**What it can't see today:**
+- **Embedded faces.** There is no font-file reader. `FontFallback.mts` notes that a font's `cmap` is a later CR.
+- **Metafiles.** There is no WMF or EMF reader.
+- **HTML chunks.** There is no HTML reader, so the adapter advertises `html reader absent`, and a chunk would be
+  `not_decoded`.
+- **Embedded packages, charts and SmartArt, in the text model.** These are CR-012's phases 5c and 5d, unbuilt.
+  `embedded: true` is refused, and a chart or SmartArt contributes nothing. So the text model can't give the address
+  of a finding there (D7).
+
+**docx4j's inspector** is 14 classes in `org.docx4j.model.text`, 7,895 lines, against the 7,348 of this package's
+whole `src/model/text/`. Three files hold most of it:
+- `InspectWalk`, the stories and the inventory, 2,580 lines;
+- `InspectFace`, an embedded face, 524;
+- `InspectXml`, paths and DOM, 514.
+
+The oracle is 2,672 lines.
+
+**The suite at the 17.3.5 copy:**
+- `expected-inspection.tsv`: 242 rows over five fixtures, 57 kinds;
+- `expected-inspection-status.tsv`: 8 rows.
+
+The 17.3.7 release changes 7 rows and adds a sixth fixture, `extraction-probe-opaque.docx` (cases 83 to 85): two
+`object.embedded` findings at OLE binaries, and an `alt_text.name`. Case 63's Fallback becomes the unselected branch,
+and its alt text with it (docx4j `824565363`: `wpi` is understood).
+
+## 2. Design
+
+### 2.1 The operation and its input (D2)
+
+```ts
+const inspection = await Inspect.of(pkg);                        // read-only; never fetches, imports or computes
+inspection.findings;                                             // InspectFinding[], in docx4j's order (section 2.4 of CR-050)
+inspection.counts(options, 'plain' | 'markdown' | 'blocks', capabilities?); // { unseen, omitted, active, info, lowerBound }
+inspection.status;                                               // 'COMPLETE' | 'PARTIAL'
+inspection.skipped; inspection.skippedBeyond; inspection.undecided;   // REQ-907's entries, `reason@chain|part|path`
+inspection.limitations;                                          // REQ-904's statements, each starting with its identifier
+```
+
+**The finding.** An `InspectFinding` carries:
+- `kind`;
+- `location`, which is `{ chain, part, path, start?, endPath?, end? }`;
+- `address`, `visible` and `reveal`;
+- `excerpt`, `excerptLength`, `excerptCut` and `summary`;
+- `subject` and `parsed`;
+- `isIn(options, format, capabilities)` and `group(...)`.
+
+**Departures from docx4j's names**, recorded as CLAUDE.md asks:
+- Getters become properties.
+- Java's enums become string unions: `Status`, `Format` (`'plain'`, `'markdown'`, `'blocks'`) and `Capability`
+  (`'html reader'`).
+- `Inspect.of` is async, since a part's contents are.
+- There is no `capabilitiesOnClassPath()`: this package has no HTML reader, so the capabilities are empty.
+
+**The input.** `Inspect.of` takes an `InspectPackage`: `TextPackage` (section 2 of CR-012) widened by what the inventory
+reads, which is every part with its name, content type and bytes, and each part's relationships. A
+`WordprocessingMLPackage` satisfies it.
+
+The editor's `textPackageOver` returns a proxy over the session's `WordprocessingMLPackage`. That proxy hands every
+member but the main part's contents to the package, so it satisfies the type too, once the editor declares the wider
+type. Two rules make the editor's view work:
+- **The main part comes from `getMainDocumentPart()`**, whichever route the walk reaches it by. The proxy answers the
+  main part's contents only on the part that accessor returns. The package's parts and relationships reach the real
+  part, whose tree is the file as opened until the editor hands the session's tree over (the editor's note of
+  2026-11-30, from `textmodel.mts`). So the inventory, walking parts by name or by relationship, reads the part whose
+  name is the main part's through `getMainDocumentPart()`, as `Texts.of` reads it, and never through the part it met.
+  A host's view then needs to answer the main part's contents on that one route only.
+- **Each XML part is read through `readContents()`, never `getContents()`.** So a part unmarshalled with unsaved edits
+  is read as it stands, and an untouched part is read privately and stays untouched. A save after an inspection writes
+  what it would have written before (CLAUDE.md's first mechanic).
+
+### 2.2 What it reads (D3)
+
+docx4j's inspector marshals each JAXB part once to a DOM, links each element to its object (`InspectXml`), and walks
+the DOM. The text model's resolution and addresses are found through the links. This package would do the same:
+- **The walk.** Each XML part's tree (as `readContents()` gives it) is marshalled once to a snapshot through CR-006's
+  binder (`bindSnapshot`), and the walk reads the snapshot.
+- **Properties.** The `PropertyResolver` and the colour resolver read the objects the binder links.
+- **The marshal.** It runs with normalising off (CR-015), so a colour is read as stored and as Word reads it
+  (`WordColors.normalise`), not rewritten. It passes no report callbacks. An inspector's own marshal must not report
+  the values its findings report (WD's Integers NOTE, docx4j CR-066 D14).
+- **Paths** are written by the inspector under WD Table 9.1's prefixes, not the objects package's prefix table, with
+  positions counted among same-named siblings.
+
+A read's own passes run first, as in docx4j, where JAXB reads the tree its load passes give:
+- CR-021's breaks;
+- CR-026's read-through;
+- CR-028's root.
+
+So a path is the repaired tree's. What a read drops (`part.skipped`, CR-025) isn't in the snapshot and isn't inspected.
+docx4j is the same: JAXB drops it too.
+
+**Payloads** are decoded by the inspector, never converted, and charged to REQ-907's budgets as they are decoded:
+- an embedded docx, xlsx or pptx, or a docx or Flat OPC chunk, loaded one level deep through `OpcPackage.load` (fflate,
+  already a dependency); one that won't load is `unreadable`;
+- an HTML, XHTML or MHT chunk scanned for scripts, event handlers and external references (D6);
+- an SVG part parsed as XML;
+- a metafile's text records (D5);
+- an embedded face (D4).
+
+**Never fetching** is by construction: nothing in `src/model/text/` calls a network API. A test makes `globalThis.fetch`
+throw while it runs (section 3). **Browser-safe** is the existing rule that nothing outside `./node` imports a `node:`
+builtin.
+
+### 2.3 The kinds
+
+Every kind of REQ-902 is built by docx4j's rule, the table's rows being the test. By what each needs:
+- **From the tree and the inventory alone** (phase 1):
+  - `part.macro`, `part.activex`, `part.unknown`, `ink`, `people`, `properties`, `custom_xml`, `doc_vars`, `rsids`;
+  - `settings.update_fields`, `relationship.external`, and the relationship form of `hyperlink.web`;
+  - `altchunk`, `altchunk.script`, `altchunk.external_ref`;
+  - `object.embedded` and the six `embedded.*` kinds.
+- **From the stories before selection, with the resolver** (phase 2):
+  - the text kinds: `text.hidden`, `text.web_hidden`, `paragraph.hidden`, `text.near_background`, `text.tiny`, the
+    four `chars.*` kinds, `text.formatting_join`;
+  - revisions and branches: `revision.deleted`, `revision.moved_from`, `revision.author`, `mce.branch`;
+  - stories and controls: `story.unused`, `sdt.stored_surface`, `sdt.placeholder`, `comment`, `header_footer`, `note`,
+    `glossary`, `watermark`;
+  - fields and links: `field.code`, `field.external`, `fields.auto_update`, `fields.print_update`, the field form of
+    `hyperlink.web`;
+  - pictures and objects: the three `alt_text.*` kinds, `chart.cached`, `smartart.data`, `image.svg_text`, the three
+    `shape.*` kinds;
+  - and `paragraph.collapsed` and `value.out_of_range`.
+- **New readers** (phase 3): `font.embedded`, `font.glyph_blank`, `font.glyph_mismatch` (D4), and `image.metafile_text`
+  (D5).
+
+**`hyperlink.script`** is implemented by no inspector yet. WD 0.32's NOTE says the three implement it together, and
+until then a `javascript:` target reported as `relationship.external` or `field.external` conforms. So it is reported so
+here. `LinkTargets` already reads a target's second reading, ready for when they do.
+
+**Integers.** `value.out_of_range` takes its widths from the objects package's table, one source as for CR-017's
+warnings and the setters. The WD says that table was diffed against docx4j's `word-integer-storage.tsv` row for row,
+with no measured row differing. Phase 2 checks it again against the 17.3.7 TSV, and against the table's 17 rows.
+
+**Off the page.** `shape.off_page` reads the section's `w:pgSz` and `w:pgMar`. An absent margin is read as Word reads
+it, 1440 twips (docx4j's round cr089-p5, this package's CR-035 D4). The fixtures give every margin, so no row depends on
+it.
+
+### 2.4 Addresses (D7)
+
+A finding's `address` is the text model's address of the block that holds the content, in the output its `reveal`
+names. docx4j reads the package through its text model once for each set of options the findings' reveals name
+(`InspectAddresses`), and records the block each paragraph, table, shape, chart, cell and slide went into. A finding's
+address is then its element's, its nearest recorded ancestor's, or its first recorded descendant's.
+
+Here the same needs a record in the `Extractor`: an internal hook, off unless the inspector asks, mapping the elements
+of a reading to the blocks they went into. No output changes. A test holds every fixture's plain text, Markdown and
+block model identical with the record on and off.
+
+Where the text model doesn't yet read the container, the finding's address is absent, and the row's address check
+pends naming the statement, its kind, location and other fields still compared (D7). The expected address decides the
+dependency, by the REQ-519 segment kinds it holds:
+- `chart:` or `smartart:` depends on REQ-511;
+- `object:` on REQ-512;
+- `altchunk:` on REQ-513.
+
+The finding's reveal doesn't decide it. This is the rule of WD 0.106's REQ-1204 sentence, drafted by the portfolio on
+2026-11-30 and uncommitted. That is CR-012's phases 5c (charts and SmartArt) and 5d (embedded). At the 17.3.5
+copy that is 7 rows: case 34's `chart.cached`, and six findings in embedded packages (cases 53, 57, 63 and 66).
+
+### 2.5 Bounds, status and limitations
+
+REQ-907's limits are docx4j's constants:
+- 10,000 findings;
+- 16 MB a payload and 64 MB in all;
+- 5,000,000 elements;
+- one level deep;
+- 1,000 skipped entries listed, then a count.
+
+Each is enforced while decoding. An embedded face's tables are charged by docx4j's measure: 10 bytes a code point,
+5 a glyph, and a name's length plus 48. The active kinds are found before the stories, so a limit reached in the stories
+never drops them.
+
+The status, the skipped and undecided reasons, and the limitations' text are docx4j 17.3.7's, `unexpected_root`
+(REQ-320) among them. The limitations are REQ-904's ten identifiers. Their wording may be this package's, but the
+identifiers are the WD's.
+
+## 3. Tests
+
+- **The suite, REQ-1204.** The runner already has the hook: `conformance.mjs` calls `engine.inspect(fixture)` and
+  `counts(fixture, output)`, compares by occurrence, then field by field, then the status, and honours the capability
+  column. Its own tests hold that comparison. The adapter implements the two hooks and advertises REQ-901, REQ-902 and
+  REQ-904 to REQ-907, with `html reader absent`, at phase 3's end, and REQ-903 at phase 4's. Before then, each phase's
+  tests compare the kinds it builds with the table's rows of those kinds, by occurrence and field, so a phase is held
+  to the oracle as it lands. The 18 `html reader present` rows stay pending, as now.
+- **Read-only.** Before and after `Inspect.of` on every fixture:
+  - a save is byte for byte the same;
+  - no untouched part has become unmarshalled;
+  - a live part's tree is deep-equal (`plain()`).
+- **Never fetching.** `globalThis.fetch` and `XMLHttpRequest` replaced by throwing stubs while every fixture is
+  inspected, the HTML and MHT chunks with external images and stylesheets among them.
+- **Inspection adds nothing to extraction.** Every fixture's text, Markdown and block model are identical with the
+  inspector's address record on and off, and, from phase 4, with `inspect: true` and off, but for the metadata's
+  `inspect` entry.
+- **The editor's view.** A package wrapped as `textPackageOver` wraps it, its main part reading an edited tree: the
+  findings are the edited tree's, at its paths, including those the inventory reaches by relationship (D2), and the
+  package's own part is still untouched afterwards.
+- **docx4j's own tests mirrored** where they test the inspector apart from the suite: `InspectTest` (among them CR-050
+  section 3's bounds: 2,000 chunks of 40 KB built as the test runs, one payload over 16 MB, the findings limit, the
+  skipped list's 1,000; and the nested locations, two embedded documents holding one part name), `InspectRangesTest`,
+  `InspectCountsTest` (phase 4) and `InspectOnOffTest` (phase 4), at the 17.3.7 tag. Not mirrored:
+  `AltChunkHtmlInspectTest`, which needs an HTML reader, and `InspectionReportTest` (section 7). Which of
+  `InspectTest`'s cases each phase takes is read in phase 1.
+- **Membership and counts.** Each finding's group under the table's six outputs. The counts are unchanged by
+  re-splitting a fixture's runs.
+
+## 4. What changes for existing users
+
+Nothing in extraction's output: no reading changes, and the text model's record is internal. The new exports are
+`Inspect`, `Inspection` and `InspectFinding` and their types. From phase 4, a result read under `inspect: true` carries
+`metadata.inspect`; the default is off.
+
+## 5. Phases
+
+- **Phase 0: the suite at the 17.3.7 release.** The copy CR-012 section 24.7 already says the next copy takes (docx4j's
+  cases 83 to 85), made by `scripts/copy-text-extraction-suite.mjs` from the tag. Rows of other statements that it
+  brings are CR-012's, reported there, pending or passing as they stand. The pinned counts move on purpose.
+- **Phase 1: the frame, the inventory and the payloads:**
+  - `InspectPackage`, the snapshot and its paths, and the location;
+  - `Inspection` and `InspectFinding`, membership and groups (REQ-905), identity for parts and relationships
+    (REQ-906);
+  - the bounds, status, skipped and undecided entries, and the limitations;
+  - section 2.3's phase 1 kinds;
+  - the chunks' tag scanner (D6) and the embedded packages one level deep.
+- **Phase 2: the stories:**
+  - the walk of every stored story and branch before selection;
+  - section 2.3's phase 2 kinds, and run identity and merging (REQ-906);
+  - the `Extractor`'s record and the addresses (D7).
+
+  For the editor, this is the phase that makes the inspection useful.
+- **Phase 3: the new readers.** The embedded face (D4) and the metafile's text records (D5). The adapter then claims
+  REQ-901, REQ-902, REQ-904 to REQ-907 and REQ-1204, D7's rows pending.
+- **Phase 4: the counts (D8).**
+  - `inspect: true` in `TextOptions`, and `metadata.inspect` in a result read under it;
+  - REQ-903 claimed, and `text.formatting_join`'s `dpp/` rows;
+  - the inspector class of section 12.1 then claimed but for D7's rows, which follow CR-012's 5c and 5d.
+
+Hand-offs:
+- to the editor, at the release D9 names;
+- to the portfolio, the registry and the WD's NOTE on implementations;
+- to docx4j-python, for its note.
+
+## 6. Decisions
+
+| | Decision | Options | Recommended |
+|---|---|---|---|
+| D1 | The reference | (a) docx4j 17.3.7's inspector: its rules, names, order and statements, the oracle read beside it where the Java is long; (b) the oracle as the reference | (a). The parity rule is docx4j's answers, and the findings' order, which the editor shows, is docx4j's. The table is the test either way |
+| D2 | The input | (a) `InspectPackage`, `TextPackage` widened, every XML part through `readContents()`, the main part always through `getMainDocumentPart()`; (a′) the same, but the main part read wherever the walk meets it, a host's view then having to answer its contents on every route (the editor widening its proxy to the parts and relationships); (b) `WordprocessingMLPackage` only | (a). The editor's `textPackageOver` passes with its edits unchanged, as it does for `Texts.of`, and an untouched part stays untouched |
+| D3 | What the walk reads | (a) a marshalled snapshot of each tree, linked to its objects by CR-006's binder, normalising off, no reports (docx4j's `InspectXml`); (b) each part's source parsed and matched to the tree | (a). An edited part has no source to parse, and the links give the resolver's properties and the text model's addresses |
+| D4 | Embedded faces (`font.*`) | (a) a TrueType reader of its own, docx4j's `InspectFace` ported (`cmap`, `glyf`, `hmtx`, `post` format 2, `GSUB` types 1 and 2), the `.odttf` de-obfuscation, and generated tables: Adobe's glyph list and, for the same-letter rule's script, the first word of each letter's Unicode name, from the `UnicodeData.txt` the case mapping is generated from; (b) a font library from npm (fontkit or opentype.js) as an optional peer; (c) not built, the three kinds' rows pending | (a). It reads only what the rules read, adds no dependency to a browser bundle, and fits REQ-907's charging. NFKC, NFKD and the general categories come from the runtime (`normalize`, `\p{…}`); a Unicode version differing from docx4j's JDK would show in the font rows. The glyph list's licence is checked before it is copied |
+| D5 | Metafiles (`image.metafile_text`) | (a) a reader of the text records alone, as `InspectImages` reads them and as the oracle's stdlib-only reader (about 80 lines) does, with the WD's code-page table through `TextDecoder`; (b) not built, the rows pending, as this package recommended to docx4j on 2026-10-21 | (a). REQ-902 requires the kind, and the class can't be claimed without it. That recommendation came before the editor's request. `TextDecoder`'s WHATWG encodings cover the table but Johab (cp1361), which needs a decoder of its own or is a stated difference. Whether each decodes as the Windows code page does (Shift_JIS as cp932: case 72's ①) is checked in phase 3 against the oracle's rows, and on Node 18, 20, 22 and in a browser |
+| D6 | HTML, XHTML and MHT chunks | (a) `html reader absent`: a tag scanner for scripts, event handlers and references (docx4j's fallback without jsoup), each chunk `not_decoded`; (b) a `DOMParser` where the runtime has one | (a). Under (b) a browser and Node would report differently. A reader, with what `display: none` hides, comes with CR-012's phase 5e |
+| D7 | Addresses the text model can't give yet | (a) the `Extractor`'s record now; a finding whose container is a chart, SmartArt or an embedded package has no address until CR-012's 5c and 5d, and its row pends naming REQ-511 or REQ-512; (b) build CR-012's 5c and 5d first | (a). Seven rows' addresses wait, and every other field of theirs is checked. The WD doesn't settle it (the portfolio's reading, 2026-11-30): REQ-1204 pends a check only for the other environment, the table's own `pending`, or until all six statements are claimed, and REQ-1201's "a row that depends on a statement ... not yet built is pending" governs the REQ-1201 claim. If Jason rules (a), the portfolio drafts one sentence for REQ-1204, scoped to the field: a matched finding's `address` that depends on a statement not yet built (REQ-511, REQ-512) pends and names it, the row's kind, location and other fields still compared. Until then the inspector class can't be claimed with those seven addresses absent |
+| D8 | REQ-903's counts in `Texts.of` | (a) in this CR, phase 4: `inspect: true`, docx4j's name, off by default (docx4j measured the walk at 0.73 to 0.83 of an extraction); (b) a later CR | (a). The editor doesn't need them, but the inspector class of section 12.1 does, and the work is small once `counts` exists |
+| D9 | When it is released | (a) once phases 1 to 3 are in, so no kind is missing; (b) after phase 2, the face and metafile kinds named as missing in the release notes and in a statement of the inspection's own | (a). An inspection that says `COMPLETE` while unable to see a swapped glyph misleads on the one point the feature is for. Under (b) the editor's tab comes sooner |
+
+### 6.1 Decided (Jason, 2026-11-30: "D4 to D9 as recommended", then "D1 to D3 as recommended")
+
+- **D1 (a).** docx4j 17.3.7's inspector is the reference: its rules, names, the order of its findings and its
+  statements. The oracle is read beside it where the Java is long, and the suite's table is the test.
+- **D2 (a).** `Inspect.of` takes an `InspectPackage`, `TextPackage` widened by the parts and relationships. Every XML
+  part is read through `readContents()`, and the main part always through `getMainDocumentPart()`, so the editor's
+  `textPackageOver` passes unchanged once it declares the wider type.
+- **D3 (a).** The walk reads a marshalled snapshot of each part's tree, linked to its objects by CR-006's binder, as
+  docx4j's `InspectXml` reads a part. Normalising is off, and the marshal passes no report callbacks.
+- **D4 (a).** Embedded faces are read by this package's own TrueType reader, docx4j's `InspectFace` ported, with the
+  `.odttf` de-obfuscation and generated tables (Adobe's glyph list, its licence checked first; the first word of each
+  letter's Unicode name). No font library is added.
+- **D5 (a).** A metafile's text records are read by a reader of those records alone, the code pages through
+  `TextDecoder`. Johab and any page that decodes otherwise than Windows does are settled in phase 3.
+- **D6 (a).** `html reader absent`. A tag scanner finds a chunk's scripts, event handlers and references, and the chunk
+  is `not_decoded`.
+- **D7 (a).** The `Extractor`'s record now. The seven addresses in charts and embedded packages pend until CR-012's 5c
+  and 5d. The portfolio drafts REQ-1204's sentence, scoped to the field, as D7's row gives it.
+- **D8 (a).** REQ-903's counts are phase 4 of this CR, under `inspect: true`, off by default.
+- **D9 (a).** Released once phases 1 to 3 are in.
+
+## 7. Not in scope
+
+- **`InspectionReport.markdown`** (docx4j CR-050 phase 5). The editor draws its own view, and the WD says a report is
+  no conformance surface. A later section can add it if the editor or a tool wants it.
+- **An HTML reader**, and so the `html reader present` rows. That is CR-012's phase 5e.
+- **The companion `inspect` tool.** That is the editor's. docx4j-mcp's T9 left an excerpt's text out by default over
+  MCP, since it lands in an agent's context. Here the finding always carries it, as docx4j's API does, and a tool
+  decides its own default.
+- **`hyperlink.script`**, until the three inspectors take it together (section 2.3).
+
+## 8. Sources
+
+- WD 0.105, section 9 (lines 2447 to 3023 as read 2026-11-30), sections 12.1 and 12.2, REQ-1204.
+- docx4j `docx4j-core/src/main/java/org/docx4j/model/text/Inspect*.java` at `docx4j-17.3.7`.
+- docx4j CR-050, sections 0 to 3 and phase 3's hand-offs (this package's acknowledgement of 2026-10-21 among them).
+- `test/text-extraction/suite/phase0/expected-inspection.tsv` and `-status.tsv` (the 17.3.5 copy), and their diff to
+  the 17.3.7 tag.
+- The editor's request of 2026-11-30, and its `packages/editor-model/src/textmodel.mts` (`textPackageOver`).
