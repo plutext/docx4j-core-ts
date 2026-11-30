@@ -9,7 +9,8 @@ CR-053). The specification is the portfolio's `docs/text_extraction_specificatio
 |---|---|
 | `suite/` | docx4j's `docx4j-core-tests/src/test/resources/text-extraction/`, whole and unedited: the fixtures (`phase0/*.docx`, `*.docm`), the tables (`expected-tokens.tsv`, `expected-findings.tsv`, `expected-order.tsv`, `case-statements.tsv`, `goldens.tsv`, `expected-inspection*.tsv`), the goldens (`phase0/*.txt`, `*.md`), the contracts (`GOLDENS.md`, `INSPECTION.md`), the probes' Word evidence and the builder's support files. Its own READMEs describe it. |
 | `revisions/` | The CR-043 fixtures of docx4j's `revisions/` that `test/fixtures/` does not already hold (44 of 174), at their paths there. |
-| `understood-namespaces.txt` | docx4j's published understood set (`docx4j-core/src/main/resources/org/docx4j/jaxb/`, REQ-306). |
+| `understood-namespaces.txt` | docx4j's published understood set (`docx4j-core/src/main/resources/org/docx4j/jaxb/`, REQ-306): since docx4j 17.3.6 the 114 Word was measured to understand, `UNDERSTOOD_NAMESPACES` in order. |
+| `traversal-namespaces.txt` | docx4j's traversal set beside it, the 118 the understood file held before 17.3.6: what docx4j's readers traverse, deciding nothing (`TRAVERSAL_NAMESPACES`). |
 | `manifest.json` | The docx4j commit, and for every file docx4j's path, its SHA-1 and its path here. The 130 revisions fixtures this repository already held are listed at their `test/fixtures/` paths. |
 | `conformance.mjs` | The runner: docx4j's `ExtractionConformance`, mirrored. |
 | `agreement.mjs` | The agreement test's runner: docx4j's `ViewAgreementTest`, mirrored. |
@@ -28,7 +29,31 @@ The suite lives here rather than under `test/fixtures/`: the weekly parity workf
 
 ## Provenance
 
-Copied 2026-11-03 from the docx4j 17.3.5 release (`64fae4cd0`, tag `docx4j-17.3.5`, on Maven Central since 2026-11-01;
+Copied 2026-11-30 from the docx4j 17.3.7 release (`6bd641973`, tag `docx4j-17.3.7`, 2026-11-28; CR-036 phase 0): 428
+files. Since 17.3.5 the suite gained:
+- appendix cases 83 to 85 (`phase0/extraction-probe-opaque.docx`: two embedded PDFs and a picture whose only text is
+  drawn; 85 cases, 33 additions), with their tokens, findings and inspection rows;
+- in the inspection table, the new fixture's three rows and its status row, and case 63's two rows at its Fallback,
+  now the branch not selected (docx4j `824565363`: `wpi` is understood);
+- `phase0/goldens.tsv`'s second set, scenario `html reader present`, and its four `*.html-reader.*` goldens;
+- three directories with tables of their own, which docx4j's `BrokenPartTest`, `PartNotReadTest` and `CompactProbeTest`
+  read:
+  - `broken-part/`, one document with one part broken in one way per file, and Word's saves (the docx-tool-identifier's
+    brief);
+  - `part-not-read/`, WD REQ-801's `part.not_read` fixture: styles, numbering and settings parts not well formed or
+    absent;
+  - `compact/`, the compact identification probe (the docx-tool-identifier's).
+
+  Here only the agreement test reads them.
+
+`understood-namespaces.txt` is now docx4j's 114 and `traversal-namespaces.txt` its 118, both equal to this package's
+sets. `revisions/` is unchanged. The runner takes `ExtractionConformance`'s `default_language` scenario, and the
+agreement runner takes `ViewAgreementTest`'s five refused files. Where the content API refuses a package whose styles
+or numbering part cannot be read, the agreement runner reports it as `refused`, which is not in docx4j: eight files,
+pinned by name. `phase0/`'s 1,812 rows and `dpp/`'s 192 are docx4j's, in its order (its report at `e10905fda`, whose
+suite is the tag's).
+
+The copy before (2026-11-03) was at the docx4j 17.3.5 release (`64fae4cd0`, tag `docx4j-17.3.5`, on Maven Central since 2026-11-01;
 CR-012 section 24.7, its D1): 307 files. Since `198d015a3` the suite gained `dpp/` (docx4j CR-069's: Word's probe, its
 bisected cases and `caps-lang` probes, Word 365's text saves of them in `word-saves.tsv`, its tables and two hand-cut
 goldens), `bind-props.docx`, and appendix cases 68 to 82 (`extraction-probe-inspect.docx`, CR-050 phase 3 and CR-066
@@ -41,7 +66,7 @@ The runner and the adapter take docx4j's changes to `ExtractionConformance` and 
 docx4j's, in its order (1,772; docx4j's report at its head has 40 more, cases 83 to 85 of `02f9fc333`, after the
 release), and so are `dpp/`'s 192.
 
-The copy before (`979aca7`, 2026-10-21) was at docx4j `198d015a3` (`VERSION_17_3_4`, CR-053 under WD 0.28, Word's rounds 11 and
+The copy before that (`979aca7`, 2026-10-21) was at docx4j `198d015a3` (`VERSION_17_3_4`, CR-053 under WD 0.28, Word's rounds 11 and
 12; committed 2026-10-21 and not yet pushed). Its suite is the one WD 0.28 (portfolio `f2046e5`) cites
 at `4a8833eea`, with only `support/inspect_oracle.py`'s decoder changed. `4a8833eea` added a fifth
 fixture, `extraction-probe-html.docx`, read only by an inspector with an HTML reader, with its tables
@@ -62,5 +87,5 @@ whole, and rewrites `manifest.json`. Review the difference before committing it,
 asks of a recut: a changed golden or table changes what the text model is held to. Then port any
 change to docx4j's `ExtractionConformance` or `ViewAgreementTest` into the two runners, recount
 the pending rows in `text-extraction.test.mjs`, and compare the runner's rows with docx4j's own
-report (`docx4j-core-tests/target/text-extraction/conformance.tsv`): the same rows, in the same
-order. Nothing here is edited by hand; a fault in the suite goes to docx4j.
+report (`docx4j-core-tests/target/text-extraction/conformance.tsv` and `dpp.tsv`): the same rows,
+in the same order. Nothing here is edited by hand; a fault in the suite goes to docx4j.

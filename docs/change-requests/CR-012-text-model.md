@@ -3537,3 +3537,57 @@ The extractor needed no change: it reads `options.comments`.
 `test/text-options-comments.test.mjs`: python's contract table as options and as text on the suite's `extraction-probe.docx`, every route to `comments: false`, the old spelling in every form, the refusal, a later `include`, the notice once, the preset, and round trips.
 
 npm run typecheck passes, and npm test passes 1,806 of 1,806. No golden and no suite row moved.
+
+## 30. The suite at docx4j 17.3.7 (CR-036 phase 0, 2026-11-30)
+
+CR-036 phase 0 copied the suite from the docx4j 17.3.7 tag (`6bd641973`), as section 24.7 said the next copy would
+(Jason: "start CR-036 phase 0"). CR-036 section 5.1 and `test/text-extraction/README.md` say what the copy brings. Here
+is what it means for this CR. Nothing in `src/` changed.
+
+- **`phase0/`.** 1,812 rows, against 1,772:
+  - **Case 85.** The picture whose only text is drawn: its six `alt_text` rows pass (REQ-514).
+  - **Cases 83 and 84.** The two embedded PDFs pend on REQ-512, phase 5c's (`embedded: true` is refused, section 22).
+  - **The HTML reader's second set of goldens.** Twelve rows, scenario `html reader present`, pend: this package has
+    no HTML reader. The goldens test compares only the default set, as before.
+
+  801 rows pass and 1,011 pend, no claimed row among them.
+- **`broken-part/` and `compact/`.** These are two directories with tables of their own, which docx4j's `BrokenPartTest`
+  and `CompactProbeTest` run through `ExtractionConformance`. Here the runner gives docx4j's rows in docx4j's order, and
+  every claimed row passes.
+
+  | Directory | Rows | Pass | Pend | docx4j |
+  |---|---|---|---|---|
+  | `broken-part/` | 1,317 | 456 | 861 | 1,191 and 126 |
+  | `compact/` | 216 | 189 | 27 | 213 and 3 |
+
+  What pends waits on:
+  - REQ-506, phase 5a's field reading;
+  - REQ-511 to REQ-513 and REQ-604;
+  - in `broken-part/`, the labels the table gives in place of a REQ id. docx4j's `TextsAdapter` claims five of them
+    since 17.3.6: `WD 0.69 (c)` and `WD 0.73 (rels)` (its CR-075 phases 2 and 4), and `WD 0.72 (4)` and the defects
+    `(d)` and `(e)` (a property field over an absent part, its CR-067 section 16). It doesn't claim `WD 0.72 (2)` (Word's
+    default list) or `(3)` (a styles part cut late).
+
+  None is claimed here. Whether CR-032, the port of CR-075 D5 and D6, answers the CR-075 labels is not measured. The
+  test pins both counts, so a row that moves fails it.
+- **`part-not-read/`.** This is the fixture section 28.5 said would be copied as the companion when it landed. Its
+  table, `expected-warnings.tsv` (24 rows, a reading's `part.not_read` warnings per view), is read by docx4j's
+  `PartNotReadTest` and not by the runner. It is not run here yet. Section 28's own tests build their probe in memory.
+- **The agreement test.** 82 text-extraction documents, against 38. Docx4j's five refused files are left out
+  (`ViewAgreementTest`'s `REFUSED`). Eight files whose styles or numbering part cannot be read are `refused`: the
+  content API refuses the copy (CR-001 section 26, kept by section 28), so the resolved copy can't be made. They are
+  pinned by name:
+  - `broken-part-numbering`, `-numbering-order`, `-numbering-unneeded`, `-styles`, `-styles-invalid` and
+    `-styles-late`;
+  - `part-not-read-numbering` and `part-not-read-styles`.
+
+  docx4j's `acceptAllRevisions` reads them, so its agreement test compares them. The other 74 agree, with the 174
+  revisions fixtures.
+- **The text goldens.** The 49 new documents have no golden. `text-parity.test.mjs` compares the goldens it finds, so
+  they are cut at the next hand-run of `TextHarness` over `../text-extraction`, which also meets the files docx4j
+  refuses.
+
+**For Jason:**
+1. Port `PartNotReadTest`, and measure which of docx4j's 17.3.6 labels this package answers, so it can claim them.
+2. Should resolve-all read a package whose styles or numbering part cannot be read, as the text model does, rather
+   than refuse it? That would let the agreement test compare the eight.

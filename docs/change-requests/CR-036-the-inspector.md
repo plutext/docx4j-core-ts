@@ -1,9 +1,10 @@
 # CR-036: the inspector, WD section 9 (REQ-901 to REQ-907, REQ-1204), a port of docx4j's CR-050
 
-**Status:** Proposed 2026-11-30, docs only. The editor (docx4j-ts-editor) asked for it, relaying Jason's decision of
+**Status:** Proposed 2026-11-30. The editor (docx4j-ts-editor) asked for it, relaying Jason's decision of
 2026-11-30 that its Text tab show the full inspection. D4 to D9 decided by Jason on 2026-11-30, as recommended ("D4 to
 D9 as recommended"), and D1 to D3 the same day, as recommended ("D1 to D3 as recommended"); section 6.1. Every
-decision is taken. Nothing is built.
+decision is taken. Phase 0, the suite at the 17.3.7 release, done 2026-11-30 (Jason: "start CR-036 phase 0"; section
+5.1); phases 1 to 4 not built.
 Phases 0 to 4 (section 5). Phase 2's addresses for 7 of the table's rows wait on CR-012's phases 5c and 5d (D7).
 
 **Counterparts:**
@@ -314,6 +315,47 @@ Hand-offs:
 - to the editor, at the release D9 names;
 - to the portfolio, the registry and the WD's NOTE on implementations;
 - to docx4j-python, for its note.
+
+### 5.1 Phase 0 done (2026-11-30)
+
+Jason, 2026-11-30: "start CR-036 phase 0". The suite is copied from the 17.3.7 tag (`6bd641973`) by
+`scripts/copy-text-extraction-suite.mjs`: 428 files, `test/text-extraction/README.md`'s provenance. Nothing in `src/`
+changes.
+
+- **More than section 1 counted.** Section 1 named cases 83 to 85 and the inspection table's rows. The copy also brings:
+  - the HTML reader's second set of goldens;
+  - three directories with tables of their own, `broken-part/`, `part-not-read/` and `compact/` (49 documents);
+  - the two namespace files.
+
+  All of it is CR-012's, reported in its section 30. `revisions/` is unchanged.
+- **The inspection table** now has the opaque fixture's three rows and its status row, and case 63's two rows at its
+  Fallback. Every inspection row still pends on the inspector, as before: 251 rows wait on REQ-901.
+- **The copy script** also copies `traversal-namespaces.txt`, which docx4j split from `understood-namespaces.txt` at
+  `824565363`. It takes either file only where the commit holds it, so a copy at an earlier commit still works.
+- **The runners take docx4j's changes:**
+  - `conformance.mjs`: the `default_language` scenario is REQ-607's, as in `ExtractionConformance`.
+  - `agreement.mjs`: `ViewAgreementTest`'s five refused files, `REFUSED`, are left out.
+  - `agreement.mjs`, one departure: a comparison whose copy the content API refuses is `refused`, not compared. These
+    are files whose styles or numbering part cannot be read; the refusal is CR-001 section 26's, kept by CR-012 section
+    28. docx4j's `acceptAllRevisions` reads such a package, and this package's walk reads it too, as absent. Without
+    the outcome, the runner would stop at the first such file.
+- **The pinned counts** (`text-extraction.test.mjs`):
+  - **Cases.** 85, of which 33 are additions.
+  - **`phase0/`.** 1,812 rows: 801 pass and 1,011 pend, against 1,772, 795 and 977. Case 85's six `alt_text` rows pass
+    (REQ-514). Cases 83 and 84 pend on REQ-512 (`embedded: true` is refused). Their inspection and counts rows pend on
+    the inspector. REQ-1203's 24 include the second set's 12.
+  - **`dpp/`.** 192 rows, unchanged.
+  - **`broken-part/` and `compact/`,** run as they stand, newly: 456 of 1,317 and 189 of 216 rows pass. The rest wait
+    on statements not claimed (CR-012 section 30).
+  - **The goldens test** compares the 12 default goldens as before. It asserts that the other 12 are the second set,
+    which this package can't cut without an HTML reader.
+  - **The agreement test.** 82 text-extraction documents, against 38. Eight are refused in all four readings, pinned
+    by name. The other 74 agree, with the 174 revisions fixtures.
+  - **REQ-306.** `understood-namespaces.txt` is `UNDERSTOOD_NAMESPACES`, the 114, in order, and
+    `traversal-namespaces.txt` is `TRAVERSAL_NAMESPACES`, the 118.
+- **Against docx4j's own reports.** The rows match docx4j's in the same order: `phase0/` 1,812 of 1,812 and `dpp/` 192
+  of 192. docx4j's reports are `docx4j-core-tests/target/text-extraction/`, run at `e10905fda` on `VERSION_17_3_8`,
+  whose suite is the tag's.
 
 ## 6. Decisions
 

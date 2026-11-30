@@ -129,7 +129,8 @@ const OPTION_STATEMENTS = {
   toc: 'REQ-520', bindings: 'REQ-509', list_labels: 'REQ-510', charts: 'REQ-511', smartart: 'REQ-511',
   embedded: 'REQ-512', altchunks: 'REQ-513', alt_text: 'REQ-514', metadata: 'REQ-515',
   symbols: 'REQ-601', math: 'REQ-604', tables: 'REQ-605', markup_detail: 'REQ-702',
-  page_markers: 'REQ-708', layout: 'REQ-709', drop_caps: 'REQ-521', small_caps: 'REQ-607', profile: 'REQ-1002',
+  page_markers: 'REQ-708', layout: 'REQ-709', drop_caps: 'REQ-521', small_caps: 'REQ-607', default_language: 'REQ-607',
+  profile: 'REQ-1002',
 };
 
 /** The statement a scenario's option belongs to (WD section 10), which the engine must implement too. */

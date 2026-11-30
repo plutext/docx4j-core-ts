@@ -21,7 +21,7 @@ import {
   table, normalize, count, verify, verifyGolden, verifyWordSave, imageDestinations, run, INSPECTION_TABLE, INSPECTION_STATUS,
   INSPECTION_LIMITATIONS, HTML_READER_ABSENT, HTML_READER_PRESENT,
 } from './text-extraction/conformance.mjs';
-import { agreement, agreementFixtures } from './text-extraction/agreement.mjs';
+import { agreement, agreementFixtures, REFUSED } from './text-extraction/agreement.mjs';
 import { textsAdapter, agreementEngine, IMPLEMENTED } from './text-extraction/adapter.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -69,10 +69,11 @@ test('the suite\'s case statements and README rows match WD Appendix A and the a
   const additions = table(join(support, 'additional-case-statements.tsv'));
   // 53-54 (WD 0.5), 55-57 (extraction-probe-structure.docx), 58-67 (extraction-probe-inspect.docx, CR-050), 68-74 (the
   // same fixture, the text a picture draws, CR-050 phase 3), 75-82 (the same fixture, an integer attribute beyond Word's
-  // storage width, CR-066 phase 4)
-  assert.equal(additions.length, 30);
+  // storage width, CR-066 phase 4), 83-85 (extraction-probe-opaque.docx: two embedded PDFs and a picture whose only text
+  // is drawn, docx4j 17.3.6)
+  assert.equal(additions.length, 33);
   appendix.push(...additions);
-  assert.equal(generated.length, 82);
+  assert.equal(generated.length, 85);
   const readme = readFileSync(join(phase0, 'README.md'), 'utf8');
   appendix.forEach((row, i) => {
     assert.equal(generated[i].case, row.case);
@@ -264,10 +265,11 @@ test('the suite with no engine: every row pending, with its phase', async () => 
   assert.ok(text.includes('VBA51_MODULE_MARK'));
   assert.ok(text.includes('ALT47_NESTED_CHUNK'));
   assert.ok(text.includes('the inspector (CR-050)'));
-  // docx4j 17.3.5's suite: 1,772 rows, the same rows in the same order as docx4j's own run (CR-012 sections 13.3 and 24.2);
+  // docx4j 17.3.7's suite: 1,812 rows, the same rows in the same order as docx4j's own run (CR-012 sections 13.3 and 24.2;
+  // CR-036 phase 0: 17.3.5's 1,772 and cases 83 to 85's 28, with the HTML reader's second set of goldens, 12);
   // an inspection's rows of the other environment pend by count, whatever the engine
   assert.equal(result.passed, 0);
-  assert.equal(result.pending, 1772, 'the suite changed: recount, and compare with docx4j\'s run');
+  assert.equal(result.pending, 1812, 'the suite changed: recount, and compare with docx4j\'s run');
   for (const line of result.report.slice(1)) {
     assert.match(line, /\tPENDING\t((phase [123]|the inspector \(CR-050\)); .*; Texts adapter not installed|\d+ rows? of html reader present, not this run's environment)$/);
   }
@@ -278,11 +280,12 @@ test('the suite with no engine: every row pending, with its phase', async () => 
 
 test('the suite with the text model (CR-012 phases 2 and 3): every row it claims passes, the others pend for a statement it does not claim', async () => {
   const result = await run(phase0, ENGINE);
-  // run() throws at the first row that fails; these are the counts at docx4j 17.3.5's suite (CR-012 section 24.2: the
-  // 12 altchunk.not_expanded rows re-keyed by part name, section 22.2 (a), and CR-029's nine REQ-303 rows among the 795)
-  assert.equal(result.passed + result.pending, 1772);
-  assert.equal(result.passed, 795, 'a row moved: recount (CR-012 sections 15, 16 and 24; CR-029)');
-  assert.equal(result.pending, 977);
+  // run() throws at the first row that fails; these are the counts at docx4j 17.3.7's suite (CR-012 section 24.2: the
+  // 12 altchunk.not_expanded rows re-keyed by part name, section 22.2 (a), and CR-029's nine REQ-303 rows among the 801;
+  // CR-036 phase 0: case 85's six alt_text rows pass, cases 83 and 84 wait on REQ-512, their inspection on the inspector)
+  assert.equal(result.passed + result.pending, 1812);
+  assert.equal(result.passed, 801, 'a row moved: recount (CR-012 sections 15, 16 and 24; CR-029; CR-036 phase 0)');
+  assert.equal(result.pending, 1011);
   const claimed = new Set(IMPLEMENTED);
   // an inspection's rows of the other environment pend by count, with no statement missing
   const byStatement = result.report.slice(1).filter((l) => l.includes('\tPENDING\t') && !/\tPENDING\t\d+ rows? of /.test(l));
@@ -294,7 +297,7 @@ test('the suite with the text model (CR-012 phases 2 and 3): every row it claims
   // what pends, by what it waits for: phase 5's statements, the inspector, and REQ-303 and REQ-1203
   const waits = (statement) => byStatement.filter((l) => l.split('; ')[1].split(', ').includes(statement)).length;
   assert.equal(waits('REQ-303'), 0, 'case 6: the URI decides (CR-029)');
-  assert.equal(waits('REQ-1203'), 12, 'the whole-document goldens hold phase 5\'s content');
+  assert.equal(waits('REQ-1203'), 24, 'the whole-document goldens hold phase 5\'s content; their second set needs an HTML reader');
   for (const statement of ['REQ-506', 'REQ-511', 'REQ-512', 'REQ-513', 'REQ-604', 'REQ-901']) assert.ok(waits(statement) > 0, statement);
   assert.equal(waits('REQ-703'), 0, 'Markdown (phase 3)');
   for (const statement of ['REQ-1002', 'REQ-607', 'REQ-521', 'REQ-710']) assert.equal(waits(statement), 0, statement);
@@ -335,6 +338,24 @@ test('the dpp suite (docx4j CR-069, CR-012 section 24): every row checked but th
   assert.equal(pending.filter((l) => l.includes('\tgolden:') && l.endsWith('; REQ-1203')).length, 2);
 });
 
+test('the broken-part and compact suites (docx4j 17.3.6): every row the text model claims passes, as they stand', async () => {
+  // docx4j's BrokenPartTest and CompactProbeTest run these two directories through ExtractionConformance; their rows here
+  // are docx4j's in its order (target/text-extraction/broken-part.tsv and compact.tsv). What pends waits on a statement
+  // not claimed: REQ-506 (phase 5a), REQ-511 to REQ-513 and REQ-604, and the labels docx4j's TextsAdapter claims since
+  // 17.3.6 (WD 0.69 (c), WD 0.72 (4), WD 0.73 (rels), defects (d) and (e)) and two it doesn't (WD 0.72 (2) and (3));
+  // CR-012 section 30
+  const claimed = new Set(IMPLEMENTED);
+  for (const [name, passed, pending] of [['broken-part', 456, 861], ['compact', 189, 27]]) {
+    const result = await run(join(base, 'suite', name), ENGINE);
+    assert.equal(result.passed, passed, `${name}: a row moved, recount (CR-012 section 30)`);
+    assert.equal(result.pending, pending, name);
+    for (const line of result.report.slice(1).filter((l) => l.includes('\tPENDING\t'))) {
+      const missing = line.split('\t')[6].split('; ')[1].split(', ');
+      assert.ok(missing.every((r) => !claimed.has(r)), line);
+    }
+  }
+});
+
 test('the dpp suite\'s two goldens (REQ-1203, not claimed until phase 5): exact', async () => {
   // docx4j's ExtractionGoldens writes the text with its trailing line ends trimmed to one
   const asWritten = (text) => `${text.replace(/\n+$/, '')}\n`;
@@ -354,7 +375,11 @@ test('the whole-document goldens (REQ-1203, not claimed until phase 5): exact bu
   const PENDING_MD = /MTH32|CHT34\\_|SMA35\\_|ALT4[3-7]\\_/;
   const withoutMd = (text) => text.split('\n\n').filter((block) => !PENDING_MD.test(block)).join('\n\n');
   let exact = 0;
-  for (const row of table(join(phase0, 'goldens.tsv'))) {
+  // the second set (docx4j 17.3.6, scenario html reader present) is cut with an HTML reader, which this package lacks
+  const rows = table(join(phase0, 'goldens.tsv'));
+  assert.deepEqual(rows.filter((row) => row.scenario !== 'default').map((row) => row.scenario),
+    Array(12).fill(HTML_READER_PRESENT));
+  for (const row of rows.filter((r) => r.scenario === 'default')) {
     const ours = asWritten(imageDestinations((await ENGINE.extract(join(phase0, row.fixture), row.view, row.scenario, row.format)).text));
     const golden = readFileSync(join(phase0, row.golden), 'utf8');
     if (ours === golden) { exact++; continue; }
@@ -369,17 +394,35 @@ test('the whole-document goldens (REQ-1203, not claimed until phase 5): exact bu
 
 const fixtures = agreementFixtures();
 
-test('the agreement test\'s fixtures: docx4j\'s 174 revisions fixtures and 38 text-extraction documents', () => {
+test('the agreement test\'s fixtures: docx4j\'s 174 revisions fixtures and 82 text-extraction documents', () => {
   // at docx4j 17.3.5: CR-068's revisions/cr068/, check 54's and 57's Word saves under revisions/core-ts/, CR-043 section
-  // 17's probes; the dpp suite's fixtures and bind-props.docx
+  // 17's probes; the dpp suite's fixtures and bind-props.docx. At 17.3.7 (CR-036 phase 0): broken-part/'s 38 less the
+  // five docx4j refuses by design, part-not-read/'s 8, compact/'s 2 and phase0's opaque probe
   assert.equal(fixtures.filter((f) => f.name.startsWith('revisions/')).length, 174);
-  assert.equal(fixtures.filter((f) => f.name.startsWith('text-extraction/')).length, 38);
+  assert.equal(fixtures.filter((f) => f.name.startsWith('text-extraction/')).length, 82);
+  assert.equal(REFUSED.size, 5);
+  assert.ok(!fixtures.some((f) => REFUSED.has(f.name.slice(f.name.lastIndexOf('/') + 1))));
 });
 
 test('the agreement test (REQ-406, REQ-1202): the views\' walk is the text of the copy acceptAllRevisions or rejectAllRevisions leaves, on every fixture', async () => {
   const result = await agreement(fixtures, agreementEngine(), (bytes) => WordprocessingMLPackage.load(bytes));
   assert.equal(result.pending, 0);
-  assert.equal(result.compared, fixtures.length * 4, 'two views, default scope and all stories');
+  // the files whose styles or numbering part cannot be read (docx4j 17.3.6's broken-part/ and part-not-read/): the text
+  // model's walk reads the part as absent (CR-012 section 28), but the content API refuses the package (CR-001 section
+  // 26), so no copy is resolved to compare it with; docx4j's acceptAllRevisions reads them (CR-036 phase 0)
+  const fourEach = (name, part) => ['accepted', 'accepted (all stories)', 'original', 'original (all stories)']
+    .map((reading) => `text-extraction/${name} ${reading}: The document cannot be opened: its ${part} part could not be read`);
+  assert.deepEqual(result.refused, [
+    ...fourEach('broken-part/broken-part-numbering-order.docx', 'numbering'),
+    ...fourEach('broken-part/broken-part-numbering-unneeded.docx', 'numbering'),
+    ...fourEach('broken-part/broken-part-numbering.docx', 'numbering'),
+    ...fourEach('broken-part/broken-part-styles-invalid.docx', 'styles'),
+    ...fourEach('broken-part/broken-part-styles-late.docx', 'styles'),
+    ...fourEach('broken-part/broken-part-styles.docx', 'styles'),
+    ...fourEach('part-not-read/part-not-read-numbering.docx', 'numbering'),
+    ...fourEach('part-not-read/part-not-read-styles.docx', 'styles'),
+  ]);
+  assert.equal(result.compared + result.refused.length, fixtures.length * 4, 'two views, default scope and all stories');
   assert.deepEqual(result.differences, []);
 });
 
@@ -402,13 +445,16 @@ test('the agreement runner reports where the walk and the resolved copy part', a
 
 // ---------------------------------------------------------------- REQ-306, the two sets
 
-// The suite's copy is 17.3.5's, whose `understood-namespaces.txt` is the 118 docx4j has since named `traversal-namespaces.txt`
-// (its 824565363). The recopy at docx4j's next release brings both files. Word's measurements are the understood set's oracle.
-test('REQ-306: the traversal set is docx4j\'s published 118, and the understood set the 114 Word was measured to understand', () => {
-  const published = readFileSync(join(base, 'understood-namespaces.txt'), 'utf8').split('\n').filter((l) => l !== '');
+// Since docx4j 824565363 (17.3.6) `understood-namespaces.txt` is the 114 Word was measured to understand, and the 118 it
+// held before is `traversal-namespaces.txt`; the copy at 17.3.7 brings both (CR-036 phase 0). Word's measurements are the
+// understood set's oracle, and docx4j's published list now agrees with them, in order.
+test('REQ-306: the traversal set is docx4j\'s published 118, and the understood set its published 114, the URIs Word was measured to understand', () => {
+  const lines = (name) => readFileSync(join(base, name), 'utf8').split('\n').filter((l) => l !== '');
+  const published = lines('traversal-namespaces.txt');
   assert.equal(published.length, 118);
   assert.deepEqual([...TRAVERSAL_NAMESPACES], published);
   assert.equal(UNDERSTOOD_NAMESPACES.size, 114);
+  assert.deepEqual([...UNDERSTOOD_NAMESPACES], lines('understood-namespaces.txt'));
   // the 13 of the 118 Word was measured not to understand, by round ul-*
   assert.deepEqual(published.filter((uri) => !UNDERSTOOD_NAMESPACES.has(uri)), [
     'http://schemas.openxmlformats.org/officeDocument/2006/extended-properties',

@@ -1,18 +1,18 @@
 {
  "docx4j": {
-  "commit": "64fae4cd0b433eff7f923cfe1ed9b7b6fa3bef0d",
-  "date": "2026-11-01",
-  "subject": "Getting Started for 17.3.5: Jason's edits, the TOC updated, the md, html and pdf regenerated (Jason: \"please commit all Getting Started changes\")"
+  "commit": "6bd641973e32f37362caa928fa90d4369d69de3b",
+  "date": "2026-11-28",
+  "subject": "CR-085 (proposed): Word's defaults where a package states none (no styles part, or no w:rPrDefault / w:pPrDefault)"
  },
  "files": [
   {
    "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/GOLDENS.md",
-   "sha1": "5aa8aa986eb519b89174c733995ec69c3e54ff9e",
+   "sha1": "bfccd99da85225aa5377f0e3adfa523818286b7e",
    "path": "test/text-extraction/suite/GOLDENS.md"
   },
   {
    "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/INSPECTION.md",
-   "sha1": "be157ecb7c43a0605a4abddf745b6a7a8c632d06",
+   "sha1": "5540b1a6572f1b581890eb0794e11e24a2e30ebc",
    "path": "test/text-extraction/suite/INSPECTION.md"
   },
   {
@@ -24,6 +24,406 @@
    "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/bind-props.docx",
    "sha1": "fe5c2746dfaeabec786e6bf74b0d3164d38a7f39",
    "path": "test/text-extraction/suite/bind-props.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/README.md",
+   "sha1": "9c32827c569ee5d82a13eada1d6ef5fdde0e00fe",
+   "path": "test/text-extraction/suite/broken-part/README.md"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-app-word365-utf8.txt",
+   "sha1": "32f2b7d5e94f8c17fa57d9beb0fa805d7c30dac4",
+   "path": "test/text-extraction/suite/broken-part/broken-part-app-word365-utf8.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-app-word365.docx",
+   "sha1": "96e106a9a131a9cbefdaebc1675a5ed0a2061999",
+   "path": "test/text-extraction/suite/broken-part/broken-part-app-word365.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-app.docx",
+   "sha1": "c54ffcc2d3437841c92241148a36aa1467f4c8e5",
+   "path": "test/text-extraction/suite/broken-part/broken-part-app.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-commentsExtended-word365-utf8.txt",
+   "sha1": "992a0dedb8de67f3f3ab7b5db03e7efba4399633",
+   "path": "test/text-extraction/suite/broken-part/broken-part-commentsExtended-word365-utf8.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-commentsExtended-word365.docx",
+   "sha1": "a0b4b58f89363a621f10487a930087459fa6de72",
+   "path": "test/text-extraction/suite/broken-part/broken-part-commentsExtended-word365.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-commentsExtended.docx",
+   "sha1": "975c0076b118dd6167d86822ab41234fdb8aead4",
+   "path": "test/text-extraction/suite/broken-part/broken-part-commentsExtended.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-core-word365-utf8.txt",
+   "sha1": "a0f48fd6f1f56f8b88f1b6d8cccf72825ad9ce2d",
+   "path": "test/text-extraction/suite/broken-part/broken-part-core-word365-utf8.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-core-word365.docx",
+   "sha1": "dad426bc0ac4aaf49bd71628f8b114a588608e28",
+   "path": "test/text-extraction/suite/broken-part/broken-part-core-word365.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-core.docx",
+   "sha1": "6035788848b95c5e4007f477ca131aa96d0318c8",
+   "path": "test/text-extraction/suite/broken-part/broken-part-core.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-custom-word365-utf8.txt",
+   "sha1": "173ffc71a9db6760dd4ccda6daa137b860d84307",
+   "path": "test/text-extraction/suite/broken-part/broken-part-custom-word365-utf8.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-custom-word365.docx",
+   "sha1": "2995140b29ca8c9831f5342ba31d0a9396aa863c",
+   "path": "test/text-extraction/suite/broken-part/broken-part-custom-word365.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-custom.docx",
+   "sha1": "703c0ae14d64ddcc417c73fa7242d1ecb55fab80",
+   "path": "test/text-extraction/suite/broken-part/broken-part-custom.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-document-encoding.docx",
+   "sha1": "9fd41ef6f93183b7eec6967f9d49b38817703061",
+   "path": "test/text-extraction/suite/broken-part/broken-part-document-encoding.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-document-entity.docx",
+   "sha1": "7a3228022b8dab5429c99e8338ad5c9b6a236275",
+   "path": "test/text-extraction/suite/broken-part/broken-part-document-entity.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-document-rels-word365-utf8.txt",
+   "sha1": "09773be407ed0f9f5b466a19445c720696d4ce63",
+   "path": "test/text-extraction/suite/broken-part/broken-part-document-rels-word365-utf8.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-document-rels-word365.docx",
+   "sha1": "8351b9a6c5fcafdd512ee630494020efde66336b",
+   "path": "test/text-extraction/suite/broken-part/broken-part-document-rels-word365.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-document-rels.docx",
+   "sha1": "3ce1bde2f31f674b648a9cc0dcb65f47498263c0",
+   "path": "test/text-extraction/suite/broken-part/broken-part-document-rels.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-document-truncated.docx",
+   "sha1": "b0ea6f0250172da44c97511516288e02fc3f3d4e",
+   "path": "test/text-extraction/suite/broken-part/broken-part-document-truncated.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-intact-word365-utf8.txt",
+   "sha1": "464712368544fafdf8de1c081d12f2a5c8f95981",
+   "path": "test/text-extraction/suite/broken-part/broken-part-intact-word365-utf8.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-intact-word365.docx",
+   "sha1": "be7cb9b596cfd8b1329b541ce395bf7bf09ac060",
+   "path": "test/text-extraction/suite/broken-part/broken-part-intact-word365.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-intact.docx",
+   "sha1": "e0e5f29fedade29a87307c88c803309bfd357645",
+   "path": "test/text-extraction/suite/broken-part/broken-part-intact.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-numbering-absent-word365-utf8.txt",
+   "sha1": "0a3a1173d386ed04bc67279d7f869fca10f0bdb4",
+   "path": "test/text-extraction/suite/broken-part/broken-part-numbering-absent-word365-utf8.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-numbering-absent.docx",
+   "sha1": "b904d2310dc1f91c891f9618206f7b9a3f258ade",
+   "path": "test/text-extraction/suite/broken-part/broken-part-numbering-absent.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-numbering-order-absent-word365-utf8.txt",
+   "sha1": "2c77fb970ad3afebf88fa1ed40ef3c391918185c",
+   "path": "test/text-extraction/suite/broken-part/broken-part-numbering-order-absent-word365-utf8.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-numbering-order-absent.docx",
+   "sha1": "91485bde2de5a00e7306db20338fa3cac966449c",
+   "path": "test/text-extraction/suite/broken-part/broken-part-numbering-order-absent.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-numbering-order-word365-utf8.txt",
+   "sha1": "2c77fb970ad3afebf88fa1ed40ef3c391918185c",
+   "path": "test/text-extraction/suite/broken-part/broken-part-numbering-order-word365-utf8.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-numbering-order-word365.docx",
+   "sha1": "47edf9a9e60cf26562d749f9c651a37f78c26ca3",
+   "path": "test/text-extraction/suite/broken-part/broken-part-numbering-order-word365.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-numbering-order.docx",
+   "sha1": "7f4ccabb3c0b1f4315ef306ebe6b00fa9781da38",
+   "path": "test/text-extraction/suite/broken-part/broken-part-numbering-order.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-numbering-unneeded-word365-utf8.txt",
+   "sha1": "446431096f317cc39ecedef19b082ed7cfda8f20",
+   "path": "test/text-extraction/suite/broken-part/broken-part-numbering-unneeded-word365-utf8.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-numbering-unneeded-word365.docx",
+   "sha1": "45b7448ebfba2eb732a1dd9b9937e567fe335647",
+   "path": "test/text-extraction/suite/broken-part/broken-part-numbering-unneeded-word365.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-numbering-unneeded.docx",
+   "sha1": "c0a0889a663e22791c097daa2e7e08dc4d9493eb",
+   "path": "test/text-extraction/suite/broken-part/broken-part-numbering-unneeded.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-numbering-word365-utf8.txt",
+   "sha1": "0a3a1173d386ed04bc67279d7f869fca10f0bdb4",
+   "path": "test/text-extraction/suite/broken-part/broken-part-numbering-word365-utf8.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-numbering-word365.docx",
+   "sha1": "4d2a96b31fd8a7cde67df62b8acff29d37f3eff3",
+   "path": "test/text-extraction/suite/broken-part/broken-part-numbering-word365.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-numbering.docx",
+   "sha1": "fc3d52f4ce0d9eee2fb53c8be3e61be243839a15",
+   "path": "test/text-extraction/suite/broken-part/broken-part-numbering.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-package-rels-word365-utf8.txt",
+   "sha1": "c98776fed52e82c1a376fad7128ca3724556f2bd",
+   "path": "test/text-extraction/suite/broken-part/broken-part-package-rels-word365-utf8.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-package-rels-word365.docx",
+   "sha1": "d14136f7a3a4977023dce4dadb9e5fb0f803359a",
+   "path": "test/text-extraction/suite/broken-part/broken-part-package-rels-word365.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-package-rels.docx",
+   "sha1": "4a72f2d29fb92b927fb8b15b88d4d89635366da4",
+   "path": "test/text-extraction/suite/broken-part/broken-part-package-rels.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-settings-absent-word365-utf8.txt",
+   "sha1": "464712368544fafdf8de1c081d12f2a5c8f95981",
+   "path": "test/text-extraction/suite/broken-part/broken-part-settings-absent-word365-utf8.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-settings-absent.docx",
+   "sha1": "3bb90fd167d0d32a283add0d03aeac49a0ff2a88",
+   "path": "test/text-extraction/suite/broken-part/broken-part-settings-absent.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-settings-word365-utf8.txt",
+   "sha1": "464712368544fafdf8de1c081d12f2a5c8f95981",
+   "path": "test/text-extraction/suite/broken-part/broken-part-settings-word365-utf8.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-settings-word365.docx",
+   "sha1": "1a214e5ef34ce7e2690e30287dc4f3afd60beac4",
+   "path": "test/text-extraction/suite/broken-part/broken-part-settings-word365.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-settings.docx",
+   "sha1": "5fd25bf0ff3a182048458906d67309b715b0e8d9",
+   "path": "test/text-extraction/suite/broken-part/broken-part-settings.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-styles-absent-word365-utf8.txt",
+   "sha1": "7c070353a9e98795e437603e62ce3c7cb50d123f",
+   "path": "test/text-extraction/suite/broken-part/broken-part-styles-absent-word365-utf8.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-styles-absent.docx",
+   "sha1": "c0dd58dcadc3441d555d95d181a82c8a459bb684",
+   "path": "test/text-extraction/suite/broken-part/broken-part-styles-absent.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-styles-invalid-word365-utf8.txt",
+   "sha1": "7c070353a9e98795e437603e62ce3c7cb50d123f",
+   "path": "test/text-extraction/suite/broken-part/broken-part-styles-invalid-word365-utf8.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-styles-invalid-word365.docx",
+   "sha1": "98a03cb0fe086c60030f332b7e20ac4bc2925823",
+   "path": "test/text-extraction/suite/broken-part/broken-part-styles-invalid-word365.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-styles-invalid.docx",
+   "sha1": "557d05e32bf3828aca392397f8b8c99388ce2b07",
+   "path": "test/text-extraction/suite/broken-part/broken-part-styles-invalid.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-styles-late-word365-utf8.txt",
+   "sha1": "bf792fc6e50e2765ed8f829eaca29a4aa28b8908",
+   "path": "test/text-extraction/suite/broken-part/broken-part-styles-late-word365-utf8.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-styles-late-word365.docx",
+   "sha1": "4a16e84e315c7e2f1e974ee3b2119def362c962e",
+   "path": "test/text-extraction/suite/broken-part/broken-part-styles-late-word365.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-styles-late.docx",
+   "sha1": "8bb2689e3eab321d790aecac84a6a2b5163ded4b",
+   "path": "test/text-extraction/suite/broken-part/broken-part-styles-late.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-styles-word365-utf8.txt",
+   "sha1": "7c070353a9e98795e437603e62ce3c7cb50d123f",
+   "path": "test/text-extraction/suite/broken-part/broken-part-styles-word365-utf8.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-styles-word365.docx",
+   "sha1": "461f6cfb51c0f3959ddad2430e9da1522edce1e7",
+   "path": "test/text-extraction/suite/broken-part/broken-part-styles-word365.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/broken-part-styles.docx",
+   "sha1": "eec79d8ab83a3cb562bd271b94f75fbc5e7d49e6",
+   "path": "test/text-extraction/suite/broken-part/broken-part-styles.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/build_broken_part.py",
+   "sha1": "34ad7fdb46314f5538b0c193873935566538fd34",
+   "path": "test/text-extraction/suite/broken-part/build_broken_part.py"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/expected-findings.tsv",
+   "sha1": "8c6465202eb229688aeefd6fbf40ce87af7d149b",
+   "path": "test/text-extraction/suite/broken-part/expected-findings.tsv"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/expected-tokens.tsv",
+   "sha1": "ab3a769aa94b3c3b79c0e66d50e5e14e3dc49673",
+   "path": "test/text-extraction/suite/broken-part/expected-tokens.tsv"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/goldens.tsv",
+   "sha1": "8ec1cf8144e907b8c13ee6f2e4ef6c9bc94cb051",
+   "path": "test/text-extraction/suite/broken-part/goldens.tsv"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/store-not-read-intact-word365-utf8.txt",
+   "sha1": "30c7063eccf5bd2f043eaa7714b6dea420c6dd41",
+   "path": "test/text-extraction/suite/broken-part/store-not-read-intact-word365-utf8.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/store-not-read-intact.docx",
+   "sha1": "857205dffd092257da13e5ebb2c4d8925a2c0dcb",
+   "path": "test/text-extraction/suite/broken-part/store-not-read-intact.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/store-not-read-word365-utf8.txt",
+   "sha1": "24edd4a891fb392073aaffea9fda28c9aa31ec78",
+   "path": "test/text-extraction/suite/broken-part/store-not-read-word365-utf8.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/store-not-read-word365.docx",
+   "sha1": "be69d6c19363a742d565f7f9d3373c704d36d01e",
+   "path": "test/text-extraction/suite/broken-part/store-not-read-word365.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/store-not-read.docx",
+   "sha1": "218d71b7479c27dabfedbea0390be9a729f4e0f9",
+   "path": "test/text-extraction/suite/broken-part/store-not-read.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/compact/README.md",
+   "sha1": "96d19a3aa522bd04fb08295e4f2706ff7d3467c9",
+   "path": "test/text-extraction/suite/compact/README.md"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/compact/compact-probe-updatefields-word365-asis-utf8.txt",
+   "sha1": "ee5c65bc3e8f9521a587118f4ce2d34594606204",
+   "path": "test/text-extraction/suite/compact/compact-probe-updatefields-word365-asis-utf8.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/compact/compact-probe-updatefields-word365-f9.txt",
+   "sha1": "e5ec1a74f95224ed3159099968751352b9bfba7a",
+   "path": "test/text-extraction/suite/compact/compact-probe-updatefields-word365-f9.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/compact/compact-probe-updatefields-word365-no.txt",
+   "sha1": "8d7b12ad3eaed87b191dd455d807773b08ed943d",
+   "path": "test/text-extraction/suite/compact/compact-probe-updatefields-word365-no.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/compact/compact-probe-updatefields-word365-yes.txt",
+   "sha1": "e5ec1a74f95224ed3159099968751352b9bfba7a",
+   "path": "test/text-extraction/suite/compact/compact-probe-updatefields-word365-yes.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/compact/compact-probe-updatefields.docx",
+   "sha1": "c5f0f3e9d7b97fc20d32afd4ad49cbad1e666468",
+   "path": "test/text-extraction/suite/compact/compact-probe-updatefields.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/compact/compact-probe-updatefields.values.tsv",
+   "sha1": "5bf83824f3cc22389ab8ed705cdf54a8dda12bc5",
+   "path": "test/text-extraction/suite/compact/compact-probe-updatefields.values.tsv"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/compact/compact-probe-word365-asis-utf8.txt",
+   "sha1": "4a055fd683e849f0589ea6713dc93a1a62be707c",
+   "path": "test/text-extraction/suite/compact/compact-probe-word365-asis-utf8.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/compact/compact-probe-word365-asis.txt",
+   "sha1": "fb3abcde7278de71d41160ea268c7d6676d6001e",
+   "path": "test/text-extraction/suite/compact/compact-probe-word365-asis.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/compact/compact-probe-word365-dirty-yes.txt",
+   "sha1": "e62d680a04105a126371a2fb2d67d7ba62a1a136",
+   "path": "test/text-extraction/suite/compact/compact-probe-word365-dirty-yes.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/compact/compact-probe-word365-f9.txt",
+   "sha1": "b72a2495c560d531231becf3c0c40b19ca04a151",
+   "path": "test/text-extraction/suite/compact/compact-probe-word365-f9.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/compact/compact-probe-word365.pdf",
+   "sha1": "f01af13edad0d9e6616f5059460ed160f2bbd5d3",
+   "path": "test/text-extraction/suite/compact/compact-probe-word365.pdf"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/compact/compact-probe.docx",
+   "sha1": "20cc3cc6a31ef03209457cf10b676e8fcb72c76b",
+   "path": "test/text-extraction/suite/compact/compact-probe.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/compact/compact-probe.values.tsv",
+   "sha1": "7dd5ceee8bd1a2909e645355bdd1100025c30709",
+   "path": "test/text-extraction/suite/compact/compact-probe.values.tsv"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/compact/expected-findings.tsv",
+   "sha1": "9c4f7ff14e416955ef90412a0195ce696cc7b40f",
+   "path": "test/text-extraction/suite/compact/expected-findings.tsv"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/compact/expected-tokens.tsv",
+   "sha1": "99b85db158cc23480c3c6fa77ec257c54efb10b0",
+   "path": "test/text-extraction/suite/compact/expected-tokens.tsv"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/compact/goldens.tsv",
+   "sha1": "8ec1cf8144e907b8c13ee6f2e4ef6c9bc94cb051",
+   "path": "test/text-extraction/suite/compact/goldens.tsv"
   },
   {
    "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/dpp/README.md",
@@ -321,8 +721,183 @@
    "path": "test/text-extraction/suite/formtext/cr046-formtext-unprotected.docx"
   },
   {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/part-not-read/README.md",
+   "sha1": "33de41047c81e84cfe822ed2514ead25331a52a8",
+   "path": "test/text-extraction/suite/part-not-read/README.md"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/part-not-read/build_part_not_read.py",
+   "sha1": "4fa438d63c6fa0b6dfcdc092cce5a4c3125e4864",
+   "path": "test/text-extraction/suite/part-not-read/build_part_not_read.py"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/part-not-read/expected-warnings.tsv",
+   "sha1": "84bf71dc9988ad84b09171e0aac75a3a42e907bc",
+   "path": "test/text-extraction/suite/part-not-read/expected-warnings.tsv"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/part-not-read/expected/part-not-read-intact.accepted.txt",
+   "sha1": "65ae91fcdf95b7d111db16b133d67fb46ddac80d",
+   "path": "test/text-extraction/suite/part-not-read/expected/part-not-read-intact.accepted.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/part-not-read/expected/part-not-read-intact.markup.txt",
+   "sha1": "c38e9ba8e9736181fc8b6b5c86303831b8676019",
+   "path": "test/text-extraction/suite/part-not-read/expected/part-not-read-intact.markup.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/part-not-read/expected/part-not-read-intact.original.txt",
+   "sha1": "c31d52c93763009b5c01a8ce104441864e3799ea",
+   "path": "test/text-extraction/suite/part-not-read/expected/part-not-read-intact.original.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/part-not-read/expected/part-not-read-numbering-absent.accepted.txt",
+   "sha1": "f5b296291085675d291e88c36675e81fb85fadfb",
+   "path": "test/text-extraction/suite/part-not-read/expected/part-not-read-numbering-absent.accepted.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/part-not-read/expected/part-not-read-numbering-absent.markup.txt",
+   "sha1": "4326da5af9e8cc7a3a9ff45190eeef46e70f9d33",
+   "path": "test/text-extraction/suite/part-not-read/expected/part-not-read-numbering-absent.markup.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/part-not-read/expected/part-not-read-numbering-absent.original.txt",
+   "sha1": "e2e9815515fee4119d6a877fdbd547b9975e03f8",
+   "path": "test/text-extraction/suite/part-not-read/expected/part-not-read-numbering-absent.original.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/part-not-read/expected/part-not-read-numbering-unneeded.accepted.txt",
+   "sha1": "9c897da615c0b3e2cb9b2f3608e5fd6e06ed7027",
+   "path": "test/text-extraction/suite/part-not-read/expected/part-not-read-numbering-unneeded.accepted.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/part-not-read/expected/part-not-read-numbering-unneeded.markup.txt",
+   "sha1": "9c897da615c0b3e2cb9b2f3608e5fd6e06ed7027",
+   "path": "test/text-extraction/suite/part-not-read/expected/part-not-read-numbering-unneeded.markup.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/part-not-read/expected/part-not-read-numbering-unneeded.original.txt",
+   "sha1": "9c897da615c0b3e2cb9b2f3608e5fd6e06ed7027",
+   "path": "test/text-extraction/suite/part-not-read/expected/part-not-read-numbering-unneeded.original.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/part-not-read/expected/part-not-read-numbering.accepted.txt",
+   "sha1": "f5b296291085675d291e88c36675e81fb85fadfb",
+   "path": "test/text-extraction/suite/part-not-read/expected/part-not-read-numbering.accepted.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/part-not-read/expected/part-not-read-numbering.markup.txt",
+   "sha1": "4326da5af9e8cc7a3a9ff45190eeef46e70f9d33",
+   "path": "test/text-extraction/suite/part-not-read/expected/part-not-read-numbering.markup.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/part-not-read/expected/part-not-read-numbering.original.txt",
+   "sha1": "e2e9815515fee4119d6a877fdbd547b9975e03f8",
+   "path": "test/text-extraction/suite/part-not-read/expected/part-not-read-numbering.original.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/part-not-read/expected/part-not-read-settings-absent.accepted.txt",
+   "sha1": "65ae91fcdf95b7d111db16b133d67fb46ddac80d",
+   "path": "test/text-extraction/suite/part-not-read/expected/part-not-read-settings-absent.accepted.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/part-not-read/expected/part-not-read-settings-absent.markup.txt",
+   "sha1": "c38e9ba8e9736181fc8b6b5c86303831b8676019",
+   "path": "test/text-extraction/suite/part-not-read/expected/part-not-read-settings-absent.markup.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/part-not-read/expected/part-not-read-settings-absent.original.txt",
+   "sha1": "c31d52c93763009b5c01a8ce104441864e3799ea",
+   "path": "test/text-extraction/suite/part-not-read/expected/part-not-read-settings-absent.original.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/part-not-read/expected/part-not-read-settings.accepted.txt",
+   "sha1": "65ae91fcdf95b7d111db16b133d67fb46ddac80d",
+   "path": "test/text-extraction/suite/part-not-read/expected/part-not-read-settings.accepted.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/part-not-read/expected/part-not-read-settings.markup.txt",
+   "sha1": "c38e9ba8e9736181fc8b6b5c86303831b8676019",
+   "path": "test/text-extraction/suite/part-not-read/expected/part-not-read-settings.markup.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/part-not-read/expected/part-not-read-settings.original.txt",
+   "sha1": "c31d52c93763009b5c01a8ce104441864e3799ea",
+   "path": "test/text-extraction/suite/part-not-read/expected/part-not-read-settings.original.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/part-not-read/expected/part-not-read-styles-absent.accepted.txt",
+   "sha1": "3fc3db9d1391126ff4a212f47fb9d07141933e25",
+   "path": "test/text-extraction/suite/part-not-read/expected/part-not-read-styles-absent.accepted.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/part-not-read/expected/part-not-read-styles-absent.markup.txt",
+   "sha1": "f5d34e4330ab37edb58f7e8fa843107e632d4c6c",
+   "path": "test/text-extraction/suite/part-not-read/expected/part-not-read-styles-absent.markup.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/part-not-read/expected/part-not-read-styles-absent.original.txt",
+   "sha1": "8a4c9818f822da7b6d7d29dc4701fd03e0e34be8",
+   "path": "test/text-extraction/suite/part-not-read/expected/part-not-read-styles-absent.original.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/part-not-read/expected/part-not-read-styles.accepted.txt",
+   "sha1": "3fc3db9d1391126ff4a212f47fb9d07141933e25",
+   "path": "test/text-extraction/suite/part-not-read/expected/part-not-read-styles.accepted.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/part-not-read/expected/part-not-read-styles.markup.txt",
+   "sha1": "f5d34e4330ab37edb58f7e8fa843107e632d4c6c",
+   "path": "test/text-extraction/suite/part-not-read/expected/part-not-read-styles.markup.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/part-not-read/expected/part-not-read-styles.original.txt",
+   "sha1": "8a4c9818f822da7b6d7d29dc4701fd03e0e34be8",
+   "path": "test/text-extraction/suite/part-not-read/expected/part-not-read-styles.original.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/part-not-read/part-not-read-intact.docx",
+   "sha1": "e13e4240e1765e3e2a2e2ae7e24d3831285b6529",
+   "path": "test/text-extraction/suite/part-not-read/part-not-read-intact.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/part-not-read/part-not-read-numbering-absent.docx",
+   "sha1": "249859722bc7b34f619cabc3d46654b71e4dc0fd",
+   "path": "test/text-extraction/suite/part-not-read/part-not-read-numbering-absent.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/part-not-read/part-not-read-numbering-unneeded.docx",
+   "sha1": "5eeeafe8155537369b377fad4151ae0d3e6e3fa0",
+   "path": "test/text-extraction/suite/part-not-read/part-not-read-numbering-unneeded.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/part-not-read/part-not-read-numbering.docx",
+   "sha1": "471f3338086915e4924a3c39b48f4bec00b01ca4",
+   "path": "test/text-extraction/suite/part-not-read/part-not-read-numbering.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/part-not-read/part-not-read-settings-absent.docx",
+   "sha1": "2b73ec2c967cb1dc68e9b1a86309f9324ba69379",
+   "path": "test/text-extraction/suite/part-not-read/part-not-read-settings-absent.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/part-not-read/part-not-read-settings.docx",
+   "sha1": "ac9aea558c65fcdcf27be3497e70e02cc80cbde6",
+   "path": "test/text-extraction/suite/part-not-read/part-not-read-settings.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/part-not-read/part-not-read-styles-absent.docx",
+   "sha1": "cd06fe6fcd22347993552edcc7fc41fcff957b9b",
+   "path": "test/text-extraction/suite/part-not-read/part-not-read-styles-absent.docx"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/part-not-read/part-not-read-styles.docx",
+   "sha1": "eb89cf4585eb91791e5d3e7cfa63e1ce2e746ad6",
+   "path": "test/text-extraction/suite/part-not-read/part-not-read-styles.docx"
+  },
+  {
    "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/phase0/README.md",
-   "sha1": "169e6b580efc85c3e7af5335ac9397f1706aa50d",
+   "sha1": "73d6361c9f8f620f93939612cfd1f121cd415af2",
    "path": "test/text-extraction/suite/phase0/README.md"
   },
   {
@@ -372,7 +947,7 @@
   },
   {
    "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/phase0/case-statements.tsv",
-   "sha1": "c1e5838844dc5d7161ad0f0caf99f1c628fa5ad1",
+   "sha1": "25d197b7c4d8a76fd66118193ed5be7d319f784e",
    "path": "test/text-extraction/suite/phase0/case-statements.tsv"
   },
   {
@@ -442,12 +1017,12 @@
   },
   {
    "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/phase0/evidence/word-open-results.md",
-   "sha1": "c63959de9deedea98797dcc9a924a3913343c647",
+   "sha1": "130585c4721cd77305bb11453e624939696e417f",
    "path": "test/text-extraction/suite/phase0/evidence/word-open-results.md"
   },
   {
    "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/phase0/expected-findings.tsv",
-   "sha1": "04975fdb6ce3b7da738200c18ab4864c5c8da235",
+   "sha1": "ecdb0558c99cf019ae4f03fe3eed7d548aa786cd",
    "path": "test/text-extraction/suite/phase0/expected-findings.tsv"
   },
   {
@@ -457,12 +1032,12 @@
   },
   {
    "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/phase0/expected-inspection-status.tsv",
-   "sha1": "d1594bf58decbf51b3924d581975a2bcaaa8df2c",
+   "sha1": "aca86b80b782117802bd0ce8ec055750f4ded8a3",
    "path": "test/text-extraction/suite/phase0/expected-inspection-status.tsv"
   },
   {
    "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/phase0/expected-inspection.tsv",
-   "sha1": "07cdd58f0bdecd55e8807956c60413199565502e",
+   "sha1": "c449d4384cc5b7660e9ce50af0c914668e4a9224",
    "path": "test/text-extraction/suite/phase0/expected-inspection.tsv"
   },
   {
@@ -472,7 +1047,7 @@
   },
   {
    "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/phase0/expected-tokens.tsv",
-   "sha1": "2e220f4049aa46b96781a8684944a9254558eab2",
+   "sha1": "e407e760b955a1be4e488234ed25c6793ba25f27",
    "path": "test/text-extraction/suite/phase0/expected-tokens.tsv"
   },
   {
@@ -511,6 +1086,11 @@
    "path": "test/text-extraction/suite/phase0/extraction-probe-inspect.docx"
   },
   {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/phase0/extraction-probe-opaque.docx",
+   "sha1": "ad693c61033b3ed8c60049d2c40e38d170de1403",
+   "path": "test/text-extraction/suite/phase0/extraction-probe-opaque.docx"
+  },
+  {
    "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/phase0/extraction-probe-structure.accepted.txt",
    "sha1": "b9393ba4a5cfa253e869ccb6faf350eb126376e5",
    "path": "test/text-extraction/suite/phase0/extraction-probe-structure.accepted.txt"
@@ -546,6 +1126,26 @@
    "path": "test/text-extraction/suite/phase0/extraction-probe.docx"
   },
   {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/phase0/extraction-probe.html-reader.accepted.txt",
+   "sha1": "b4aea60e0c35776b60498805970f271e74e66650",
+   "path": "test/text-extraction/suite/phase0/extraction-probe.html-reader.accepted.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/phase0/extraction-probe.html-reader.markup.txt",
+   "sha1": "5c6eef0ce8c23ee36d6c53a931a7c944c6cb1203",
+   "path": "test/text-extraction/suite/phase0/extraction-probe.html-reader.markup.txt"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/phase0/extraction-probe.html-reader.md",
+   "sha1": "396037e57f6c73bf5cca83ca1dff900d356b9b8a",
+   "path": "test/text-extraction/suite/phase0/extraction-probe.html-reader.md"
+  },
+  {
+   "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/phase0/extraction-probe.html-reader.original.txt",
+   "sha1": "c52ec432a2c2c43039fa9ba23d21d31238e0fd2c",
+   "path": "test/text-extraction/suite/phase0/extraction-probe.html-reader.original.txt"
+  },
+  {
    "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/phase0/extraction-probe.markup.txt",
    "sha1": "266f39c00767768705e1cc910ec32a08a4733162",
    "path": "test/text-extraction/suite/phase0/extraction-probe.markup.txt"
@@ -562,7 +1162,7 @@
   },
   {
    "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/phase0/goldens.tsv",
-   "sha1": "3ea616a82dee5723ef5e8e19b9c4528a7ca13589",
+   "sha1": "f8be797ac1516188fe7b3ad5951ebd2063d883f5",
    "path": "test/text-extraction/suite/phase0/goldens.tsv"
   },
   {
@@ -572,12 +1172,12 @@
   },
   {
    "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/support/README.md",
-   "sha1": "ce0caffcff3a3db5cf87347078ddbd00b48de446",
+   "sha1": "54d6d113bd8287fd8d5bb8993b61075205c4164d",
    "path": "test/text-extraction/suite/support/README.md"
   },
   {
    "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/support/additional-case-statements.tsv",
-   "sha1": "1a7dbb6d2a271ffd99fbed07b15f4d5b938606b7",
+   "sha1": "a7ba03adb691b246ba8f10bdbd28db743fb59b4c",
    "path": "test/text-extraction/suite/support/additional-case-statements.tsv"
   },
   {
@@ -657,7 +1257,7 @@
   },
   {
    "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/support/inspect_oracle.py",
-   "sha1": "7a7def10d87584891dc07f1d444c338f88e954fa",
+   "sha1": "05618bdd512a5455a1e76697de1e5e26af01eda4",
    "path": "test/text-extraction/suite/support/inspect_oracle.py"
   },
   {
@@ -667,8 +1267,13 @@
   },
   {
    "docx4j": "docx4j-core/src/main/resources/org/docx4j/jaxb/understood-namespaces.txt",
-   "sha1": "e022cf138f3ffa64007e6c714441c83fd08ccc80",
+   "sha1": "a69b8dba035dff424214c0430de2d7a4eeb948f6",
    "path": "test/text-extraction/understood-namespaces.txt"
+  },
+  {
+   "docx4j": "docx4j-core/src/main/resources/org/docx4j/jaxb/traversal-namespaces.txt",
+   "sha1": "e022cf138f3ffa64007e6c714441c83fd08ccc80",
+   "path": "test/text-extraction/traversal-namespaces.txt"
   },
   {
    "docx4j": "docx4j-core-tests/src/test/resources/revisions/core-ts/check18/accept-all.docx",
