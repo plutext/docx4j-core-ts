@@ -181,11 +181,24 @@ async function readOrRefuse<T>(part: { readContents(): Promise<T> }, role: 'styl
   } catch (e) {
     const why = role === 'styles' ? "every paragraph's formatting depends on it" : "its lists' numbers and indents depend on it";
     const lead = `The document cannot be opened: its ${role} part could not be read, and ${why}.`;
-    if (e instanceof PartUnmarshalException) {
-      throw new PartUnmarshalException(`${lead} ${e.message}`, e.partName, { cause: e, location: e.location, line: e.line, column: e.column });
-    }
-    throw new Docx4JException(`${lead} ${e instanceof Error ? e.message : String(e)}`, { cause: e });
+    const refusal = e instanceof PartUnmarshalException
+      ? new PartUnmarshalException(`${lead} ${e.message}`, e.partName, { cause: e, location: e.location, line: e.line, column: e.column })
+      : new Docx4JException(`${lead} ${e instanceof Error ? e.message : String(e)}`, { cause: e });
+    refusals.set(refusal, role);
+    throw refusal;
   }
+}
+
+/** Each refusal `readOrRefuse` has thrown, with the part it names. */
+const refusals = new WeakMap<object, 'styles' | 'numbering'>();
+
+/**
+ * The part a refusal of the whole document names, where `e` is one: the resolver refused because the styles or the
+ * numbering part cannot be read (CR-001 section 26). Undefined for any other error. Resolve-all reads such a package
+ * all the same, since resolving a change reads no style (CR-012 section 31).
+ */
+export function unreadablePartOf(e: unknown): 'styles' | 'numbering' | undefined {
+  return typeof e === 'object' && e !== null ? refusals.get(e) : undefined;
 }
 
 /** How `create` reads the parts it is given. */

@@ -14,11 +14,8 @@
 // `all` asks for headers and footers, comments, hidden text and field codes. With no engine (null)
 // every comparison is pending.
 //
-// One departure from docx4j: where the copy cannot be resolved because the content API refuses the
-// package (a styles or numbering part that cannot be read: CR-001 section 26, kept by CR-012 section
-// 28), the comparison is `refused`, with the refusal's message, and not compared. docx4j's
-// acceptAllRevisions reads such a package; its broken-part/ and part-not-read/ files (17.3.6) hold
-// eight. The test pins them by name, so a change either way fails it.
+// A copy whose styles or numbering part cannot be read, which the content API refuses (CR-001 section 26), is
+// resolved as docx4j resolves it (CR-012 section 31; until then this runner reported such a copy `refused`).
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -59,19 +56,15 @@ export function firstDifference(walk, reference) {
   return `: line ${i + 1}\n  walk: ${i < w.length ? w[i] : '<end>'}\n  copy: ${i < r.length ? r[i] : '<end>'}`;
 }
 
-/** The content API's refusal of a package whose styles or numbering part cannot be read (CR-001 section 26). */
-const CANNOT_BE_OPENED = /^The document cannot be opened: its (styles|numbering) part could not be read/;
-
 /**
  * Runs the comparison over the fixtures. `load(bytes)` loads a package (WordprocessingMLPackage.load).
- * Returns the differences, each naming the fixture, view and scope; how many comparisons were made and
- * how many are pending; and those refused, each naming the fixture, view and scope and the refusal.
+ * Returns the differences, each naming the fixture, view and scope, and how many comparisons were made and
+ * how many are pending.
  */
 export async function agreement(fixtures, engine, load) {
   const differences = [];
   let compared = 0;
   let pending = 0;
-  const refused = [];
   for (const f of fixtures) {
     const bytes = readFileSync(f.path);
     for (const view of ['accepted', 'original']) {
@@ -79,19 +72,13 @@ export async function agreement(fixtures, engine, load) {
         if (engine === null) { pending++; continue; }
         const walk = await engine.walk(await load(bytes), view, all);
         const copy = await load(bytes);
-        try {
-          if (view === 'accepted') await copy.acceptAllRevisions();
-          else await copy.rejectAllRevisions();
-        } catch (e) {
-          if (e?.name !== 'PartUnmarshalException' || !CANNOT_BE_OPENED.test(e.message)) throw e;
-          refused.push(`${f.name} ${view}${all ? ' (all stories)' : ''}: ${e.message.match(CANNOT_BE_OPENED)[0]}`);
-          continue;
-        }
+        if (view === 'accepted') await copy.acceptAllRevisions();
+        else await copy.rejectAllRevisions();
         const reference = await engine.resolved(copy, view, all);
         compared++;
         if (walk !== reference) differences.push(`${f.name} ${view}${all ? ' (all stories)' : ''}${firstDifference(walk, reference)}`);
       }
     }
   }
-  return { compared, pending, differences, refused };
+  return { compared, pending, differences };
 }

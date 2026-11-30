@@ -340,12 +340,14 @@ test('the dpp suite (docx4j CR-069, CR-012 section 24): every row checked but th
 
 test('the broken-part and compact suites (docx4j 17.3.6): every row the text model claims passes, as they stand', async () => {
   // docx4j's BrokenPartTest and CompactProbeTest run these two directories through ExtractionConformance; their rows here
-  // are docx4j's in its order (target/text-extraction/broken-part.tsv and compact.tsv). What pends waits on a statement
-  // not claimed: REQ-506 (phase 5a), REQ-511 to REQ-513 and REQ-604, and the labels docx4j's TextsAdapter claims since
-  // 17.3.6 (WD 0.69 (c), WD 0.72 (4), WD 0.73 (rels), defects (d) and (e)) and two it doesn't (WD 0.72 (2) and (3));
-  // CR-012 section 30
+  // are docx4j's in its order (target/text-extraction/broken-part.tsv and compact.tsv). Three of broken-part/'s labels
+  // are claimed (CR-012 section 31): WD 0.69 (c), WD 0.73 (rels) and WD 0.72 (2), whose 21, 33 and 54 rows outside
+  // fields: update pass. What pends waits on a statement not claimed: REQ-506 (phase 5a; every row of WD 0.72 (4) and
+  // defects (d) and (e) needs it), REQ-511 to REQ-513 and REQ-604, and WD 0.72 (3), a styles part cut late, whose nine
+  // rows outside fields: update this package reads as docx4j does, the part as absent, where Word keeps the styles before
+  // the break (sections 30 and 31)
   const claimed = new Set(IMPLEMENTED);
-  for (const [name, passed, pending] of [['broken-part', 456, 861], ['compact', 189, 27]]) {
+  for (const [name, passed, pending] of [['broken-part', 564, 753], ['compact', 189, 27]]) {
     const result = await run(join(base, 'suite', name), ENGINE);
     assert.equal(result.passed, passed, `${name}: a row moved, recount (CR-012 section 30)`);
     assert.equal(result.pending, pending, name);
@@ -407,22 +409,10 @@ test('the agreement test\'s fixtures: docx4j\'s 174 revisions fixtures and 82 te
 test('the agreement test (REQ-406, REQ-1202): the views\' walk is the text of the copy acceptAllRevisions or rejectAllRevisions leaves, on every fixture', async () => {
   const result = await agreement(fixtures, agreementEngine(), (bytes) => WordprocessingMLPackage.load(bytes));
   assert.equal(result.pending, 0);
-  // the files whose styles or numbering part cannot be read (docx4j 17.3.6's broken-part/ and part-not-read/): the text
-  // model's walk reads the part as absent (CR-012 section 28), but the content API refuses the package (CR-001 section
-  // 26), so no copy is resolved to compare it with; docx4j's acceptAllRevisions reads them (CR-036 phase 0)
-  const fourEach = (name, part) => ['accepted', 'accepted (all stories)', 'original', 'original (all stories)']
-    .map((reading) => `text-extraction/${name} ${reading}: The document cannot be opened: its ${part} part could not be read`);
-  assert.deepEqual(result.refused, [
-    ...fourEach('broken-part/broken-part-numbering-order.docx', 'numbering'),
-    ...fourEach('broken-part/broken-part-numbering-unneeded.docx', 'numbering'),
-    ...fourEach('broken-part/broken-part-numbering.docx', 'numbering'),
-    ...fourEach('broken-part/broken-part-styles-invalid.docx', 'styles'),
-    ...fourEach('broken-part/broken-part-styles-late.docx', 'styles'),
-    ...fourEach('broken-part/broken-part-styles.docx', 'styles'),
-    ...fourEach('part-not-read/part-not-read-numbering.docx', 'numbering'),
-    ...fourEach('part-not-read/part-not-read-styles.docx', 'styles'),
-  ]);
-  assert.equal(result.compared + result.refused.length, fixtures.length * 4, 'two views, default scope and all stories');
+  // the eight files whose styles or numbering part cannot be read (docx4j 17.3.6's broken-part/ and part-not-read/) are
+  // compared too: the content API refuses them (CR-001 section 26), but resolve-all reads them, as docx4j's does, and
+  // the walk reads the part as absent (CR-012 sections 28 and 31)
+  assert.equal(result.compared, fixtures.length * 4, 'two views, default scope and all stories');
   assert.deepEqual(result.differences, []);
 });
 

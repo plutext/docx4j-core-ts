@@ -28,7 +28,7 @@ import { StylesFacade } from '../model/content/stylesFacade.mjs';
 import { flushPendingCommentRemovals } from '../model/content/Comment.mjs';
 import { GlossaryEntries } from '../model/content/placeholders.mjs';
 import type { Bound } from '../model/content/binder.mjs';
-import { PropertyResolver } from '../model/properties/PropertyResolver.mjs';
+import { PropertyResolver, unreadablePartOf } from '../model/properties/PropertyResolver.mjs';
 import type { Emulator } from '../model/listnumbering/Emulator.mjs';
 import { PropertyResolverNotCreatedException } from '../opc/exceptions.mjs';
 import { type TrackedChange, type NoteRemovals, flushPendingNoteRemovals, notesGoing } from '../model/content/TrackedChange.mjs';
@@ -509,6 +509,10 @@ export class WordprocessingMLPackage extends OpcPackage implements TrackingHost 
    *
    * With a filter (CR-011), only the single changes it matches are accepted, as `Body.acceptAll`
    * takes one, and the count is of the listed changes with a matching piece.
+   *
+   * A package whose styles or numbering part cannot be read, which the content API refuses (CR-001
+   * section 26), is resolved all the same, as docx4j resolves it: resolving a change reads no style
+   * (CR-012 section 31). The part is left as it is, so a save copies it as it was read.
    */
   async acceptAllRevisions(filter?: TrackedChangeSelection): Promise<number> {
     return this.resolveEveryStory('accept', filter);
@@ -522,20 +526,40 @@ export class WordprocessingMLPackage extends OpcPackage implements TrackingHost 
   private async resolveEveryStory(what: 'accept' | 'reject', filter: TrackedChangeSelection | undefined): Promise<number> {
     if (filter !== undefined) pieceMatcher(filter);        // a filter misread throws before anything is read or resolved
     let count = 0;
-    for (const body of await this.revisedStories()) count += resolveStory(body, what, filter);
+    for (const body of await this.revisedStories(true)) count += resolveStory(body, what, filter);
     return count;
+  }
+
+  /**
+   * A story part's body for resolve-all: `getBody()`, or, where the package's resolver refuses the document
+   * because its styles or numbering part cannot be read (CR-001 section 26), the body without the resolver,
+   * which resolving a change doesn't read (CR-012 section 31). The numbering definitions are still read where
+   * that part can be, for Reject's rule on a list paragraph's recorded indent (`dropLevelIndent`).
+   */
+  private async resolvableBody(part: MainDocumentPart | HeaderPart | FooterPart): Promise<Body> {
+    try {
+      return await part.getBody();
+    } catch (e) {
+      if (unreadablePartOf(e) === undefined) throw e;
+    }
+    await part.getContents();
+    await this.numberingDefinitionsPart?.getDefinitions().catch(() => undefined);
+    await this.glossaryEntries.load(this.getMainDocumentPart().glossaryDocumentPart);
+    return part.body;
   }
 
   /**
    * The body of every story whose part holds revision markup, in docx4j's order (its CR-043
    * `TrackedChanges.in`): the main document, each footnote, each endnote, each comment, then the
    * headers and footers in section order (`inSectionOrder`). A footnote, an endnote or a comment is a
-   * body of its own over its content.
+   * body of its own over its content. `resolving`: for resolve-all, which reads a package whose styles or
+   * numbering part cannot be read (`resolvableBody`); the listing refuses it, since its views read formatting.
    */
-  private async revisedStories(): Promise<Body[]> {
+  private async revisedStories(resolving = false): Promise<Body[]> {
     const main = this.getMainDocumentPart();
+    const bodyOf = (part: MainDocumentPart | HeaderPart | FooterPart): Promise<Body> => resolving ? this.resolvableBody(part) : part.getBody();
     const out: Body[] = [];
-    if (await holdsRevisions(main)) out.push(await main.getBody());
+    if (await holdsRevisions(main)) out.push(await bodyOf(main));
     // a note or comment a resolution has taken the reference or anchor of goes on save; it is no story now
     const pending = this.pendingNoteRemovals;
     const going = pending.footnote.size + pending.endnote.size > 0 ? notesGoing(await main.readContents(), pending) : pending;
@@ -556,7 +580,7 @@ export class WordprocessingMLPackage extends OpcPackage implements TrackingHost 
     }
     const revised: (HeaderPart | FooterPart)[] = [];
     for (const part of [...main.headerParts, ...main.footerParts]) if (await holdsRevisions(part)) revised.push(part);
-    for (const part of revised.length > 1 ? await inSectionOrder(main, revised) : revised) out.push(await part.getBody());
+    for (const part of revised.length > 1 ? await inSectionOrder(main, revised) : revised) out.push(await bodyOf(part));
     return out;
   }
 

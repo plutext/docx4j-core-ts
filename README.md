@@ -341,6 +341,11 @@ A key or a value the filter does not know throws a `TypeError`, before anything 
 filter, what no change owns (a `w:cellMerge`, a `w:numberingChange`) is left alone; without one it is
 swept, as before. Each verb returns how many listed changes had a matching piece.
 
+A document whose styles or numbering part cannot be read is refused by `getBody()` and the rest of the
+content API ("The document cannot be opened: its styles part could not be read, ..."), and by
+`getAllTrackedChanges()`. The two resolve-all verbs read it all the same, as docx4j's do, since resolving
+a change reads no style; a save then copies that part as it was.
+
 To record one caller's edits without touching the document's own setting - an agent working in a
 document whose `w:trackRevisions` belongs to its owner - use `withTracking`. Nothing is written
 to the settings part, and the author, date and mode are put back when `fn` returns or throws:

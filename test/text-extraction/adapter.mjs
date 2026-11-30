@@ -28,6 +28,10 @@ export const IMPLEMENTED = Object.freeze([
   'REQ-521',
   // <sup> and <sub> in Markdown, the baseline in plain text, the block model's flag (CR-069 phase 3; section 24.4)
   'REQ-710',
+  // broken-part/'s labels this package answers (CR-012 section 31): a custom XML store that cannot be read left out of the
+  // binding's candidates (section 28's D3 (c), as WD 0.69 has it), a relationships part read short (CR-032), and Word's
+  // default list for a numbering part absent or unreadable (section 28.5, WD 0.76), which docx4j doesn't claim
+  'WD 0.69 (c)', 'WD 0.73 (rels)', 'WD 0.72 (2)',
 ]);
 
 /** A scenario's options: `default` (and `markdown`), or WD options as `name: value`, several `; ` apart. */

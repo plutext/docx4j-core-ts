@@ -3591,3 +3591,106 @@ is what it means for this CR. Nothing in `src/` changed.
 1. Port `PartNotReadTest`, and measure which of docx4j's 17.3.6 labels this package answers, so it can claim them.
 2. Should resolve-all read a package whose styles or numbering part cannot be read, as the text model does, rather
    than refuse it? That would let the agreement test compare the eight.
+
+Both decided by Jason on 2026-12-01 ("port docx4j's PartNotReadTest and measure which of its new labels this package
+already answers; accept-all should read a package with an unreadable styles or numbering part", then "go"): section 31.
+
+## 31. `PartNotReadTest` ported, three labels claimed, resolve-all past an unreadable styles or numbering part (2026-12-01)
+
+Section 30's two items, as Jason decided them. Before building, the three were measured in a scratch copy of the runner,
+and the downsides were put to him: two answers to whether such a document opens, Reject's list-indent rule, no repair,
+and no Word run to hold resolution to (section 31.4).
+
+### 31.1 Resolve-all reads a package whose styles or numbering part cannot be read
+
+`acceptAllRevisions` and `rejectAllRevisions` now resolve such a package, as docx4j's do. The content API refuses
+the package (CR-001 section 26), because the package's `PropertyResolver` can't be built. Resolving a change reads no
+style, though: run with no resolver, all 32 of the agreement test's comparisons on the eight files agreed, and each save
+was written.
+
+- **How.** `PropertyResolver`'s refusal is recognised by `unreadablePartOf(e)`. It names `styles` or `numbering` for an
+  error `readOrRefuse` threw, and nothing for any other error; the error object is unchanged, since a `WeakMap` records
+  it.
+- **The bodies.** `resolveEveryStory` takes each story's body through `resolvableBody`. That is `getBody()`; where
+  `getBody()` throws that refusal, it is the part's body read without the resolver, with the glossary's entries loaded,
+  as `getBody()` would load them.
+- **Reject's list-indent rule.** The rule compares a list paragraph's recorded indent with its level's (CR-002 section
+  29, `dropLevelIndent`). So `resolvableBody` reads the numbering definitions where that part can be read. Where only
+  the styles part is broken, the rule applies as before. Where the numbering part is the broken one, there is nothing to
+  compare with, and the recorded indent comes back. That is the rule's existing fallback for a numbering part not read.
+- **What it doesn't change.** Only that refusal is read past. A main part that cannot be read still fails resolve-all.
+  A package whose resolver builds takes the same route as before. `getAllTrackedChanges` still refuses such a package,
+  since the views it returns read formatting. So do `getBody()`, `getPropertyResolver()`, `getNumberingEmulator()`
+  and the shim. The package keeps no resolver.
+- **The save.** The broken part was never read into the tree, so a save copies it as it was, byte for byte. Word still
+  offers its repair on opening the file. That matches docx4j (its CR-065 D1) and this package's CR-025.
+
+The agreement runner loses section 30's `refused` outcome. The eight files are compared in all four readings, and they
+agree: 82 text-extraction documents and the 174 revisions fixtures, with no difference.
+
+### 31.2 `PartNotReadTest`
+
+docx4j's test at 17.3.7 is mirrored in `test/part-not-read.test.mjs`, on `part-not-read/` as copied at CR-036 phase 0.
+Its options are docx4j's: `list_labels: true` and `small_caps: upper`.
+
+| docx4j's test | Here |
+|---|---|
+| `eachFixtureReadsAsExpected` (24 rows) | Every row's warnings are docx4j's. 18 texts are docx4j's. The other six, `numbering` and `numbering-absent` in each view, are docx4j's but for the labels (below) |
+| `aPartThatCannotBeReadReadsAsAPartThatIsAbsent` | As docx4j: each part not well formed reads as that part absent, in every view, with one `part.not_read` naming it |
+| `theEmulatorCountsDirectNumberingWithoutReadableStyles` | The text model gives the two directly numbered paragraphs `1.` and `2.`, and the one numbered by its lost style nothing. A departure: the package's own emulator is the content API's, so `getNumberingEmulator()` refuses the package (CR-001 section 26), and the test pins that |
+| `theUnreadablePartIsKept` | As docx4j, and for the numbering and settings parts too |
+| `insideAnEmbeddedDocumentTheWarningNamesItsPart` | Pending: `embedded: true` is refused (REQ-512, phase 5d), and the test pins the refusal |
+
+**The six labelled rows.** With the numbering part absent or not well formed, this package writes Word's default list
+(section 28.5, WD 0.76). The four numbered paragraphs read `1.`, `2.`, `1.`, `2.`: the two numbered by their style
+under one instance, the two numbered directly under another. That is how Word 365 read `broken-part/`'s numbering files
+(that directory's README), and it is `broken-part/`'s `WD 0.72 (2)`, whose 54 rows pass here (section 31.3).
+
+docx4j's expected texts for these six have no labels. docx4j's own README for the fixture says the numbering-absent
+reading supplies Word's default list (its `part.absent` sentence), and `broken-part/` marks the same rule as one docx4j
+doesn't yet meet. So the expected texts are docx4j's reading, not Word's. The test pins the difference: each of the six
+is docx4j's text once the labels are taken out, and the labels are those four. The finding goes to docx4j through the
+portfolio.
+
+### 31.3 Three labels claimed
+
+The adapter (`adapter.mjs`) claims three of `broken-part/`'s labels. Each row's outcome was measured with every label
+claimed. Half of each label's rows are the token counts in Word's own save, whose scenario includes `fields: update`, so
+they also need REQ-506 (phase 5a) and stay pending whatever is claimed:
+
+| Label | Rows | Here | docx4j's adapter |
+|---|---|---|---|
+| `WD 0.69 (c)`, a custom XML store that cannot be read | 42 | 21 pass (section 28's D3 (c)); 21 also need REQ-506 | claims it |
+| `WD 0.73 (rels)`, a relationships part read short | 66 | 33 pass (CR-032); 33 also need REQ-506 | claims it |
+| `WD 0.72 (2)`, Word's default list | 108 | 54 pass (section 28.5); 54 also need REQ-506 | doesn't |
+| `WD 0.72 (3)`, a styles part cut late | 18 | 9 fail: read as absent, as docx4j reads it, where Word keeps the styles before the break; 9 also need REQ-506 | doesn't |
+| `WD 0.72 (4)`, defects `(d)` and `(e)` | 24, 36 and 42; 90 rows, 12 of them under both `(4)` and `(d)` | every row also needs REQ-506, which this package doesn't do, so nothing is measured | claims them |
+
+The first three are claimed. `broken-part/` goes from 456 passing and 861 pending to 564 and 753, and every pending row
+still waits on a statement not claimed. `compact/`, `phase0/` and `dpp/` hold none of these labels, so they don't move.
+
+### 31.4 The downsides, as put to Jason
+
+1. **Two answers to whether the document opens.** Resolve-all reads it, and so does the text model (section 28).
+   Everything else refuses it with section 26's message, which is unchanged. `acceptAllRevisions()` then `save()` works,
+   and `getBody()` still throws. README's tracked-changes section says so.
+2. **Reject's list-indent rule needs the numbering part** (section 31.1). Where that part is the broken one, a rejected
+   formatting change on a list paragraph gets its recorded indent back. None of the eight files has such a change. What
+   Word does here is unmeasured: Word opens these files only after repairing them ("Lists", "Styles").
+3. **No repair.** The save copies the broken part as it was.
+4. **Nothing in Word to hold resolution to on these files.** The agreement test compares two readers of this package.
+   The risk is low, since resolution reads no style.
+
+None reaches a package whose resolver builds.
+
+### 31.5 Tests
+
+- `part-not-read.test.mjs` (eight tests):
+  - section 31.2's five, mirrored from docx4j;
+  - resolve-all on the styles and numbering files: two changes each, nothing tracked left, the content API and the
+    listing still refusing, no resolver kept, the broken part's bytes saved, and the saved text the walk's view's;
+  - a main part that cannot be read still failing resolve-all;
+  - Reject's list-indent rule on check 18's `revisions-word15.docx`, with its styles part cut and with its numbering
+    part cut, as docx4j's `build_part_not_read.py` cuts a part.
+- `text-extraction.test.mjs`: the agreement test compares every fixture (`compared` is four per fixture, and no
+  difference), and `broken-part/` is pinned at 564 and 753.

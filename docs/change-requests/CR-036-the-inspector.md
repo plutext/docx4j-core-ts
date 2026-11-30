@@ -356,6 +356,8 @@ changes.
 - **Against docx4j's own reports.** The rows match docx4j's in the same order: `phase0/` 1,812 of 1,812 and `dpp/` 192
   of 192. docx4j's reports are `docx4j-core-tests/target/text-extraction/`, run at `e10905fda` on `VERSION_17_3_8`,
   whose suite is the tag's.
+- **Since then (CR-012 section 31, 2026-12-01).** Resolve-all reads the eight files, so the `refused` outcome is gone and
+  all 82 are compared. Three of `broken-part/`'s labels are claimed, so 564 of its rows pass.
 
 ## 6. Decisions
 

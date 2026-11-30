@@ -44,13 +44,15 @@ files. Since 17.3.5 the suite gained:
     absent;
   - `compact/`, the compact identification probe (the docx-tool-identifier's).
 
-  Here only the agreement test reads them.
+  Here the runner reads `broken-part/`'s and `compact/`'s tables, `test/part-not-read.test.mjs` reads
+  `part-not-read/`'s, and the agreement test reads every file.
 
 `understood-namespaces.txt` is now docx4j's 114 and `traversal-namespaces.txt` its 118, both equal to this package's
 sets. `revisions/` is unchanged. The runner takes `ExtractionConformance`'s `default_language` scenario, and the
-agreement runner takes `ViewAgreementTest`'s five refused files. Where the content API refuses a package whose styles
-or numbering part cannot be read, the agreement runner reports it as `refused`, which is not in docx4j: eight files,
-pinned by name. `phase0/`'s 1,812 rows and `dpp/`'s 192 are docx4j's, in its order (its report at `e10905fda`, whose
+agreement runner takes `ViewAgreementTest`'s five refused files. Eight files have a styles or numbering part that
+cannot be read. The content API refuses them, so at first the agreement runner reported them as `refused`, pinned by
+name. Since CR-012 section 31 resolve-all reads them, as docx4j's does, and they are compared like the rest.
+`part-not-read/` is read by `test/part-not-read.test.mjs`, a port of docx4j's `PartNotReadTest`. `phase0/`'s 1,812 rows and `dpp/`'s 192 are docx4j's, in its order (its report at `e10905fda`, whose
 suite is the tag's).
 
 The copy before (2026-11-03) was at the docx4j 17.3.5 release (`64fae4cd0`, tag `docx4j-17.3.5`, on Maven Central since 2026-11-01;

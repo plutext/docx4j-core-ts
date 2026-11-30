@@ -2693,6 +2693,11 @@ these parts". That would mean opening a document whose styles or numbering part 
 repairing the part rather than refusing it. Nothing is proposed. A repair would start from what the
 error now carries: the part, the element or attribute, and the value refused.
 
+**Two readers read such a document all the same.** The text model reads the part as absent, with
+`part.not_read` (CR-012 section 28). Since 2026-12-01, `acceptAllRevisions` and `rejectAllRevisions` read it
+too, as docx4j's do, since resolving a change reads no style (CR-012 section 31). Everything else here still
+refuses it, `getAllTrackedChanges` included.
+
 ## 27. docx4j 17.3.6, the parity branch moved to `VERSION_17_3_7`, and every golden cut from the release (2026-11-10)
 
 docx4j released 17.3.6 on 2026-11-08 (Maven Central; tag `docx4j-17.3.6` at `4afcf4be8`) and moved
