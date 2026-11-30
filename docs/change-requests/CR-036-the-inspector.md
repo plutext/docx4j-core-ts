@@ -500,10 +500,12 @@ Jason, 2026-12-01: "start phase 2". Ported from docx4j 17.3.7's `InspectWalk` (i
     CR-050 planned the walk on the text model's resolution (its section 1's table and section 2.1: "reuses the text
     model's property resolution (style-resolved hidden, effective run properties, table-style context)"). Its phase 0 wrote
     the contract and the oracle, which is Python and can't call docx4j's resolver, so `INSPECTION.md` gave a layering rule
-    of its own and marked it provisional: "the last that sets it wins **(phase 0: no toggle arithmetic)**". Its phase 1
-    record says the Java walk "is a port of `support/inspect_oracle.py`", so the walk took the rule over. No decision in
-    CR-050 records a reason for leaving its own plan, and this port followed docx4j's walk. The table is written by the
-    oracle, so a walk on the resolver would differ from it wherever the two rules do.
+    of its own, marked as one of phase 0's choices: "the last that sets it wins **(phase 0: no toggle arithmetic)**".
+    Jason ratified all of phase 0's choices on 19 October 2026 (CR-050's rulings: "as recommended"), this one among them,
+    so the rule is the contract's, not a placeholder (corrected the same day: this item first called it provisional).
+    Its phase 1 record says the Java walk "is a port of `support/inspect_oracle.py`", so the walk took the rule over. No
+    decision in CR-050 records a reason for leaving its own plan, and this port followed docx4j's walk. The table is
+    written by the oracle, so a walk on the resolver would differ from it wherever the two rules do.
     - **A probe.** A paragraph whose style sets `w:vanish`, holding one run whose character style sets `w:vanish` too.
       `w:vanish` is a toggle property (ECMA-376 Part 1, 17.7.3), so the two cancel and the run is shown; the mark stays
       hidden by the paragraph style. This package's text model, on the `PropertyResolver`, includes the run's text under
@@ -511,9 +513,30 @@ Jason, 2026-12-01: "start phase 2". Ported from docx4j 17.3.7's `InspectWalk` (i
       defaults: it says the text is not in the output when it is, which REQ-905's membership is meant to rule out. Built
       in memory and read after a save and reload; not opened in Word, so what Word draws is the specification's statement,
       not a measurement.
-    - **What else the rule misses:** `w:strike` and `w:dstrike`, toggles too, which `text.formatting_join` reads; a table
-      style's conditional formats (CR-007's cell context, a header row's shading), which `text.near_background` reads; a
-      theme colour, read as the stored `w:val` rather than the colour Word draws (CR-008 phase 2).
+    - **What else the rule misses:** `w:strike`, a toggle too, which `text.formatting_join` reads (`w:dstrike` is not one
+      of 17.7.3's twelve; corrected the same day: this item first named it); a table style's conditional formats (CR-007's
+      cell context, a header row's shading), which `text.near_background` reads; a theme colour, read as the stored `w:val`
+      rather than the colour Word draws (CR-008 phase 2); and a property element whose attributes the resolver merges
+      across layers (`w:rFonts`), which the walk takes whole from the last layer that has it.
+    - **On the six fixtures** (measured 2026-12-01 for docx4j-76, which asked on Jason's word): every run of every story
+      of the outer packages, its properties as the walk reads them against the `PropertyResolver`'s, with and without the
+      cell context, and each paragraph mark's `w:vanish`. `w:vanish`, `w:webHidden`, `w:strike`, `w:dstrike`, `w:b`, `w:i`,
+      `w:cs`, `w:rtl`, `w:caps`, `w:smallCaps`, `w:vertAlign`, `w:color`, `w:highlight` and `w:shd` agree on every run; an
+      absent `w:sz` is 20 half-points in both; `w:rFonts` differs only in the `w:cs` slot of two runs, which no finding
+      reads. The one table style (case 62's `ProbeShaded`) shades its cells as a whole, which the cell context gives too.
+      So no row of the 17.3.7 table depends on the rule, and moving to the resolver would change none of them.
+    - **This package's text model shares docx4j's extractor's gap:** it decides hidden text and the run formatting through
+      `getEffectiveRPr` of the run's character style and the paragraph's style with no cell context, so a table style's
+      run properties, its conditional formats among them, are in neither reading; the content API's reads pass the cell
+      context (CR-007).
+    - **Ruled** (Jason, 2026-12-01, as docx4j-76 reports it: "move the inspector onto PropertyResolver"). docx4j moves its
+      walk's run, mark and paragraph properties to `getEffectiveRPr`, `getEffectiveParagraphMarkRPr` and `getEffectivePPr`,
+      with the cell context in a table, keeping its own reading only where an element has no linked object or the resolver
+      carries no such property (`w14:*`, `w15:collapsed`); it corrects `INSPECTION.md`'s rule and layer order, teaches the
+      oracle the toggles and the attribute-wise merging, checks the table unchanged, and takes the probe as a unit test. This
+      package follows when docx4j's commit lands: the walk onto the `PropertyResolver` (with the cell context and the colour
+      resolver), the suite copied again. The text model's missing cell context, in both ports and docx4j, is not in the
+      ruling; docx4j-76 puts it to Jason.
     - **Proposed:** keep docx4j's rule here for now (D1; the table is the test). docx4j and the contract to consider
       defining a property "in effect" as the text model's effective properties (the resolver with toggles, the cell context
       and the colour resolver), the oracle following. Then this walk moves to the `PropertyResolver` too: its elements are
