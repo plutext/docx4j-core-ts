@@ -509,4 +509,49 @@ export class RunFontSelector {
     // (Georgian, Armenian, Ethiopic, Tibetan, Mongolian, Greek Extended, the C1 controls ...)
     return hAnsi;
   }
+
+  /**
+   * Whether the [MS-OI29500] 17.3.2.26 table, as {@link fontFor} reads it, gives a character the
+   * run's eastAsia font (`w:eastAsia` or `w:eastAsiaTheme`): the Hangul Jamo, the CJK ranges, the
+   * CJK compatibility ideographs and forms and the halfwidth and fullwidth forms always; under
+   * `hint=eastAsia`, the shared ranges the table names (Latin-1's listed characters, those of Latin
+   * Extended and Latin Extended Additional only for a Chinese `w:lang/@w:eastAsia`, the modifier
+   * letters to Cyrillic, punctuation to the symbols, the private use area). Where the run names no
+   * eastAsia font the table's hAnsi applies, as `fontFor` reads it. Characters outside the Basic
+   * Multilingual Plane: false, as `fontFor`. The inspector's font tests (CR-036, docx4j CR-050
+   * D18) choose a face by it. docx4j's `RunFontSelector.isEastAsiaSlot` (17.3.8), its
+   * `RunFontSelectorDispatchTest` mirrored in `fonts.test.mjs`: `fontFor`'s answer for every BMP
+   * character.
+   */
+  static isEastAsiaSlot(cp: number, hint: wml.STHint | undefined, langEastAsia: string | undefined): boolean {
+    const hintEA = hint === 'eastAsia';
+    const zh = contains(langEastAsia, 'zh');
+    if (cp > 0xFFFF || cp <= 0x7F) return false;
+    const c = cp;
+    if (c >= 0xA0 && c <= 0xFF) {
+      if (!hintEA) return false;
+      if (c === 0xA1 || c === 0xA4 || (c >= 0xA7 && c <= 0xA8) || c === 0xAA
+        || c === 0xAD || c === 0xAF || (c >= 0xB0 && c <= 0xB4)
+        || (c >= 0xB6 && c <= 0xBA) || (c >= 0xBC && c <= 0xBF)
+        || c === 0xD7 || c === 0xF7) return true;
+      return zh && ((c >= 0xE0 && c <= 0xE1) || (c >= 0xE8 && c <= 0xEA)
+        || (c >= 0xEC && c <= 0xED) || (c >= 0xF2 && c <= 0xF3)
+        || (c >= 0xF9 && c <= 0xFA) || c === 0xFC);
+    }
+    if (c >= 0x100 && c <= 0x2AF) return hintEA && zh;
+    if (c >= 0x2B0 && c <= 0x4FF) return hintEA;
+    if (c >= 0x590 && c <= 0x7BF) return false;
+    if ((c >= 0x900 && c <= 0xDFF) || (c >= 0xE00 && c <= 0xEFF) || (c >= 0x1000 && c <= 0x109F)
+      || (c >= 0x1780 && c <= 0x17FF) || (c >= 0x19E0 && c <= 0x19FF)) return false;
+    if (c >= 0x1100 && c <= 0x11FF) return true;
+    if (c >= 0x1E00 && c <= 0x1EFF) return hintEA && zh;
+    if (c >= 0x2000 && c <= 0x2EFF) return hintEA;
+    if (c >= 0x2F00 && c <= 0xDFFF) return true;
+    if (c >= 0xE000 && c <= 0xF8FF) return hintEA;
+    if (c >= 0xF900 && c <= 0xFAFF) return true;
+    if (c >= 0xFB00 && c <= 0xFB4F) return c < 0xFB1D && hintEA;
+    if (c >= 0xFE30 && c <= 0xFE6F) return true;
+    if (c >= 0xFF00 && c <= 0xFFEF) return true;
+    return false;
+  }
 }

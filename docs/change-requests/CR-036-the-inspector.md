@@ -13,7 +13,10 @@ section 5.4), the suite copied at docx4j `9296d18b0`. Phase 3 designed 2026-12-0
 section 2.6), reviewed the same day, and its three new decisions, D11 to D13, decided as recommended (Jason: "D11 to
 D13 as recommended"; section 6.1). Phase 3, the embedded faces and the metafiles' text, done 2026-12-01 (Jason: "build
 phase 3"; section 5.5): the table's 227 rows of any environment and an HTML reader absent docx4j's field for field, the
-adapter claiming REQ-901, REQ-902, REQ-904 to REQ-907 and REQ-1204. Phase 4 not built.
+adapter claiming REQ-901, REQ-902, REQ-904 to REQ-907 and REQ-1204. docx4j CR-050 phase 7's four changes to D18's
+font tests (`d0566e30b`, `13d12be39`) and its narrowed SYMBOL text (`4a59d6fe9`) followed 2026-12-01 (Jason: "docx4j's
+d0566e30b, 13d12be39 and 4a59d6fe9 here as CR-036 section 5.6"; section 5.6), the suite copied at `4a59d6fe9`. Phase 4
+not built.
 Phases 0 to 4 (section 5).
 
 **Counterparts:**
@@ -545,7 +548,8 @@ Nothing in extraction's output: no reading changes, and the text model's record 
   - the `Extractor`'s record and the addresses (D7).
 
   For the editor, this is the phase that makes the inspection useful.
-- **Phase 3: the new readers** (designed in section 2.6, done in section 5.5). The embedded face (D4) and the metafile's
+- **Phase 3: the new readers** (designed in section 2.6, done in section 5.5; docx4j CR-050 phase 7 followed in
+  section 5.6). The embedded face (D4) and the metafile's
   text records (D5), with D11 to D13. The adapter then claims
   REQ-901, REQ-902, REQ-904 to REQ-907 and REQ-1204, D7's rows pending.
 - **Phase 4: the counts (D8).**
@@ -1025,6 +1029,70 @@ built 17.3.6 (`d8e9d08d`); the face harness gives the same answers with it.
   2. **The code pages' provenance** is recorded in each generated header (the JDK, OpenJDK's `.map` files and their
      sources); no licence question was decided. The glyph lists' BSD notice is kept, as required.
   3. **Commit, and D9's release.** Phases 1 to 3 are in.
+
+### 5.6 docx4j CR-050 phase 7 followed (2026-12-01)
+
+Jason: "docx4j's d0566e30b, 13d12be39 and 4a59d6fe9 here as CR-036 section 5.6". docx4j answered section 5.5's first
+item (decided (a)) with its CR-050 phase 7: the Persian fold (`d0566e30b`), then three changes from its reading of the 19
+documents the fold left (`13d12be39`). Its `4a59d6fe9` narrowed the SYMBOL-charset text, as Jason ruled on section 2.6.3's
+question ("(a) Narrow the texts"). All three are on `VERSION_17_3_8`, unpushed when read. Each change below is docx4j's,
+ported line for line.
+
+- **The fold (`d0566e30b`).** `InspectGlyphs`' `FOLD` adds Arabic yeh, kaf and teh marbuta, folded to Farsi yeh, keheh
+  and ae: ي to ی, ك to ک, and ة to ە (U+06D5, which is ۀ's base, its hamza a mark). A Persian face draws each pair with
+  one glyph by design, so `sameLetter` now reads them as one letter, either way round.
+- **The slot (`13d12be39` (a)).** `slot(c, cs, hint, langEastAsia)`, exported from `InspectWalk` as docx4j's
+  package-private `slot`. It gives:
+  - `cs` for a complex-script character or a run with `w:cs` or `w:rtl` on;
+  - `ascii` below U+0080;
+  - `eastAsia` where `RunFontSelector.isEastAsiaSlot` gives it, from the run's `w:rFonts/@w:hint` and
+    `w:lang/@w:eastAsia`;
+  - `hAnsi` otherwise.
+
+  `fontOf` reads the `eastAsia` slot's `w:eastAsia` or `w:eastAsiaTheme`, else `w:hAnsi`, as `RunFontSelector` does.
+  Before this, every non-complex-script character from U+0080 was tested in `w:hAnsi`'s face. `chars.private_use`'s
+  symbol-font exception reads `fontOf` too, as docx4j's does, so a private-use character under `w:hint="eastAsia"` is now
+  judged by the East Asian font.
+
+  `RunFontSelector.isEastAsiaSlot(cp, hint, langEastAsia)` is new public API here, docx4j's static of the same name
+  (`@since 17.3.8`): it is true where `fontFor`'s 17.3.2.26 table gives the eastAsia font.
+- **U+F020 (`13d12be39` (b)).** `blankByDesign(c)` in `InspectGlyphs` (docx4j's `InspectWalk.blankByDesign`) holds the
+  blank test's exceptions, and U+F020, a symbol-encoded face's space, joins them. U+F0A0 is still tested, since Wingdings
+  1 to 3 and Webdings draw a glyph there.
+- **An Arabic letter's width (`13d12be39` (c)).** `oddAdvance(c, adv, unitsPerEm)` in `InspectGlyphs` (docx4j's
+  `InspectWalk.oddAdvance`) is test 2. The 1.5 em bound no longer applies where the letter's script is ARABIC, but a zero
+  advance is still flagged.
+- **The SYMBOL text (`4a59d6fe9`).** `Inspection.mts`'s `image.text` limitation now uses docx4j's words. It names the
+  `META_TEXTOUT`, `META_EXTTEXTOUT` and `EMR_EXTTEXTOUTA` records drawn with a SYMBOL-charset font, and says an
+  `EMR_EXTTEXTOUTW` record is read whatever its font. The reader already worked that way (section 2.6.3, decided (a)),
+  so no finding changes.
+- **The suite** is copied at `4a59d6fe9`. Only `INSPECTION.md`, `support/inspect_oracle.py` and the manifest change. The
+  expected tables don't: the regenerated oracle gives the same 245 findings.
+- **Tests:**
+  - `inspect-faces.test.mjs` mirrors docx4j's four new `InspectTest` cases: `persianFacesShareArabicLettersByDesign`,
+    `eastAsianTextIsTestedInTheEastAsiaFace`, `aSymbolFacesSpaceIsNoBlank` and `anArabicLettersWidthIsNotTested`.
+  - `fonts.test.mjs` mirrors `RunFontSelectorDispatchTest.theEastAsiaSlotIsFontFors`: `isEastAsiaSlot` against `fontFor`
+    on every BMP character under four hints and four languages, 1,048,576 outcomes.
+- **docx4j's answers.** docx4j-core was built from `4a59d6fe9` (`git archive` into a scratch directory, then `mvn -o
+  package`; not installed, so the checkout and `~/.m2` are untouched). The harness records its jar as `493e89ea4275dd3f`.
+  On the suite, `FaceHarness`'s output equals `test/inspect-faces/docx4j-faces.json` below the header: every face, the
+  fixture's font findings with their summaries, and the 50 names. So the committed file, from the 17.3.6 release, stays
+  as it is.
+- **The corpus (section 5.5's 835 documents).** docx4j at `4a59d6fe9` (`FaceHarness -Ddocuments`) and this package agree
+  in 832, on the font findings and the faces' skipped entries. The other three differ at the load, as in section 5.5.
+
+  docx4j now flags 11 documents, `font.glyph_blank` in 7 and `font.glyph_mismatch` in 5, against 36 at `9296d18b0`. Of
+  those 36, 29 are cleared, and 4 are newly flagged: WPS documents whose East Asian text is now tested in its own embedded
+  subset, which lacks the glyphs. docx4j reads each of the 11 as a true finding (its CR-050 section 5, "Phase 7"): the
+  TI-84 key faces (3), Zawgyi, Nudi, and 6 WPS documents.
+- **Over `test/`:**
+  - 1,480 documents load, and no inspection fails;
+  - for each document a save accepts, the save after the inspection is the same as the save before, entry for entry;
+  - the save refuses 4 documents before any inspection: CR-032's `broken-part-*-rels` files, refused by design;
+  - only `extraction-probe-inspect.docx` embeds faces, and its findings are unchanged and docx4j's.
+- **The WD.** The portfolio reports that WD 0.108 (uncommitted) carries the narrowed text, phase 7's four rules, and a
+  NOTE on the 835-document finding.
+- **Counts:** 2,175 of 2,175 tests pass on Node 24 (5 new), and the typecheck is clean.
 
 ## 6. Decisions
 

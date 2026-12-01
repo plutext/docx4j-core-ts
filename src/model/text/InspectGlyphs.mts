@@ -62,12 +62,19 @@ function compatibility(c: number): boolean {
   return s.normalize('NFKC') !== s;
 }
 
-/** Pairs: a Latin letter, and the letter it is drawn as by design (dotless i and j, kra, eth, d with stroke). */
-const FOLD = 'ıiȷjĸkðdđd';
+/**
+ * Pairs: a letter, and the letter it is drawn as by design. Latin: dotless i and j, kra, eth, d with stroke. Arabic (docx4j
+ * CR-050 phase 7, this package's finding): yeh (U+064A) as Farsi yeh (U+06CC), kaf (U+0643) as keheh (U+06A9), teh
+ * marbuta (U+0629) as ae (U+06D5, the base of heh with yeh above, U+06C0).
+ */
+const FOLD = '\u0131i\u0237j\u0138k\u00f0d\u0111d\u064a\u06cc\u0643\u06a9\u0629\u06d5';
 
 /**
  * A character's base letter (docx4j `base`): its compatibility decomposition, marks, modifier letters and spaces dropped,
- * case folded (`toLowerCase(toUpperCase(x))`), and the Latin letters a face draws as another by design folded to it.
+ * case folded (`toLowerCase(toUpperCase(x))`), and the letters a face draws as another by design folded to it: dotless i
+ * and j, which `ccmp` puts under an accent; kra, eth and d with stroke, which a capitals face draws as K and D; and Arabic
+ * yeh, kaf and teh marbuta, which a Persian face draws with the glyph of Farsi yeh, keheh and heh with yeh above (whose
+ * base, its hamza a mark, is ae), so that text typed in either form looks alike (docx4j CR-050 phase 7).
  */
 export function base(c: number): string {
   let sb = '';
@@ -97,21 +104,42 @@ function evidence(c: number, d: number): boolean {
 }
 
 /**
+ * D18's test 2 (docx4j `oddAdvance`): a letter's advance zero, or over 1.5 em; a modifier letter and a letter with no base
+ * not tested, a titlecase letter's width not tested, nor (docx4j CR-050 phase 7) an Arabic letter's, which a display face
+ * draws as wide as 1.7 em by design (CTraditional Arabic's teh, 3,542 units of 2,048).
+ */
+export function oddAdvance(c: number, adv: number, unitsPerEm: number): boolean {
+  const cat = category(c);
+  if (!cat.startsWith('L') || cat === 'Lm' || base(c) === '') return false;
+  if (adv === 0) return true;
+  return adv > 1.5 * unitsPerEm && cat !== 'Lt' && script(c) !== 'ARABIC';
+}
+
+/**
+ * Whether a character drawn with a glyph that has no outline is drawn as it should be (docx4j `blankByDesign`): a space,
+ * a format character, a mark, and (docx4j CR-050 phase 7) U+F020, a symbol-encoded face's space (0x20 in its (3,0)
+ * subtable; blank in Symbol, Wingdings 1 to 3 and Webdings alike, where U+F0A0 is a drawn glyph).
+ */
+export function blankByDesign(c: number): boolean {
+  const cat = category(c);
+  return isSpace(c) || cat === 'Zs' || cat === 'Cf' || cat === 'Mn' || cat === 'Me' || cat === 'Mc' || c === 0xf020;
+}
+
+/**
  * Which of D18's tests finds a letter or digit drawn as another, naming what is drawn; undefined for none (docx4j
  * `mismatch`). As calibrated on the layout-fidelity corpora's embedded faces (CR-050 phase 1): a compatibility character
  * is not tested, its glyph being a variant by design; "drawn as" another character is evidence only where the two are
  * not the same letter and the other is no compatibility form; a modifier letter's advance is not tested, nor a titlecase
- * letter's width; a glyph name names every character the AGL gives it.
+ * letter's width, nor (phase 7) an Arabic letter's (`oddAdvance`); a glyph name names every character the AGL gives it.
  */
 export function mismatch(face: InspectFace, c: number, glyph: number, features: ReadonlySet<string>): string | undefined {
-  const cat = category(c);
   if (!letterOrDigit(c) || compatibility(c)) return undefined;
   for (const d of face.codes(glyph)) {
     if (d === c || !evidence(c, d)) continue;
     return `its glyph is ${String.fromCodePoint(d)}'s`; // test 1: a shared glyph
   }
   const adv = face.advance(glyph);
-  if (cat.startsWith('L') && cat !== 'Lm' && base(c) !== '' && (adv === 0 || (adv > 1.5 * face.unitsPerEm && cat !== 'Lt'))) {
+  if (oddAdvance(c, adv, face.unitsPerEm)) {
     return `its advance is ${adv}`; // test 2: zero, or over 1.5 em
   }
   if (face.hasNames()) {

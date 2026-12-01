@@ -776,3 +776,23 @@ test('a theme part with script fonts answers per script, as docx4j\'s ThemePart.
     assert.deepEqual(failures, [], failures.slice(0, 20).join('\n'));
   });
 }
+
+test('CR-036 s5.6: isEastAsiaSlot is fontFor\'s eastAsia outcome for every BMP character, hint and language (docx4j RunFontSelectorDispatchTest.theEastAsiaSlotIsFontFors)', () => {
+  const rfs = new RunFontSelector();
+  let ea = 0;
+  for (const hint of [undefined, 'default', 'eastAsia', 'cs']) {
+    for (const lang of [undefined, 'zh-CN', 'zh-TW', 'ja-JP']) {
+      for (let cp = 0; cp <= 0xffff; cp++) {
+        const table = rfs.fontFor(cp, hint, lang, 'ea', 'ascii', 'hAnsi', 'cs') === 'ea';
+        if (table !== RunFontSelector.isEastAsiaSlot(cp, hint, lang)) assert.fail(`${cp.toString(16)} ${hint} ${lang}: fontFor ${table}`);
+        if (table) ea++;
+      }
+    }
+  }
+  assert.ok(ea > 0);
+  assert.ok(RunFontSelector.isEastAsiaSlot(0x534a, undefined, undefined));
+  assert.ok(!RunFontSelector.isEastAsiaSlot(0x2f, 'eastAsia', 'zh-CN'));
+  assert.ok(RunFontSelector.isEastAsiaSlot(0xd7, 'eastAsia', undefined));
+  assert.ok(!RunFontSelector.isEastAsiaSlot(0xd7, undefined, undefined));
+  assert.ok(!RunFontSelector.isEastAsiaSlot(0x20000, undefined, undefined));
+});

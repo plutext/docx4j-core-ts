@@ -17,6 +17,7 @@ import { mergeShd } from '../properties/catalogue.mjs';
 import { WordColors } from '../color/WordColors.mjs';
 import { ThemeColors } from '../color/ThemeColors.mjs';
 import { themeFontOf, type ThemeFontLang } from '../fonts/ThemeFonts.mjs';
+import { RunFontSelector } from '../fonts/RunFontSelector.mjs';
 import { decodeXmlText } from '../../xml/dom.mjs';
 import { UNDERSTOOD_NAMESPACES } from '../../opc/mce/understood.mjs';
 import { parsePrefixMappings } from '../customxml/xpath.mjs';
@@ -248,6 +249,19 @@ function privateUse(c: number): boolean {
 function complexScript(c: number): boolean {
   return (c >= 0x0590 && c <= 0x08ff) || (c >= 0x0900 && c <= 0x0dff) || (c >= 0x0e00 && c <= 0x0eff) || (c >= 0xfb1d && c <= 0xfdff)
     || (c >= 0xfe70 && c <= 0xfeff);
+}
+
+/**
+ * The `w:rFonts` slot whose face draws a character (docx4j `slot`, D18): `cs` for a complex-script character or a run
+ * marked `w:cs` or `w:rtl`; `ascii` below U+0080; `eastAsia` where ECMA-376-1 17.3.2.26's table gives it, with `w:hint` and
+ * `w:lang/@w:eastAsia`, as `RunFontSelector.isEastAsiaSlot` reads it (docx4j CR-050 phase 7: it was `hAnsi`, so East Asian
+ * text was tested in the Latin face, whose embedded subset holds no glyph for it); `hAnsi` otherwise.
+ */
+export function slot(c: number, cs: boolean, hint: string | undefined, langEastAsia: string | undefined): 'cs' | 'ascii' | 'eastAsia' | 'hAnsi' {
+  if (complexScript(c) || cs) return 'cs';
+  if (c < 0x80) return 'ascii';
+  if (RunFontSelector.isEastAsiaSlot(c, hint === 'eastAsia' ? 'eastAsia' : undefined, langEastAsia)) return 'eastAsia';
+  return 'hAnsi';
 }
 
 function symbolFont(name: string | undefined): boolean {
@@ -1786,8 +1800,15 @@ export class InspectWalk {
     }
     const f = prop(layers, 'rFonts');
     if (f === undefined) return undefined;
-    if (complexScript(c) || on(prop(layers, 'cs')) === true || on(prop(layers, 'rtl')) === true) return this.font(f, 'cs', 'cstheme');
-    if (c < 0x80) return this.font(f, 'ascii', 'asciiTheme');
+    const cs = on(prop(layers, 'cs')) === true || on(prop(layers, 'rtl')) === true;
+    const lang = prop(layers, 'lang');
+    const s = slot(c, cs, w(f, 'hint'), lang === undefined ? undefined : w(lang, 'eastAsia'));
+    if (s === 'cs') return this.font(f, 'cs', 'cstheme');
+    if (s === 'ascii') return this.font(f, 'ascii', 'asciiTheme');
+    if (s === 'eastAsia') {
+      const ea = this.font(f, 'eastAsia', 'eastAsiaTheme');
+      if (ea !== undefined) return ea; // "eastAsia (or eastAsiaTheme) if defined", else hAnsi, as RunFontSelector reads it
+    }
     return this.font(f, 'hAnsi', 'hAnsiTheme');
   }
 
@@ -1901,9 +1922,8 @@ export class InspectWalk {
       used.count++;
       const glyph = face.glyph(c);
       if (glyph === undefined || glyph === 0) continue;
-      const cat = g.category(c);
       if (!face.outline(glyph)) {
-        if (!(g.isSpace(c) || cat === 'Zs' || cat === 'Cf' || cat === 'Mn' || cat === 'Me' || cat === 'Mc')) {
+        if (!g.blankByDesign(c)) {
           if (blankFirst < 0) blankFirst = i;
           blankLast = i;
         }

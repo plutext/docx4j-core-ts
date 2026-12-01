@@ -29,6 +29,13 @@ The suite lives here rather than under `test/fixtures/`: the weekly parity workf
 
 ## Provenance
 
+Copied 2026-12-01 from docx4j `4a59d6fe9` (`VERSION_17_3_8`, unreleased; CR-036 section 5.6), 428 files. Against
+`9296d18b0` it changes only `INSPECTION.md` and `support/inspect_oracle.py`: docx4j CR-050 phase 7's four changes to
+D18's font tests (`d0566e30b`, `13d12be39`: Arabic yeh, kaf and teh marbuta folded as a Persian face draws them, East
+Asian text tested in the `w:eastAsia` face, U+F020 no blank, an Arabic letter's width not tested), and the
+`image.metafile_text` row naming the three 8-bit records a SYMBOL-charset font leaves out (`4a59d6fe9`). The expected
+tables are unchanged: the oracle gives the same 245 findings.
+
 Copied 2026-12-01 from docx4j `9296d18b0` (`VERSION_17_3_8`, unreleased; CR-036 section 5.4), 428 files. Against the
 17.3.7 release it changes only `INSPECTION.md`, whose new "Properties" section reads a run's, a mark's and a paragraph's
 properties as the `PropertyResolver` does, with a cell's table context (docx4j CR-050 phase 6, `99112e16c`), and

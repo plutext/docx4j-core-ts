@@ -3,7 +3,8 @@
 // field by field (test/inspect-faces/docx4j-faces.json, test/java's FaceHarness, docx4j 17.3.6, whose InspectFace is
 // 9296d18b0's); docx4j's font findings of the fixture held to ours, summaries included; docx4j's InspectTest and
 // InspectCountsTest where they read a face; the de-obfuscation, the refusals and the budgets; and the glyph names'
-// rule (xmlgraphics-commons' Glyphs, then docx4j's own).
+// rule (xmlgraphics-commons' Glyphs, then docx4j's own). CR-036 section 5.6: docx4j CR-050 phase 7's four changes to
+// D18 (d0566e30b, 13d12be39), its InspectTest's four tests mirrored.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -12,7 +13,8 @@ import { fileURLToPath } from 'node:url';
 import { unzipSync } from 'fflate';
 import { WordprocessingMLPackage, Inspect, InspectFinding, BinaryPart, FontTablePart, Namespaces } from '../dist/index.mjs';
 import { InspectFace, NotTrueType, OverBudget, FaceUnreadable, deobfuscate } from '../dist/model/text/InspectFace.mjs';
-import { named, category, base, script, lowerOf } from '../dist/model/text/InspectGlyphs.mjs';
+import { named, category, base, script, lowerOf, sameLetter, blankByDesign, oddAdvance } from '../dist/model/text/InspectGlyphs.mjs';
+import { slot } from '../dist/model/text/InspectWalk.mjs';
 import { GLYPH_LIST_SOURCE } from '../dist/model/text/glyphNames.generated.mjs';
 import { UNICODE_LETTERS_VERSION } from '../dist/model/text/unicodeLetters.generated.mjs';
 import { bytesEqual } from './helpers.mjs';
@@ -293,4 +295,53 @@ test('CR-036 phase 3: the face tests read Unicode 15.0 as docx4j\'s JDK 21 does,
   assert.equal(base(0xfb01), 'fi', 'a ligature decomposed');
   assert.equal(base(0x2b9), '', 'a modifier letter dropped');
   assert.equal(base(0x2b0), 'h', 'a superscript letter decomposed');
+});
+
+// --- CR-036 section 5.6: docx4j CR-050 phase 7 (d0566e30b, 13d12be39), its InspectTest's tests mirrored -------------
+
+test('CR-036 s5.6: a Persian face shares Arabic letters by design (docx4j InspectTest.persianFacesShareArabicLettersByDesign)', () => {
+  const same = [[0x064a, 0x06cc], [0x0643, 0x06a9], [0x0629, 0x06c0], [0x0131, 0x69], [0x0111, 0x64]];
+  for (const [c, d] of same) {
+    assert.ok(sameLetter(c, d), `${c.toString(16)} ${d.toString(16)}`);
+    assert.ok(sameLetter(d, c), `${d.toString(16)} ${c.toString(16)}`);
+  }
+  const distinct = [[0x0628, 0x062a], [0x06cc, 0x0628], [0x06a9, 0x06af], [0x0629, 0x0647], [0x69, 0x6c]];
+  for (const [c, d] of distinct) assert.ok(!sameLetter(c, d), `${c.toString(16)} ${d.toString(16)}`);
+  assert.equal(base(0x064a), '\u06cc');
+  assert.equal(base(0x0629), '\u06d5');
+  assert.equal(base(0x06c0), '\u06d5', 'heh with yeh above: its hamza a mark');
+});
+
+test('CR-036 s5.6: East Asian text is tested in the eastAsia face (docx4j InspectTest.eastAsianTextIsTestedInTheEastAsiaFace)', () => {
+  assert.equal(slot(0x534a, false, undefined, undefined), 'eastAsia'); // 半
+  assert.equal(slot(0x3001, false, undefined, 'zh-CN'), 'eastAsia'); // ideographic comma
+  assert.equal(slot(0xff05, false, undefined, undefined), 'eastAsia'); // fullwidth percent
+  assert.equal(slot(0x2f, false, 'eastAsia', 'zh-CN'), 'ascii');
+  assert.equal(slot(0xd7, false, undefined, undefined), 'hAnsi');
+  assert.equal(slot(0xd7, false, 'eastAsia', undefined), 'eastAsia');
+  assert.equal(slot(0xe9, false, 'eastAsia', 'ja-JP'), 'hAnsi');
+  assert.equal(slot(0xe9, false, 'eastAsia', 'zh-CN'), 'eastAsia');
+  assert.equal(slot(0x062a, false, undefined, undefined), 'cs');
+  assert.equal(slot(0x534a, true, undefined, undefined), 'cs');
+  assert.equal(slot(0xe6, false, undefined, undefined), 'hAnsi');
+});
+
+test('CR-036 s5.6: a symbol face\'s space is no blank (docx4j InspectTest.aSymbolFacesSpaceIsNoBlank)', () => {
+  assert.ok(blankByDesign(0xf020));
+  assert.ok(blankByDesign(0x20));
+  assert.ok(blankByDesign(0x200b));
+  assert.ok(!blankByDesign(0xf0a0), 'Wingdings and Webdings draw U+F0A0');
+  assert.ok(!blankByDesign(0xf041));
+  assert.ok(!blankByDesign(0x41));
+  assert.ok(!blankByDesign(0x534a));
+});
+
+test('CR-036 s5.6: an Arabic letter\'s width is not tested (docx4j InspectTest.anArabicLettersWidthIsNotTested)', () => {
+  assert.ok(!oddAdvance(0x062a, 3542, 2048), "CTraditional Arabic's teh");
+  assert.ok(!oddAdvance(0x0644, 3244, 2048));
+  assert.ok(oddAdvance(0x062a, 0, 2048), 'a zero advance still is');
+  assert.ok(oddAdvance(0x70, 5831, 2048), "a calculator key face's p, as found");
+  assert.ok(oddAdvance(0x43, 4669, 2048));
+  assert.ok(!oddAdvance(0x43, 1400, 2048));
+  assert.ok(!oddAdvance(0x01c5, 3500, 2048), 'titlecase Dž');
 });

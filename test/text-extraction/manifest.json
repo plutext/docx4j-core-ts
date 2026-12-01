@@ -1,8 +1,8 @@
 {
  "docx4j": {
-  "commit": "9296d18b0acca6a29557335176f6749cd810728c",
+  "commit": "4a59d6fe92407dc7361b74ade5e62172a4e00693",
   "date": "2026-12-01",
-  "subject": "CR-050 phase 6: Word round toggle-w1 (the portfolio's) measured, and docx4j gives Word's reading on all 24 cases: toggles switch at each style level, a basedOn chain counts once, w:docDefaults' \"on\" survives the styles, w:dstrike is no toggle; the probes and Word's readings as core-tests fixtures, ToggleWordTest (Jason: \"the toggle-round test record: commit it\")"
+  "subject": "CR-050: the SYMBOL-charset limitation names the three 8-bit records the inspector leaves out (META_TEXTOUT, META_EXTTEXTOUT, EMR_EXTTEXTOUTA), in INSPECTION.md's image.metafile_text row and Inspection's image.text limitation; an EMR_EXTTEXTOUTW record is read whatever its font, as the code has done since 2853b7280; no finding changes (core-ts's question; Jason: \"(a) Narrow the texts\", \"make the SYMBOL edit and commit it\")"
  },
  "files": [
   {
@@ -12,7 +12,7 @@
   },
   {
    "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/INSPECTION.md",
-   "sha1": "a0bc98f4a2278bd9d8d1c6f6c8bf002a57060692",
+   "sha1": "bb0adc6ffaa804f3a4fbcad549bc859d9a15d453",
    "path": "test/text-extraction/suite/INSPECTION.md"
   },
   {
@@ -1257,7 +1257,7 @@
   },
   {
    "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/support/inspect_oracle.py",
-   "sha1": "27cf1ed47097cc1313cbfeb24e536b85a73dfa12",
+   "sha1": "3a5f9ed4b9bd890481792ea69d164e6ff0294acc",
    "path": "test/text-extraction/suite/support/inspect_oracle.py"
   },
   {
