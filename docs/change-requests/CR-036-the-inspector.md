@@ -9,7 +9,9 @@ D10, a resolving load, decided 2026-12-01 as recommended (section 6.1). Phase 2,
 2026-12-01 (Jason: "start phase 2"; section 5.3): the table's 204 rows of every kind but phase 3's docx4j's field for field,
 addresses included, but the 7 D7 names, which wait on CR-012's phases 5c and 5d. Its properties moved onto the
 `PropertyResolver` with the cell context 2026-12-01, following docx4j `99112e16c` (Jason: "go ahead, follow 99112e16c";
-section 5.4), the suite copied at docx4j `9296d18b0`. Phases 3 and 4 not built.
+section 5.4), the suite copied at docx4j `9296d18b0`. Phase 3 designed 2026-12-01 (Jason: "design inspector phase 3";
+section 2.6), reviewed the same day, and its three new decisions, D11 to D13, decided as recommended (Jason: "D11 to
+D13 as recommended"; section 6.1). Phases 3 and 4 not built.
 Phases 0 to 4 (section 5).
 
 **Counterparts:**
@@ -256,6 +258,238 @@ The status, the skipped and undecided reasons, and the limitations' text are doc
 (REQ-320) among them. The limitations are REQ-904's ten identifiers. Their wording may be this package's, but the
 identifiers are the WD's.
 
+### 2.6 Phase 3: embedded faces and metafiles (designed 2026-12-01)
+
+Jason, 2026-12-01: "design inspector phase 3". The reference is:
+- docx4j's `InspectFace` and `InspectImages`, unchanged from their phase 3 (`2853b7280`, in 17.3.4) to `VERSION_17_3_8`'s
+  head;
+- the font and metafile halves of `InspectWalk` at `9296d18b0`: `loadFaces`, `face`, `fontTests`, `mismatch`,
+  `features`, and `imageText`'s metafile branch.
+
+D4 and D5 decided the readers. Three questions they left open are D11 to D13 (section 6), decided as recommended the
+same day (section 6.1).
+
+**Reviewed** the same day, at Jason's word ("have fable review the design"), by an independent reading (Claude Fable)
+against docx4j at `9296d18b0`, the oracle, xmlgraphics-commons 2.11 and D11's dumps. Its corrections are folded in and
+were checked against the sources before they were: an `EMR_EXTTEXTOUTW` under a SYMBOL font is kept (section 2.6.3);
+Java's `int` arithmetic ported literally, and the `cmap`'s winning subtable's last pair (section 2.6.1); the count in
+`font.embedded` (section 2.6.2); D11's malformed-input shapes; D12's runtime Unicode versions; D13's WMF records; and
+smaller points in `named()`, `GSUB`, the directory and the tests. None changes a recommendation. It confirmed the rest,
+among it `held()` and its charging, the de-obfuscation, the order of the findings and the table's 245, 18 and 227.
+
+**What the table needs.** 23 rows, all in `extraction-probe-inspect.docx`:
+- case 65's ten faces: 10 `font.embedded` rows, 7 `font.glyph_mismatch` and 3 `font.glyph_blank` (`FNT65_WORD`,
+  `_TWIN`, `_BLANK`, `_ZERO`, `_NAMED`, `_SHARED`, `_CCMP`, `_LIGA`);
+- cases 72 to 74's `image.metafile_text`: a WMF in Shift_JIS with ① and a reused object slot; an EMF in UTF-16, ANSI
+  and a stock font; and Tika's EMF, seven UTF-16 lines.
+
+With them, 227 of the table's 245 rows are compared. The other 18 are `html reader present`'s.
+
+#### 2.6.1 The face (D4)
+
+`InspectFace.mts` is docx4j's class, line for line:
+- **The directory.** Only the nine tables read are kept: `head`, `maxp`, `loca`, `glyf`, `hhea`, `hmtx`, `cmap`, `post`
+  and `GSUB`. `OTTO`, `ttcf` or no `glyf` throws `NotTrueType`, skipped `not_decoded`. Any other version than
+  TrueType's (`0x00010000`, `true`), a missing `head`, `maxp`, `loca`, `hhea`, `hmtx` or `cmap`, a table past the bytes,
+  or a read past them, is an `IOException` in docx4j, skipped `unreadable`.
+- **Outlines and advances.** Outlines come from `loca` and `glyf`. A glyph with no bytes, or a simple glyph with no
+  contours, has none; a composite has one. Advances come from `hmtx`.
+- **The `cmap`.** It reads:
+  - platform 0, and 3 with encoding 0, 1 or 10;
+  - at most 64 records, and a subtable two records share only once;
+  - formats 0, 4, 6 and 12;
+  - one budget of 262,144 code points for the whole face.
+
+  A code takes its glyph from the first subtable that maps it, and from that subtable's **last** pair for the code,
+  where its segments overlap (`map()`: a later pair of the winning subtable overwrites). Its place in the map's order is
+  its first pair's. The map is held as docx4j's three arrays.
+- **`post` format 2's names.** An index below 258 is a Macintosh standard name. A glyph with no name is `glyph%05d`, and
+  a repeated name is made unique with `#n`, as fontTools does.
+- **`GSUB`.** It reads the `DFLT` and `latn` scripts' default language systems, lookup types 1 and 2 and their
+  extension (7), and at most 4,096 subtables for a glyph. A malformed table stops the reading, and the substitutions
+  read before the fault stand: docx4j caches the glyph's list before filling it, and its `catch` returns it as filled.
+- **`held()`.** It is 5 bytes a glyph, 10 a code point, and for the names 8 a glyph plus each name's length and 48. A
+  face that would hold more than its allowance throws `OverBudget`.
+
+Two porting rules:
+- **Java's `int` arithmetic is ported literally.** docx4j's `u32` is signed everywhere (`getInt32`), its `u16` and
+  `s16` are as named, and its casts and sums wrap (`| 0`). The answers depend on it:
+  - a format 12 group count read negative runs no group;
+  - an end read negative is skipped, as before its start;
+  - an offset cast to `int` (`(int) (glyf + start)`) wraps, and Java reads there;
+  - a start glyph of `0xFFFFFFFE` is past the glyphs, as `InspectCountsTest` asserts (docx4j-43's review).
+
+  An unsigned read would instead iterate to U+10FFFF, spending the budget, or throw where Java reads on.
+- **Reads go through a `DataView`.** Its `RangeError` is docx4j's `ArrayIndexOutOfBoundsException`, "a truncated font".
+
+**A glyph's name** (test 3) is read by docx4j's `named()`:
+- the part before a full stop; a name holding `_` (a ligature's) gives nothing, before any lookup;
+- then xmlgraphics-commons' `Glyphs.getUnicodeSequenceForGlyphName`:
+  - the AGL and the ITC Zapf Dingbats list, which xmlgraphics loads into one map; the aliases it adds
+    (`addAlternatives`) are another map, not read here;
+  - `uni` followed by groups of four hex digits, in either case (Java's `parseInt`), a trailing partial group ignored
+    (`uni00411` is A), each group a UTF-16 unit, so a surrogate passes through (a lone one is `Cs`, never evidence);
+  - `u` followed by exactly four hex digits, in either case;
+- then docx4j's own rule, `u` followed by five or six hex digits, in capitals only (`u[0-9A-F]{4,6}`);
+- and only a name giving exactly one code point counts.
+
+The oracle's `agl.toUnicode` has no Zapf Dingbats names. docx4j is the reference (D1).
+
+**The lists are generated**, by `scripts/generate-glyph-names.mjs` into `src/model/text/glyphNames.generated.mts`, with
+`--check`. D4 asked for the licence to be checked first. Checked 2026-12-01:
+- xmlgraphics' copies carry Adobe's 2007 notice. It forbids altering the file, but permits derived works "provided
+  that the derived work is not represented as being a copy or version of this document".
+- Adobe's own repository, `adobe-type-tools/agl-aglfn`, publishes the list under BSD-3-Clause ("Copyright 2002-2019
+  Adobe").
+- Its 4,281 entries are xmlgraphics-commons 2.11's, line for line, compared through fontTools' copy of `agl-aglfn` at
+  `4036a9c`.
+
+So the generator reads `agl-aglfn`'s `glyphlist.txt` and `zapfdingbats.txt` at a named commit, keeps the BSD notice in
+its output's header, and `--check` holds the entries to xmlgraphics-commons 2.12's (docx4j's version), from the Maven
+repository. Its `glyphlist.txt` is byte for byte 2.11's (the same SHA-256). `zapfdingbats.txt`'s notice there is read when it is fetched. If it isn't BSD-3-Clause, its 201 entries come
+from xmlgraphics' copy under the derived-works grant, and the header says so.
+
+**De-obfuscation.** An absent or empty `w:fontKey` leaves the bytes as they are. Otherwise the key, its braces and
+hyphens taken out, must be 32 hex digits, and the face 32 bytes or more, or the face is `unreadable`. The face's first 32 bytes are XORed with the key's bytes reversed (docx4j's
+`k[15 - i % 16]`), in a copy, so the part keeps its own bytes.
+
+#### 2.6.2 The tests on a face
+
+`fontTests` and `mismatch` are ported as docx4j has them:
+- **The face** is chosen by the character's font (`fontOf`, phase 2's, from the resolver's properties) and the run's
+  resolved bold and italic: `embedRegular`, `embedBold`, `embedItalic` or `embedBoldItalic`.
+- **Not tested:** a character the face doesn't map, or maps to `.notdef`.
+- **`font.glyph_blank`:** a glyph with no outline, unless the character is white space or of category Zs, Cf, Mn, Me or
+  Mc.
+- **`font.glyph_mismatch`:** `mismatch`'s four tests, with phase 1's calibration (compatibility characters, the same
+  letter, the base, ı ȷ ĸ ð đ folded). A face on D17's list isn't tested for a mismatch; `font.glyph_blank` still is.
+- **The features** for test 4 are `ccmp`, `locl` and `rlig` always; `liga`, `clig`, `hlig` and `dlig` as
+  `w14:ligatures` says; and `calt` under `w14:cntxtAlts`. Both are read from the resolver's properties (section 5.4).
+- **The summary** names the tests that fired, as docx4j's does.
+- **`font.embedded`:** one finding for each face part that some character's font resolves to, in the order first met,
+  placed after `rsids`. Its subject is the font name. Its summary counts every such character, mapped by the face or
+  not, since docx4j counts before it looks for the glyph.
+
+**The Unicode data** the tests read: a character's general category (docx4j's two letters, punctuation and symbols
+`P`), its simple upper and lower case, its name's first word, and NFKC and NFKD. Where these come from is D12. The
+upper case is `CaseMapping`'s `UPPERCASE_RUNS`, read directly, since `CaseMapping.upper` maps by the run's language
+(Turkish `i` to `İ`) and `base()` takes no language.
+
+#### 2.6.3 The metafile (D5)
+
+`InspectImages.metafileText(bytes)`:
+- **The format.** A WMF where the bytes begin with the placeable key or a WMF header; otherwise an EMF.
+- **The object table,** as GDI keeps it. A WMF object takes the lowest free slot, for the seven object records. An EMF
+  font takes the slot its record names. A stock font is ANSI.
+- **The code page.** The selected font's character set gives it, by INSPECTION.md's table.
+- **A SYMBOL font.** A `META_TEXTOUT`, `META_EXTTEXTOUT` or `EMR_EXTTEXTOUTA` drawn with one is left out, since its
+  bytes are the face's glyph codes. An `EMR_EXTTEXTOUTW` is kept whatever the font, since its text is UTF-16: docx4j's
+  `emfText` tests only for glyph indices there, and the oracle agrees (`t == 84 or not symbol`).
+- **A question about the rule, sent to the portfolio** (Jason, 2026-12-01: "widen the note and send it to the
+  portfolio as a question with options (a) and (b)"). Three texts say a record drawn with a SYMBOL-charset font makes
+  no line, with no exception for the W record:
+  - INSPECTION.md's `image.metafile_text` row;
+  - the WD's Pictures rule under REQ-902, which says a W record is UTF-16LE "whatever the font", then that a record
+    drawn with a font of character set 2 makes no line;
+  - REQ-904's `image.text` limitation, as docx4j's `Inspection` and this package's phase 1 state it.
+
+  Both implementations are narrower. The limitation was added in docx4j CR-050's phase 3 and measured in Word only on
+  an 8-bit record, case 72's `WMF72_SYMBOL`, drawn as Greek capitals. Its stated reason, "whose bytes are glyph codes of
+  the face", fits only the 8-bit records. A W record under a SYMBOL font was never measured, and no fixture holds one,
+  so the table doesn't decide it. The options:
+  - **(a)** narrow the three texts to `META_TEXTOUT`, `META_EXTTEXTOUT` and `EMR_EXTTEXTOUTA`, as both implementations
+    read it;
+  - **(b)** leave out the W record too, and change docx4j and the oracle. Office tends to write a Symbol face's text in
+    a W record as private-use code points, which are no more readable than the bytes. This should rest on a Word
+    measurement.
+
+  Phase 3 ports docx4j's code either way (D1). No row of the table depends on the answer.
+
+  **Decided (a)** (Jason, 2026-12-01, asked in the portfolio session: "(a) Narrow the texts"). Only an 8-bit text record
+  drawn with a SYMBOL-charset font is left out; an `EMR_EXTTEXTOUTW` drawn with one makes its line, its UTF-16 text as
+  stored, unmeasured in Word. No code changes. The texts:
+  - the WD's REQ-902 Pictures rule, REQ-904's `image.text` and case 72's sentence: the portfolio's WD 0.108 draft;
+  - INSPECTION.md's row and docx4j's `Inspection.java`: docx4j-76's, told by the portfolio;
+  - this package's `image.text` wording (`Inspection.mts`): changed the same day to the WD's, "an 8-bit text record
+    (META_TEXTOUT, META_EXTTEXTOUT, EMR_EXTTEXTOUTA) drawn with a SYMBOL-charset font, whose bytes are the face's
+    glyph codes". INSPECTION.md comes with the suite's next copy.
+- **The records:** `META_TEXTOUT`, `META_EXTTEXTOUT`, `EMR_EXTTEXTOUTA` and `EMR_EXTTEXTOUTW`. A glyph-index record is
+  left out.
+- **The lines.** Trailing NULs are dropped. A line of white space only is left out, by Java's
+  `Character.isWhitespace`, docx4j's rule. The oracle's Python `strip` also drops a no-break space; no row holds one.
+- **The finding:** one for each part, as `image.svg_text`.
+
+docx4j decodes with Apache POI's HWMF and HEMF code, its repackaged copy. That copy's parsing has not changed since
+`69bcc29b7` (in 17.3.6) to `VERSION_17_3_8`'s head, but for drawing. How much of POI's reading this reader takes is D13.
+The code pages are D11.
+
+#### 2.6.4 In the walk
+
+- **`loadFaces` runs where docx4j's does**, in `word()` after the page colour and before the bindings. It is async,
+  since the font parts' bytes come through `InspectStore.bytes`. So `fontTests` stays synchronous in the paragraph walk,
+  after `chars.private_use`, as `readProperties()` keeps the resolver synchronous.
+- **The budgets are docx4j's.**
+  - A face's bytes are a payload; past `limit.payload_bytes` the face is skipped.
+  - The face is then read with what `limit.total_bytes` has left as its allowance, and its `held()` is charged.
+  - `OverBudget` stops the inspection at `limit.total_bytes`.
+  - `NotTrueType` is skipped `not_decoded`, and anything else `unreadable`.
+- **A metafile is read in `imageText`**, its bytes a payload. A file the reader refuses is skipped `unreadable`.
+- **The generated tables are imported when first needed**, with `await import(...)`, as `fragments.mts` imports
+  parts. The Unicode table and the glyph names load when a face is read, and a double-byte code page when a record is
+  decoded in it. So an inspection of a package with no embedded face or metafile loads none of them, and a bundler
+  splits them off the editor's bundle.
+- **Read-only.** A part's bytes are read as phase 1 reads a binary part: through `getBytes()`, kept in the part, and
+  de-obfuscated in a copy. A save writes the same bytes.
+
+#### 2.6.5 Tests
+
+- **The table.** The 23 rows, by occurrence and field, so 227 rows compared. Then the claim (section 2.6.6).
+- **docx4j's tests mirrored:**
+  - `InspectTest.aHostileCmapCostsOneFacesBudget`;
+  - `InspectCountsTest.aFaceHoldsItsMapCompactly`;
+  - `InspectCountsTest.manyWideFacesReachTheTotal`, its inspection half (its counts are phase 4's).
+- **The face held to docx4j's.** A harness in `test/java` writes out docx4j's `InspectFace` readings of the suite's 11
+  probe faces (`support/inspect-fonts/`) and the fixture's 10 embedded faces:
+  - every code point's glyph, and every glyph's code points in order;
+  - the outlines, the advances, the names and `named()`;
+  - the substitutions under each feature the face's `GSUB` names, alone, and under all of them together (not each of
+    the 32 sets the walk can ask for);
+  - `held()`.
+
+  The harness is in package `org.docx4j.model.text`, since the class is package-private, and runs against the 17.3.6
+  release the pom resolves. The comparison is exact.
+- **The metafile held to docx4j's.** docx4j has 80 metafiles under its resources. 22 hold text by the oracle's reading,
+  and POI's fuzzing files are among the rest. Those holding text, and those POI refuses, are copied (under 1 MB) into
+  `test/metafiles/` with a SHA-1 manifest. The same harness writes out docx4j's `metafileText` answer for each: its
+  lines, or that it throws. The comparison is exact, but for the differences D13 lists.
+- **The code pages (D11).** Each generated table is held to the JDK's by its generator's `--check`, its undefined
+  pairs' shapes included. A record in each page is decoded from a built metafile, among them pairs of each shape and a
+  lead byte at the record's end.
+- **The Unicode table (D12).** It is held at generation to JDK 21's `Character.getType`, `getName` (its first word) and
+  `toLowerCase` over every code point, and the result is recorded in the table's header.
+- **What needs a JDK is run by hand**, as `npm run generate:fonts` is: the code pages' generator and `--check`, and the
+  Unicode table's hold to JDK 21. CI runs the tests over the committed tables, as for the case mapping.
+- **Read-only and never fetching.** Those tests take the faces and metafiles: the font parts stay untouched, and the
+  save is the same.
+- **Outside the tests,** as docx4j's phase 1 calibrated D18:
+  - the 97 embedded faces of the layout-fidelity corpora (`~/fidelity-real`, `-real2` and `-real3`, read in place,
+    never committed) read here as docx4j reads them;
+  - D18's tests finding nothing in a face as its foundry made it;
+  - every document under `test/` that loads inspected without a failure, its save unchanged.
+
+#### 2.6.6 The claim
+
+At phase 3's end:
+- **The adapter advertises** REQ-901, REQ-902 and REQ-904 to REQ-907, with `html reader absent`.
+- **The runner applies WD 0.106's REQ-1204 sentence** (the portfolio's `12264ea`). While the engine doesn't advertise
+  the statement, a matched finding's expected address pends: on REQ-511 for a `chart:` or `smartart:` segment, on
+  REQ-512 for `object:`, and on REQ-513 for `altchunk:`. The finding's other fields are still compared, and the pending
+  addresses are counted for each fixture. That is section 2.4's seven.
+- **REQ-903 is phase 4's**, so the counts check stays pending.
+- **The pinned counts** in `text-extraction.test.mjs` move on purpose: every `phase0/` inspection row stops pending on
+  the inspector. The new counts are measured and recorded when the phase lands.
+- **D9:** the release can follow.
+
 ## 3. Tests
 
 - **The suite, REQ-1204.** The runner already has the hook: `conformance.mjs` calls `engine.inspect(fixture)` and
@@ -309,7 +543,8 @@ Nothing in extraction's output: no reading changes, and the text model's record 
   - the `Extractor`'s record and the addresses (D7).
 
   For the editor, this is the phase that makes the inspection useful.
-- **Phase 3: the new readers.** The embedded face (D4) and the metafile's text records (D5). The adapter then claims
+- **Phase 3: the new readers** (designed in section 2.6). The embedded face (D4) and the metafile's text records (D5),
+  with D11 to D13. The adapter then claims
   REQ-901, REQ-902, REQ-904 to REQ-907 and REQ-1204, D7's rows pending.
 - **Phase 4: the counts (D8).**
   - `inspect: true` in `TextOptions`, and `metadata.inspect` in a result read under it;
@@ -638,8 +873,11 @@ The text model's half, the cell context, is CR-012 section 32.
 | D8 | REQ-903's counts in `Texts.of` | (a) in this CR, phase 4: `inspect: true`, docx4j's name, off by default (docx4j measured the walk at 0.73 to 0.83 of an extraction); (b) a later CR | (a). The editor doesn't need them, but the inspector class of section 12.1 does, and the work is small once `counts` exists |
 | D9 | When it is released | (a) once phases 1 to 3 are in, so no kind is missing; (b) after phase 2, the face and metafile kinds named as missing in the release notes and in a statement of the inspection's own | (a). An inspection that says `COMPLETE` while unable to see a swapped glyph misleads on the one point the feature is for. Under (b) the editor's tab comes sooner |
 | D10 | A resolving load (`mcePreprocess: true`), which takes each `mc:AlternateContent` out before unmarshalling, at every level, and keeps only its warnings (section 5.2) | (a) docx4j's record (`ResolvedAlternateContent`, its `InspectXml.restore`): the pass keeps each element it takes out with its place, and the inspector splices it back; (b) a part a resolving load took elements out of is a skipped entry, so the inspection is `PARTIAL`, the selected branches' findings at the resolved tree's paths; (c) an untouched part re-read without the pass, an edited one as (b) | (b). No caller here resolves (the editor never does, ED-009 D3), and docx4j's own default becomes `preserve` at 17.4.0. Under (b) the inspection never reads as clean at almost no cost. (a) is the most code for the least-used mode, and bigger than docx4j's, since this package resolves at run and paragraph level too. Under (c) the inspector's objects aren't the text model's, so the part's addresses fail |
+| D11 | A metafile's code pages. D5 left "Johab and any page that decodes otherwise than Windows does" to phase 3 | (a) `TextDecoder`, as D5 says: Johab by a decoder of its own, and the single-byte pages' undefined bytes corrected to U+FFFD by a small table. The double-byte pages then read as the runtime's decoder reads them; (b) generated tables of what the JDK 21 charsets docx4j decodes with give: windows-31j, x-windows-949, GBK, x-windows-950, x-Johab and the eleven single-byte pages. `--check` holds them to the JDK. A table records Java's whole answer for each byte sequence, not only its mapping: an undefined pair decodes in several shapes (U+FFFD and the trail byte read again; one U+FFFD for both; two; a character then U+FFFD; in windows-31j 1,513, 140, 776 and 4,032 pairs of the range measured), and a lead byte at the end is one U+FFFD, so each entry records the bytes it takes. A double-byte table is imported only when a record needs it, and `TextDecoder` reads UTF-16 alone | (b). Measured 2026-12-01: every byte and every pair (lead 0x81 to 0xFE, trail 0x40 to 0xFE), JDK 21.0.12 against Node 24.15.0, and `euc-kr` on 22.23.4 too. **The single-byte pages** differ only where Java has no character: Java gives U+FFFD where Node gives the C1 control. That is 1 to 23 bytes a page, and none in 1256 or MacRoman. **`shift_jis`** agrees with cp932, ① (0x8740) included, but for 66 pairs from three control bytes (0x1A, 0x1C, 0x7F, which ICU's converter swaps), and 1,819 undefined pairs replaced differently. **`euc-kr`** in Node is EUC-KR without Windows' extension: 0x8141 is 갂 in Java and two characters in Node, and 11,460 pairs differ (the same in Node 22). **`gbk`** gives GB18030-2022's code points for 101 pairs where Java gives private-use ones (0xA3A0: U+3000 against U+E5E5), and its single byte 0x80 is € in Node, U+FFFD in Java. **`big5`** agrees with cp950 but for 4,094 undefined pairs replaced differently, and the single bytes 0x80 and 0xFF. **Johab:** `TextDecoder` refuses the label. Trail bytes 0x00 to 0x3F and 0xFF were not measured; the generator reads every byte after every lead. A browser's decoders follow WHATWG's tables, not ICU's (`euc-kr` is Windows' 949 there; `gbk` and `big5` are WHATWG's own); not measured here. So under (a) Node and a browser differ from each other and from docx4j; under (b) every runtime gives docx4j's answer. The cost is some 87,000 pairs, estimated at 300 to 400 KB of source in five modules, none loaded unless a record needs it, and some 8 KB for the single-byte table. The mappings' source notice is checked before generating, as the glyph list's was: the JDK's tables, or Unicode's copies of Microsoft's, which `--check` holds equal |
+| D12 | The Unicode data the face tests read. D4 gave the categories and normalisation to the runtime | (a) one table generated from the `UnicodeData.txt` 15.0 the case mapping reads (the same SHA-256): docx4j's categories, the simple lowercase (the uppercase is `CaseMapping`'s `UPPERCASE_RUNS`, read directly, since `CaseMapping.upper` maps by language), and each letter's and digit's name's first word (an unnamed range by Java's rule, its block's name). It is held at generation to JDK 21. NFKC and NFKD come from the runtime; (b) the runtime's categories (`\p{…}`) and normalisation, the names' first words generated | (a). docx4j's tests run on JDK 21, Unicode 15.0. Node 22.23.4 and 24.15.0 here both report Unicode 17.0 (`process.versions.unicode`), and browsers vary. Under (b), a letter assigned after 15.0 is a letter to the runtime with no name in the table, and is tested where docx4j sees an unassigned code point: the answers move with the runtime, which CR-012's D4 ruled out for the case mapping. Under (a), the runtime's normalisation is still 15.0's for every 15.0 character (Unicode's normalisation stability policy), and a later character is `Cn`, so never tested. The WD's [UNICODE] reference asks for "the version an implementation documents": that is 15.0. Some 3,700 category runs, 300 name runs and 200 lowercase runs, about 35 KB, imported only when a face is read. Phase 2's white-space and digit tests keep the runtime's `\p{Zs}` and `\p{Nd}` |
+| D13 | How much of POI's metafile reading the reader takes | (a) POI's, from docx4j's copy. **Its framing.** An EMF: its header record and its defined record types, an undefined id making the file unreadable; a record reading past its size refused; `EMR_EOF`, or a record header that can't be read, ending it. A WMF: its placeable and standard headers; a record type POI doesn't know, or knows with no reader, making the file unreadable (POI's two lists, `HwmfPicture`'s "unexpected" and "unsupported record type"); a record header that can't be read ending the reading with the lines before it, as POI logs and stops. **Its reading of the records the rule reads.** `META_TEXTOUT` decoded at exactly its length. `META_EXTTEXTOUT`'s rectangle read only where its options name one and the record has room; its pad byte decoded with the string, and the text cut to the record's count in characters. An EMF text record's bytes read from `offString` to its dx array or its end, decoded and cut the same way. Every other record is skipped by its size; (b) the oracle's reader: records by their size, the string's exact bytes, a malformed record ending the reading with the lines before it, never unreadable but for a header | (a), held to docx4j's answers on its 80 metafiles. The two agree on the fixture's three. On a malformed file, a `META_EXTTEXTOUT` whose pad byte isn't zero, or a rectangle with no room, the oracle and docx4j differ, and docx4j is the reference (D1). POI parses every record, so a file whose other records are malformed is unreadable in docx4j and read here. The measurement lists each such file, a stated difference |
 
-### 6.1 Decided (Jason, 2026-11-30: "D4 to D9 as recommended", then "D1 to D3 as recommended"; 2026-12-01: D10)
+### 6.1 Decided (Jason, 2026-11-30: "D4 to D9 as recommended", then "D1 to D3 as recommended"; 2026-12-01: D10, then "D11 to D13 as recommended")
 
 - **D1 (a).** docx4j 17.3.7's inspector is the reference: its rules, names, the order of its findings and its
   statements. The oracle is read beside it where the Java is long, and the suite's table is the test.
@@ -665,6 +903,18 @@ The text model's half, the cell context, is CR-012 section 32.
   where the branches' text differs. Phase 2 also names the reason, which is this package's own rather than docx4j's, and
   tells the portfolio, for REQ-907's list. docx4j's record can follow if a caller needs a resolving load inspected. Named
   `mce.resolved` in phase 2 (section 5.3).
+- **D11 (b).** Jason, 2026-12-01: "D11 to D13 as recommended". A metafile's code pages are generated tables of what the
+  JDK 21 charsets docx4j decodes with give, for the five double-byte pages and the eleven single-byte ones. Each records
+  Java's whole answer for a byte sequence, its malformed-input shapes included. `--check` holds them to the JDK, by
+  hand. A double-byte table is imported only when a record needs it, and `TextDecoder` reads UTF-16 alone. This
+  replaces D5's "through `TextDecoder`" for every other page. The mappings' source notice is checked before generating.
+- **D12 (a).** The same day. The face tests read one table generated from Unicode 15.0's `UnicodeData.txt`, the case
+  mapping's: docx4j's categories, the simple lowercase, and each letter's and digit's name's first word, held at
+  generation to JDK 21. NFKC and NFKD come from the runtime. This replaces D4's runtime categories; the white-space and
+  digit tests of phase 2 keep the runtime's.
+- **D13 (a).** The same day. The metafile reader takes POI's framing and POI's reading of the text, font, select and
+  delete records, from docx4j's copy, and skips every other record by its size. It is held to docx4j's answers on its
+  80 metafiles, and a file POI refuses for a record skipped here is a listed difference.
 
 ## 7. Not in scope
 
