@@ -218,6 +218,20 @@ given stay on the share. `manifest.json` gives each file's SHA-1, which `integer
 `fixtures/` so that no fixture-wide test or harness counts the probes; the same files are the objects package's
 `test/fixtures/cr065-probe/` and `cr066-probe/`, as extracted parts.
 
+## docx4j's metafiles (`metafiles/`, CR-036 phase 3)
+
+The oracle for the inspector's metafile reader: the 21 distinct WMF and EMF files of docx4j's 80 (at its `VERSION_17_3_8`
+head) from which docx4j reads text or which its POI copy refuses, copied unedited (all from Apache POI's `test-data/`, Apache
+License 2.0), docx4j 17.3.6's answers for all 80 (`docx4j-answers.json`), `build.mjs`'s 74 built cases and docx4j's answers
+for them (`docx4j-built-answers.json`), both written by `test/java`'s `MetafileHarness`. `manifest.json` gives each file's
+SHA-1, which `metafiles.test.mjs` checks; the directory's README says more.
+
+## docx4j's face readings (`inspect-faces/`, CR-036 phase 3)
+
+`docx4j-faces.json`: what docx4j 17.3.6's `InspectFace` reads of the suite's 11 probe faces and the 10 faces
+`extraction-probe-inspect.docx` embeds, docx4j's font findings of that fixture, and `named()` of 50 glyph names, written by
+`test/java`'s `FaceHarness` and compared by `inspect-faces.test.mjs`. The faces are the suite's, not copied.
+
 ## Check 52's Word saves (`check52/`, CR-014 phase 0)
 
 Word 365's two saves of check 52's file after its Script Lab run (2026-10-22): `52-ranges-word365.docx` as the run left

@@ -18,7 +18,7 @@ import { Extractor } from '../dist/model/text/Extractor.mjs';
 import { optionsOf } from '../dist/model/text/Texts.mjs';
 import { inspectWithin } from '../dist/model/text/Inspect.mjs';
 import { scanTags, decode } from '../dist/model/text/InspectPayloads.mjs';
-import { compareInspection, table, INSPECTION_FIELDS, INSPECTION_KEY, HTML_READER_ABSENT } from './text-extraction/conformance.mjs';
+import { compareInspection, table, addressStatement, INSPECTION_FIELDS, INSPECTION_KEY, HTML_READER_ABSENT } from './text-extraction/conformance.mjs';
 import { textsAdapter } from './text-extraction/adapter.mjs';
 import { unzipSync } from 'fflate';
 import { bytesEqual, plain } from './helpers.mjs';
@@ -35,21 +35,13 @@ const suite = join(here, 'text-extraction', 'suite', 'phase0');
 const load = async (name, options) => WordprocessingMLPackage.load(readFileSync(join(suite, name)), options);
 
 /** The kinds phase 3 builds (CR-036 section 2.3): an embedded face's (D4) and a metafile's text (D5). Every other kind is built. */
-const PHASE3 = new Set(['font.embedded', 'font.glyph_blank', 'font.glyph_mismatch', 'image.metafile_text']);
+const PHASE3 = new Set();
 const built = (row) => !PHASE3.has(row.kind);
 
 const inspectionKey = (r) => INSPECTION_KEY.map((k) => r[k] ?? '').join(' | ');
 
-/**
- * The statement an expected address waits for (D7, WD 0.106's REQ-1204 sentence): by the REQ-519 segments it holds, the
- * containers CR-012's phases 5c and 5d read. Every other address is compared.
- */
-function addressPending(address) {
-  if (/(^|\/)(chart|smartart):/.test(address)) return 'REQ-511';
-  if (/(^|\/)object:/.test(address)) return 'REQ-512';
-  if (/(^|\/)altchunk:/.test(address)) return 'REQ-513';
-  return undefined;
-}
+/** The statement an expected address waits for (D7, WD 0.106's REQ-1204 sentence): the runner's rule. */
+const addressPending = addressStatement;
 
 const ROWS = table(join(suite, 'expected-inspection.tsv'));
 const STATUS = table(join(suite, 'expected-inspection-status.tsv'))
@@ -82,7 +74,7 @@ test('CR-036 phases 1 and 2: the table\'s rows of every kind built, by occurrenc
       { ...result, findings: actual.filter((r) => waiting.has(inspectionKey(r))) }, INSPECTION_FIELDS.filter((f) => f !== 'address'));
     compared += expected.length;
   }
-  assert.equal(compared, 204, 'the 17.3.7 table\'s rows but phase 3\'s');
+  assert.equal(compared, 227, 'the 17.3.7 table\'s rows of any environment and an HTML reader absent');
   // the seven addresses in a chart and in embedded packages (D7: CR-012's phases 5c and 5d), as section 2.4 counts them
   assert.deepEqual(pended, [
     'extraction-probe.docx chart.cached body/103/chart:0: REQ-511',
@@ -98,7 +90,7 @@ test('CR-036 phases 1 and 2: the table\'s rows of every kind built, by occurrenc
   // and what is left for phase 3, by kind
   const left = {};
   for (const r of ROWS.filter((r) => !built(r) && ((r.capability ?? 'any') === 'any' || r.capability === HTML_READER_ABSENT))) left[r.kind] = (left[r.kind] ?? 0) + 1;
-  assert.deepEqual(left, { 'font.embedded': 10, 'font.glyph_mismatch': 7, 'font.glyph_blank': 3, 'image.metafile_text': 3 });
+  assert.deepEqual(left, {});
 });
 
 test('CR-036 phase 1: the inspection changes nothing: a save is byte for byte, no untouched part is unmarshalled, a live tree is unchanged', async () => {

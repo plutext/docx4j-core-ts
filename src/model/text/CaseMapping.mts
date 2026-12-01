@@ -7,8 +7,11 @@ import { TextBlock, TextComment, TextRun } from './TextResult.mjs';
 /** `default_language`'s default, the language where a run, its styles and the document defaults name none (WD 0.80's REQ-607). */
 const DEFAULT_LANGUAGE = 'en-US';
 
-/** The code point's simple uppercase mapping, by binary search over the generated runs; itself where it has none. */
-function upperOf(cp: number): number {
+/**
+ * The code point's simple uppercase mapping, by binary search over the generated runs; itself where it has none: Java's
+ * `Character.toUpperCase(int)` at Unicode 15.0, with no language (the inspector's face tests read it, CR-036 section 2.6.2).
+ */
+export function upperOf(cp: number): number {
   let lo = 0;
   let hi = UPPERCASE_RUNS.length / 4 - 1;
   while (lo <= hi) {

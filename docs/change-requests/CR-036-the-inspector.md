@@ -11,7 +11,9 @@ addresses included, but the 7 D7 names, which wait on CR-012's phases 5c and 5d.
 `PropertyResolver` with the cell context 2026-12-01, following docx4j `99112e16c` (Jason: "go ahead, follow 99112e16c";
 section 5.4), the suite copied at docx4j `9296d18b0`. Phase 3 designed 2026-12-01 (Jason: "design inspector phase 3";
 section 2.6), reviewed the same day, and its three new decisions, D11 to D13, decided as recommended (Jason: "D11 to
-D13 as recommended"; section 6.1). Phases 3 and 4 not built.
+D13 as recommended"; section 6.1). Phase 3, the embedded faces and the metafiles' text, done 2026-12-01 (Jason: "build
+phase 3"; section 5.5): the table's 227 rows of any environment and an HTML reader absent docx4j's field for field, the
+adapter claiming REQ-901, REQ-902, REQ-904 to REQ-907 and REQ-1204. Phase 4 not built.
 Phases 0 to 4 (section 5).
 
 **Counterparts:**
@@ -543,8 +545,8 @@ Nothing in extraction's output: no reading changes, and the text model's record 
   - the `Extractor`'s record and the addresses (D7).
 
   For the editor, this is the phase that makes the inspection useful.
-- **Phase 3: the new readers** (designed in section 2.6). The embedded face (D4) and the metafile's text records (D5),
-  with D11 to D13. The adapter then claims
+- **Phase 3: the new readers** (designed in section 2.6, done in section 5.5). The embedded face (D4) and the metafile's
+  text records (D5), with D11 to D13. The adapter then claims
   REQ-901, REQ-902, REQ-904 to REQ-907 and REQ-1204, D7's rows pending.
 - **Phase 4: the counts (D8).**
   - `inspect: true` in `TextOptions`, and `metadata.inspect` in a result read under it;
@@ -858,6 +860,171 @@ The text model's half, the cell context, is CR-012 section 32.
     - on `theme-colors/`'s `tc-p1-precedence.docx`, where a theme hyperlink wins over a stored `00FF00`;
     - on `tc-p2-colour-map.docx`, where the settings' colour map swaps `text1` and `background1`;
     - `text.hidden` on `toggle-w1/tg1-styles.docx`, which now has Word's answers.
+
+### 5.5 Phase 3 done (2026-12-01)
+
+Jason: "build phase 3". Section 2.6 as designed, with D11 to D13 as decided. Two pieces, the code pages (D11) and the
+metafile reader with its harness (D13), were built by two agents in worktrees and merged here, then held to docx4j
+again here. Every answer below is docx4j 17.3.6's from Maven Central (its `docx4j-core` jar's SHA-256 begins
+`712f549dcbf57df8`), whose `InspectFace`, `InspectImages` and POI parsing are `9296d18b0`'s. `~/.m2` holds a locally
+built 17.3.6 (`d8e9d08d`); the face harness gives the same answers with it.
+
+- **The face (section 2.6.1).** `InspectFace.mts`, docx4j's class line for line: its 32-bit reads signed (`getInt32`), a
+  sum or an offset cast to `int` wrapping (`| 0`), a read past the bytes a `RangeError` read as "a truncated font"
+  (`FaceUnreadable`), `NotTrueType` and `OverBudget` as docx4j's. Departures in code, not in answers:
+  - `map()`'s keys pack a code and its pair's index in a double, exactly, where docx4j packs them in a `long`; the
+    inverse packs glyph, place and index in 52 bits;
+  - a directory record past the bytes is "a truncated font" here and a `StringIndexOutOfBoundsException` in docx4j
+    (its `catch` takes only `ArrayIndexOutOfBoundsException`): both are `unreadable` in the walk;
+  - `glyphCount`, `mappedCodePoints()` and `featureTags()` added, for the comparison with docx4j's readings.
+
+  The de-obfuscation is `deobfuscate()` beside it, in a copy.
+- **The tests (section 2.6.2).** `InspectGlyphs.mts`: `mismatch`, `base`, `sameLetter`, `script`, `category` and
+  `named()`, docx4j's, over the generated tables. `isSpace` in the face tests reads the table (Java's `isSpaceChar` at
+  15.0), as docx4j's does; phase 2's own `isSpace` is unchanged. The uppercase is `CaseMapping`'s, through its
+  `upperOf`, now exported.
+- **The glyph names.** `scripts/generate-glyph-names.mjs` writes `glyphNames.generated.mts` from agl-aglfn at
+  `4036a9ca80a62f64f9de4f7321a9a045ad0ecfd6`: 4,281 and 201 entries, 81 KB, the BSD notice in its header.
+  `zapfdingbats.txt`'s notice, read when fetched as section 2.6.1 asked, is BSD-3-Clause too, the same as
+  `glyphlist.txt`'s. No name is in both lists. `--xmlgraphics` holds the entries to xmlgraphics-commons 2.12's jar:
+  the same, in the same order. docx4j's own `named()` is held on 50 names, signed `parseInt` cases among them
+  (`uni-001` is U+FFFF): no difference.
+- **The Unicode table (D12).** `scripts/generate-unicode-letters.mjs` writes `unicodeLetters.generated.mts` from
+  UnicodeData.txt 15.0 (the case mapping's SHA-256) and Blocks.txt (an unnamed range's block, by Java's name):
+  - 3,657 category runs;
+  - 182 lowercase runs (1,433 code points);
+  - 294 name runs of 180 words;
+  - 48 KB in all.
+
+  Each generation runs `scripts/UnicodeLetters.java` and holds every code point to the JDK on the path, OpenJDK
+  21.0.12.1: no difference.
+- **The code pages (D11).** `scripts/generate-code-pages.mjs` (with `scripts/CodePages.java`) writes
+  `codePages.singleByte.generated.mts` (13 KB) and one module per double-byte page: windows-31j 19 KB, x-windows-949
+  25 KB, x-Johab 22 KB, GBK 28 KB, x-windows-950 25 KB, 118 KB in all, under the 300 to 400 KB estimated.
+  `codePages.mts` reads them.
+  - **Shapes.** Every page fits a model over a lead byte and the byte after it. Each entry is Java's characters for the
+    pair and the bytes it takes. The model is held to Java on every pair of all 16 pages, and the built decoder on
+    1,291,640 strings, 71,414 of them UTF-16LE.
+  - **POI's call** is `new String(byte[], Charset)`. `WmfTextOut` decodes bytes cut to its length; the others decode
+    the record's bytes, then cut the text to its count in UTF-16 units. The reader makes that cut.
+  - **Departures from D11's text:**
+    - The single-byte module is imported when first needed, as the double-byte ones are, not loaded always.
+    - UTF-16LE is decoded by hand, since `TextDecoder` is not Java's. Java keeps a byte order mark, and reads a high
+      surrogate with the unit after it as one malformed sequence: `A\uD800B` gives `A\uFFFD` in Java, where
+      `TextDecoder` gives `A\uFFFDB`. The metafile agent found this too, on a built EMF, against docx4j.
+    - `--check` holds the tables to the JDK only, not also to Unicode's copies of Microsoft's tables. The JDK's
+      differ from those on purpose: GBK's euro sign, and 949's and 950's EUDC rows.
+    - Only the 17 names are taken. Java's aliases (`MS932`, `Shift_JIS`) are refused; POI never passes one.
+  - **The sources' notices,** read before generating as D11 asked (each generated header records its provenance):
+    - OpenJDK 21u's `make/data/charsetmapping/*.map` carry no licence header, only provenance comments. `MS949.map`
+      and `MS950.map` say they come from Microsoft's tables on unicode.org, modified; `Johab.map` from unicode.org's
+      JOHAB.TXT; the single-byte ones say "Generated from MS125x.java".
+    - The installed JDK's `legal/` gives GPL v2 with the Classpath exception.
+    - Unicode's MICSFT tables carry no terms of their own. unicode.org's Terms of Use put `/Public/` under Unicode
+      License v3.
+    - JOHAB.TXT carries Unicode's notice ("freely use ... as long as this notice remains attached").
+    - Apple's ROMAN.TXT carries Apple's copyright and no grant.
+- **The metafile (section 2.6.3, D13).** `InspectImages.metafileText`, with POI's framing and its reading of the text,
+  font, select and delete records ported from docx4j's copy; the line references are in `test/metafiles/README.md`.
+  - **docx4j's 80** are tracked at `VERSION_17_3_8`'s head. Of them, 29 under `metafiles-1bit/` came after
+    `9296d18b0`. Every file's outcome here is docx4j's:
+    - docx4j finds text in 21 files (13 distinct) and refuses 10 (8 distinct);
+    - section 2.6.5's "22 hold text" was the oracle's count, since docx4j refuses `61294.emf` (`anon/probe.emf`) and
+      `61338.wmf`;
+    - three of the refused files fail here at a later record than POI's, because POI refuses at a record this reader
+      skips by its size (D13): a `META_DIBCREATEPATTERNBRUSH`'s brush style, an `EMR_BITBLT` and an `EMR_ALPHABLEND`.
+      The test names both reasons.
+
+    The 21 distinct files with text or refused are copied to `test/metafiles/` with a SHA-1 manifest, and docx4j's
+    answers for all 80 are beside them.
+  - **74 built cases** (`test/metafiles/build.mjs`), each run through docx4j:
+    - the object table, SYMBOL (decided (a)), `ETO_GLYPH_INDEX`, the line rule, `META_EXTTEXTOUT`'s rectangle and pad
+      byte, a record past its size, the end records, an unknown type and an unpaired surrogate;
+    - for each character set the WD's table names (but SYMBOL) and one it doesn't, a `META_TEXTOUT` and an
+      `EMR_EXTTEXTOUTA` holding every byte from 0x80 to 0xFF before four trails and a lead byte at the end.
+
+    All are docx4j's but D13's two, a record of another kind that POI refuses for its contents, which is read past
+    here.
+  - **The fixture's cases 72 to 74** are docx4j's lines and the table's counts.
+- **The walk (section 2.6.4).** `loadFaces` runs after the page colour and before the bindings. `fontTests` runs after
+  `chars.private_use`. `font.embedded` comes after `rsids`, and the metafile branch is in `imageText`, each as docx4j
+  has it. The reader, the tests and every generated table are dynamic imports (the built `InspectWalk.mjs` imports none
+  of them statically). `codePages.mts`, 8 KB, comes with `InspectImages`.
+- **The harnesses.** `test/java`'s `FaceHarness` writes `test/inspect-faces/docx4j-faces.json`:
+  - the readings of the suite's 21 faces;
+  - docx4j's font findings of the fixture, summaries included;
+  - `named()` on 50 names.
+
+  `MetafileHarness` writes `test/metafiles/docx4j-answers.json` and `docx4j-built-answers.json`. Both are in package
+  `org.docx4j.model.text`, and both are in `test/java/README.md`.
+- **The claim (section 2.6.6).** The adapter advertises REQ-901, REQ-902, REQ-904 to REQ-907 and REQ-1204. The runner
+  applies WD 0.106's address sentence (`addressStatement`, which `inspect.test.mjs` now shares).
+
+  The extraction's findings now carry the inspection's, by kind and selector, as docx4j's adapter makes them: a port
+  of its `TextsAdapter.selector`. That is what the findings table's `inspect` rows read.
+  - **phase0:**
+    - 1,812 lines become 1,814, the runner's two address pends being the new lines;
+    - 801 passing become 1,147, and 1,011 pending become 667;
+    - three fixtures' inspections pass (`-external`, `-structure`, `-opaque`);
+    - three wait on REQ-513 whole, since their tables hold rows of an HTML reader (the runner's rule, docx4j's):
+      `extraction-probe.docx`, `-inspect` and `-html`. So the phase 3 rows are held by `inspect.test.mjs`, not the
+      runner, and of section 2.4's seven addresses the runner meets only `-structure`'s two.
+  - **dpp:**
+    - 186 pass and 6 pend;
+    - the two `text.near_background` rows pass;
+    - `text.formatting_join`'s four rows wait on their own statement, which section 5 leaves to phase 4. They pass if
+      it is claimed, measured.
+  - `broken-part/` and `compact/` are unchanged.
+- **Tests:**
+  - `inspect.test.mjs` compares 227 rows, every kind's;
+  - `inspect-faces.test.mjs` (8), new;
+  - `metafiles.test.mjs` (14), new;
+  - `code-pages.test.mjs` (9), new;
+  - `text-extraction.test.mjs`'s pinned counts moved, as above.
+
+  2,170 of 2,170 on Node 24, typecheck clean.
+- **Measured over `test/`:** 1,480 `.docx` and `.docm` documents load. No inspection fails, and a save after an
+  inspection is entry for entry the save before. Phase 3's findings occur only in `extraction-probe-inspect.docx`, its
+  23.
+- **The corpus (section 2.6.5)**, read in place, nothing committed.
+  - **Where the faces are.** Section 2.6.5 put the 97 faces in `~/fidelity-real`, `-real2` and `-real3`. Those hold only
+    4 embedded faces, in 2 documents of `-real3`, and docx4j's 861 documents weren't found. The `~/fidelity-*`
+    directories hold 17,848 documents with embedded faces, 17,821 of them in `~/fidelity-cc`. That is 14,523 distinct
+    faces once de-obfuscated (3.1 GB, extracted to a scratch directory).
+  - **Every face.** Each was read by docx4j (`FaceHarness -Dcorpus`, every field digested) and here: all 14,523 alike,
+    18,525,353 mapped code points among them, and 8 refused alike as `NotTrueType`.
+  - **The documents.** The first document holding each face whose SHA-1 begins with `0` makes 835 documents. Each was
+    inspected by docx4j at `17.3.8-SNAPSHOT` (its inspector `9296d18b0`'s, built that day; `FaceHarness -Ddocuments`)
+    and here. In 832, the font findings (kind, location, excerpt, subject, summary, in order) and the faces' skipped
+    entries are the same. The other three differ at the load, outside phase 3:
+    - docx4j's zip-bomb limit (`Docx4j.properties`) refuses two;
+    - this package refuses one whose footnotes part has a relationship to `NULL`.
+
+    An earlier run against 17.3.6 was set aside, since that walk read properties as before `99112e16c` (section 5.4).
+  - **D18's calibration doesn't hold here.** On these 835 documents, docx4j's tests and these alike fire:
+    - `font.glyph_mismatch` in 30 documents of docx4j's run (31 here, where one more document loads that docx4j's
+      zip-bomb limit refuses), mostly a Persian or Arabic face drawing ی (U+06CC) and ي (U+064A), ک and ك, or ۀ and ة
+      with one glyph, which are one letter by design; the advance test fires on some Arabic and Myanmar letters too;
+    - `font.glyph_blank` in 8, CJK faces among them.
+
+    docx4j CR-050 recorded none in its 861. The rule is docx4j's, and this package follows it (D1). For Jason, and for
+    docx4j and the portfolio (the first item below).
+  - **Cost.** One document with an 11 MB `document.xml` takes 8.2 s and peaks at 2.3 GB of heap to inspect, against
+    8.1 s and 2.2 GB on phase 2's build. That is the walk's cost, not phase 3's. Note it for the editor: Node's default
+    4 GB heap ran out once when such a document followed others.
+- **For Jason:**
+  1. **D18 on a wider corpus.** docx4j's tests fire on Arabic-script letters that a Persian face draws with one glyph
+     by design (ی and ي, ک and ك, ۀ and ة). `sameLetter` reads them as two letters: their bases differ, and their
+     names' first word is ARABIC for both. The options:
+     - (a) send it to the portfolio and docx4j as a finding, with the 36 documents, the fix being docx4j's (folding
+       those pairs as `FOLD` folds ı and i), which the port then follows;
+     - (b) leave the rule as it is.
+
+     Recommended: (a). **Decided (a)** (Jason, 2026-12-01: "decision 1 as recommended"): sent to the portfolio and
+     docx4j after the commit.
+  2. **The code pages' provenance** is recorded in each generated header (the JDK, OpenJDK's `.map` files and their
+     sources); no licence question was decided. The glyph lists' BSD notice is kept, as required.
+  3. **Commit, and D9's release.** Phases 1 to 3 are in.
 
 ## 6. Decisions
 

@@ -4,7 +4,9 @@
 // embedded packages inspected one level down. What Office would run or fetch is found first. A run's, a paragraph mark's
 // and a paragraph's properties are the package's PropertyResolver's, with a table cell's context, as docx4j's walk reads
 // them since 99112e16c (CR-050 phase 6, CR-036 section 5.4; INSPECTION.md's "Properties"); the styles part's DOM is read
-// layer by layer (`InspectStyles`) only where the resolver can't be used. Embedded faces and metafiles are phase 3's (D4, D5).
+// layer by layer (`InspectStyles`) only where the resolver can't be used. An embedded face is read by this package's own
+// reader (InspectFace, phase 3, D4) and tested by InspectGlyphs, both imported only when a package embeds one; a metafile's
+// text records by InspectImages (D5).
 import { NAMESPACE_PREFIXES, getContextSync, requiresNamespaces, type Jsonix } from '@docx4j/generated-objects-ts';
 import type * as dml from '@docx4j/generated-objects-ts/modules/org_docx4j_dml';
 import type * as wml from '@docx4j/generated-objects-ts/modules/org_docx4j_wml';
@@ -23,10 +25,11 @@ import { InspectPayloadLimit, InspectReason, InspectStop, type InspectRun } from
 import { countZip, decode, mhtHtml, scanTags, UnreadableZip } from './InspectPayloads.mjs';
 import { InspectStore } from './InspectStore.mjs';
 import { InspectRanges } from './InspectRanges.mjs';
-import { isMetafile, isSvg, svgText } from './InspectImages.mjs';
+import { isMetafile, isSvg, metafileText, svgText } from './InspectImages.mjs';
+import type { InspectFace } from './InspectFace.mjs';
 import {
   ancestor, attr, child, children, iter, is, isOn, on, first, parent, texts, textOf, w,
-  A, ASVG, C, CUSTOM_XML, DECORATIVE, DGM, DSP, M, MC, O, P, PIC, R, V, W, W15, WP, WPS, X,
+  A, ASVG, C, CUSTOM_XML, DECORATIVE, DGM, DSP, M, MC, O, P, PIC, R, V, W, W14, W15, WP, WPS, X,
 } from './InspectXml.mjs';
 
 /** A finding as the walk makes it (docx4j's `InspectWalk.Found`): mutable while runs merge into it, its element kept for its address. */
@@ -222,6 +225,12 @@ function fromCodePoints(cps: readonly number[], start = 0, end = cps.length): st
 function javaDigit(c: number): boolean {
   return c >= 0 && /\p{Nd}/u.test(String.fromCodePoint(c));
 }
+
+/** The face tests (CR-036 phase 3), imported with the first embedded face. */
+type Glyphs = typeof import('./InspectGlyphs.mjs');
+
+/** The embedded-face styles of a `w:font`, in docx4j's order. */
+const EMBED_STYLES = ['embedRegular', 'embedBold', 'embedItalic', 'embedBoldItalic'];
 
 /** Python's `str.isspace` for one code point (docx4j's `isSpace`). */
 function isSpace(c: number): boolean {
@@ -485,6 +494,31 @@ function prop(layers: readonly Element[], local: string): Element | undefined {
     if (e !== undefined) found = e;
   }
   return found;
+}
+
+/**
+ * The `GSUB` features Word applies to a run (docx4j `features`): `ccmp`, `locl` and `rlig` always; the ligatures
+ * `w14:ligatures` names; `calt` under `w14:cntxtAlts`.
+ */
+function features(layers: readonly Element[]): Set<string> {
+  const f = new Set(['ccmp', 'locl', 'rlig']);
+  let lig: string | undefined;
+  for (const l of layers) {
+    const e = child(l, W14, 'ligatures');
+    if (e !== undefined) lig = attr(e, W14, 'val');
+  }
+  if (lig !== undefined) {
+    const v = lig.toLowerCase();
+    if (v === 'all' || v.includes('standard')) f.add('liga');
+    if (v === 'all' || v.includes('contextual')) f.add('clig');
+    if (v === 'all' || v.includes('historical')) f.add('hlig');
+    if (v === 'all' || v.includes('discretional')) f.add('dlig');
+  }
+  for (const l of layers) {
+    const e = child(l, W14, 'cntxtAlts');
+    if (e !== undefined && on(e, W14, 'val') === true) f.add('calt');
+  }
+  return f;
 }
 
 /** A position in a run's plain sequence as an offset in its display text: the characters before it, separators not. */
@@ -797,6 +831,12 @@ export class InspectWalk {
   private readonly images = new Map<string, InspectFound | undefined>();
   /** For an image finding: the pictures showing the part so far, its lines, and the first picture's raster copy. */
   private readonly imageInfo = new Map<string, { pictures: number; texts: number; raster: string | undefined }>();
+  /** Embedded faces by font name (lower case) and style, each face's part, and those some character is drawn in, with the characters drawn. */
+  private readonly faces = new Map<string, InspectFace>();
+  private readonly facePart = new Map<InspectFace, string>();
+  private readonly usedFaces = new Map<string, { part: string; count: number; name: string }>();
+  /** The face tests, once a face is read. */
+  private glyphs: Glyphs | undefined;
 
   constructor(private readonly store: InspectStore, private readonly run: InspectRun, private readonly depth: number,
     baseNeeds: Iterable<string>) {
@@ -853,7 +893,7 @@ export class InspectWalk {
   /**
    * A WordprocessingML package's own kinds: every stored story before any selection (the main document, each header and
    * footer, used or not, each note and comment, referenced or not, the glossary's entries), then the revision authors, the
-   * settings' kinds and every integer out of Word's range. Embedded faces are phase 3's (D4).
+   * settings' kinds, each embedded face a character is drawn in, and every integer out of Word's range.
    */
   private async word(): Promise<void> {
     const main = this.main!;
@@ -868,7 +908,7 @@ export class InspectWalk {
     const bg = child(doc, W, 'background');
     // the colour Word draws: its theme reference where it has one (CR-034)
     if (bg !== undefined) this.pageColour = this.colour(w(bg, 'color'), w(bg, 'themeColor'), w(bg, 'themeTint'), w(bg, 'themeShade'));
-    // embedded faces (font.*) are phase 3's (D4): none is read, so no run is tested against one
+    await this.loadFaces();
     await this.loadBindings();
     // the sections, and the header and footer parts they use
     const used = new Map<string, string>();
@@ -981,7 +1021,11 @@ export class InspectWalk {
         f.summary = String(children(rs).length);
       }
     }
-    // font.embedded, each embedded face a run is drawn in, is phase 3's (D4)
+    for (const u of this.usedFaces.values()) {
+      const f = this.add(this.found(InspectFinding.FONT_EMBEDDED, u.part, '', '', [Needs.NEVER], undefined));
+      f.subject = u.name;
+      f.summary = `${u.name}: ${u.count} ${u.count === 1 ? 'character' : 'characters'}`;
+    }
     await this.walkRanges();
   }
 
@@ -1275,7 +1319,7 @@ export class InspectWalk {
         this.charKind(groups, InspectFinding.CHARS_TAG, r, t, inner, 'tag', layers);
         this.charKind(groups, InspectFinding.CHARS_BIDI, r, t, inner, 'bidi', layers);
         this.charKind(groups, InspectFinding.CHARS_PRIVATE_USE, r, t, inner, 'private_use', layers);
-        // font.glyph_blank and font.glyph_mismatch, against an embedded face, are phase 3's (D4)
+        this.fontTests(groups, r, t, layers, inner);
       }
       if (!whole) this.formattingJoins(groups, p, para, root, needs);
       for (const g of groups.values()) for (const f of g) this.add(f);
@@ -1772,6 +1816,117 @@ export class InspectWalk {
     return font;
   }
 
+  // --- embedded faces (D17, D18; CR-036 phase 3) ---------------------------------------------------
+
+  /**
+   * The font table's embedded faces (docx4j `loadFaces`), each a payload (REQ-907): de-obfuscated in a copy by its
+   * `w:fontKey`, read with what `limit.total_bytes` has left as its allowance, and what it holds charged. A face past the
+   * payload limit is skipped; one whose tables would pass the total stops the inspection; one that isn't TrueType is
+   * `not_decoded`, any other fault `unreadable`. The reader and the tests are imported with the first face.
+   */
+  private async loadFaces(): Promise<void> {
+    const ft = await this.store.byType(this.main, '/fontTable');
+    if (ft.length === 0) return;
+    const root = await this.store.xml(ft[0]!);
+    if (root === undefined) return;
+    for (const font of children(root, W, 'font')) {
+      const name = w(font, 'name');
+      if (name === undefined) continue;
+      for (const style of EMBED_STYLES) {
+        const e = child(font, W, style);
+        if (e === undefined) continue;
+        const p = await this.store.target(ft[0]!, attr(e, R, 'id'));
+        const data = p === undefined ? undefined : await this.store.bytes(p);
+        if (data === undefined) continue;
+        const where = this.loc(p!, '');
+        try {
+          this.run.payload().add(data.length);
+        } catch (x) {
+          if (!(x instanceof InspectPayloadLimit)) throw x;
+          this.run.skip(InspectReason.LIMIT_PAYLOAD_BYTES, where);
+          continue;
+        }
+        const [{ InspectFace: Face, NotTrueType, OverBudget, deobfuscate }, glyphs] =
+          await Promise.all([import('./InspectFace.mjs'), import('./InspectGlyphs.mjs')]);
+        this.glyphs = glyphs;
+        const face = deobfuscate(data, w(e, 'fontKey'));
+        if (face === undefined) {
+          this.run.skip(InspectReason.UNREADABLE, where);
+          continue;
+        }
+        try {
+          // what the face holds is charged to the total (REQ-907): a small face can map far more than its bytes
+          const f = Face.read(face, this.run.limits.maxTotalBytes - this.run.totalBytes);
+          this.run.charge(f.held);
+          this.faces.set(`${name.toLowerCase()}|${style}`, f);
+          this.facePart.set(f, p!);
+        } catch (x) {
+          if (x instanceof OverBudget) throw new InspectStop(InspectReason.LIMIT_TOTAL_BYTES);
+          if (x instanceof InspectStop) throw x;
+          this.run.skip(x instanceof NotTrueType ? InspectReason.NOT_DECODED : InspectReason.UNREADABLE, where);
+        }
+      }
+    }
+  }
+
+  /** The embedded face a character in this font is drawn with, by the run's bold and italic (docx4j `face`). */
+  private face(name: string | undefined, layers: readonly Element[]): InspectFace | undefined {
+    if (name === undefined) return undefined;
+    const b = on(prop(layers, 'b')) === true, i = on(prop(layers, 'i')) === true;
+    const style = b && i ? 'embedBoldItalic' : b ? 'embedBold' : i ? 'embedItalic' : 'embedRegular';
+    return this.faces.get(`${name.toLowerCase()}|${style}`);
+  }
+
+  /**
+   * `font.glyph_blank` and `font.glyph_mismatch` (docx4j `fontTests`, D18): each character drawn in an embedded face it
+   * maps, past `.notdef`, tested; a glyph with no outline for a character that draws something is blank; a letter or digit
+   * the face draws as another (`mismatch`'s four tests) is a mismatch, but in a symbol font (D17). Every character drawn
+   * in a face is counted for its `font.embedded`, mapped or not. One finding of each kind a run, from its first character
+   * found to its last, the mismatch's summary naming each test that fired.
+   */
+  private fontTests(groups: Map<string, InspectFound[]>, r: Element, t: readonly number[], layers: readonly Element[],
+    needs: ReadonlySet<string>): void {
+    if (this.faces.size === 0) return;
+    const g = this.glyphs!;
+    let blankFirst = -1, blankLast = -1, mismatchFirst = -1, mismatchLast = -1;
+    const tests = new Set<string>();
+    for (let i = 0; i < t.length; i++) {
+      const c = t[i]!;
+      const name = this.fontOf(r, c, layers);
+      const face = this.face(name, layers);
+      if (face === undefined) continue;
+      const p = this.facePart.get(face)!;
+      let used = this.usedFaces.get(p);
+      if (used === undefined) this.usedFaces.set(p, used = { part: p, count: 0, name: name! });
+      used.count++;
+      const glyph = face.glyph(c);
+      if (glyph === undefined || glyph === 0) continue;
+      const cat = g.category(c);
+      if (!face.outline(glyph)) {
+        if (!(g.isSpace(c) || cat === 'Zs' || cat === 'Cf' || cat === 'Mn' || cat === 'Me' || cat === 'Mc')) {
+          if (blankFirst < 0) blankFirst = i;
+          blankLast = i;
+        }
+        continue;
+      }
+      if (symbolFont(name)) continue;
+      const test = g.mismatch(face, c, glyph, features(layers));
+      if (test !== undefined) {
+        if (mismatchFirst < 0) mismatchFirst = i;
+        mismatchLast = i;
+        tests.add(`${String.fromCodePoint(c)}: ${test}`);
+      }
+    }
+    if (blankFirst >= 0) this.emitRun(groups, InspectFinding.FONT_GLYPH_BLANK, r, t, blankFirst, blankLast + 1, needs, [], undefined);
+    if (mismatchFirst >= 0) {
+      this.emitRun(groups, InspectFinding.FONT_GLYPH_MISMATCH, r, t, mismatchFirst, mismatchLast + 1, needs, [], undefined);
+      const l = groups.get(InspectFinding.FONT_GLYPH_MISMATCH)!;
+      const f = l[l.length - 1]!;
+      const joined = [...tests].join('; ');
+      f.summary = f.summary === '' ? joined : `${f.summary}; ${joined}`;
+    }
+  }
+
   // --- fields -------------------------------------------------------------------------------------
 
   private walkFields(p: string, root: Element, needs: ReadonlySet<string>): void {
@@ -1949,7 +2104,7 @@ export class InspectWalk {
   /**
    * The text an image part a picture shows draws (D21): one finding per part, where the walk first meets a picture showing
    * it; a later picture showing the same part is counted in its summary. The part's bytes are a payload (REQ-907); an SVG
-   * that can't be parsed is skipped as unreadable. A metafile's text records are phase 3's (D5): it is passed over.
+   * that can't be parsed, or a metafile the reader refuses (D13), is skipped as unreadable.
    */
   private async imageText(target: string | undefined, raster: string | undefined, dn: ReadonlySet<string>): Promise<void> {
     if (target === undefined || !this.store.has(target)) return;
@@ -1964,21 +2119,25 @@ export class InspectWalk {
     }
     const ctype = this.store.contentType(target);
     const svg = isSvg(ctype);
-    if (!svg) {
-      if (isMetafile(ctype)) return; // image.metafile_text: phase 3 (D5)
-      return;
-    }
+    if (!svg && !isMetafile(ctype)) return;
     this.images.set(target, undefined);
     const where = this.loc(target, '');
     let lines: string[];
     try {
-      this.run.payload().add(await this.store.size(target));
-      const root = await this.store.xml(target);
-      if (root === undefined) {
-        this.run.skip(InspectReason.UNREADABLE, where);
-        return;
+      if (svg) {
+        this.run.payload().add(await this.store.size(target));
+        const root = await this.store.xml(target);
+        if (root === undefined) {
+          this.run.skip(InspectReason.UNREADABLE, where);
+          return;
+        }
+        lines = svgText(root);
+      } else {
+        const data = await this.store.bytes(target);
+        if (data === undefined) return;
+        this.run.payload().add(data.length);
+        lines = await metafileText(data);
       }
-      lines = svgText(root);
     } catch (e) {
       if (e instanceof InspectPayloadLimit) {
         this.run.skip(InspectReason.LIMIT_PAYLOAD_BYTES, where);
@@ -1989,7 +2148,8 @@ export class InspectWalk {
       return;
     }
     if (lines.length === 0) return;
-    const f = this.found(InspectFinding.IMAGE_SVG_TEXT, target, '', lines.join('\n'), plus(dn, Needs.NEVER), undefined);
+    const f = this.found(svg ? InspectFinding.IMAGE_SVG_TEXT : InspectFinding.IMAGE_METAFILE_TEXT, target, '', lines.join('\n'),
+      plus(dn, Needs.NEVER), undefined);
     const info = { pictures: 1, texts: lines.length, raster };
     f.summary = imageSummary(info);
     this.imageInfo.set(target, info);

@@ -281,11 +281,21 @@ test('the suite with no engine: every row pending, with its phase', async () => 
 test('the suite with the text model (CR-012 phases 2 and 3): every row it claims passes, the others pend for a statement it does not claim', async () => {
   const result = await run(phase0, ENGINE);
   // run() throws at the first row that fails; these are the counts at docx4j 17.3.7's suite (CR-012 section 24.2: the
-  // 12 altchunk.not_expanded rows re-keyed by part name, section 22.2 (a), and CR-029's nine REQ-303 rows among the 801;
-  // CR-036 phase 0: case 85's six alt_text rows pass, cases 83 and 84 wait on REQ-512, their inspection on the inspector)
-  assert.equal(result.passed + result.pending, 1812);
-  assert.equal(result.passed, 801, 'a row moved: recount (CR-012 sections 15, 16 and 24; CR-029; CR-036 phase 0)');
-  assert.equal(result.pending, 1011);
+  // 12 altchunk.not_expanded rows re-keyed by part name, section 22.2 (a), and CR-029's nine REQ-303 rows; CR-036 phase 0:
+  // case 85's six alt_text rows pass, cases 83 and 84 wait on REQ-512. CR-036 phase 3 claims the inspector: 346 more pass,
+  // the findings table's inspect rows and three fixtures' inspections; the three whose tables hold rows of an HTML reader
+  // wait on REQ-513 whole, as docx4j's runner has it; and two addresses in an embedded workbook pend on REQ-512 (WD
+  // 0.106's REQ-1204), two lines docx4j's run, which reads them, doesn't have)
+  assert.equal(result.passed + result.pending, 1814);
+  assert.equal(result.passed, 1147, 'a row moved: recount (CR-012 sections 15, 16 and 24; CR-029; CR-036 phases 0 and 3)');
+  assert.equal(result.pending, 667);
+  assert.deepEqual(result.report.filter((l) => l.includes('\tinspect-address:')).map((l) => l.split('\t').slice(2).join(' ')), [
+    'inspect-address:embedded.sheet_hidden:SHT57_HIDDEN - html reader absent PENDING the address (WD 0.106\'s REQ-1204); REQ-512',
+    'inspect-address:embedded.sheet_very_hidden:SHT57_VERY_HIDDEN - html reader absent PENDING the address (WD 0.106\'s REQ-1204); REQ-512',
+  ]);
+  for (const fixture of ['extraction-probe-external.docm', 'extraction-probe-structure.docx', 'extraction-probe-opaque.docx']) {
+    assert.ok(result.report.includes(`${fixture}\t0\tinspection\t-\thtml reader absent\tPASS\t`), fixture);
+  }
   const claimed = new Set(IMPLEMENTED);
   // an inspection's rows of the other environment pend by count, with no statement missing
   const byStatement = result.report.slice(1).filter((l) => l.includes('\tPENDING\t') && !/\tPENDING\t\d+ rows? of /.test(l));
@@ -298,7 +308,8 @@ test('the suite with the text model (CR-012 phases 2 and 3): every row it claims
   const waits = (statement) => byStatement.filter((l) => l.split('; ')[1].split(', ').includes(statement)).length;
   assert.equal(waits('REQ-303'), 0, 'case 6: the URI decides (CR-029)');
   assert.equal(waits('REQ-1203'), 24, 'the whole-document goldens hold phase 5\'s content; their second set needs an HTML reader');
-  for (const statement of ['REQ-506', 'REQ-511', 'REQ-512', 'REQ-513', 'REQ-604', 'REQ-901']) assert.ok(waits(statement) > 0, statement);
+  for (const statement of ['REQ-506', 'REQ-511', 'REQ-512', 'REQ-513', 'REQ-604', 'REQ-903']) assert.ok(waits(statement) > 0, statement);
+  assert.equal(waits('REQ-901'), 0, 'the inspector (CR-036 phase 3)');
   assert.equal(waits('REQ-703'), 0, 'Markdown (phase 3)');
   for (const statement of ['REQ-1002', 'REQ-607', 'REQ-521', 'REQ-710']) assert.equal(waits(statement), 0, statement);
 });
@@ -331,10 +342,12 @@ test('the dpp suite (docx4j CR-069, CR-012 section 24): every row checked but th
     assert.ok(text.includes(`dpp-forks-word365.docx\t${token.startsWith('48') ? 7 : 6}\t${token}\taccepted\tmarkdown\tPASS`), token);
   }
   assert.ok(text.includes('dpp-forks-word365.docx\t7\t48,2103\taccepted\tdefault\tPASS'));
-  // what pends: the inspector's six (phase 4's text.formatting_join among them) and the two whole-document goldens
+  // the inspector's two near_background rows pass (CR-036 phase 3); what pends: text.formatting_join's four, which phase 4
+  // claims (they pass if claimed, measured with phase 3), and the two whole-document goldens
+  assert.equal(result.report.filter((l) => l.includes('\tinspect:text.near_background:') && l.endsWith('\tPASS\t')).length, 2);
   const pending = result.report.filter((l) => l.includes('\tPENDING\t'));
-  assert.equal(pending.length, 8);
-  assert.equal(pending.filter((l) => l.includes('\tinspect:')).length, 6);
+  assert.equal(pending.length, 6);
+  assert.equal(pending.filter((l) => l.includes('\tinspect:text.formatting_join:') && l.endsWith('; text.formatting_join')).length, 4);
   assert.equal(pending.filter((l) => l.includes('\tgolden:') && l.endsWith('; REQ-1203')).length, 2);
 });
 

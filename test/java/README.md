@@ -327,6 +327,49 @@ as the other harnesses do.
   hand-run writes goldens for them, which are not committed (338 are; 51 such files since check 72). `RevisionsHarness` finds the
   same files. The weekly workflow's checkout has none.
 
+## The face harness (CR-036 phase 3)
+
+`FaceHarness` writes what docx4j's `InspectFace` reads of each face the suite holds (the 11 probe faces and the 10
+faces `extraction-probe-inspect.docx` embeds, de-obfuscated), docx4j's inspection's font findings of that fixture,
+and `InspectFace.named()` of 50 glyph names, to one JSON, [`../inspect-faces/docx4j-faces.json`](../inspect-faces/),
+compared by `test/inspect-faces.test.mjs`. It is in package `org.docx4j.model.text`, since `InspectFace` is
+package-private, and reads the face's glyph count, character map and `GSUB` features by reflection.
+
+```
+mvn -q -o compile exec:java -Dexec.mainClass=org.docx4j.model.text.FaceHarness \
+  -Dsuite=../text-extraction/suite -Dout=../inspect-faces/docx4j-faces.json -Ddocx4j.commit=<hash>
+```
+
+About four seconds. With `-Dcorpus=<dir>` in place of `-Dsuite`, it reads instead every face in that directory (`.ttf`,
+de-obfuscated from the layout-fidelity corpora by a script outside the tests), and writes a JSON line a face, each field of
+its reading as the SHA-1 of a canonical text; with `-Ddocuments=<list file>`, docx4j's font findings of each `.docx` the file
+names, a JSON line a document. These are CR-036 section 2.6.5's runs outside the tests, never committed.
+
+## The metafile harness (CR-036)
+
+A fifth main class, the oracle for the inspector's metafile reader (CR-036 phase 3, section 2.6.5, D13): docx4j's
+`InspectImages.metafileText` (docx4j CR-050 phase 3, released in 17.3.4), the text records of a WMF or EMF read through
+docx4j's copy of Apache POI's HWMF and HEMF code. For every `.emf` and `.wmf` under the metafiles directory, at any depth,
+it records the lines, one per text record with characters, or that the call throws, with the exception's class and
+message, and each file's path under the directory, size, SHA-1 and format. One JSON file for all of them, compared by
+`test/metafiles.test.mjs`. The class is in `org.docx4j.model.text`, since `InspectImages` is package-private there, and
+`exec:java`'s class loader holds this project and `docx4j-core` alike.
+
+```
+mvn -q compile exec:java -Dexec.mainClass=org.docx4j.model.text.MetafileHarness \
+  -Dmetafiles=<directory> -Dout=../metafiles/docx4j-answers.json \
+  -Ddocx4j.commit=<hash> -Dmetafiles.source=<where the metafiles are from>
+```
+
+- `-Dmetafiles` a directory: docx4j's 80, exported read-only from its checkout (`git archive <hash> <paths> | tar -x -C
+  <dir>`, the paths `git ls-files | grep -iE '\.(emf|wmf)$'` lists) so that each entry's path is docx4j's; or the
+  built cases, written by `node ../metafiles/build.mjs <dir>`, for `../metafiles/docx4j-built-answers.json`.
+- `-Dmetafiles.source` recorded in the header: the docx4j commit the 80 were exported at, or `test/metafiles/build.mjs`.
+
+A second or two. The committed answers are 17.3.6's, the release `pom.xml` resolves, from Maven Central: in a repository
+of its own (`-Dmaven.repo.local=<dir>`, fetched once without `-o`), since `~/.m2` may hold a locally built 17.3.6 (its jar
+hash is in the header, `712f549dcbf57df8` for Central's).
+
 ## Files
 
 - `pom.xml` — Java 21, `docx4j-core` and friends from the local repository, `exec-maven-plugin`;
@@ -340,3 +383,8 @@ as the other harnesses do.
   several fixtures directories and shares the provenance helpers.
 - `src/main/java/org/docx4j/parity/Json.java` — a small JSON writer, so the only dependency
   is docx4j; `writeFolded` is the text harness's form.
+- `src/main/java/org/docx4j/model/text/FaceHarness.java` — the face harness (CR-036 phase 3), in docx4j's
+  package for its package-private `InspectFace`, with its own JSON writer.
+- `src/main/java/org/docx4j/model/text/MetafileHarness.java` — the metafile harness (CR-036), in
+  docx4j's package for its package-private `InspectImages`, with its own JSON writing and provenance
+  helpers, since `Json` and the parity harness's are package-private to `org.docx4j.parity`.

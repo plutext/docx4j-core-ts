@@ -1,0 +1,187 @@
+{
+ "probe": "docx4j's metafiles that hold text by docx4j's answer, or that docx4j's decoder refuses: the oracle for InspectImages.metafileText (CR-036 section 2.6.5, D13 (a))",
+ "source": "every .emf and .wmf git ls-files lists at docx4j e0cf31e7de357dbc3e0a5cdf2002a0391c018a72 (VERSION_17_3_8's head, 1 December 2026): 80 files, 62 distinct; the 21 distinct ones docx4j reads text from or refuses, copied unedited, each under its name in docx4j-core-tests/src/test/resources/metafiles/ (anon/probe.emf is 61294.emf byte for byte); all from Apache POI's test-data/ (Apache License 2.0) by way of docx4j, whose metafiles/README.md gives each one's POI path",
+ "oracle": "docx4j-answers.json: InspectImages.metafileText's answer for all 80, by test/java's MetafileHarness against docx4j 17.3.6 from Maven Central (tag docx4j-17.3.6, 4afcf4be8; docx4j-core jar SHA-256 712f549dcbf57df8, the jar every golden is cut from), JDK 21.0.12.1, 1 December 2026; docx4j-built-answers.json: the same for build.mjs's cases, written out by `node test/metafiles/build.mjs <dir>`",
+ "files": [
+  {
+   "name": "60677.wmf",
+   "sha1": "1ac0bbde47e8c22ffc381ae6f6a78f0d174e2544",
+   "docx4j": "34 lines",
+   "from": [
+    "docx4j-core-tests/src/test/resources/metafiles/60677.wmf",
+    "docx4j-export-fo-tests/src/test/resources/metafiles/60677.wmf"
+   ]
+  },
+  {
+   "name": "61294.emf",
+   "sha1": "8dc6fa0d99a0efdb35ee95eb07781757f25db66e",
+   "docx4j": "refused",
+   "from": [
+    "docx4j-core-tests/src/test/resources/anon/probe.emf",
+    "docx4j-core-tests/src/test/resources/metafiles/61294.emf"
+   ]
+  },
+  {
+   "name": "61338.wmf",
+   "sha1": "58ba1f448473d39fd0205053270d1e61c1d80286",
+   "docx4j": "refused",
+   "from": [
+    "docx4j-core-tests/src/test/resources/metafiles/61338.wmf"
+   ]
+  },
+  {
+   "name": "63327.emf",
+   "sha1": "fa57fbfa7a81c53841480245cc09cfe7a2d8cf08",
+   "docx4j": "1 line",
+   "from": [
+    "docx4j-core-tests/src/test/resources/metafiles/63327.emf"
+   ]
+  },
+  {
+   "name": "64716_image1.wmf",
+   "sha1": "5b28bf61e4bef38ef5cfd0092655b7ba4ca3336d",
+   "docx4j": "5 lines",
+   "from": [
+    "docx4j-core-tests/src/test/resources/metafiles/64716_image1.wmf"
+   ]
+  },
+  {
+   "name": "64716_image2.wmf",
+   "sha1": "c10a0ac42095735c5a8da20500ea49f73ec223ed",
+   "docx4j": "9 lines",
+   "from": [
+    "docx4j-core-tests/src/test/resources/metafiles/64716_image2.wmf"
+   ]
+  },
+  {
+   "name": "64716_image3.wmf",
+   "sha1": "40ab45eccf01124f4e0041c082052225c767d0e8",
+   "docx4j": "386 lines",
+   "from": [
+    "docx4j-core-tests/src/test/resources/metafiles/64716_image3.wmf"
+   ]
+  },
+  {
+   "name": "SimpleEMF_mac.emf",
+   "sha1": "1d838b15780f7046958717e28079b5512e24dfda",
+   "docx4j": "722 lines",
+   "from": [
+    "docx4j-core-tests/src/test/resources/metafiles/SimpleEMF_mac.emf"
+   ]
+  },
+  {
+   "name": "SimpleEMF_windows.emf",
+   "sha1": "48371b65867099d44adcc9f8807d11a2c064813f",
+   "docx4j": "7 lines",
+   "from": [
+    "docx4j-core-tests/src/test/resources/metafiles/SimpleEMF_windows.emf",
+    "docx4j-export-fo-tests/src/test/resources/metafiles/SimpleEMF_windows.emf"
+   ]
+  },
+  {
+   "name": "bug69924.wmf",
+   "sha1": "5bfc2db4a82aeddd951f600bf9415295cf9c5e54",
+   "docx4j": "refused",
+   "from": [
+    "docx4j-core-tests/src/test/resources/metafiles/bug69924.wmf"
+   ]
+  },
+  {
+   "name": "clusterfuzz-testcase-minimized-6701721724125184.wmf",
+   "sha1": "f15d30f1b1a984ff89a54490af22c5e36fc2644e",
+   "docx4j": "refused",
+   "from": [
+    "docx4j-core-tests/src/test/resources/metafiles/clusterfuzz-testcase-minimized-6701721724125184.wmf"
+   ]
+  },
+  {
+   "name": "clusterfuzz-testcase-minimized-POIFileHandlerFuzzer-5318384433823744.emf",
+   "sha1": "369a8bbb3461c8e7fbb193172833d1922092d133",
+   "docx4j": "refused",
+   "from": [
+    "docx4j-core-tests/src/test/resources/metafiles/clusterfuzz-testcase-minimized-POIFileHandlerFuzzer-5318384433823744.emf"
+   ]
+  },
+  {
+   "name": "clusterfuzz-testcase-minimized-POIFileHandlerFuzzer-6060921738035200.wmf",
+   "sha1": "6b3b1218ddd32e1ef12fec01ea3b0be8d7efa4ba",
+   "docx4j": "refused",
+   "from": [
+    "docx4j-core-tests/src/test/resources/metafiles/clusterfuzz-testcase-minimized-POIFileHandlerFuzzer-6060921738035200.wmf",
+    "docx4j-export-fo-tests/src/test/resources/metafiles/clusterfuzz-testcase-minimized-POIFileHandlerFuzzer-6060921738035200.wmf"
+   ]
+  },
+  {
+   "name": "clusterfuzz-testcase-minimized-POIFileHandlerFuzzer-6466833057382400.emf",
+   "sha1": "8be11025a2bf7d8663d4e4b33157961f38bb6fa0",
+   "docx4j": "refused",
+   "from": [
+    "docx4j-core-tests/src/test/resources/metafiles/clusterfuzz-testcase-minimized-POIFileHandlerFuzzer-6466833057382400.emf"
+   ]
+  },
+  {
+   "name": "crash-7b60e9fe792eaaf1bba8be90c2b62f057cfff142.emf",
+   "sha1": "7b60e9fe792eaaf1bba8be90c2b62f057cfff142",
+   "docx4j": "refused",
+   "from": [
+    "docx4j-core-tests/src/test/resources/metafiles/crash-7b60e9fe792eaaf1bba8be90c2b62f057cfff142.emf"
+   ]
+  },
+  {
+   "name": "file-45.wmf",
+   "sha1": "a8ea9e8d00e10640a13a6f028ff29af2688e46ab",
+   "docx4j": "1 line",
+   "from": [
+    "docx4j-core-tests/src/test/resources/metafiles/file-45.wmf",
+    "docx4j-export-fo-tests/src/test/resources/metafiles/file-45.wmf"
+   ]
+  },
+  {
+   "name": "gradient.emf",
+   "sha1": "3c9a9c24dae1b2428ec203124277f49253ff96ba",
+   "docx4j": "2 lines",
+   "from": [
+    "docx4j-core-tests/src/test/resources/metafiles/gradient.emf",
+    "docx4j-export-fo-tests/src/test/resources/metafiles/gradient.emf",
+    "docx4j-samples-docx4j/sample-docs/metafile-samples/gradient.emf"
+   ]
+  },
+  {
+   "name": "nested_wmf.emf",
+   "sha1": "682c4802d2b4cc2698be3c632d54d1f0e047d91a",
+   "docx4j": "11 lines",
+   "from": [
+    "docx4j-core-tests/src/test/resources/metafiles/nested_wmf.emf"
+   ]
+  },
+  {
+   "name": "pptx.emf",
+   "sha1": "f5bdeb1731d4ea445320a8244719d5ee622ff1cd",
+   "docx4j": "2 lines",
+   "from": [
+    "docx4j-core-tests/src/test/resources/metafiles/pptx.emf",
+    "docx4j-export-fo-tests/src/test/resources/metafiles/pptx.emf",
+    "docx4j-samples-docx4j/sample-docs/metafile-samples/pptx.emf"
+   ]
+  },
+  {
+   "name": "testException2.doc-2.wmf",
+   "sha1": "2ec82ceaca1abbbfe212cd0268eee423446fb5bb",
+   "docx4j": "6 lines",
+   "from": [
+    "docx4j-core-tests/src/test/resources/metafiles/testException2.doc-2.wmf"
+   ]
+  },
+  {
+   "name": "vector_image.emf",
+   "sha1": "6b34f2b3f847211d55fc153d1145a451eac339bd",
+   "docx4j": "18 lines",
+   "from": [
+    "docx4j-core-tests/src/test/resources/metafiles/vector_image.emf",
+    "docx4j-export-fo-tests/src/test/resources/metafiles/vector_image.emf"
+   ]
+  },
+  { "name": "docx4j-answers.json", "sha1": "ec4451c357f5beb97683749746a9f5d9cecaf8fa" },
+  { "name": "docx4j-built-answers.json", "sha1": "ce5f7631ea534da9b183767923e657e4aa96c2c7" }
+ ]
+}

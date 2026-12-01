@@ -1,7 +1,7 @@
 // CR-036: the inspector (WD section 9; a port of docx4j 17.3.7's org.docx4j.model.text.Inspect, CR-050): where the text
 // an agent holds diverges from the document a person sees and from the file Office would open, reported without judging
-// intent. Phase 1: the frame, the inventory and the payloads; the stored stories (phase 2), embedded faces and
-// metafiles (phase 3) and REQ-903's counts in an extraction (phase 4) follow.
+// intent: the frame, the inventory and the payloads (phase 1), the stored stories (phase 2), embedded faces and metafiles'
+// text records (phase 3). REQ-903's counts in an extraction (phase 4) follow.
 import type { Part } from '../../parts/Part.mjs';
 import type { RelationshipsPart } from '../../parts/RelationshipsPart.mjs';
 import { CustomXmlDataStoragePart } from '../../parts/DefaultXmlPart.mjs';

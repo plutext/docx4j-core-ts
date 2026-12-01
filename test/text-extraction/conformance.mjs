@@ -210,7 +210,18 @@ export const INSPECTION_LIMITATIONS = ['layout.covered', 'layout.position', 'lay
 const byCodeUnit = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
 /** A finding's identity, its kind and location, as one string. */
-const inspectionKey = (finding) => INSPECTION_KEY.map((k) => finding[k] ?? '').join(' | ');
+export const inspectionKey = (finding) => INSPECTION_KEY.map((k) => finding[k] ?? '').join(' | ');
+
+/**
+ * The statement an expected address depends on (WD 0.106's REQ-1204 sentence, CR-036 D7): by the REQ-519 segment kinds it
+ * holds, `chart:` and `smartart:` on REQ-511, `object:` on REQ-512, `altchunk:` on REQ-513; undefined for any other.
+ */
+export function addressStatement(address) {
+  if (/(^|\/)(chart|smartart):/.test(address ?? '')) return 'REQ-511';
+  if (/(^|\/)object:/.test(address ?? '')) return 'REQ-512';
+  if (/(^|\/)altchunk:/.test(address ?? '')) return 'REQ-513';
+  return undefined;
+}
 
 /** location key -> the sorted field tuples of the findings there (a multiset) */
 function occurrences(findings, names) {
@@ -393,7 +404,19 @@ async function inspections(run, dir) {
     }
     const actual = await run.engine.inspect(join(dir, fixture));
     const found = actual.findings.filter((f) => !pending.has(inspectionKey(f)));
-    compareInspection(fixture, checked, status, { ...actual, findings: found });
+    // WD 0.106's REQ-1204: a matched finding's address that depends on a statement the engine has not built pends,
+    // naming it; the finding's kind, location and other fields are still compared
+    const waiting = new Set();
+    for (const r of checked) {
+      const statement = addressStatement(r.address);
+      if (statement === undefined || run.implemented.has(statement)) continue;
+      waiting.add(inspectionKey(r));
+      run.pend(r, `inspect-address:${r.kind}:${r.selector}`, '-', environment, `the address (WD 0.106's REQ-1204); ${statement}`);
+    }
+    const waits = (f) => waiting.has(inspectionKey(f));
+    compareInspection(fixture, checked.filter((r) => !waits(r)), status, { ...actual, findings: found.filter((f) => !waits(f)) });
+    compareInspection(fixture, checked.filter(waits), status, { ...actual, findings: found.filter(waits) },
+      INSPECTION_FIELDS.filter((f) => f !== 'address'));
     run.pass(row, 'inspection', '-', environment);
   }
   // REQ-903: an extraction's counts under each output, against the table's groups; the rows of this run's environment
