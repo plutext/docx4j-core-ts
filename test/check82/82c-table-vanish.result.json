@@ -1,0 +1,58 @@
+{
+ "word": "16.0.20326.20318",
+ "printer": "FX DocuPrint C2255 PCL 6",
+ "opened": "silent",
+ "dialogs": [],
+ "outputs": [
+  {
+   "name": "check-result.json",
+   "bytes": 2885,
+   "sha256": "7ab1d578bdf3ce6e45df4fb208a34d439e76efbc1506378f7de6ffbfce837036"
+  }
+ ],
+ "seconds": 5.2,
+ "timedOut": false,
+ "verb": "check",
+ "input": "82-table-vanish.docx",
+ "opens": [
+  {
+   "format": null,
+   "opened": "silent",
+   "name": "82-table-vanish.docx",
+   "readOnly": false,
+   "saved": true
+  }
+ ],
+ "saves": [],
+ "options": {
+  "visible": true,
+  "automationSecurity": 3,
+  "displayAlerts": -1,
+  "displayAlertsAtStart": 0,
+  "disableAutoMacros": true,
+  "build": "16.0.20326",
+  "kind": "options",
+  "at": 2.64
+ },
+ "killed": false,
+ "killedInStartup": false,
+ "exitSeconds": 2.3,
+ "workerExit": 0,
+ "check": {
+  "answered": true,
+  "reports": [
+   "{\"stage\":\"office-ready\",\"detail\":\"{\\\"host\\\":\\\"Word\\\",\\\"version\\\":\\\"16.0.20326.20318\\\",\\\"platform\\\":\\\"PC\\\"}\"}",
+   "{\"stage\":\"running\",\"detail\":null}",
+   "{\"stage\":\"answered\",\"detail\":null}"
+  ],
+  "refusedRequests": 0
+ },
+ "newDisabledItems": [],
+ "halted": false,
+ "problems": [],
+ "complete": true,
+ "installed": {
+  "version": "958f35f",
+  "installedAt": "2026-11-17T19:16:44"
+ }
+}

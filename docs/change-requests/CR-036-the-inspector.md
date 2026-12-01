@@ -7,7 +7,9 @@ decision is taken. Phase 0, the suite at the 17.3.7 release, done 2026-11-30 (Ja
 5.1). Phase 1, the frame, the inventory and the payloads, done 2026-12-01 (Jason: "start CR-036 phase 1"; section 5.2).
 D10, a resolving load, decided 2026-12-01 as recommended (section 6.1). Phase 2, the stories and the addresses, done
 2026-12-01 (Jason: "start phase 2"; section 5.3): the table's 204 rows of every kind but phase 3's docx4j's field for field,
-addresses included, but the 7 D7 names, which wait on CR-012's phases 5c and 5d. Phases 3 and 4 not built.
+addresses included, but the 7 D7 names, which wait on CR-012's phases 5c and 5d. Its properties moved onto the
+`PropertyResolver` with the cell context 2026-12-01, following docx4j `99112e16c` (Jason: "go ahead, follow 99112e16c";
+section 5.4), the suite copied at docx4j `9296d18b0`. Phases 3 and 4 not built.
 Phases 0 to 4 (section 5).
 
 **Counterparts:**
@@ -555,6 +557,72 @@ Jason, 2026-12-01: "start phase 2". Ported from docx4j 17.3.7's `InspectWalk` (i
   - An SVG part's bytes for the payload budget are its bytes where it is binary, else what serialising its DOM gives.
 - **Found on the way.** A `mc:AlternateContent`'s branch is selected as `mcBranchOf` selects it, through the objects
   package's `requiresNamespaces` on the linked objects, so the walk and the text model agree by construction (REQ-302).
+
+### 5.4 The properties through the PropertyResolver, docx4j 99112e16c (2026-12-01)
+
+Jason: "go ahead, follow 99112e16c". docx4j's CR-050 phase 6 (`99112e16c`, on `VERSION_17_3_8`, unreleased; Jason there:
+"move the inspector onto PropertyResolver", "pass the cell context") moved its walk onto its resolver, and `9296d18b0`
+recorded the portfolio's Word round toggle-w1 against it. docx4j-76 confirmed the two commits are the whole of it: no code
+in `9296d18b0`, and nothing later that changes either. Section 5.3's proposal to keep docx4j's old rule is superseded.
+The text model's half, the cell context, is CR-012 section 32.
+
+- **The rule.** A run's, a paragraph mark's and a paragraph's properties come from the package's `PropertyResolver`:
+  `getEffectiveRPr`, `getEffectiveParagraphMarkRPr` and `getEffectivePPr`, each with the `CellContext` of
+  `PropertyResolver.tableContext` for a paragraph in a cell. A text box in a cell gets none (as `cellContextOf`), and
+  each table's context is built once per walk. Each result is marshalled once, and the walk's reads (`prop`, `pPrProp`,
+  `styleCollapsed`) take it as the only layer, so every call site stands. The consequences:
+  - the 17.3.7 toggles combine across style levels (`w:dstrike` is not one);
+  - `w:rFonts`, `w:shd` and `w:color` merge as the resolver merges them;
+  - a table style's conditional formats reach a cell's text;
+  - `w14:ligatures`, `w14:cntxtAlts` and `w15:collapsed` come with the catalogue.
+  The layered reading of the styles part (`InspectStyles`) is kept only as a fallback: no styles part or an unreadable
+  one, a chain the resolver refuses, or an element with no linked object. INSPECTION.md's new "Properties" section
+  states the rule.
+- **The resolver** is taken as the text model takes it (`PackageTrees`):
+  - the package's own, where the main part has a styles part;
+  - where only the numbering part can't be read, one of the inspection's own without it (CR-012 section 28);
+  - none where there is no styles part (WD REQ-204) or it can't be read.
+
+  docx4j's `resolverOf` gives null in that last case too.
+- **Cell shading** is merged in three steps, each over the one before: the table style's own `w:tcPr`, then its
+  conditional formats that apply to the cell in 17.7.6's order (`TableContext.applicable`), then the cell's own. The
+  catalogue's `mergeShd` merges attribute by attribute.
+- **Colours** are read as Word draws them (CR-008 phase 2, CR-015): `WordColors.resolve` over
+  `WordColors.normalise`, in the document's `ThemeColors`. That is the resolver's `getThemeColors()`, else
+  `ThemeColors.of(pkg)`. It covers a run's colour, run, paragraph and cell shading, and the page colour. A classic HTML
+  colour name is now a colour, and a theme reference wins over the `w:val` beside it.
+- **Theme fonts** are read through `themeFontOf` (docx4j's `ThemePart.getFont`), with the settings' `w:themeFontLang`. A
+  theme reference wins over the name beside it, and the name is used where the package has no theme.
+- **Departures from docx4j's code, not its answers:**
+  - *The marshal.* docx4j marshals with JAXB inside `LenientInteger`'s report scope. Here it is the runtime's own
+    marshaller (`getContextSync().createMarshaller`). That is synchronous, as the walk is, and it passes no report
+    callbacks. It declares only `w`'s prefix: with the whole prefix table a marshal took 0.15 ms, with one 16 µs. Each
+    distinct value is marshalled once, keyed by its content.
+  - *What is read up front.* The resolver, the theme colours, the theme part and `w:themeFontLang` are read before the
+    stories are walked, privately (`readContents()`), since the walk is synchronous. docx4j reads them lazily.
+  - *The links.* docx4j adds `w:tr`, `w:tc` and `m:r` to `InspectXml`'s linked names. Here `onElement` links every
+    element (D3), so nothing changes.
+- **The suite** was copied again at `9296d18b0`. Only `INSPECTION.md` (the Properties section, and the rows that point
+  to it) and `support/inspect_oracle.py` changed; the expected tables are unchanged. The manifest now names a commit on
+  `VERSION_17_3_8`, unreleased, where it named the 17.3.7 release.
+- **toggle-w1.** Its two probes and README are copied unedited to `test/toggle-w1/`, with a SHA-1 manifest. They come
+  from docx4j's `styles/toggle-w1/` at `9296d18b0`; the round itself is the portfolio's, Word 16 en-AU, 24 cases, all
+  silent. The inspector's `text.hidden` findings are Word's hidden tokens. On phase 2's reading T01, T08, T09 and T11
+  were wrong.
+- **Tests:**
+  - `inspect-resolver.test.mjs` mirrors docx4j's `InspectResolverTest` (4);
+  - `toggle-w1.test.mjs` mirrors `ToggleWordTest` (3: the text model's hidden runs, the inspector's, the resolver's
+    strike, double strike and bold) and holds the manifest;
+  - each fails on phase 2's code except the resolver's case, which tests the resolver alone (run against `HEAD`);
+  - the table's 204 rows, its status, skipped and undecided entries are unchanged, as docx4j found its own.
+- **Measured** over every `.docx`, `.docm` and `.dotx` under `test/` that loads (1,479), the old build against the new:
+  - no inspection fails, and a save after inspecting is entry for entry the save before;
+  - the findings move in 8 documents, each as Word reads the file:
+    - `near_background` on runs whose `w:color` is a colour name Word draws: `check60/60-runprops.docx` and four of
+      `runprops-word365/`'s colour probes (`lime`, `aqua`, `gold`, `cyan`, `yellow`, `white`, `lightgrey`, ...);
+    - on `theme-colors/`'s `tc-p1-precedence.docx`, where a theme hyperlink wins over a stored `00FF00`;
+    - on `tc-p2-colour-map.docx`, where the settings' colour map swaps `text1` and `background1`;
+    - `text.hidden` on `toggle-w1/tg1-styles.docx`, which now has Word's answers.
 
 ## 6. Decisions
 

@@ -1,0 +1,58 @@
+{
+ "word": "16.0.20326.20318",
+ "printer": "FX DocuPrint C2255 PCL 6",
+ "opened": "silent",
+ "dialogs": [],
+ "outputs": [
+  {
+   "name": "check-result.json",
+   "bytes": 2422,
+   "sha256": "2d4eb845330b64e133f1776640806b2a9cf217573a70d89e4b73b5cb6019d60c"
+  }
+ ],
+ "seconds": 5.6,
+ "timedOut": false,
+ "verb": "check",
+ "input": "tg1-styles.docx",
+ "opens": [
+  {
+   "format": null,
+   "opened": "silent",
+   "name": "tg1-styles.docx",
+   "readOnly": false,
+   "saved": true
+  }
+ ],
+ "saves": [],
+ "options": {
+  "visible": true,
+  "automationSecurity": 3,
+  "displayAlerts": -1,
+  "displayAlertsAtStart": 0,
+  "disableAutoMacros": true,
+  "build": "16.0.20326",
+  "kind": "options",
+  "at": 2.31
+ },
+ "killed": false,
+ "killedInStartup": false,
+ "exitSeconds": 2.3,
+ "workerExit": 0,
+ "check": {
+  "answered": true,
+  "reports": [
+   "{\"stage\":\"office-ready\",\"detail\":\"{\\\"host\\\":\\\"Word\\\",\\\"version\\\":\\\"16.0.20326.20318\\\",\\\"platform\\\":\\\"PC\\\"}\"}",
+   "{\"stage\":\"running\",\"detail\":null}",
+   "{\"stage\":\"answered\",\"detail\":null}"
+  ],
+  "refusedRequests": 0
+ },
+ "newDisabledItems": [],
+ "halted": false,
+ "problems": [],
+ "complete": true,
+ "installed": {
+  "version": "958f35f",
+  "installedAt": "2026-11-17T19:16:44"
+ }
+}

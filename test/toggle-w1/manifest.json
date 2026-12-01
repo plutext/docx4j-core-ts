@@ -1,0 +1,10 @@
+{
+ "probe": "the portfolio's Word round toggle-w1: toggle properties (ECMA-376-1 17.7.3) set at more than one level of the style hierarchy, 24 cases in two purpose-built probes (README.txt)",
+ "source": "docx4j-core-tests/src/test/resources/styles/toggle-w1/ at docx4j 9296d18b0 (VERSION_17_3_8, CR-050 phase 6), copied unedited, README.txt included",
+ "word": "Word 16.0.20326.20318, en-AU, 1 December 2026: 6 jobs, all silent; Word's readings are README.txt's (hidden by the token's presence in Word's PDF text, bold by the glyphs' font, strike and double strike by a render)",
+ "files": [
+  { "name": "README.txt", "sha1": "9dd5f8ed0933e4a1078aca20e6df9d3397e642a2" },
+  { "name": "tg1-styles.docx", "sha1": "f84fdd69d31bb82b2c47a9c385926fe9df2e8c1f" },
+  { "name": "tg2-defaults.docx", "sha1": "59f9ca1b1af6437ffdacdc34c6b6b74546521c93" }
+ ]
+}

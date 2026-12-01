@@ -1,12 +1,20 @@
 // CR-036: the walk of one package (docx4j's InspectWalk, CR-050 section 2.1; the rules of the suite's INSPECTION.md,
 // whose reference reading is its support/inspect_oracle.py): the stored stories of a WordprocessingML package before any
 // selection (phase 2), or an embedded workbook's or presentation's kinds, then the package inventory, its chunks and
-// embedded packages inspected one level down. What Office would run or fetch is found first. Properties are read as
-// docx4j's walk reads them, its own layering of the styles part's DOM (`InspectStyles`), not the PropertyResolver: the
-// rules are docx4j's and the oracle's, which read the stored layers alone (no toggle arithmetic, phase 0 of CR-050).
-// Embedded faces and metafiles are phase 3's (D4, D5).
-import { NAMESPACE_PREFIXES, requiresNamespaces } from '@docx4j/generated-objects-ts';
+// embedded packages inspected one level down. What Office would run or fetch is found first. A run's, a paragraph mark's
+// and a paragraph's properties are the package's PropertyResolver's, with a table cell's context, as docx4j's walk reads
+// them since 99112e16c (CR-050 phase 6, CR-036 section 5.4; INSPECTION.md's "Properties"); the styles part's DOM is read
+// layer by layer (`InspectStyles`) only where the resolver can't be used. Embedded faces and metafiles are phase 3's (D4, D5).
+import { NAMESPACE_PREFIXES, getContextSync, requiresNamespaces, type Jsonix } from '@docx4j/generated-objects-ts';
+import type * as dml from '@docx4j/generated-objects-ts/modules/org_docx4j_dml';
+import type * as wml from '@docx4j/generated-objects-ts/modules/org_docx4j_wml';
 import { OpcPackage } from '../../packages/OpcPackage.mjs';
+import { PropertyResolver } from '../properties/PropertyResolver.mjs';
+import type { CellContext, TableContext } from '../properties/table.mjs';
+import { mergeShd } from '../properties/catalogue.mjs';
+import { WordColors } from '../color/WordColors.mjs';
+import { ThemeColors } from '../color/ThemeColors.mjs';
+import { themeFontOf, type ThemeFontLang } from '../fonts/ThemeFonts.mjs';
 import { decodeXmlText } from '../../xml/dom.mjs';
 import { UNDERSTOOD_NAMESPACES } from '../../opc/mce/understood.mjs';
 import { parsePrefixMappings } from '../customxml/xpath.mjs';
@@ -330,19 +338,72 @@ function compareStrings(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-/** A shading's fill and whether it is decided: an undefined fill for none. */
-function shading(shd: Element | undefined): [string | undefined, boolean] {
-  if (shd === undefined) return [undefined, true];
-  const val = w(shd, 'val') ?? 'clear';
-  const fill = w(shd, 'fill');
-  if (val === 'nil') return [undefined, true];
-  if (val === 'clear') return fill === undefined || fill.toLowerCase() === 'auto' ? [undefined, true] : [fill.toUpperCase(), true];
-  if (val === 'solid') {
-    const colour = w(shd, 'color');
-    if (colour === undefined || colour.toLowerCase() === 'auto') return [undefined, false];
-    return [colour.toUpperCase(), true];
-  }
+/** `[colour, decided]` of a pattern (`w:val`, clear where absent), its fill and its pattern colour as drawn: an undefined colour for none. */
+function shadingOf(val: string | undefined, fill: string | undefined, pattern: string | undefined): [string | undefined, boolean] {
+  const v = val ?? 'clear';
+  if (v === 'nil') return [undefined, true];
+  if (v === 'clear') return [fill, true];
+  if (v === 'solid') return [pattern, pattern !== undefined];
   return [undefined, false]; // a pattern: a mix the inspector cannot determine
+}
+
+/** An element the resolver needs an object for that the DOM has none for: its reading falls back to the styles part's. */
+class Unlinked extends Error {}
+
+const TYPE_P = 'org_docx4j_wml.P';
+const TYPE_R = 'org_docx4j_wml.R';
+const TYPE_MATH_R = 'org_docx4j_math.CTR';
+const TYPE_RPR = 'org_docx4j_wml.RPr';
+const TYPE_TBL = 'org_docx4j_wml.Tbl';
+const TYPE_TR = 'org_docx4j_wml.Tr';
+const TYPE_TC = 'org_docx4j_wml.Tc';
+
+/** A tree object's type, or undefined. */
+function typeOf(o: unknown): string | undefined {
+  return typeof o === 'object' && o !== null ? (o as { TYPE_NAME?: string }).TYPE_NAME : undefined;
+}
+
+/** A math run's own `w:rPr`, or undefined. */
+function mathRPr(r: unknown): wml.RPr | undefined {
+  for (const item of ((r as { content?: unknown[] }).content ?? [])) {
+    const v = typeof item === 'object' && item !== null && 'value' in item && 'name' in item ? (item as { value: unknown }).value : item;
+    if (typeOf(v) === TYPE_RPR) return v as wml.RPr;
+  }
+  return undefined;
+}
+
+/** The theme font references (`w:asciiTheme` ...), the values of ST_Theme. */
+const THEME_FONTS = new Set(['majorEastAsia', 'majorBidi', 'majorAscii', 'majorHAnsi', 'minorEastAsia', 'minorBidi', 'minorAscii', 'minorHAnsi']);
+
+/**
+ * The package's resolver, taken as the text model takes it (`PackageTrees`): the package's own where its main part has a
+ * styles part and it can be built; where only the numbering part can't be read, one of the inspection's own without it
+ * (CR-012 section 28); undefined where there is no styles part (WD REQ-204) or it can't be read.
+ */
+async function resolverOf(pkg: unknown): Promise<PropertyResolver | undefined> {
+  const p = pkg as { getPropertyResolver?: () => Promise<PropertyResolver>; getMainDocumentPart?: () => unknown };
+  if (typeof p.getPropertyResolver !== 'function' || typeof p.getMainDocumentPart !== 'function') return undefined;
+  let main: { styleDefinitionsPart?: unknown } | undefined;
+  try {
+    main = p.getMainDocumentPart() as { styleDefinitionsPart?: unknown } | undefined;
+  } catch {
+    return undefined;
+  }
+  if (main?.styleDefinitionsPart === undefined) return undefined;
+  try {
+    return await p.getPropertyResolver();
+  } catch {
+    // below
+  }
+  let stylesUnread = false;
+  try {
+    const own = await PropertyResolver.create(pkg as Parameters<typeof PropertyResolver.create>[0], {
+      onUnreadable: (role) => { if (role === 'styles') stylesUnread = true; },
+    });
+    return stylesUnread ? undefined : own;
+  } catch {
+    return undefined;
+  }
 }
 
 /** A text box's fill, `[fill, decided]`, or undefined where the run is in none (or one with no fill). */
@@ -413,7 +474,10 @@ function halfPoints(sz: Element | undefined): number {
   return n >= -2147483648 && n <= 2147483647 ? n : 20;
 }
 
-/** The last layer's element of this name: the effective property, no toggle arithmetic (CR-050 phase 0). */
+/**
+ * The last layer's element of this name: the effective property, where the resolver gave the one layer; on the fallback,
+ * the last that sets it, with no toggle arithmetic.
+ */
 function prop(layers: readonly Element[], local: string): Element | undefined {
   let found: Element | undefined;
   for (const l of layers) {
@@ -696,7 +760,25 @@ export class InspectWalk {
   private main: string | undefined;
   /** The findings made ahead of their place, by the key that places them. */
   private readonly early = new Map<string, InspectFound[]>();
+  /** The styles part as stored: the fallback's reading, where the resolver can't be used. */
   private styles = new InspectStyles(undefined);
+  /** The package's property resolver, as the text model takes it; undefined without a readable styles part. */
+  private resolver: PropertyResolver | undefined;
+  /** The effective properties of each run, mark (by paragraph) and paragraph, read once; undefined where the resolver can't give them. */
+  private readonly runProps = new Map<Element, Element | undefined>();
+  private readonly markProps = new Map<Element, Element | undefined>();
+  private readonly paragraphProps = new Map<Element, Element | undefined>();
+  private readonly tableContexts = new Map<object, TableContext>();
+  /** Each distinct effective `w:rPr` or `w:pPr` marshalled once, by its content. */
+  private readonly marshalled = new Map<string, Element | undefined>();
+  private marshaller: Jsonix.Marshaller | undefined;
+  /** The document's theme colours (its theme part, or the bundled theme; the settings' mapping); undefined: the values as stored. */
+  private themeColors: ThemeColors | undefined;
+  /** The theme part's contents and the settings' `w:themeFontLang`, for a theme font. */
+  private theme: dml.Theme | undefined;
+  private themeFontLang: ThemeFontLang | undefined;
+  /** Theme fonts by their `w:asciiTheme` (and so on) value. */
+  private readonly themeFonts = new Map<string, string | undefined>();
 
   /** The story being walked. */
   private part = '';
@@ -782,9 +864,10 @@ export class InspectWalk {
     if (settings !== undefined && child(settings, W, 'displayBackgroundShape') !== undefined) {
       this.pageShown = isOn(child(settings, W, 'displayBackgroundShape'));
     }
+    await this.readProperties();
     const bg = child(doc, W, 'background');
-    const bgColour = w(bg, 'color');
-    if (bgColour !== undefined && bgColour.toLowerCase() !== 'auto') this.pageColour = bgColour.toUpperCase();
+    // the colour Word draws: its theme reference where it has one (CR-034)
+    if (bg !== undefined) this.pageColour = this.colour(w(bg, 'color'), w(bg, 'themeColor'), w(bg, 'themeTint'), w(bg, 'themeShade'));
     // embedded faces (font.*) are phase 3's (D4): none is read, so no run is tested against one
     await this.loadBindings();
     // the sections, and the header and footer parts they use
@@ -1350,8 +1433,160 @@ export class InspectWalk {
     return ps !== undefined ? w(ps, 'val') : this.styles.defaultPara;
   }
 
-  /** The rPr elements that apply to a run, weakest first: defaults, table style, paragraph style, character style, the run's own. */
+  /*
+   * A run's, a paragraph mark's and a paragraph's properties are the package's PropertyResolver's, as the text model reads
+   * them (Extractor): ECMA-376-1 17.7.2's order, the toggle properties of 17.7.3 combined across the style levels, rFonts
+   * and shd merged attribute by attribute, and in a table cell the table style's own properties and the conditional
+   * formats the paragraph is under (CR-007). Each effective w:rPr or w:pPr is marshalled once, and is then the one layer
+   * the walk's reads (`prop`) take. The styles part is read layer by layer, the last that sets a property winning, only
+   * where the resolver can't be used: a package with no styles part (asking for a resolver would add one, WD REQ-204) or
+   * one that can't be read, a style chain the resolver refuses, and a paragraph, run, row, cell or table the DOM has no
+   * object for. docx4j 99112e16c (CR-050 phase 6); CR-036 section 5.4.
+   */
+
+  /** The resolver, the theme colours and the theme fonts' sources, read before the stories are walked (the walk is synchronous). */
+  private async readProperties(): Promise<void> {
+    const pkg = this.store.pkg;
+    this.resolver = await resolverOf(pkg);
+    let main: { themePart?: { readContents(): Promise<unknown> }; documentSettingsPart?: { readContents(): Promise<unknown> } } | undefined;
+    try {
+      main = (pkg as { getMainDocumentPart?: () => typeof main }).getMainDocumentPart?.();
+    } catch {
+      main = undefined;
+    }
+    try {
+      if (this.resolver !== undefined) this.themeColors = this.resolver.getThemeColors();
+      else if (main !== undefined) this.themeColors = await ThemeColors.of(pkg as unknown as OpcPackage);
+    } catch {
+      this.themeColors = undefined; // the values as stored
+    }
+    try {
+      this.theme = (await main?.themePart?.readContents()) as dml.Theme | undefined;
+      const settings = (await main?.documentSettingsPart?.readContents()) as wml.CTSettings | undefined;
+      this.themeFontLang = settings?.themeFontLang ?? undefined;
+    } catch {
+      this.theme = undefined;
+    }
+  }
+
+  /** A run's effective `w:rPr`, marshalled: in a cell, with its table's context; undefined where the resolver can't give it. */
+  private resolvedRun(p: Element | undefined, r: Element | undefined): Element | undefined {
+    if (this.resolver === undefined || p === undefined || r === undefined) return undefined;
+    if (this.runProps.has(r)) return this.runProps.get(r);
+    let out: Element | undefined;
+    const po = this.store.jaxb(p), ro = this.store.jaxb(r);
+    if (typeOf(po) === TYPE_P && (typeOf(ro) === TYPE_R || typeOf(ro) === TYPE_MATH_R)) {
+      const pPr = (po as wml.P).pPr;
+      const own = typeOf(ro) === TYPE_R ? (ro as wml.R).rPr : mathRPr(ro);
+      try {
+        out = this.marshalProps('rPr', this.resolver.getEffectiveRPr(own, pPr, this.cellContext(p, pPr)));
+      } catch {
+        out = undefined;
+      }
+    }
+    this.runProps.set(r, out);
+    return out;
+  }
+
+  /** A paragraph mark's effective `w:rPr`, marshalled; undefined where the resolver can't give it. */
+  private resolvedMark(p: Element): Element | undefined {
+    if (this.resolver === undefined) return undefined;
+    if (this.markProps.has(p)) return this.markProps.get(p);
+    let out: Element | undefined;
+    const po = this.store.jaxb(p);
+    if (typeOf(po) === TYPE_P) {
+      const pPr = (po as wml.P).pPr;
+      try {
+        out = this.marshalProps('rPr', this.resolver.getEffectiveParagraphMarkRPr(pPr, this.cellContext(p, pPr)));
+      } catch {
+        out = undefined;
+      }
+    }
+    this.markProps.set(p, out);
+    return out;
+  }
+
+  /** A paragraph's effective `w:pPr`, marshalled; undefined where the resolver can't give it. */
+  private resolvedParagraph(p: Element): Element | undefined {
+    if (this.resolver === undefined) return undefined;
+    if (this.paragraphProps.has(p)) return this.paragraphProps.get(p);
+    let out: Element | undefined;
+    const po = this.store.jaxb(p);
+    if (typeOf(po) === TYPE_P) {
+      const pPr = (po as wml.P).pPr;
+      try {
+        out = this.marshalProps('pPr', this.resolver.getEffectivePPr(pPr, this.cellContext(p, pPr)));
+      } catch {
+        out = undefined;
+      }
+    }
+    this.paragraphProps.set(p, out);
+    return out;
+  }
+
+  /**
+   * Effective properties marshalled, through the runtime's own marshaller (synchronous; the context is built, since the
+   * walk's parts were marshalled through it), with no report callbacks (a value out of Word's range is the parts'
+   * `value.out_of_range` finding, not a report here) and only `w`'s prefix declared; each distinct value once.
+   */
+  private marshalProps(local: 'rPr' | 'pPr', props: object | undefined): Element | undefined {
+    if (props === undefined) return undefined;
+    let key: string | undefined;
+    try {
+      key = local + JSON.stringify(props, (k, v: unknown) => (k === 'PARENT' ? undefined : v));
+    } catch {
+      key = undefined;
+    }
+    if (key !== undefined && this.marshalled.has(key)) return this.marshalled.get(key);
+    this.marshaller ??= getContextSync().createMarshaller({ namespacePrefixes: { [W]: 'w' } });
+    const doc = this.marshaller.marshalDocument({ name: { namespaceURI: W, localPart: local, prefix: 'w' }, value: props } as Jsonix.TypedNamedValue);
+    const el = doc.documentElement ?? undefined;
+    if (key !== undefined) this.marshalled.set(key, el);
+    return el;
+  }
+
+  /**
+   * Where a paragraph sits in a table, for the resolver (CR-007): its nearest cell, that cell's row and table; undefined
+   * outside a table, and in a text box, which takes none of its cell's table formatting (as `PropertyResolver.cellContextOf`
+   * reads it).
+   */
+  private cellContext(p: Element, pPr: wml.PPr | undefined): CellContext | undefined {
+    const cell = this.cellOf(p);
+    return cell === undefined ? undefined : this.tableContext(cell.tbl).forParagraph(cell.tr, cell.tc, pPr);
+  }
+
+  /** The nearest cell's table, row and cell, not beyond a text box; undefined in no cell. Throws `Unlinked`. */
+  private cellOf(p: Element): { tbl: wml.Tbl; tr: wml.Tr; tc: wml.Tc } | undefined {
+    let tc: Element | undefined, tr: Element | undefined;
+    for (let a = parent(p); a !== undefined; a = parent(a)) {
+      if (is(a, W, 'txbxContent')) return undefined;
+      if (tc === undefined) {
+        if (is(a, W, 'tc')) tc = a;
+      } else if (tr === undefined) {
+        if (is(a, W, 'tr')) tr = a;
+      } else if (is(a, W, 'tbl')) {
+        const tbl = this.store.jaxb(a), row = this.store.jaxb(tr), cell = this.store.jaxb(tc);
+        if (typeOf(tbl) !== TYPE_TBL || typeOf(row) !== TYPE_TR || typeOf(cell) !== TYPE_TC) throw new Unlinked();
+        return { tbl: tbl as wml.Tbl, tr: row as wml.Tr, tc: cell as wml.Tc };
+      }
+    }
+    return undefined;
+  }
+
+  /** A table's context, built once for the walk (a reading of its rows, which the resolver keeps none of). */
+  private tableContext(tbl: wml.Tbl): TableContext {
+    let t = this.tableContexts.get(tbl);
+    if (t === undefined) this.tableContexts.set(tbl, t = this.resolver!.tableContext(tbl));
+    return t;
+  }
+
+  /**
+   * The rPr elements that apply to a run, weakest first: the run's effective `w:rPr` alone, where the resolver gives it;
+   * else defaults, table style, paragraph style, character style, the run's own.
+   */
   private layers(p: Element | undefined, r: Element | undefined): Element[] {
+    const resolved = this.resolvedRun(p, r);
+    if (resolved !== undefined) return [resolved];
     const layers: Element[] = [];
     if (this.styles.defaultRPr !== undefined) layers.push(this.styles.defaultRPr);
     const ts = this.tableStyle(p);
@@ -1366,7 +1601,10 @@ export class InspectWalk {
     return layers;
   }
 
+  /** The rPr elements that apply to a paragraph's mark: its effective one alone, where the resolver gives it. */
   private markLayers(p: Element): Element[] {
+    const resolved = this.resolvedMark(p);
+    if (resolved !== undefined) return [resolved];
     const layers: Element[] = [];
     if (this.styles.defaultRPr !== undefined) layers.push(this.styles.defaultRPr);
     for (const s of this.styles.chain(this.paragraphStyle(p))) { const x = child(s, W, 'rPr'); if (x !== undefined) layers.push(x); }
@@ -1375,7 +1613,10 @@ export class InspectWalk {
     return layers;
   }
 
+  /** A paragraph property in effect: the resolver's, else the last that sets it of docDefaults, the style's chain, the paragraph's own. */
   private pPrProp(p: Element, local: string): Element | undefined {
+    const resolved = this.resolvedParagraph(p);
+    if (resolved !== undefined) return child(resolved, W, local);
     let found: Element | undefined;
     if (this.styles.defaultPPr !== undefined && child(this.styles.defaultPPr, W, local) !== undefined) found = child(this.styles.defaultPPr, W, local);
     for (const s of this.styles.chain(this.paragraphStyle(p))) {
@@ -1387,6 +1628,7 @@ export class InspectWalk {
     return found;
   }
 
+  /** The fallback's table style: the nearest cell's table's `w:tblStyle`, as stored. */
   private tableStyle(p: Element | undefined): string | undefined {
     if (p === undefined) return undefined;
     const tc = ancestor(p, W, 'tc');
@@ -1396,34 +1638,83 @@ export class InspectWalk {
     return ts === undefined ? undefined : w(ts, 'val');
   }
 
+  // --- colours ------------------------------------------------------------------------------------
+
+  /**
+   * The colour Word draws for a WordprocessingML colour's attributes, RRGGBB: its theme reference where it has one (the
+   * value beside it a cache), tinted or shaded, else its value read as Word reads it (CR-008 phase 2, CR-015); undefined
+   * for automatic, and for a value Word rejects.
+   */
+  private colour(val: string | undefined, theme: string | undefined, tint: string | undefined, shade: string | undefined): string | undefined {
+    return WordColors.resolve(WordColors.normalise(val), theme, tint, shade, this.themeColors)?.toHex();
+  }
+
+  /** A shading element's colour and whether it is decided: an undefined colour for none. */
+  private shading(shd: Element | undefined): [string | undefined, boolean] {
+    if (shd === undefined) return [undefined, true];
+    return shadingOf(w(shd, 'val'), this.colour(w(shd, 'fill'), w(shd, 'themeFill'), w(shd, 'themeFillTint'), w(shd, 'themeFillShade')),
+      this.colour(w(shd, 'color'), w(shd, 'themeColor'), w(shd, 'themeTint'), w(shd, 'themeShade')));
+  }
+
+  /** A shading object's colour and whether it is decided. */
+  private shadingOfObject(shd: wml.CTShd): [string | undefined, boolean] {
+    return shadingOf(shd.val ?? undefined, this.colour(shd.fill ?? undefined, shd.themeFill ?? undefined, shd.themeFillTint ?? undefined, shd.themeFillShade ?? undefined),
+      this.colour(shd.color ?? undefined, shd.themeColor ?? undefined, shd.themeTint ?? undefined, shd.themeShade ?? undefined));
+  }
+
+  /**
+   * A cell's shading, for a paragraph in one (`[colour, decided]`), or undefined in none: the table style's own `w:tcPr`,
+   * its conditional formats which apply to the cell in ECMA-376-1 17.7.6's order (CR-007), then the cell's own `w:tcPr`,
+   * each over the one before.
+   */
+  private cellShading(p: Element): [string | undefined, boolean] | undefined {
+    if (this.resolver !== undefined) {
+      try {
+        const cell = this.cellOf(p);
+        if (cell === undefined) return undefined;
+        const t = this.tableContext(cell.tbl);
+        let shd: wml.CTShd | undefined = mergeShd(t.tableStyle.tcPr?.shd ?? undefined, undefined);
+        for (const pr of t.applicable(t.forCell(cell.tr, cell.tc).conditions)) shd = mergeShd(pr.tcPr?.shd ?? undefined, shd);
+        shd = mergeShd(cell.tc.tcPr?.shd ?? undefined, shd);
+        return shd === undefined ? undefined : this.shadingOfObject(shd);
+      } catch (e) {
+        if (!(e instanceof Unlinked)) throw e;
+        // the fallback below
+      }
+    }
+    // the fallback: the cell's own shading, else the table style's whole-table one
+    const tc = ancestor(p, W, 'tc');
+    if (tc === undefined) return undefined;
+    let s: [string | undefined, boolean] | undefined;
+    const shd = child(child(tc, W, 'tcPr'), W, 'shd');
+    if (shd !== undefined) s = this.shading(shd);
+    const ts = this.tableStyle(p);
+    if ((s === undefined || (s[0] === undefined && s[1])) && ts !== undefined) {
+      for (const st of this.styles.chain(ts)) {
+        const x = child(child(st, W, 'tcPr'), W, 'shd');
+        if (x !== undefined) s = this.shading(x);
+      }
+    }
+    return s;
+  }
+
   /** Whether a run's colour is near its background: undefined for no colour to compare. */
   private nearBackground(p: Element, r: Element, layers: readonly Element[]):
     { decided: boolean; near: boolean; colour: string; background: string | undefined; page: boolean } | undefined {
     const colourEl = prop(layers, 'color');
     if (colourEl === undefined) return undefined;
-    const val = w(colourEl, 'val');
-    if (val === undefined || val.toLowerCase() === 'auto') return undefined;
-    const colour = val.toUpperCase();
+    const colour = this.colour(w(colourEl, 'val'), w(colourEl, 'themeColor'), w(colourEl, 'themeTint'), w(colourEl, 'themeShade'));
+    if (colour === undefined) return undefined;
     let background: string | undefined;
     let decided = true, page = false;
     const hl = prop(layers, 'highlight');
     const hlv = w(hl, 'val');
     if (hlv !== undefined && hlv !== 'none') background = HIGHLIGHT.get(hlv);
-    if (background === undefined) [background, decided] = shading(prop(layers, 'shd'));
-    if (background === undefined && decided) [background, decided] = shading(this.pPrProp(p, 'shd'));
+    if (background === undefined) [background, decided] = this.shading(prop(layers, 'shd'));
+    if (background === undefined && decided) [background, decided] = this.shading(this.pPrProp(p, 'shd'));
     if (background === undefined && decided) {
-      const tc = ancestor(p, W, 'tc');
-      if (tc !== undefined) {
-        const shd = child(child(tc, W, 'tcPr'), W, 'shd');
-        if (shd !== undefined) [background, decided] = shading(shd);
-        const ts = this.tableStyle(p);
-        if (background === undefined && decided && ts !== undefined) {
-          for (const st of this.styles.chain(ts)) {
-            const x = child(child(st, W, 'tcPr'), W, 'shd');
-            if (x !== undefined) [background, decided] = shading(x);
-          }
-        }
-      }
+      const s = this.cellShading(p);
+      if (s !== undefined) [background, decided] = s;
     }
     if (background === undefined && decided) {
       const box = boxFill(r);
@@ -1451,9 +1742,34 @@ export class InspectWalk {
     }
     const f = prop(layers, 'rFonts');
     if (f === undefined) return undefined;
-    if (complexScript(c) || on(prop(layers, 'cs')) === true || on(prop(layers, 'rtl')) === true) return w(f, 'cs');
-    if (c < 0x80) return w(f, 'ascii');
-    return w(f, 'hAnsi');
+    if (complexScript(c) || on(prop(layers, 'cs')) === true || on(prop(layers, 'rtl')) === true) return this.font(f, 'cs', 'cstheme');
+    if (c < 0x80) return this.font(f, 'ascii', 'asciiTheme');
+    return this.font(f, 'hAnsi', 'hAnsiTheme');
+  }
+
+  /** A slot of a `w:rFonts`: its theme font where it names one the theme gives (a theme reference wins over the name beside it, ECMA-376-1 17.3.2.26), else its name. */
+  private font(rFonts: Element, slot: string, themeSlot: string): string | undefined {
+    const theme = w(rFonts, themeSlot);
+    const font = theme === undefined ? undefined : this.themeFont(theme);
+    return font ?? w(rFonts, slot);
+  }
+
+  /**
+   * A theme font (`minorHAnsi`, ...) as docx4j's `ThemePart.getFont` reads it (`themeFontOf`): the theme's major or minor
+   * font for the script of the settings' `w:themeFontLang` where the theme lists one, else its latin, ea or cs typeface;
+   * undefined without a theme part, or for a value that is none.
+   */
+  private themeFont(value: string): string | undefined {
+    if (this.themeFonts.has(value)) return this.themeFonts.get(value);
+    let font: string | undefined;
+    try {
+      font = THEME_FONTS.has(value) && this.theme !== undefined ? themeFontOf(this.theme, value as wml.STTheme, this.themeFontLang) : undefined;
+      if (font !== undefined && font.trim() === '') font = undefined;
+    } catch {
+      font = undefined;
+    }
+    this.themeFonts.set(value, font);
+    return font;
   }
 
   // --- fields -------------------------------------------------------------------------------------
@@ -1910,7 +2226,10 @@ export class InspectWalk {
     }
   }
 
+  /** Whether the paragraph's style collapses it (`w15:collapsed`): the resolver's reading, else the style's chain. */
   private styleCollapsed(p: Element): boolean {
+    const resolved = this.resolvedParagraph(p);
+    if (resolved !== undefined) return isOn(child(resolved, W15, 'collapsed'));
     let found = false;
     for (const s of this.styles.chain(this.paragraphStyle(p))) {
       const x = child(child(s, W, 'pPr'), W15, 'collapsed');

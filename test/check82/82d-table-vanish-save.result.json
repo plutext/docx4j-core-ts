@@ -1,0 +1,74 @@
+{
+ "word": "16.0.20326.20318",
+ "printer": "FX DocuPrint C2255 PCL 6",
+ "opened": "silent",
+ "dialogs": [],
+ "outputs": [
+  {
+   "name": "82-table-vanish.pdf",
+   "format": "pdf",
+   "bytes": 60375,
+   "sha256": "c75eb6a96243c03ccd8c09a875f5aecec3e88bdc5d2c1dca9c9be3334b2853d6"
+  },
+  {
+   "name": "82-table-vanish.utf8.txt",
+   "format": "txt-utf8",
+   "bytes": 577,
+   "sha256": "2b18c478e3ec03c7ca1321fd67a2e648e69bdfc447b5e70467c462b3507417bb"
+  }
+ ],
+ "seconds": 4.9,
+ "timedOut": false,
+ "verb": "save",
+ "input": "82-table-vanish.docx",
+ "opens": [
+  {
+   "format": "pdf",
+   "opened": "silent",
+   "name": "82-table-vanish.docx",
+   "readOnly": true,
+   "saved": true
+  },
+  {
+   "format": "txt-utf8",
+   "opened": "silent",
+   "name": "82-table-vanish.docx",
+   "readOnly": true,
+   "saved": true
+  }
+ ],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "pdf",
+   "alertsOff": false
+  },
+  {
+   "kind": "save-done",
+   "format": "txt-utf8",
+   "alertsOff": true
+  }
+ ],
+ "options": {
+  "visible": true,
+  "automationSecurity": 3,
+  "displayAlerts": -1,
+  "displayAlertsAtStart": 0,
+  "disableAutoMacros": true,
+  "build": "16.0.20326",
+  "kind": "options",
+  "at": 2.44
+ },
+ "killed": false,
+ "killedInStartup": false,
+ "exitSeconds": 2.3,
+ "workerExit": 0,
+ "newDisabledItems": [],
+ "halted": false,
+ "problems": [],
+ "complete": true,
+ "installed": {
+  "version": "958f35f",
+  "installedAt": "2026-11-17T19:16:44"
+ }
+}

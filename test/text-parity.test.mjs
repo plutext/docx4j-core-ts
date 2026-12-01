@@ -238,12 +238,19 @@ function joinedBody(b) {
  *   `altchunk.not_expanded` warning;
  * - `nestedFields` (phase 5a, REQ-506; docx4j CR-067 D4, in 17.3.5): the blocks at these addresses, where a nested
  *   field's stored result, which Word writes as `w:instrText` after its `separate`, is the nested field's result and an
- *   operand of the outer instruction in docx4j's block model, and part of the outer instruction here (the text agrees).
+ *   operand of the outer instruction in docx4j's block model, and part of the outer instruction here (the text agrees);
+ * - `cellContext` (CR-012 section 32, docx4j 99112e16c, unreleased): the tables at these addresses, whole, whose table
+ *   style's conditional formats (`Base`'s lastCol `w:caps`, `Full`'s firstRow `w:smallCaps`) this package now reads in the
+ *   cell's context, as docx4j does since 99112e16c, and the goldens, cut from 17.3.6, don't. docx4j's plain text at
+ *   9296d18b0 is this package's, byte for byte; the block model's `smallCaps` flags, which the plain text doesn't show,
+ *   weren't compared. Set aside until the goldens are recut from the 17.3.8 release (Jason, 2026-12-01: "decisions 1
+ *   and 2 as recommended").
  * The plain text is compared with the equations masked, in each reading where nothing else set aside differs. Each
  * flag must still set aside something that differs, in some reading, so that a phase arriving fails here and its
  * entries are removed.
  */
 const PROBE = { math: true, charts: true, smartart: true };
+const CELL_CONTEXT = ['body/1', 'body/3', 'body/5', 'body/9', 'body/13', 'body/15', 'body/17', 'body/19'];
 const NESTED_FIELDS = ['body/61', 'body/113', 'body/114', 'body/115', 'body/116', 'body/117', 'body/122', 'body/126', 'body/127'];
 const PENDING = {
   'fixtures/charts/waterfall.json': { charts: true },
@@ -251,6 +258,9 @@ const PENDING = {
   'fixtures/fields/expr-probe-r1.json': { nestedFields: NESTED_FIELDS },
   'fixtures/fields/expr-probe-r1-word365.json': { nestedFields: NESTED_FIELDS },
   'fixtures/loadAndSave.json': { math: true, charts: true },
+  // the table style's conditional w:caps and w:smallCaps reaching the cells they apply to (CR-012 section 32)
+  'fixtures/parity/tables-conditions.json': { cellContext: CELL_CONTEXT },
+  'fixtures/parity/tables-conditions-mode12.json': { cellContext: CELL_CONTEXT },
   'fixtures/revisions/cr043/equations-accept-all.json': { math: true },
   'fixtures/revisions/cr043/equations-reject-all.json': { math: true },
   // body/12's accent: U+0305 deleted, U+203E inserted, over the same U
@@ -273,7 +283,7 @@ const PENDING = {
 
 /** The flags that set blocks aside by their address's last segment, and the flags that set them aside by address. */
 const MARKERS = { charts: '/chart:', smartart: '/smartart:', altchunks: '/altchunk:' };
-const AT = ['latexOnly', 'nestedFields'];
+const AT = ['latexOnly', 'nestedFields', 'cellContext'];
 
 /** Every block, its cells' blocks and its comments' blocks, in order. */
 function allBlocks(body) {

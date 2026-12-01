@@ -29,6 +29,11 @@ The suite lives here rather than under `test/fixtures/`: the weekly parity workf
 
 ## Provenance
 
+Copied 2026-12-01 from docx4j `9296d18b0` (`VERSION_17_3_8`, unreleased; CR-036 section 5.4), 428 files. Against the
+17.3.7 release it changes only `INSPECTION.md`, whose new "Properties" section reads a run's, a mark's and a paragraph's
+properties as the `PropertyResolver` does, with a cell's table context (docx4j CR-050 phase 6, `99112e16c`), and
+`support/inspect_oracle.py` with it; the expected tables are unchanged.
+
 Copied 2026-11-30 from the docx4j 17.3.7 release (`6bd641973`, tag `docx4j-17.3.7`, 2026-11-28; CR-036 phase 0): 428
 files. Since 17.3.5 the suite gained:
 - appendix cases 83 to 85 (`phase0/extraction-probe-opaque.docx`: two embedded PDFs and a picture whose only text is

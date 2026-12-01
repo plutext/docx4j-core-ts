@@ -1,0 +1,48 @@
+{
+ "check": "core-ts check 82 (CR-012 section 32.1): the portfolio's Word bridge round core-ts-table-vanish, what Office JS's text does with a table style's w:vanish",
+ "source": "bridge/portfolio/<job>/ on the share, copied unedited and renamed <job>.<file>: result.json, check-result.json, and the save job's pdf and utf8.txt",
+ "word": "Word 365 16.0.20326.20318, bridge 958f35f, 2026-12-01 12:49 to 12:51 (the VM's go, its 581, to-vm 612), 6 of 6 jobs silent with no dialog, beside the control set core-ts-table-vanish-control",
+ "inputs": "82a and 82b: test/toggle-w1/'s tg1-styles.docx and tg2-defaults.docx; 82c and 82d: 82-table-vanish.docx, which build.mjs writes byte for byte",
+ "files": [
+  {
+   "name": "82-table-vanish.docx",
+   "sha1": "71b43248d8aeba78a0b5a8373e61a0c0e52c52a5"
+  },
+  {
+   "name": "82a-toggle-styles.check-result.json",
+   "sha1": "adc41575451725f88806e30bace146ece39ce47e"
+  },
+  {
+   "name": "82a-toggle-styles.result.json",
+   "sha1": "18b65067150357b95eb11ae24183944c0831fa39"
+  },
+  {
+   "name": "82b-toggle-defaults.check-result.json",
+   "sha1": "97cd4d6df747c691cb39e4691193e17863b1b663"
+  },
+  {
+   "name": "82b-toggle-defaults.result.json",
+   "sha1": "0b1d19b0fb2f07fdde30d492a54f5611ce46e40a"
+  },
+  {
+   "name": "82c-table-vanish.check-result.json",
+   "sha1": "0039838022b8e3dc469ea9bcaa054c1c7d9fe19a"
+  },
+  {
+   "name": "82c-table-vanish.result.json",
+   "sha1": "15be97446a6ae8670b54ae508e47c77d9fe48679"
+  },
+  {
+   "name": "82d-table-vanish-save.pdf",
+   "sha1": "dd5ac2eaef51bc9274fcbfa5065f8d4c134885fb"
+  },
+  {
+   "name": "82d-table-vanish-save.result.json",
+   "sha1": "a22821a3d9e686a58fa9ae326824a000cf60803e"
+  },
+  {
+   "name": "82d-table-vanish-save.utf8.txt",
+   "sha1": "52908cc26c66b62ab1b702a8fcfb77de30ee28f0"
+  }
+ ]
+}

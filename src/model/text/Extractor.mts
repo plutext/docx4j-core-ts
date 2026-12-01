@@ -15,6 +15,7 @@ import type { Part } from '../../parts/Part.mjs';
 import type { PartWarning } from '../../opc/mce/preprocessor.mjs';
 import { AlternativeFormatInputPart } from '../../parts/BinaryPart.mjs';
 import type { PropertyResolver } from '../properties/PropertyResolver.mjs';
+import type { CellContext, TableContext } from '../properties/table.mjs';
 import type { Emulator, NumberingResult } from '../listnumbering/Emulator.mjs';
 import type { NumberingState } from '../listnumbering/state.mjs';
 import { type Element, runItemsOf, selectedBranchOf, segmentsOf, hiddenRunsOf, SDT_TYPES } from '../content/tree.mjs';
@@ -286,6 +287,39 @@ interface Anchored {
   emit(x: Extractor, anchoring: Story, sink: TextBlock[]): void;
 }
 
+/**
+ * Where a story's walk is in a table: the table, its context (built once, when a paragraph first asks), the row and the
+ * cell, so that a paragraph's run properties take the table style's, its conditional formats among them, as Word reads
+ * them (docx4j 99112e16c, CR-050 phase 6: "pass the cell context"; CR-012 section 32). A text box, note or comment in a
+ * cell is a story of its own, outside the table.
+ */
+class CellFrame {
+  private context: TableContext | undefined;
+  private contextRead = false;
+  tr: wml.Tr | undefined;
+  tc: wml.Tc | undefined;
+
+  constructor(private readonly x: Extractor, readonly tbl: wml.Tbl) {}
+
+  /** The paragraph's cell context, or undefined (no styles, or no row or cell yet). */
+  of(p: wml.P): CellContext | undefined {
+    if (this.tr === undefined || this.tc === undefined) return undefined;
+    if (!this.contextRead) {
+      this.contextRead = true;
+      try {
+        this.context = this.x.resolver?.tableContext(this.tbl);
+      } catch {
+        this.context = undefined;
+      }
+    }
+    try {
+      return this.context?.forParagraph(this.tr, this.tc, p.pPr);
+    } catch {
+      return undefined;
+    }
+  }
+}
+
 /** The walk of one story. */
 class Story {
   /** Open complex fields; [0] is the innermost (docx4j's deque head). */
@@ -293,6 +327,8 @@ class Story {
   /** What was anchored since the last flush, to follow its anchor (or its table). */
   readonly pending: Anchored[] = [];
   tableDepth = 0;
+  /** The table cell the walk is in, for the resolver's table context; undefined outside a table of this story. */
+  cell: CellFrame | undefined;
   /** The sections ended so far (the main story only). */
   sections: (wml.SectPr | undefined)[] | undefined;
   noteType: NoteType | undefined;
@@ -335,8 +371,12 @@ class ParagraphState {
   /** The first of the block's runs a run may be merged into: a field's code starts a run of its own where it may be taken out. */
   mergeFloor = 0;
   private office: Map<unknown, OfficeSpan> | undefined;
+  /** The paragraph's table cell context, for the resolver; undefined outside a table. */
+  readonly cell: CellContext | undefined;
 
-  constructor(readonly block: TextBlock, readonly p: wml.P, readonly address: string, readonly story: Story) {}
+  constructor(readonly block: TextBlock, readonly p: wml.P, readonly address: string, readonly story: Story) {
+    this.cell = story.cell?.of(p);
+  }
 
   /** Where an item's text is in this paragraph's `Paragraph.text`. */
   officeSpan(item: Element): OfficeSpan | undefined {
@@ -721,7 +761,7 @@ export class Extractor {
     for (const b of this.openBookmarks.values()) b.paragraphEnded = true;
     block.monospace = monospace === true;
     this.properties(block, last);
-    const markHidden = this.isHiddenMark(last.pPr);
+    const markHidden = this.isHiddenMark(last.pPr, story.cell?.of(last));
     const anyVisible = block.runs.some((r) => !r.hidden);
     const hiddenParagraph = markHidden && !anyVisible;
     if (hiddenParagraph && !this.options.hidden) {
@@ -1027,10 +1067,13 @@ export class Extractor {
     block.section = story.sections?.length ?? 0;
     block.source = tbl;
     story.tableDepth++;
+    const outer = story.cell;
+    story.cell = new CellFrame(this, tbl);
     try {
       this.rows(tbl.content as Element[] | undefined, address, story, block, state);
     } finally {
       story.tableDepth--;
+      story.cell = outer;
     }
     if (block.rows.length > 0) {
       this.record(tbl, address);
@@ -1048,6 +1091,7 @@ export class Extractor {
       const address = `${prefix}/${i}`;
       if (typeOf(v) === TR) {
         const tr = v as wml.Tr;
+        if (story.cell) story.cell.tr = tr;
         const row = new TextRow(address);
         const trPr = tr.trPr;
         let rowState = state;
@@ -1085,6 +1129,7 @@ export class Extractor {
       const address = `${prefix}/${i}`;
       if (typeOf(v) === TC) {
         const tc = v as wml.Tc;
+        if (story.cell) story.cell.tc = tc;
         const cell = new TextCell(address);
         const tcPr = tc.tcPr;
         let cellState = state;
@@ -1180,17 +1225,17 @@ export class Extractor {
       for (const item of (r.content ?? []) as Element[]) if (FIELD_ITEMS.has(nameOf(item))) this.runItem(item, r, false, para, state);
       return;
     }
-    const hidden = this.isHiddenRun(r, para.p);
+    const hidden = this.isHiddenRun(r, para.p, para.cell);
     const before = textLength(para.block);
     const saved = para.format;
-    para.format = this.formatOf(r, para.p);
+    para.format = this.formatOf(r, para.p, para.cell);
     try {
       for (const item of (r.content ?? []) as Element[]) this.runItem(item, r, hidden, para, state);
     } finally {
       para.format = saved;
     }
     if (textLength(para.block) > before) {
-      const mono = isMonospace(this.runFont(r, para.p));
+      const mono = isMonospace(this.runFont(r, para.p, para.cell));
       para.monospace = para.monospace === undefined ? mono : para.monospace && mono;
     }
   }
@@ -1879,10 +1924,10 @@ export class Extractor {
 
   // --- hidden text (REQ-507) and formatting -----------------------------------------------------
 
-  private isHiddenRun(r: wml.R, p: wml.P): boolean {
+  private isHiddenRun(r: wml.R, p: wml.P, cell: CellContext | undefined): boolean {
     const own = r.rPr?.vanish;
     if (own !== undefined) return on(own);
-    return on(this.styleRPr(r.rPr?.rStyle?.val, p)?.vanish);
+    return on(this.styleRPr(r.rPr?.rStyle?.val, p, cell)?.vanish);
   }
 
   /**
@@ -1892,17 +1937,17 @@ export class Extractor {
    * CR-012 section 24): its case, folded the same way, a run under both caps and small caps being caps
    * (WD REQ-607); its vertical alignment (REQ-710); and a cased run's language. A run carrying only that.
    */
-  private formatOf(r: wml.R, p: wml.P): TextRun {
+  private formatOf(r: wml.R, p: wml.P, cell: CellContext | undefined): TextRun {
     const own = r.rPr;
-    const styles = this.styleRPr(own?.rStyle?.val, p);
-    const paragraph = this.styleRPr(undefined, p);
+    const styles = this.styleRPr(own?.rStyle?.val, p, cell);
+    const paragraph = this.styleRPr(undefined, p, cell);
     const f = new TextRun('TEXT', '', undefined);
     f.bold = onOf(own?.b, styles?.b) && !on(paragraph?.b);
     f.italic = onOf(own?.i, styles?.i) && !on(paragraph?.i);
     // struck once or twice (w:dstrike: docx4j CR-069 phase 4, CR-012 section 24.5), the paragraph style's either cancelling it
     f.strike = (onOf(own?.strike, styles?.strike) || onOf(own?.dstrike, styles?.dstrike))
       && !(on(paragraph?.strike) || on(paragraph?.dstrike));
-    f.monospace = isMonospace(this.runFont(r, p)) && !isMonospace(asciiFont(paragraph));
+    f.monospace = isMonospace(this.runFont(r, p, cell)) && !isMonospace(asciiFont(paragraph));
     f.caps = onOf(own?.caps, styles?.caps);
     f.smallCaps = !f.caps && onOf(own?.smallCaps, styles?.smallCaps);
     const vertAlign = own?.vertAlign ?? styles?.vertAlign;
@@ -1922,34 +1967,38 @@ export class Extractor {
   }
 
   /** The run's font for `monospace`: its own `w:rFonts/@w:ascii`, else its styles'. */
-  private runFont(r: wml.R, p: wml.P): string | undefined {
-    return asciiFont(r.rPr) ?? asciiFont(this.styleRPr(r.rPr?.rStyle?.val, p));
+  private runFont(r: wml.R, p: wml.P, cell: CellContext | undefined): string | undefined {
+    return asciiFont(r.rPr) ?? asciiFont(this.styleRPr(r.rPr?.rStyle?.val, p, cell));
   }
 
-  /** The effective run properties of the paragraph's style and a character style, cached by their ids; undefined without styles. */
-  private styleRPr(rStyle: string | undefined, p: wml.P): wml.RPr | undefined {
+  /**
+   * The effective run properties of the paragraph's style and a character style, in its table cell's context (the table
+   * style and its conditional formats, CR-012 section 32) where it has one; cached by the styles' ids outside a table;
+   * undefined without styles.
+   */
+  private styleRPr(rStyle: string | undefined, p: wml.P, cell: CellContext | undefined): wml.RPr | undefined {
     if (!this.resolver) return undefined;
     const pStyle = p.pPr?.pStyle?.val;
     const key = `${String(pStyle)}|${String(rStyle)}`;
-    if (this.styleRPrCache.has(key)) return this.styleRPrCache.get(key);
+    if (cell === undefined && this.styleRPrCache.has(key)) return this.styleRPrCache.get(key);
     let effective: wml.RPr | undefined;
     try {
       const styleOnly = rStyle === undefined ? undefined : { TYPE_NAME: 'org_docx4j_wml.RPr', rStyle: { TYPE_NAME: 'org_docx4j_wml.RStyle', val: rStyle } } as wml.RPr;
       const pPrStyle = pStyle === undefined ? undefined : { TYPE_NAME: 'org_docx4j_wml.PPr', pStyle: { TYPE_NAME: 'org_docx4j_wml.PPrBase.PStyle', val: pStyle } } as wml.PPr;
-      effective = this.resolver.getEffectiveRPr(styleOnly, pPrStyle);
+      effective = cell === undefined ? this.resolver.getEffectiveRPr(styleOnly, pPrStyle) : this.resolver.getEffectiveRPr(styleOnly, pPrStyle, cell);
     } catch {
       effective = undefined;
     }
-    this.styleRPrCache.set(key, effective);
+    if (cell === undefined) this.styleRPrCache.set(key, effective); // in a cell, the cell's context decides too
     return effective;
   }
 
-  private isHiddenMark(pPr: wml.PPr | undefined): boolean {
+  private isHiddenMark(pPr: wml.PPr | undefined, cell: CellContext | undefined): boolean {
     const own = pPr?.rPr?.vanish;
     if (own !== undefined) return on(own);
     if (!this.resolver) return false;
     try {
-      return on(this.resolver.getEffectiveParagraphMarkRPr(pPr)?.vanish);
+      return on((cell === undefined ? this.resolver.getEffectiveParagraphMarkRPr(pPr) : this.resolver.getEffectiveParagraphMarkRPr(pPr, cell))?.vanish);
     } catch {
       return false;
     }

@@ -3694,3 +3694,120 @@ None reaches a package whose resolver builds.
     part cut, as docx4j's `build_part_not_read.py` cuts a part.
 - `text-extraction.test.mjs`: the agreement test compares every fixture (`compared` is four per fixture, and no
   difference), and `broken-part/` is pinned at 564 and 753.
+
+## 32. A table cell's run properties in its table context, docx4j 99112e16c (2026-12-01)
+
+docx4j's CR-050 phase 6 (`99112e16c`, on `VERSION_17_3_8`, unreleased) made its text model read a cell in the cell's
+table context. Jason there: "pass the cell context". Jason here: "go ahead, follow 99112e16c". The text model resolved
+its runs through the `PropertyResolver` but passed no table context. So a table style's run properties, its conditional
+formats among them, played no part in its hidden text, capitals, vertical alignment or formatting. The content API
+passes the context (CR-007), and so did docx4j's PDF and HTML output. The inspector's half is CR-036 section 5.4.
+
+- **Built**, as docx4j's `Extractor`:
+  - each story's walk keeps the table cell it is in (`CellFrame`: the table, its `TableContext` built once when a
+    paragraph first asks, the row and the cell);
+  - each paragraph's `CellContext` (`TableContext.forParagraph`) goes to `getEffectiveRPr(rPr, pPr, cellContext)` for
+    its hidden runs and run formatting, and to `getEffectiveParagraphMarkRPr(pPr, cellContext)` for its mark;
+  - the style cache is used outside tables only;
+  - a text box, note or comment in a cell is a story of its own, outside the table (as `cellContextOf` reads it).
+
+  A table style's bold is still not marked as a run's formatting, since it is the paragraph's too (formatting beyond
+  the paragraph's, phase 3).
+- **Not changed:** `Paragraph.text`'s hidden rule (`hiddenRunsOf`, Office JS's text, check 48b), which still leaves a
+  table style's `w:vanish` out. What Office JS does with one is not measured, and `officeOffset` is an offset into
+  `Paragraph.text` either way.
+- **Tests:**
+  - `table-context-text.test.mjs` mirrors docx4j's `TableContextTextTest` (4): a header row hidden by the table style's
+    first-row format, capitals from a table style, the table style's and the paragraph style's `w:vanish` cancelling, and
+    a text box in a cell outside the table;
+  - `toggle-w1.test.mjs` holds the text model's hidden runs to Word's 24 readings (CR-036 section 5.4); before this
+    section, T09 to T12 came out inverted;
+  - each of these fails on the code before this section.
+- **What moves**, over every `.docx`, `.docm` and `.dotx` under `test/` that loads (1,479): the plain text of three
+  documents, in each reading:
+  - `toggle-w1/tg1-styles.docx`, now Word's;
+  - the two text goldens of `fixtures/parity/tables-conditions.docx` and `tables-conditions-mode12.docx`, cut from the
+    17.3.6 release. Their table style `Base`, which `Full` is based on, has a `lastCol` conditional format with `w:caps`,
+    so the last column of every table whose look turns `lastColumn` on prints in capitals: T01 `A R0C4` to `A R4C4`, T02,
+    T05, and T09's `I R1C2-3` and `I R3C0-3`. T03, with no `w:tblLook`, is unchanged.
+
+  docx4j-76 ran docx4j's text model at `9296d18b0` on the two files: its plain text is this package's, byte for byte, and
+  against docx4j before the cell context (`e10905fda`) it differs in exactly those lines. Nothing else in either file
+  moves.
+- **The two goldens.** Every text golden is cut from the 17.3.6 release (CR-001 section 27), and 17.3.8 is not released.
+  The choice put to Jason: (a) recut the two from `9296d18b0` now, or (b) set the moved tables aside until the 17.3.8
+  release. **Decided (b)** (Jason, 2026-12-01: "decisions 1 and 2 as recommended"). `text-parity.test.mjs`'s `PENDING`
+  sets aside eight tables of each file, whole, under a new flag, `cellContext`:
+  - `body/1`, `body/3`, `body/9`, `body/13` and `body/17` hold `Base`'s `lastCol` capitals;
+  - `body/5`, `body/15` and `body/19` differ only in the block model, where `Full`'s `firstRow` `w:smallCaps` reaches the
+    header row; the plain text writes small capitals as stored.
+
+  Like the other flags, it must still differ, so the recut fails it and the entry goes. docx4j-76's comparison covered
+  the plain text, not the block model's `smallCaps` flags, which the recut will hold.
+
+### 32.1 Check 82: what Office JS's text does with a table style's `w:vanish` (staged 2026-12-01)
+
+Jason: "can we measure what Office JS does there?". Built as the portfolio's Word bridge round `core-ts-table-vanish`
+(`test/check82/`: `build.mjs`, `check82.html`, `check82-script.js`, and the template `82-table-vanish.docx`, which the
+build writes byte for byte). It is staged in `bridge/staging/` and sent to the portfolio, and runs on Jason's word, since
+its check jobs carry code.
+- **`82a` and `82b`:** the check on toggle-w1's two probes, unchanged. Word has already answered what it draws for them
+  (CR-036 section 5.4).
+- **`82c`:** the check on the new template:
+  - controls: a plain token, and one hidden directly (a control for the hidden rule only: check 48b found
+    `Paragraph.text` never holds hidden text, shown or not, so it doesn't show the view);
+  - a table style's own `w:vanish`;
+  - a `firstRow` conditional `w:vanish`, with the look's `firstRow` on, off and absent;
+  - that conditional together with a hiding paragraph style, with a hiding character style, and under a direct
+    `w:vanish w:val="0"`;
+  - an unstyled table nested in a hiding one;
+  - a `firstRow` conditional `w:caps`.
+- **`82d`:** a save of the new template to PDF and UTF-8 text, no code: what Word draws for the conditional cases.
+- **What the script reads,** each in its own `try`, writing nothing: every paragraph's `text` and `tableNestingLevel`,
+  `Body.text`, each token's `search` hits and the first hit's `font.hidden`, every table's `values` and `nestingLevel`, and
+  `activeWindow.view.showHiddenText`.
+
+Through this package's Word shim it runs on all three inputs; the shim lacks `Font.hidden`, `Table.nestingLevel` and the
+view, each reported as an error entry. On toggle-w1 the shim's `Paragraph.text` reverses Word's display in the four table
+cases: it hides T09 and T11, which Word shows, and shows T10 and T12, which Word hides, since its hidden rule leaves the
+table style out. Whether Office JS's text does the same is what the round answers.
+
+**Word's answer** (bridge `958f35f`, Word 365 16.0.20326.20318, 2026-12-01 12:49 to 12:51, to-vm 612). All six jobs, the
+control pair included, were silent and complete, and the three checks answered with no error. Word's results are in
+`test/check82/`, copied unedited with a SHA-1 manifest.
+- **Office JS's `Paragraph.text` follows Word's display in every case, the table style included.** It is the
+  resolver's full reading, the table style a level beneath the paragraph style and the toggles combined:
+  - toggle-w1's T09 and T11 shown, T10 and T12 hidden, as Word draws them;
+  - a table style's own `w:vanish` hides (X03);
+  - a `firstRow` conditional hides the header row with the look's `firstRow` on (X04a) or the look absent (X11a, Word's
+    `04A0`), not with it off (X05a), and never a body row;
+  - the conditional cancels against a hiding paragraph style (X06a) or character style (X07a); a direct
+    `w:vanish w:val="0"` shows (X08a);
+  - an unstyled table nested in a hiding one shows (X09b), the outer cell's own text around it hidden (X09a, X09c);
+  - `Paragraph.text` keeps the stored case under a conditional `w:caps` (x10a), where the PDF draws capitals.
+- **The PDF** draws the same tokens as `Paragraph.text`, case for case, so Office JS's text is what Word shows.
+- **The text model** (section 32) agrees with both on every case of the three files, in Word's drawn casing
+  (`check82.test.mjs`).
+- **This package's `Paragraph.text` does not.** `hiddenRunsOf` leaves the table style out, so its answer differs from
+  Word's in 11 cases: T09 to T12, X03, X04a, X06a, X07a, X09a, X09c and X11a. Each is pinned in `check82.test.mjs`.
+- **Search, and the bridge's view:**
+  - `search` found every hidden token, once each, where this package's search finds none.
+  - The bridge's Word shows hidden text. The VM read it from the registry (its 583, nothing changed): `ShowHiddenText` 1
+    under `HKCU\Software\Microsoft\Office\16.0\Word\Options`, with `ShowAllFormatting` and the other marks on too.
+    `view.showHiddenText` came back empty in the check, and the VM can't say why.
+  - So the search hits are check 48b's view B, hidden text shown, where Word's search finds a hidden word. They say
+    nothing about Word's default view, which this package follows (section 6.2). Nothing here contradicts 48b.
+  - `Paragraph.text` never holds hidden text, shown or not (check 48b), so its answers above stand in either view.
+  - A later bridge check whose answer depends on the view must set it, or say it ran with hidden text shown.
+  - Word's UTF-8 text save keeps hidden text, so it says nothing about visibility.
+
+**For Jason:**
+- (a) Give `Paragraph.text`'s hidden rule (`hiddenRunsOf`) the cell context, so `Paragraph.text`, `Body.text`, `Range`,
+  `search` and every edit's offsets read a table style's `w:vanish` as Word does. Building a table's context per
+  paragraph is quadratic in a large table, so it would be built only where the table's style states `w:vanish` anywhere,
+  its conditional formats included. Recommended. It changes offsets the editor counts in such a paragraph, so the editor
+  is told before a release.
+- (b) Keep Office JS's text as it is, a known difference.
+
+**Decided (a)** (Jason, 2026-12-01: "decisions 1 and 2 as recommended"); built in section 32.2.
+

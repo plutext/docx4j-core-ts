@@ -356,7 +356,8 @@ export interface VanishResolver {
 /**
  * Which of a paragraph's runs are hidden, as the text model's rule has it (REQ-507) and Office JS's text
  * leaves them out (check 48b): a run's own `w:vanish`, else its paragraph style's and character style's.
- * Without a resolver only a run's own counts.
+ * Without a resolver only a run's own counts. A table style's `w:vanish` is left out: the text model reads
+ * it in a cell since CR-012 section 32, but what Office JS's text does with it is not measured.
  */
 export function hiddenRunsOf(resolver: VanishResolver | undefined, p: wml.P): HiddenRuns {
   const pStyle = p.pPr?.pStyle?.val;
