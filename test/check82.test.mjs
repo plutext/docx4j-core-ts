@@ -2,8 +2,8 @@
 // conditional format's, and with the toggle cases of the portfolio's round toggle-w1. The portfolio's Word bridge round
 // core-ts-table-vanish (test/check82/, Word's results copied unedited with a SHA-1 manifest): Office JS's Paragraph.text and
 // Word's PDF both follow the full resolution, the table style a level beneath the paragraph style and toggles combined, as
-// the text model reads it since section 32. This package's Paragraph.text leaves the table style out of its hidden rule
-// (`hiddenRunsOf`), so it differs from Word's in the table cases, pinned here until that is decided.
+// the text model reads it since section 32. This package's Paragraph.text, whose hidden rule (`hiddenRunsOf`) left the
+// table style out and so differed from Word's in 11 cases, reads it too since section 32.2.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -27,12 +27,6 @@ const INPUTS = {
   '82c-table-vanish': join(dir, '82-table-vanish.docx'),
 };
 
-/** The cases where this package's Paragraph.text differs from Word's: a table style's w:vanish, which `hiddenRunsOf` leaves out. */
-const TABLE_CASES = {
-  '82a-toggle-styles': ['T09', 'T10', 'T11', 'T12'],
-  '82b-toggle-defaults': [],
-  '82c-table-vanish': ['X03', 'X04a', 'X06a', 'X07a', 'X09a', 'X09c', 'X11a'],
-};
 
 class DOMParser { parseFromString(text) { return parseXml(text); } }
 class XMLSerializer { serializeToString(node) { return serializeXml(node); } }
@@ -99,13 +93,16 @@ test("check 82: the text model shows each case's token exactly where Office JS's
   assert.ok((await read('82d-table-vanish-save.utf8.txt')).toString('utf8').includes('X10A [X10A_CAPS_HEADER] END'));
 });
 
-test("check 82: this package's Paragraph.text is Word's but in the table cases, which hiddenRunsOf leaves out (pinned)", async () => {
+test("check 82: this package's Paragraph.text is Word's in every case, the table style's w:vanish read (CR-012 section 32.2), and Table.values but a nested table's end", async () => {
   for (const [job, input] of Object.entries(INPUTS)) {
-    const word = byCase(JSON.parse(await read(`${job}.check-result.json`)));
-    const ours = byCase(await shimRun(input));
-    assert.deepEqual(Object.keys(ours).sort(), Object.keys(word).sort(), job);
-    const differ = Object.keys(word).filter((k) => ours[k] !== word[k]).sort();
-    assert.deepEqual(differ, TABLE_CASES[job].map((k) => k.toUpperCase()).sort(), job);
-    for (const k of differ) assert.notEqual(shown(ours[k]) === '', shown(word[k]) === '', `${job} ${k}: one shows the token, the other hides it`);
+    const report = JSON.parse(await read(`${job}.check-result.json`));
+    const ours = await shimRun(input);
+    assert.deepEqual(byCase(ours), byCase(report), job);
+    // Table.values agrees but in a cell holding a nested table, whose end Word writes as \t\t where this package writes
+    // \r\n: found on the way, not this section's (CR-012 section 32.2), pinned
+    const values = (r) => JSON.stringify(r.tables.map((t) => t.values));
+    const nested = (v) => v.replaceAll('X09b_INNER_NO_STYLE] END\\r\\n', 'X09b_INNER_NO_STYLE] END\\t\\t');
+    if (job === '82c-table-vanish') assert.notEqual(values(ours), values(report), job);
+    assert.equal(nested(values(ours)), values(report), job);
   }
 });

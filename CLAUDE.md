@@ -368,7 +368,8 @@ Key mechanics:
   on everything inserted (`linkParents`). `Paragraph.text` is those segments' text, Office JS's
   (CR-012 phase 4): check 48's characters (`officeItemText`: a note reference U+0002, a break
   U+000B, a symbol `(`, an equation as Word draws it, `mathText.mts`), hidden runs left out
-  (`hiddenRunsOf`, zero-width segments listed with the objects), and so a control's placeholder (`inShowingPlaceholder`, CR-012
+  (`hiddenRunsOf`, zero-width segments listed with the objects; in a cell whose table style states `w:vanish`, the table
+  style a level beneath the paragraph style, `PropertyResolver.vanishedInCell`, CR-012 section 32.2, Word check 82), and so a control's placeholder (`inShowingPlaceholder`, CR-012
   section 18), a mark tracked as deleted written as nothing (`storyLayout`, `markText`, CR-012 section 19), a kept `mc:AlternateContent`'s
   selected branch read and edited in place (`alternate` on a segment; a run split inside a run-level
   branch writes the editor's ED-009 P2 pieces), so text, offsets, `Range`, `search` (`officeMatches`,
@@ -457,7 +458,7 @@ or a count that moves, fails the test; `phase0/` and docx4j CR-069's `dpp/`, who
 `inspect-ranges.test.mjs` CR-036 phase 2's: docx4j's `InspectRangesTest`, and the inspector's table held to the objects package's on every probe of `test/integer-attributes/`, its one difference (a `-1` Word's save writes for 65535) pinned,
 `inspect-resolver.test.mjs` CR-036 section 5.4's: docx4j's `InspectResolverTest` (the toggles across style levels, a table style's conditional formats, theme colours),
 `table-context-text.test.mjs` CR-012 section 32's: docx4j's `TableContextTextTest`, the text model reading a cell in its table context,
-`check82.test.mjs` CR-012 section 32.1's: Word check 82, the bridge round core-ts-table-vanish (`test/check82/`: the template `build.mjs` writes, the script, Word's results with a SHA-1 manifest): Office JS's `Paragraph.text` and Word's PDF follow the table style's `w:vanish` as the text model does, and this package's `Paragraph.text`, whose `hiddenRunsOf` leaves the table style out, differs in 11 cases, pinned,
+`check82.test.mjs` CR-012 section 32.1's: Word check 82, the bridge round core-ts-table-vanish (`test/check82/`: the template `build.mjs` writes, the script, Word's results with a SHA-1 manifest): Office JS's `Paragraph.text` and Word's PDF follow the table style's `w:vanish` as the text model does, and so does this package's since section 32.2 (`hiddenRunsOf` and `PropertyResolver.vanishedInCell`), the check's script run through the Word shim; `Table.values`' end of a nested table (`\r\n` here, Word's `\t\t`) pinned,
 `toggle-w1.test.mjs` docx4j's `ToggleWordTest` on the portfolio's Word round toggle-w1 (`test/toggle-w1/`, copied unedited from docx4j `9296d18b0` with a SHA-1 manifest): the text model's hidden runs, the inspector's `text.hidden` and the resolver's strike, double strike and bold, each Word's on all 24 cases,
 `text-options-comments.test.mjs` CR-012 section 29's: one setting for comments (WD 0.91, python's CR-035), held as options and as text, the old `include: comments` spelling and the refusal of a call contradicting itself,
 `text-caps.test.mjs` CR-012 section 24's: docx4j's `CaseMappingTest`, `DropCapJoinTest` and `TextOptionsProfileTest` mirrored, the

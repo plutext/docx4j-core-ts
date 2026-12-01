@@ -263,6 +263,8 @@ export class PropertyResolver {
 
   /** Whether a paragraph style and a character style hide a run, by paragraph style then character style (`isVanishedByStyles`). */
   private readonly vanishCache = new Map<string | undefined, Map<string | undefined, boolean>>();
+  /** Whether a table style's merged chain states `w:vanish`, by id (`vanishedInCell`). */
+  private readonly tableStyleVanish = new Map<string, boolean>();
 
   /** Missing styles are logged once each per resolver. */
   private readonly missingLogged = new Set<string>();
@@ -749,9 +751,10 @@ export class PropertyResolver {
 
   /**
    * Whether a run with no `w:vanish` of its own is hidden by its styles: the effective `w:vanish` of its
-   * paragraph style (undefined: the default paragraph style) and its character style, the table style left
-   * out, as the text model's hidden rule has it (REQ-507). What `Paragraph.text` leaves out, as Office JS
-   * does (CR-012 phase 4, check 48b case 20). Cached per pair; a pair naming a style the part lacks is
+   * paragraph style (undefined: the default paragraph style) and its character style, as the text model's
+   * hidden rule has it (REQ-507) outside a table; in a cell whose table style states `w:vanish`,
+   * {@link vanishedInCell} answers instead. What `Paragraph.text` leaves out, as Office JS does (CR-012 phase 4,
+   * check 48b case 20; check 82 in a cell). Cached per pair; a pair naming a style the part lacks is
    * not cached, so that adding the style is seen.
    */
   isVanishedByStyles(paragraphStyleId: string | undefined, runStyleId: string | undefined): boolean {
@@ -768,6 +771,48 @@ export class PropertyResolver {
       byRunStyle.set(runStyleId, hidden);
     }
     return hidden;
+  }
+
+  /**
+   * For a paragraph in a table cell whose table style states `w:vanish` (its own `w:rPr` or a conditional format's): which
+   * of its runs with no `w:vanish` of their own its styles hide, the table style a level beneath the paragraph style and
+   * the toggles combined, as Word shows them and Office JS's text leaves them out (Word check 82, CR-012 section 32.2).
+   * Undefined for a paragraph in no cell (a text box in a cell included, as `cellContextOf` reads it), in a cell whose
+   * table style states no `w:vanish` (where {@link isVanishedByStyles} gives the answer), or whose `PARENT` pointers
+   * aren't there. The table's context is built once a call, a walk of its rows, and only for such a table.
+   */
+  vanishedInCell(p: wml.P): ((runStyleId: string | undefined) => boolean) | undefined {
+    const found = enclosingCellOf(p);
+    if (found === undefined) return undefined;
+    const styleId = this.getTableStyleIdOf(found.tbl.tblPr as wml.CTTblPrBase | undefined);
+    if (!this.tableStyleStatesVanish(styleId)) return undefined;
+    const cellContext = this.tableContext(found.tbl).forParagraph(found.tr, found.tc, p.pPr);
+    const pStyle = p.pPr?.pStyle?.val;
+    const pPr = pStyle === undefined ? undefined : { TYPE_NAME: 'org_docx4j_wml.PPr', pStyle: { TYPE_NAME: 'org_docx4j_wml.PPrBase.PStyle', val: pStyle } } as wml.PPr;
+    const byRunStyle = new Map<string | undefined, boolean>();
+    return (runStyleId) => {
+      let hidden = byRunStyle.get(runStyleId);
+      if (hidden === undefined) {
+        const rPr = runStyleId === undefined ? undefined : { TYPE_NAME: 'org_docx4j_wml.RPr', rStyle: { TYPE_NAME: 'org_docx4j_wml.RStyle', val: runStyleId } } as wml.RPr;
+        const vanish = this.getEffectiveRPr(rPr, pPr, cellContext).vanish;
+        hidden = vanish !== undefined && vanish !== null && vanish.val !== false;
+        byRunStyle.set(runStyleId, hidden);
+      }
+      return hidden;
+    };
+  }
+
+  /** Whether a table style's merged chain states `w:vanish`, in its own `w:rPr` or a conditional format's; cached per id. */
+  private tableStyleStatesVanish(styleId: string | undefined): boolean {
+    const key = styleId ?? NO_STYLE;
+    let states = this.tableStyleVanish.get(key);
+    if (states === undefined) {
+      const chain = this.getTableStyleChain(styleId);
+      states = (chain.rPr?.vanish !== undefined && chain.rPr.vanish !== null)
+        || (chain.tblStylePr ?? []).some((pr) => pr?.rPr?.vanish !== undefined && pr.rPr.vanish !== null);
+      this.tableStyleVanish.set(key, states);
+    }
+    return states;
   }
 
   private effectiveRPrOfStyle(styleId: string): wml.RPr | undefined {
@@ -987,6 +1032,7 @@ export class PropertyResolver {
 
   private clearTableCaches(): void {
     this.tableStyleChains.clear();
+    this.tableStyleVanish.clear();
     this.composedPPrCache.clear();
     this.composedRPrCache.clear();
   }

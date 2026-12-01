@@ -351,20 +351,26 @@ export function segmentsOf(container: object, options?: SegmentOptions): TextSeg
 /** What `hiddenRunsOf` asks of a `PropertyResolver`. */
 export interface VanishResolver {
   isVanishedByStyles(paragraphStyleId: string | undefined, runStyleId: string | undefined): boolean;
+  /** In a cell whose table style states `w:vanish`, which runs its styles hide; undefined elsewhere (CR-012 section 32.2). */
+  vanishedInCell?(p: wml.P): ((runStyleId: string | undefined) => boolean) | undefined;
 }
 
 /**
  * Which of a paragraph's runs are hidden, as the text model's rule has it (REQ-507) and Office JS's text
- * leaves them out (check 48b): a run's own `w:vanish`, else its paragraph style's and character style's.
- * Without a resolver only a run's own counts. A table style's `w:vanish` is left out: the text model reads
- * it in a cell since CR-012 section 32, but what Office JS's text does with it is not measured.
+ * leaves them out (check 48b): a run's own `w:vanish`, else its styles': its paragraph style's and character
+ * style's and, in a table cell, its table style's, a level beneath the paragraph style, the toggles combined
+ * (Word check 82, CR-012 section 32.2). Without a resolver only a run's own counts.
  */
 export function hiddenRunsOf(resolver: VanishResolver | undefined, p: wml.P): HiddenRuns {
   const pStyle = p.pPr?.pStyle?.val;
+  // the cell's reading, made at the first run that needs it: undefined outside a cell whose table style states w:vanish
+  let inCell: ((runStyleId: string | undefined) => boolean) | undefined | null = null;
   return (run) => {
     if (inShowingPlaceholder(run)) return true;
     const own = run.rPr?.vanish;
     if (own !== undefined && own !== null) return own.val !== false;
+    if (inCell === null) inCell = resolver?.vanishedInCell?.(p);
+    if (inCell !== undefined) return inCell(run.rPr?.rStyle?.val);
     return resolver?.isVanishedByStyles(pStyle, run.rPr?.rStyle?.val) ?? false;
   };
 }

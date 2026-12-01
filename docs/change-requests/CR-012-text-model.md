@@ -3811,3 +3811,29 @@ control pair included, were silent and complete, and the three checks answered w
 
 **Decided (a)** (Jason, 2026-12-01: "decisions 1 and 2 as recommended"); built in section 32.2.
 
+
+### 32.2 `Paragraph.text`'s hidden rule takes the table style (2026-12-01)
+
+Section 32.1's (a), decided by Jason the same day ("decisions 1 and 2 as recommended").
+- **The rule.** `hiddenRunsOf` decides a run with no `w:vanish` of its own by its styles. In a table cell whose table
+  style states `w:vanish`, in its own `w:rPr` or a conditional format's, it asks the new `PropertyResolver.vanishedInCell(p)`:
+  - the table style is a level beneath the paragraph style, and the toggles combine, through `getEffectiveRPr` with the
+    paragraph's `CellContext`;
+  - it is answered once per paragraph and character style.
+
+  Everywhere else `isVanishedByStyles` answers, as before.
+- **The cost.** `vanishedInCell` finds the cell through the `PARENT` pointers (`enclosingCellOf`, as `cellContextOf`).
+  It builds the table's context, a walk of its rows, only where the table style states `w:vanish`; whether one does is
+  cached per style. So a table whose style hides nothing costs one walk up the pointers a paragraph.
+- **Where it reaches.** `hiddenRunsOf` is the one rule `segmentsOf` reads, so it reaches every reader and editor:
+  - `Paragraph.text`, `Body.text`, `Range` and `search`;
+  - every edit's offsets;
+  - the text model's `officeOffset` (`officeSpans`).
+
+  A text box in a cell takes none of the table's formatting, as before.
+- **Check 82, held to Word:** `check82.test.mjs` runs the check's own script through the Word shim. `Paragraph.text` is
+  Word's in every case of the three files, the 11 that differed included.
+- **Found on the way, not changed here:** `Table.values` agrees with Word's but in a cell holding a nested table. Word
+  writes the nested table's end as `\t\t` and this package as `\r\n` (X09). It is pinned in the same test. It is the
+  content API's, CR-002, and isn't measured beyond this one cell.
+- **For the editor:** in a paragraph of such a cell, `Paragraph.text` and its offsets now leave out what Word hides.
