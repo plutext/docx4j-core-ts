@@ -1,0 +1,139 @@
+{
+ "job": "84d-footnotes-bin-ref",
+ "word": "16.0.20326.20440",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "84d-footnotes-bin-ref.docx",
+ "opened": "repaired",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "repaired"
+  },
+  {
+   "format": "pdf",
+   "opened": "repaired"
+  },
+  {
+   "format": "txt-utf8",
+   "opened": "repaired"
+  }
+ ],
+ "dialogs": [
+  {
+   "open": 1,
+   "kind": "repair",
+   "title": "Microsoft Word",
+   "text": "Microsoft Word\nWord found unreadable content in 84d-footnotes-bin-ref.docx. Do you want to recover the contents of this document? If you trust the source of this document, click Yes.",
+   "buttons": [
+    "Yes",
+    "No"
+   ],
+   "pressed": "Yes",
+   "screenshot": "84d-footnotes-bin-ref.dialog-1.png"
+  },
+  {
+   "open": 1,
+   "kind": "show-repairs",
+   "title": "Show Repairs",
+   "text": "Errors were detected in this file, but Word was able to open the file by making the repairs listed below.  Save the file to make the repairs permanent.\nSort By:",
+   "buttons": [
+    "Line up",
+    "Line down",
+    "Go To",
+    "Close"
+   ],
+   "pressed": "Close",
+   "screenshot": "84d-footnotes-bin-ref.dialog-2.png"
+  },
+  {
+   "open": 2,
+   "kind": "repair",
+   "title": "Microsoft Word",
+   "text": "Microsoft Word\nWord found unreadable content in 84d-footnotes-bin-ref.docx. Do you want to recover the contents of this document? If you trust the source of this document, click Yes.",
+   "buttons": [
+    "Yes",
+    "No"
+   ],
+   "pressed": "Yes",
+   "screenshot": "84d-footnotes-bin-ref.dialog-3.png"
+  },
+  {
+   "open": 2,
+   "kind": "show-repairs",
+   "title": "Show Repairs",
+   "text": "Errors were detected in this file, but Word was able to open the file by making the repairs listed below.  Save the file to make the repairs permanent.\nSort By:",
+   "buttons": [
+    "Line up",
+    "Line down",
+    "Go To",
+    "Close"
+   ],
+   "pressed": "Close",
+   "screenshot": "84d-footnotes-bin-ref.dialog-4.png"
+  },
+  {
+   "open": 3,
+   "kind": "repair",
+   "title": "Microsoft Word",
+   "text": "Microsoft Word\nWord found unreadable content in 84d-footnotes-bin-ref.docx. Do you want to recover the contents of this document? If you trust the source of this document, click Yes.",
+   "buttons": [
+    "Yes",
+    "No"
+   ],
+   "pressed": "Yes",
+   "screenshot": "84d-footnotes-bin-ref.dialog-5.png"
+  },
+  {
+   "open": 3,
+   "kind": "show-repairs",
+   "title": "Show Repairs",
+   "text": "Errors were detected in this file, but Word was able to open the file by making the repairs listed below.  Save the file to make the repairs permanent.\nSort By:",
+   "buttons": [
+    "Line up",
+    "Line down",
+    "Go To",
+    "Close"
+   ],
+   "pressed": "Close",
+   "screenshot": "84d-footnotes-bin-ref.dialog-6.png"
+  }
+ ],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  },
+  {
+   "kind": "save-done",
+   "format": "txt-utf8"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "84d-footnotes-bin-ref.word.docx",
+   "format": "docx",
+   "bytes": 14865,
+   "sha256": "2a665f1aa4f01c6b01c4a2d2e8a848ea33aa4bed296db6450f463690ff333580"
+  },
+  {
+   "name": "84d-footnotes-bin-ref.pdf",
+   "format": "pdf",
+   "bytes": 16271,
+   "sha256": "73edf557fe65c996442e00a968e9e55ee3ec1763748e1059711ab088c1d92adc"
+  },
+  {
+   "name": "84d-footnotes-bin-ref.utf8.txt",
+   "format": "txt-utf8",
+   "bytes": 202,
+   "sha256": "2ced7dbf90cf2ad463ea83635a0d0830ee42a268b5592e52ad3431e6cd3e6ce1"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

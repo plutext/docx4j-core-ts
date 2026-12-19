@@ -1,0 +1,60 @@
+{
+ "job": "84f-chunk-xhtml",
+ "word": "16.0.20326.20440",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "84f-chunk-xhtml.docx",
+ "opened": "silent",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "silent"
+  },
+  {
+   "format": "pdf",
+   "opened": "silent"
+  },
+  {
+   "format": "txt-utf8",
+   "opened": "silent"
+  }
+ ],
+ "dialogs": [],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  },
+  {
+   "kind": "save-done",
+   "format": "txt-utf8"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "84f-chunk-xhtml.word.docx",
+   "format": "docx",
+   "bytes": 13024,
+   "sha256": "1fc434241edc98b0449d6693f9a73ce2909903ad9937b400ef8f29a9c151fb2a"
+  },
+  {
+   "name": "84f-chunk-xhtml.pdf",
+   "format": "pdf",
+   "bytes": 15053,
+   "sha256": "f075c311bb4de5fcf000554c327e072e1c711e0d355161d67313d365a0b8212c"
+  },
+  {
+   "name": "84f-chunk-xhtml.utf8.txt",
+   "format": "txt-utf8",
+   "bytes": 24,
+   "sha256": "a9a735839b59991fb759891cbfbe50b55dbc7c894cd436fb29cbc809ae9eb50e"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

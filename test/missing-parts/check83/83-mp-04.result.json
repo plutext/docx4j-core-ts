@@ -1,0 +1,97 @@
+{
+ "job": "83-mp-04",
+ "word": "16.0.20326.20318",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "mp-04-header-ref.docx",
+ "opened": "repaired",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "repaired"
+  },
+  {
+   "format": "pdf",
+   "opened": "repaired"
+  },
+  {
+   "format": "txt-utf8",
+   "opened": "repaired"
+  }
+ ],
+ "dialogs": [
+  {
+   "open": 1,
+   "kind": "repair",
+   "title": "Microsoft Word",
+   "text": "Microsoft Word\nWord found unreadable content in mp-04-header-ref.docx. Do you want to recover the contents of this document? If you trust the source of this document, click Yes.",
+   "buttons": [
+    "Yes",
+    "No"
+   ],
+   "pressed": "Yes",
+   "screenshot": "83-mp-04.dialog-1.png"
+  },
+  {
+   "open": 2,
+   "kind": "repair",
+   "title": "Microsoft Word",
+   "text": "Microsoft Word\nWord found unreadable content in mp-04-header-ref.docx. Do you want to recover the contents of this document? If you trust the source of this document, click Yes.",
+   "buttons": [
+    "Yes",
+    "No"
+   ],
+   "pressed": "Yes",
+   "screenshot": "83-mp-04.dialog-2.png"
+  },
+  {
+   "open": 3,
+   "kind": "repair",
+   "title": "Microsoft Word",
+   "text": "Microsoft Word\nWord found unreadable content in mp-04-header-ref.docx. Do you want to recover the contents of this document? If you trust the source of this document, click Yes.",
+   "buttons": [
+    "Yes",
+    "No"
+   ],
+   "pressed": "Yes",
+   "screenshot": "83-mp-04.dialog-3.png"
+  }
+ ],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  },
+  {
+   "kind": "save-done",
+   "format": "txt-utf8"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "83-mp-04.word.docx",
+   "format": "docx",
+   "bytes": 13023,
+   "sha256": "929dec33a32a5d5c0be9a86dfe690f2afa916959847e5fcb2c9a827be465864b"
+  },
+  {
+   "name": "83-mp-04.pdf",
+   "format": "pdf",
+   "bytes": 19409,
+   "sha256": "e3cd82d5a7c9fa2cd9db1639b27fa48592b1c5d43af705865c5930990313d2b3"
+  },
+  {
+   "name": "83-mp-04.utf8.txt",
+   "format": "txt-utf8",
+   "bytes": 24,
+   "sha256": "a9a735839b59991fb759891cbfbe50b55dbc7c894cd436fb29cbc809ae9eb50e"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

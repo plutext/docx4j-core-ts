@@ -1,0 +1,60 @@
+{
+ "job": "83-mp-03",
+ "word": "16.0.20326.20318",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "mp-03-header-rel.docx",
+ "opened": "silent",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "silent"
+  },
+  {
+   "format": "pdf",
+   "opened": "silent"
+  },
+  {
+   "format": "txt-utf8",
+   "opened": "silent"
+  }
+ ],
+ "dialogs": [],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  },
+  {
+   "kind": "save-done",
+   "format": "txt-utf8"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "83-mp-03.word.docx",
+   "format": "docx",
+   "bytes": 13021,
+   "sha256": "2634cc44226dd25d3f91515269c55eb5e2f49b6abdbea5b1250b3982635bbc6c"
+  },
+  {
+   "name": "83-mp-03.pdf",
+   "format": "pdf",
+   "bytes": 19409,
+   "sha256": "62c23f9bc7355b98a0e8d81a46107b0cac0bc68168fb2fbe554d1122a354ab50"
+  },
+  {
+   "name": "83-mp-03.utf8.txt",
+   "format": "txt-utf8",
+   "bytes": 24,
+   "sha256": "a9a735839b59991fb759891cbfbe50b55dbc7c894cd436fb29cbc809ae9eb50e"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

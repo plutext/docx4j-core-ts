@@ -1,0 +1,92 @@
+{
+ "round": "dx17-mp-w1, docx4j-76's bridge round (CR-037 section 3): Word opening a package with a relationship to a part it lacks",
+ "word": "Word 365 16.0.20326.20318, bridge 958f35f, 2026-12-02 12:35 to 12:40 AEDT (the VM's go 589), open-only: no Word outputs",
+ "source": "bridge/portfolio/dx17-mp-w1-mp-*/ on the share: each input and dialog copied unedited (a dialog renamed <input>.<file>), each result.json cut to the fields CR-037 reads (the VM's work paths left out); each input's description is docx4j-76's, from its map, whose SHA-256 each input matches",
+ "leave": "docx4j-76, 2 December 2026: \"yes, please copy dx17-mp-w1's eight probe files and their bridge results into core-ts test/missing-parts/\"",
+ "files": [
+  {
+   "name": "mp-00-control.docx",
+   "sha1": "3807c35dfe0084296eb283ef3eb65fff2ec6a84d",
+   "what": "docx4j createPackage, one paragraph: nothing missing"
+  },
+  {
+   "name": "mp-00-control.result.json",
+   "sha1": "88620eb025b988598956aa3a093fcd36a9cf7864"
+  },
+  {
+   "name": "mp-01-footnotes-rel.docx",
+   "sha1": "a925fbba913f857e31e524471e0e20a13b81d891",
+   "what": "footnotes relationship, word/footnotes.xml not in the zip, Override for it; body does not use it"
+  },
+  {
+   "name": "mp-01-footnotes-rel.result.json",
+   "sha1": "8c7ffd6c2cab5a5f17ffd759dff7fdbf74922713"
+  },
+  {
+   "name": "mp-02-footnotes-ref.dialog-1.png",
+   "sha1": "bdc117e53bf2bb0195688a7fbc6c4bb714b43d4c"
+  },
+  {
+   "name": "mp-02-footnotes-ref.dialog-2.png",
+   "sha1": "b5731c58314abfe5dc565b9a8a93e4c057dbec77"
+  },
+  {
+   "name": "mp-02-footnotes-ref.docx",
+   "sha1": "43b22f0894eaaa2531553c9fca7383757594c942",
+   "what": "as 01, and the body has a w:footnoteReference w:id=\"1\""
+  },
+  {
+   "name": "mp-02-footnotes-ref.result.json",
+   "sha1": "6df0f0a2d9965fd77379df89a66eb2b42b8f8805"
+  },
+  {
+   "name": "mp-03-header-rel.docx",
+   "sha1": "1e4bcb2de8c09ae67435a63fa7b6012da4f9d480",
+   "what": "header relationship, word/header9.xml not in the zip, only a Default for xml; sectPr does not use it"
+  },
+  {
+   "name": "mp-03-header-rel.result.json",
+   "sha1": "da98a36596782b88731edd285d69f3215352a617"
+  },
+  {
+   "name": "mp-04-header-ref.dialog-1.png",
+   "sha1": "7b5e794b85d93e2bdaa346fd30ad014024133264"
+  },
+  {
+   "name": "mp-04-header-ref.docx",
+   "sha1": "e0d726f37d925f0280a3509fb195d3eb88de203f",
+   "what": "as 03, and the sectPr has a default w:headerReference to it"
+  },
+  {
+   "name": "mp-04-header-ref.result.json",
+   "sha1": "4a6ef22ba6b6062c3c1d411cba3891108fa71949"
+  },
+  {
+   "name": "mp-05-image-rel.docx",
+   "sha1": "e72e3df15f454f6ba1f09f55dad6b6b88e20c785",
+   "what": "image relationship, word/media/missing.png not in the zip, Default for png; body does not use it"
+  },
+  {
+   "name": "mp-05-image-rel.result.json",
+   "sha1": "e9c05eaa6b8079d24e669cc9c24c821241c5e7c9"
+  },
+  {
+   "name": "mp-06-image-ref.docx",
+   "sha1": "85d93a0d5cad6a27b18c6738ebc2d671a8086a2d",
+   "what": "as 05, and the body has an inline picture whose a:blip r:embed names it"
+  },
+  {
+   "name": "mp-06-image-ref.result.json",
+   "sha1": "38525266e7631142ce98c964014cf7ede9e4dd24"
+  },
+  {
+   "name": "mp-07-thumb.docx",
+   "sha1": "9795c112def0ab0edab22a1a6f2dcf910033ce2e",
+   "what": "package thumbnail relationship, docProps/thumbnail.jpeg not in the zip, Default for jpeg"
+  },
+  {
+   "name": "mp-07-thumb.result.json",
+   "sha1": "7d2a7182ce53dc995277049a3d36edfcd1e1c8cd"
+  }
+ ]
+}

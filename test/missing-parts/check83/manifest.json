@@ -1,0 +1,403 @@
+{
+ "check": "core-ts check 83 (CR-037 section 3.1): the portfolio's Word bridge round core-ts-missing-parts, Word opening and saving a package with a relationship to a part it lacks",
+ "word": "Word 365 16.0.20326.20318 (Windows, en-AU), bridge 958f35f, 2026-12-02 13:45:06 to 13:49:33 (the VM's go 593, to-vm 628), 17 save jobs between the control set mu-00 a and b, both silent; each file opened once per format",
+ "source": "bridge/portfolio/<job>/ on the share, copied unedited and renamed <job>.<file>: Word's save (.word.docx), PDF, UTF-8 text and dialogs; each result.json cut to the fields CR-037 reads (the VM's work paths left out), each output checked against its sha256 there",
+ "inputs": "not copied: test/missing-parts/build.mjs writes 83-00 to 83i byte for byte, and dx17-mp-w1/ holds 83-mp-01 to 83-mp-07's; their SHA-1s below",
+ "inputFiles": [
+  {
+   "job": "83-00-control",
+   "input": "83-00-control.docx",
+   "sha1": "4519b0f16118404918e5900afac021860ce6d478"
+  },
+  {
+   "job": "83a-img-null",
+   "input": "83a-img-null.docx",
+   "sha1": "e1f56aadc56ed171911ad8bdb146b5d5ba463752"
+  },
+  {
+   "job": "83b-img-null-ref",
+   "input": "83b-img-null-ref.docx",
+   "sha1": "e5e19b49fcbddde9f4a0b092a7f7d26a4ca9717f"
+  },
+  {
+   "job": "83c-img-null-header",
+   "input": "83c-img-null-header.docx",
+   "sha1": "4231981ab629536fe06cab83275fa5a570113d53"
+  },
+  {
+   "job": "83d-ole-bin",
+   "input": "83d-ole-bin.docx",
+   "sha1": "8e24d6e063011a3fd67858fe075bda3fbca0dd5f"
+  },
+  {
+   "job": "83e-ole-ref",
+   "input": "83e-ole-ref.docx",
+   "sha1": "0690acc5a0b648b76ba9dffcc1bb39b1db460761"
+  },
+  {
+   "job": "83f-custom-bin",
+   "input": "83f-custom-bin.docx",
+   "sha1": "68d56635f2b595fb4a6ec14634c70de2e64ca057"
+  },
+  {
+   "job": "83g-notes-pair",
+   "input": "83g-notes-pair.docx",
+   "sha1": "ce8621211dd2a2f991c699e63bbf2a4bd2545d22"
+  },
+  {
+   "job": "83h-backslash-all",
+   "input": "83h-backslash-all.docx",
+   "sha1": "53f4c970caa0dd9d311eedeff74374d2eb0ed945"
+  },
+  {
+   "job": "83i-backslash-word",
+   "input": "83i-backslash-word.docx",
+   "sha1": "f19cb8bc59252787e395792d4cd924e3931c7c62"
+  },
+  {
+   "job": "83-mp-01",
+   "input": "mp-01-footnotes-rel.docx",
+   "sha1": "a925fbba913f857e31e524471e0e20a13b81d891"
+  },
+  {
+   "job": "83-mp-02",
+   "input": "mp-02-footnotes-ref.docx",
+   "sha1": "43b22f0894eaaa2531553c9fca7383757594c942"
+  },
+  {
+   "job": "83-mp-03",
+   "input": "mp-03-header-rel.docx",
+   "sha1": "1e4bcb2de8c09ae67435a63fa7b6012da4f9d480"
+  },
+  {
+   "job": "83-mp-04",
+   "input": "mp-04-header-ref.docx",
+   "sha1": "e0d726f37d925f0280a3509fb195d3eb88de203f"
+  },
+  {
+   "job": "83-mp-05",
+   "input": "mp-05-image-rel.docx",
+   "sha1": "e72e3df15f454f6ba1f09f55dad6b6b88e20c785"
+  },
+  {
+   "job": "83-mp-06",
+   "input": "mp-06-image-ref.docx",
+   "sha1": "85d93a0d5cad6a27b18c6738ebc2d671a8086a2d"
+  },
+  {
+   "job": "83-mp-07",
+   "input": "mp-07-thumb.docx",
+   "sha1": "9795c112def0ab0edab22a1a6f2dcf910033ce2e"
+  }
+ ],
+ "files": [
+  {
+   "name": "83-00-control.pdf",
+   "sha1": "09e2d503d6c2bf2ae2e79a4bb413af5a6df7b572"
+  },
+  {
+   "name": "83-00-control.result.json",
+   "sha1": "6bd113229b4a322643100a159aadbbb9dee0b0a6"
+  },
+  {
+   "name": "83-00-control.utf8.txt",
+   "sha1": "bf525e3fbaf870b98bf7614000c56f0bcb49a761"
+  },
+  {
+   "name": "83-00-control.word.docx",
+   "sha1": "1a43d9d9b3de5d52064df27d6f2c2bd4be783c45"
+  },
+  {
+   "name": "83-mp-01.pdf",
+   "sha1": "ab00797594d8639c1e31d7a2900b574cda1f0c8e"
+  },
+  {
+   "name": "83-mp-01.result.json",
+   "sha1": "43e9e6136d98e6cc9bd70c10fa5d3510dfd12040"
+  },
+  {
+   "name": "83-mp-01.utf8.txt",
+   "sha1": "bf525e3fbaf870b98bf7614000c56f0bcb49a761"
+  },
+  {
+   "name": "83-mp-01.word.docx",
+   "sha1": "404b9bc53a7736f9fc320c2c4c6d2314a47add60"
+  },
+  {
+   "name": "83-mp-02.dialog-1.png",
+   "sha1": "bdc117e53bf2bb0195688a7fbc6c4bb714b43d4c"
+  },
+  {
+   "name": "83-mp-02.dialog-2.png",
+   "sha1": "114807166f23e6ccd7f89bad2f74b717f301dc0d"
+  },
+  {
+   "name": "83-mp-02.dialog-3.png",
+   "sha1": "bdc117e53bf2bb0195688a7fbc6c4bb714b43d4c"
+  },
+  {
+   "name": "83-mp-02.dialog-4.png",
+   "sha1": "114807166f23e6ccd7f89bad2f74b717f301dc0d"
+  },
+  {
+   "name": "83-mp-02.dialog-5.png",
+   "sha1": "bdc117e53bf2bb0195688a7fbc6c4bb714b43d4c"
+  },
+  {
+   "name": "83-mp-02.dialog-6.png",
+   "sha1": "114807166f23e6ccd7f89bad2f74b717f301dc0d"
+  },
+  {
+   "name": "83-mp-02.pdf",
+   "sha1": "74c504363182e49664f3946d7a7e193ca3ac8c46"
+  },
+  {
+   "name": "83-mp-02.result.json",
+   "sha1": "3fbb98bbcb7b5cc0aabcc0bbedbef670aa36cc96"
+  },
+  {
+   "name": "83-mp-02.utf8.txt",
+   "sha1": "dbea823fdd87ce52bbfbd9e14333562c383d3795"
+  },
+  {
+   "name": "83-mp-02.word.docx",
+   "sha1": "645a254e1e47d677c691e42b55a2198e13de434c"
+  },
+  {
+   "name": "83-mp-03.pdf",
+   "sha1": "e733e19ac6a8ca77d82202c52968ae649c39896d"
+  },
+  {
+   "name": "83-mp-03.result.json",
+   "sha1": "3b6039514ded44ec0f9695afb6be94075fdf637e"
+  },
+  {
+   "name": "83-mp-03.utf8.txt",
+   "sha1": "bf525e3fbaf870b98bf7614000c56f0bcb49a761"
+  },
+  {
+   "name": "83-mp-03.word.docx",
+   "sha1": "266c32aae98172d07dbf5fb1bc6d665ad1755a12"
+  },
+  {
+   "name": "83-mp-04.dialog-1.png",
+   "sha1": "7b5e794b85d93e2bdaa346fd30ad014024133264"
+  },
+  {
+   "name": "83-mp-04.dialog-2.png",
+   "sha1": "7b5e794b85d93e2bdaa346fd30ad014024133264"
+  },
+  {
+   "name": "83-mp-04.dialog-3.png",
+   "sha1": "7b5e794b85d93e2bdaa346fd30ad014024133264"
+  },
+  {
+   "name": "83-mp-04.pdf",
+   "sha1": "2348c54260897d5e24ed8ad83e70380b2c605f2a"
+  },
+  {
+   "name": "83-mp-04.result.json",
+   "sha1": "ab4bc509768f460de430a30b4611e8144f347027"
+  },
+  {
+   "name": "83-mp-04.utf8.txt",
+   "sha1": "bf525e3fbaf870b98bf7614000c56f0bcb49a761"
+  },
+  {
+   "name": "83-mp-04.word.docx",
+   "sha1": "d0f8463b1d2c415e522413d263daa5d553fe4ae7"
+  },
+  {
+   "name": "83-mp-05.pdf",
+   "sha1": "a53cc013d728debac01c48d5fe7b893f070d46c1"
+  },
+  {
+   "name": "83-mp-05.result.json",
+   "sha1": "564f6e78815dcd1efc0562b77fe8f501406ca10c"
+  },
+  {
+   "name": "83-mp-05.utf8.txt",
+   "sha1": "bf525e3fbaf870b98bf7614000c56f0bcb49a761"
+  },
+  {
+   "name": "83-mp-05.word.docx",
+   "sha1": "7eba49d771c01ea538183a518adef3c0515ba711"
+  },
+  {
+   "name": "83-mp-06.pdf",
+   "sha1": "2c21b7f355d211b9fce1f4ec748b355685be0a83"
+  },
+  {
+   "name": "83-mp-06.result.json",
+   "sha1": "178d3ff56f64b6ae7348dc6de25cddb71ef45a94"
+  },
+  {
+   "name": "83-mp-06.utf8.txt",
+   "sha1": "bf525e3fbaf870b98bf7614000c56f0bcb49a761"
+  },
+  {
+   "name": "83-mp-06.word.docx",
+   "sha1": "3248096555293fda40476979674e205e0e0d9004"
+  },
+  {
+   "name": "83-mp-07.pdf",
+   "sha1": "3ad30d125fab796d4871af3424f01c666821396b"
+  },
+  {
+   "name": "83-mp-07.result.json",
+   "sha1": "37b47df543762589e9d105158eaaa705ce9088d8"
+  },
+  {
+   "name": "83-mp-07.utf8.txt",
+   "sha1": "bf525e3fbaf870b98bf7614000c56f0bcb49a761"
+  },
+  {
+   "name": "83-mp-07.word.docx",
+   "sha1": "e0e45e814502bf7e31cf9d21fb74e6d6106c7ec9"
+  },
+  {
+   "name": "83a-img-null.pdf",
+   "sha1": "cbb06b6b66c5cc3a4d6ea6018c2d74137b6108a6"
+  },
+  {
+   "name": "83a-img-null.result.json",
+   "sha1": "d148c66b74d951ece8ac95c29c6387afb10712a7"
+  },
+  {
+   "name": "83a-img-null.utf8.txt",
+   "sha1": "bf525e3fbaf870b98bf7614000c56f0bcb49a761"
+  },
+  {
+   "name": "83a-img-null.word.docx",
+   "sha1": "b58fc0ca228ad48076e928d818ad651201e31c97"
+  },
+  {
+   "name": "83b-img-null-ref.pdf",
+   "sha1": "02ebf2b6cdc96a05740435dd9f886c552660aa30"
+  },
+  {
+   "name": "83b-img-null-ref.result.json",
+   "sha1": "6a95a6163ebb329a03dec996c61b2d24ba1314c1"
+  },
+  {
+   "name": "83b-img-null-ref.utf8.txt",
+   "sha1": "b3d9ec6e388a52705513860d87aea573ca46beb3"
+  },
+  {
+   "name": "83b-img-null-ref.word.docx",
+   "sha1": "1778e782ae6e061a4d072626dfeaad353848f5bb"
+  },
+  {
+   "name": "83c-img-null-header.pdf",
+   "sha1": "b5058fdc6500559aba3c1277a45226e6e08ed53c"
+  },
+  {
+   "name": "83c-img-null-header.result.json",
+   "sha1": "2ff2c0a4ebd18cbb923509394e0f11d4583c9a4a"
+  },
+  {
+   "name": "83c-img-null-header.utf8.txt",
+   "sha1": "82ccd19ce7d019961ac31e8529108f22582d44ef"
+  },
+  {
+   "name": "83c-img-null-header.word.docx",
+   "sha1": "51398c7571e9acedbc59c87e134627bde5ea7c48"
+  },
+  {
+   "name": "83d-ole-bin.pdf",
+   "sha1": "c5d5cb6e790df76e92019be7984ad4a867de7018"
+  },
+  {
+   "name": "83d-ole-bin.result.json",
+   "sha1": "aa9df8a22f344ffbe8317dcb5202f7fce4a1a3f5"
+  },
+  {
+   "name": "83d-ole-bin.utf8.txt",
+   "sha1": "bf525e3fbaf870b98bf7614000c56f0bcb49a761"
+  },
+  {
+   "name": "83d-ole-bin.word.docx",
+   "sha1": "424cd8c54c9d7f7795615c36b4a57306da6ef154"
+  },
+  {
+   "name": "83e-ole-ref.pdf",
+   "sha1": "ced6ff27924196e82ca60d408277d010b3ba93d6"
+  },
+  {
+   "name": "83e-ole-ref.result.json",
+   "sha1": "64b19ae1d8a5103aaa175b48452cbeca158aecfe"
+  },
+  {
+   "name": "83e-ole-ref.utf8.txt",
+   "sha1": "b3d9ec6e388a52705513860d87aea573ca46beb3"
+  },
+  {
+   "name": "83e-ole-ref.word.docx",
+   "sha1": "20041eccc296587ae4615fb38128ca130220c01c"
+  },
+  {
+   "name": "83f-custom-bin.pdf",
+   "sha1": "dd69823bed5edda69d6d9f6c365898fe34119b2b"
+  },
+  {
+   "name": "83f-custom-bin.result.json",
+   "sha1": "b41b10d468d86ff01aecdffda71863df04b3b1ca"
+  },
+  {
+   "name": "83f-custom-bin.utf8.txt",
+   "sha1": "bf525e3fbaf870b98bf7614000c56f0bcb49a761"
+  },
+  {
+   "name": "83f-custom-bin.word.docx",
+   "sha1": "b36416381881ceea6b7b6b3db1334a1d3ec43969"
+  },
+  {
+   "name": "83g-notes-pair.pdf",
+   "sha1": "3b0380cd80e8d911223053ce5881b94e3cd29cfd"
+  },
+  {
+   "name": "83g-notes-pair.result.json",
+   "sha1": "7247902bfe5edaa7245d43fb900b19d263fe58aa"
+  },
+  {
+   "name": "83g-notes-pair.utf8.txt",
+   "sha1": "bf525e3fbaf870b98bf7614000c56f0bcb49a761"
+  },
+  {
+   "name": "83g-notes-pair.word.docx",
+   "sha1": "749b7baf1d53c5973dac12ead7afdf88afb4ee1c"
+  },
+  {
+   "name": "83h-backslash-all.pdf",
+   "sha1": "0ce3a727d3423203c7ac872788a0c27331950fa1"
+  },
+  {
+   "name": "83h-backslash-all.result.json",
+   "sha1": "f944419e0d0409830a066055efb2e46d249b1537"
+  },
+  {
+   "name": "83h-backslash-all.utf8.txt",
+   "sha1": "bf525e3fbaf870b98bf7614000c56f0bcb49a761"
+  },
+  {
+   "name": "83h-backslash-all.word.docx",
+   "sha1": "57eb9ce825feb6c1fd061c13ebf5088c9d35ead3"
+  },
+  {
+   "name": "83i-backslash-word.pdf",
+   "sha1": "164423a94ab0641eaee7a60692354facf0205190"
+  },
+  {
+   "name": "83i-backslash-word.result.json",
+   "sha1": "68f81c57a2fdf20703cd895d205fca3b2dff21e2"
+  },
+  {
+   "name": "83i-backslash-word.utf8.txt",
+   "sha1": "bf525e3fbaf870b98bf7614000c56f0bcb49a761"
+  },
+  {
+   "name": "83i-backslash-word.word.docx",
+   "sha1": "7e7cd80f02e8b8e9f6a458435bc056e7188d4303"
+  }
+ ]
+}

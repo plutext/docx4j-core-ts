@@ -1,0 +1,60 @@
+{
+ "job": "83h-backslash-all",
+ "word": "16.0.20326.20318",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "83h-backslash-all.docx",
+ "opened": "silent",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "silent"
+  },
+  {
+   "format": "pdf",
+   "opened": "silent"
+  },
+  {
+   "format": "txt-utf8",
+   "opened": "silent"
+  }
+ ],
+ "dialogs": [],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  },
+  {
+   "kind": "save-done",
+   "format": "txt-utf8"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "83h-backslash-all.word.docx",
+   "format": "docx",
+   "bytes": 13026,
+   "sha256": "03a53c32a89274a5275d56fa48734e82c93f1931152271a850334ed9b8a48dc7"
+  },
+  {
+   "name": "83h-backslash-all.pdf",
+   "format": "pdf",
+   "bytes": 19409,
+   "sha256": "a49c5b5f203676dccebc262e5f0e55584a435fec75b5162d770f896623ec5fe9"
+  },
+  {
+   "name": "83h-backslash-all.utf8.txt",
+   "format": "txt-utf8",
+   "bytes": 24,
+   "sha256": "a9a735839b59991fb759891cbfbe50b55dbc7c894cd436fb29cbc809ae9eb50e"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

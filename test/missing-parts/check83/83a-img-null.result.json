@@ -1,0 +1,60 @@
+{
+ "job": "83a-img-null",
+ "word": "16.0.20326.20318",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "83a-img-null.docx",
+ "opened": "silent",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "silent"
+  },
+  {
+   "format": "pdf",
+   "opened": "silent"
+  },
+  {
+   "format": "txt-utf8",
+   "opened": "silent"
+  }
+ ],
+ "dialogs": [],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  },
+  {
+   "kind": "save-done",
+   "format": "txt-utf8"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "83a-img-null.word.docx",
+   "format": "docx",
+   "bytes": 13023,
+   "sha256": "349b07de67ca53cb5038306e28453502c9f9d28b13160b4362a79985955bfd47"
+  },
+  {
+   "name": "83a-img-null.pdf",
+   "format": "pdf",
+   "bytes": 19409,
+   "sha256": "8d640b74fdc308f0e31caedb8ee8f9a43e8e6911139b4794d1104ab584c7000b"
+  },
+  {
+   "name": "83a-img-null.utf8.txt",
+   "format": "txt-utf8",
+   "bytes": 24,
+   "sha256": "a9a735839b59991fb759891cbfbe50b55dbc7c894cd436fb29cbc809ae9eb50e"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

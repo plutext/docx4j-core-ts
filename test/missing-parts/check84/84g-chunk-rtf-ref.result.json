@@ -1,0 +1,97 @@
+{
+ "job": "84g-chunk-rtf-ref",
+ "word": "16.0.20326.20440",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "84g-chunk-rtf-ref.docx",
+ "opened": "repaired",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "repaired"
+  },
+  {
+   "format": "pdf",
+   "opened": "repaired"
+  },
+  {
+   "format": "txt-utf8",
+   "opened": "repaired"
+  }
+ ],
+ "dialogs": [
+  {
+   "open": 1,
+   "kind": "repair",
+   "title": "Microsoft Word",
+   "text": "Microsoft Word\nWord found unreadable content in 84g-chunk-rtf-ref.docx. Do you want to recover the contents of this document? If you trust the source of this document, click Yes.",
+   "buttons": [
+    "Yes",
+    "No"
+   ],
+   "pressed": "Yes",
+   "screenshot": "84g-chunk-rtf-ref.dialog-1.png"
+  },
+  {
+   "open": 2,
+   "kind": "repair",
+   "title": "Microsoft Word",
+   "text": "Microsoft Word\nWord found unreadable content in 84g-chunk-rtf-ref.docx. Do you want to recover the contents of this document? If you trust the source of this document, click Yes.",
+   "buttons": [
+    "Yes",
+    "No"
+   ],
+   "pressed": "Yes",
+   "screenshot": "84g-chunk-rtf-ref.dialog-2.png"
+  },
+  {
+   "open": 3,
+   "kind": "repair",
+   "title": "Microsoft Word",
+   "text": "Microsoft Word\nWord found unreadable content in 84g-chunk-rtf-ref.docx. Do you want to recover the contents of this document? If you trust the source of this document, click Yes.",
+   "buttons": [
+    "Yes",
+    "No"
+   ],
+   "pressed": "Yes",
+   "screenshot": "84g-chunk-rtf-ref.dialog-3.png"
+  }
+ ],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  },
+  {
+   "kind": "save-done",
+   "format": "txt-utf8"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "84g-chunk-rtf-ref.word.docx",
+   "format": "docx",
+   "bytes": 13026,
+   "sha256": "43e5a4cdf45b1f729769290149b8ca952dd9c188e735fe2dd31d617783bef599"
+  },
+  {
+   "name": "84g-chunk-rtf-ref.pdf",
+   "format": "pdf",
+   "bytes": 15053,
+   "sha256": "c537c326ad3fbfa140971515ea10137affbae311d3ecd4d57de3843dbb179efd"
+  },
+  {
+   "name": "84g-chunk-rtf-ref.utf8.txt",
+   "format": "txt-utf8",
+   "bytes": 24,
+   "sha256": "a9a735839b59991fb759891cbfbe50b55dbc7c894cd436fb29cbc809ae9eb50e"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

@@ -1,0 +1,97 @@
+{
+ "job": "84e-chunk-xhtml-ref",
+ "word": "16.0.20326.20440",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "84e-chunk-xhtml-ref.docx",
+ "opened": "repaired",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "repaired"
+  },
+  {
+   "format": "pdf",
+   "opened": "repaired"
+  },
+  {
+   "format": "txt-utf8",
+   "opened": "repaired"
+  }
+ ],
+ "dialogs": [
+  {
+   "open": 1,
+   "kind": "repair",
+   "title": "Microsoft Word",
+   "text": "Microsoft Word\nWord found unreadable content in 84e-chunk-xhtml-ref.docx. Do you want to recover the contents of this document? If you trust the source of this document, click Yes.",
+   "buttons": [
+    "Yes",
+    "No"
+   ],
+   "pressed": "Yes",
+   "screenshot": "84e-chunk-xhtml-ref.dialog-1.png"
+  },
+  {
+   "open": 2,
+   "kind": "repair",
+   "title": "Microsoft Word",
+   "text": "Microsoft Word\nWord found unreadable content in 84e-chunk-xhtml-ref.docx. Do you want to recover the contents of this document? If you trust the source of this document, click Yes.",
+   "buttons": [
+    "Yes",
+    "No"
+   ],
+   "pressed": "Yes",
+   "screenshot": "84e-chunk-xhtml-ref.dialog-2.png"
+  },
+  {
+   "open": 3,
+   "kind": "repair",
+   "title": "Microsoft Word",
+   "text": "Microsoft Word\nWord found unreadable content in 84e-chunk-xhtml-ref.docx. Do you want to recover the contents of this document? If you trust the source of this document, click Yes.",
+   "buttons": [
+    "Yes",
+    "No"
+   ],
+   "pressed": "Yes",
+   "screenshot": "84e-chunk-xhtml-ref.dialog-3.png"
+  }
+ ],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  },
+  {
+   "kind": "save-done",
+   "format": "txt-utf8"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "84e-chunk-xhtml-ref.word.docx",
+   "format": "docx",
+   "bytes": 13024,
+   "sha256": "f25d970687016ad9f6b98001a640acf9131ccd55b80276a08f0a090b8d6f1444"
+  },
+  {
+   "name": "84e-chunk-xhtml-ref.pdf",
+   "format": "pdf",
+   "bytes": 15053,
+   "sha256": "facfd560eebf1417b117e554e8acbd65c69a963a333afddf25ceb520a433755c"
+  },
+  {
+   "name": "84e-chunk-xhtml-ref.utf8.txt",
+   "format": "txt-utf8",
+   "bytes": 24,
+   "sha256": "a9a735839b59991fb759891cbfbe50b55dbc7c894cd436fb29cbc809ae9eb50e"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

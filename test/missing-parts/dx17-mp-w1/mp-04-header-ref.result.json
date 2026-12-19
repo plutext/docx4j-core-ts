@@ -1,0 +1,24 @@
+{
+ "job": "dx17-mp-w1-mp-04-header-ref",
+ "word": "16.0.20326.20318",
+ "bridge": "958f35f",
+ "verb": "open",
+ "input": "mp-04-header-ref.docx",
+ "opened": "repaired",
+ "dialogs": [
+  {
+   "kind": "repair",
+   "title": "Microsoft Word",
+   "text": "Microsoft Word\nWord found unreadable content in mp-04-header-ref.docx. Do you want to recover the contents of this document? If you trust the source of this document, click Yes.",
+   "buttons": [
+    "Yes",
+    "No"
+   ],
+   "pressed": "Yes",
+   "screenshot": "mp-04-header-ref.dialog-1.png"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

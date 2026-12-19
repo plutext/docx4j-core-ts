@@ -1,0 +1,97 @@
+{
+ "job": "84b-header-bin-present",
+ "word": "16.0.20326.20440",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "84b-header-bin-present.docx",
+ "opened": "repaired",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "repaired"
+  },
+  {
+   "format": "pdf",
+   "opened": "repaired"
+  },
+  {
+   "format": "txt-utf8",
+   "opened": "repaired"
+  }
+ ],
+ "dialogs": [
+  {
+   "open": 1,
+   "kind": "repair",
+   "title": "Microsoft Word",
+   "text": "Microsoft Word\nWord found unreadable content in 84b-header-bin-present.docx. Do you want to recover the contents of this document? If you trust the source of this document, click Yes.",
+   "buttons": [
+    "Yes",
+    "No"
+   ],
+   "pressed": "Yes",
+   "screenshot": "84b-header-bin-present.dialog-1.png"
+  },
+  {
+   "open": 2,
+   "kind": "repair",
+   "title": "Microsoft Word",
+   "text": "Microsoft Word\nWord found unreadable content in 84b-header-bin-present.docx. Do you want to recover the contents of this document? If you trust the source of this document, click Yes.",
+   "buttons": [
+    "Yes",
+    "No"
+   ],
+   "pressed": "Yes",
+   "screenshot": "84b-header-bin-present.dialog-2.png"
+  },
+  {
+   "open": 3,
+   "kind": "repair",
+   "title": "Microsoft Word",
+   "text": "Microsoft Word\nWord found unreadable content in 84b-header-bin-present.docx. Do you want to recover the contents of this document? If you trust the source of this document, click Yes.",
+   "buttons": [
+    "Yes",
+    "No"
+   ],
+   "pressed": "Yes",
+   "screenshot": "84b-header-bin-present.dialog-3.png"
+  }
+ ],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  },
+  {
+   "kind": "save-done",
+   "format": "txt-utf8"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "84b-header-bin-present.word.docx",
+   "format": "docx",
+   "bytes": 13024,
+   "sha256": "85dc0de8db7adc70e4bcd9151a703a04bc9ebf5680af2e58debb5b6b89a97d2f"
+  },
+  {
+   "name": "84b-header-bin-present.pdf",
+   "format": "pdf",
+   "bytes": 15053,
+   "sha256": "4d2d8d41f3a0e99a213605204b8c6c6869ed119895a3228abd590350f736317c"
+  },
+  {
+   "name": "84b-header-bin-present.utf8.txt",
+   "format": "txt-utf8",
+   "bytes": 24,
+   "sha256": "a9a735839b59991fb759891cbfbe50b55dbc7c894cd436fb29cbc809ae9eb50e"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

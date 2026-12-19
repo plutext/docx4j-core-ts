@@ -1,0 +1,12 @@
+{
+ "job": "dx17-mp-w1-mp-05-image-rel",
+ "word": "16.0.20326.20318",
+ "bridge": "958f35f",
+ "verb": "open",
+ "input": "mp-05-image-rel.docx",
+ "opened": "silent",
+ "dialogs": [],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

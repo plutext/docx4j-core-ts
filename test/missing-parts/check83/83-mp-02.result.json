@@ -1,0 +1,139 @@
+{
+ "job": "83-mp-02",
+ "word": "16.0.20326.20318",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "mp-02-footnotes-ref.docx",
+ "opened": "repaired",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "repaired"
+  },
+  {
+   "format": "pdf",
+   "opened": "repaired"
+  },
+  {
+   "format": "txt-utf8",
+   "opened": "repaired"
+  }
+ ],
+ "dialogs": [
+  {
+   "open": 1,
+   "kind": "repair",
+   "title": "Microsoft Word",
+   "text": "Microsoft Word\nWord found unreadable content in mp-02-footnotes-ref.docx. Do you want to recover the contents of this document? If you trust the source of this document, click Yes.",
+   "buttons": [
+    "Yes",
+    "No"
+   ],
+   "pressed": "Yes",
+   "screenshot": "83-mp-02.dialog-1.png"
+  },
+  {
+   "open": 1,
+   "kind": "show-repairs",
+   "title": "Show Repairs",
+   "text": "Errors were detected in this file, but Word was able to open the file by making the repairs listed below.  Save the file to make the repairs permanent.\nSort By:",
+   "buttons": [
+    "Line up",
+    "Line down",
+    "Go To",
+    "Close"
+   ],
+   "pressed": "Close",
+   "screenshot": "83-mp-02.dialog-2.png"
+  },
+  {
+   "open": 2,
+   "kind": "repair",
+   "title": "Microsoft Word",
+   "text": "Microsoft Word\nWord found unreadable content in mp-02-footnotes-ref.docx. Do you want to recover the contents of this document? If you trust the source of this document, click Yes.",
+   "buttons": [
+    "Yes",
+    "No"
+   ],
+   "pressed": "Yes",
+   "screenshot": "83-mp-02.dialog-3.png"
+  },
+  {
+   "open": 2,
+   "kind": "show-repairs",
+   "title": "Show Repairs",
+   "text": "Errors were detected in this file, but Word was able to open the file by making the repairs listed below.  Save the file to make the repairs permanent.\nSort By:",
+   "buttons": [
+    "Line up",
+    "Line down",
+    "Go To",
+    "Close"
+   ],
+   "pressed": "Close",
+   "screenshot": "83-mp-02.dialog-4.png"
+  },
+  {
+   "open": 3,
+   "kind": "repair",
+   "title": "Microsoft Word",
+   "text": "Microsoft Word\nWord found unreadable content in mp-02-footnotes-ref.docx. Do you want to recover the contents of this document? If you trust the source of this document, click Yes.",
+   "buttons": [
+    "Yes",
+    "No"
+   ],
+   "pressed": "Yes",
+   "screenshot": "83-mp-02.dialog-5.png"
+  },
+  {
+   "open": 3,
+   "kind": "show-repairs",
+   "title": "Show Repairs",
+   "text": "Errors were detected in this file, but Word was able to open the file by making the repairs listed below.  Save the file to make the repairs permanent.\nSort By:",
+   "buttons": [
+    "Line up",
+    "Line down",
+    "Go To",
+    "Close"
+   ],
+   "pressed": "Close",
+   "screenshot": "83-mp-02.dialog-6.png"
+  }
+ ],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  },
+  {
+   "kind": "save-done",
+   "format": "txt-utf8"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "83-mp-02.word.docx",
+   "format": "docx",
+   "bytes": 14851,
+   "sha256": "d583d9216ca4146a935753aa7afc47d044aca9995427aa7ee3c7c5199152f5e0"
+  },
+  {
+   "name": "83-mp-02.pdf",
+   "format": "pdf",
+   "bytes": 20757,
+   "sha256": "54fef8b330b573e61411241b4a23c222ca6bb37a02f2b43205a98232533c7062"
+  },
+  {
+   "name": "83-mp-02.utf8.txt",
+   "format": "txt-utf8",
+   "bytes": 195,
+   "sha256": "8a34a2b31c7ff1c50970100ecac8fa0bb1d9003864b8f97fe2b94de7ed79a95e"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

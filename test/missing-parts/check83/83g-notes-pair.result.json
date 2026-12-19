@@ -1,0 +1,60 @@
+{
+ "job": "83g-notes-pair",
+ "word": "16.0.20326.20318",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "83g-notes-pair.docx",
+ "opened": "silent",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "silent"
+  },
+  {
+   "format": "pdf",
+   "opened": "silent"
+  },
+  {
+   "format": "txt-utf8",
+   "opened": "silent"
+  }
+ ],
+ "dialogs": [],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  },
+  {
+   "kind": "save-done",
+   "format": "txt-utf8"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "83g-notes-pair.word.docx",
+   "format": "docx",
+   "bytes": 13027,
+   "sha256": "323d417fbd6f6783846cd3998118232f5057ed94d8e0a25953efa0f3fe5c0222"
+  },
+  {
+   "name": "83g-notes-pair.pdf",
+   "format": "pdf",
+   "bytes": 19409,
+   "sha256": "867b4a44939a0190d0190cd14789c3cad9400bd992d421c93e9c193bced7817d"
+  },
+  {
+   "name": "83g-notes-pair.utf8.txt",
+   "format": "txt-utf8",
+   "bytes": 24,
+   "sha256": "a9a735839b59991fb759891cbfbe50b55dbc7c894cd436fb29cbc809ae9eb50e"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

@@ -1,0 +1,60 @@
+{
+ "job": "83d-ole-bin",
+ "word": "16.0.20326.20318",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "83d-ole-bin.docx",
+ "opened": "silent",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "silent"
+  },
+  {
+   "format": "pdf",
+   "opened": "silent"
+  },
+  {
+   "format": "txt-utf8",
+   "opened": "silent"
+  }
+ ],
+ "dialogs": [],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  },
+  {
+   "kind": "save-done",
+   "format": "txt-utf8"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "83d-ole-bin.word.docx",
+   "format": "docx",
+   "bytes": 13026,
+   "sha256": "f6cdc441009cbcd6dcf99096fe22fad94bfbfca7d342ede9d48783fe20d1dfdf"
+  },
+  {
+   "name": "83d-ole-bin.pdf",
+   "format": "pdf",
+   "bytes": 19409,
+   "sha256": "378cb983a3260e5bb2f276496ac6212c5823973fa548e36a11f9a0e51e0efac6"
+  },
+  {
+   "name": "83d-ole-bin.utf8.txt",
+   "format": "txt-utf8",
+   "bytes": 24,
+   "sha256": "a9a735839b59991fb759891cbfbe50b55dbc7c894cd436fb29cbc809ae9eb50e"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

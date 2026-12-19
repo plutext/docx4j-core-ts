@@ -1,0 +1,60 @@
+{
+ "job": "83f-custom-bin",
+ "word": "16.0.20326.20318",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "83f-custom-bin.docx",
+ "opened": "silent",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "silent"
+  },
+  {
+   "format": "pdf",
+   "opened": "silent"
+  },
+  {
+   "format": "txt-utf8",
+   "opened": "silent"
+  }
+ ],
+ "dialogs": [],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  },
+  {
+   "kind": "save-done",
+   "format": "txt-utf8"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "83f-custom-bin.word.docx",
+   "format": "docx",
+   "bytes": 13046,
+   "sha256": "4b47f42730a9417ab0c916f5952aac06c05877895d71932214b26ea0ebda0c69"
+  },
+  {
+   "name": "83f-custom-bin.pdf",
+   "format": "pdf",
+   "bytes": 19409,
+   "sha256": "aaa5def6afcc279cbf3774881b1f53719723ca6b748829698765601cb7011163"
+  },
+  {
+   "name": "83f-custom-bin.utf8.txt",
+   "format": "txt-utf8",
+   "bytes": 24,
+   "sha256": "a9a735839b59991fb759891cbfbe50b55dbc7c894cd436fb29cbc809ae9eb50e"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

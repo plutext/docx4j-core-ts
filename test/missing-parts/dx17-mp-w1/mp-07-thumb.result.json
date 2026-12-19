@@ -1,0 +1,12 @@
+{
+ "job": "dx17-mp-w1-mp-07-thumb",
+ "word": "16.0.20326.20318",
+ "bridge": "958f35f",
+ "verb": "open",
+ "input": "mp-07-thumb.docx",
+ "opened": "silent",
+ "dialogs": [],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

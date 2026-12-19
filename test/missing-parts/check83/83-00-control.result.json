@@ -1,0 +1,60 @@
+{
+ "job": "83-00-control",
+ "word": "16.0.20326.20318",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "83-00-control.docx",
+ "opened": "silent",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "silent"
+  },
+  {
+   "format": "pdf",
+   "opened": "silent"
+  },
+  {
+   "format": "txt-utf8",
+   "opened": "silent"
+  }
+ ],
+ "dialogs": [],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  },
+  {
+   "kind": "save-done",
+   "format": "txt-utf8"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "83-00-control.word.docx",
+   "format": "docx",
+   "bytes": 13026,
+   "sha256": "fb28cb73eb4039d55fdefd8ae8aec93e7402c39392b810deb3cba479922d7d19"
+  },
+  {
+   "name": "83-00-control.pdf",
+   "format": "pdf",
+   "bytes": 19409,
+   "sha256": "49ca21a9b8871e3df5eef56a655cbaa454a3d77433c1ed3210d8b443f4cebc3f"
+  },
+  {
+   "name": "83-00-control.utf8.txt",
+   "format": "txt-utf8",
+   "bytes": 24,
+   "sha256": "a9a735839b59991fb759891cbfbe50b55dbc7c894cd436fb29cbc809ae9eb50e"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

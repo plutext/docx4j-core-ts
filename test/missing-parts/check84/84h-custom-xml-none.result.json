@@ -1,0 +1,60 @@
+{
+ "job": "84h-custom-xml-none",
+ "word": "16.0.20326.20440",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "84h-custom-xml-none.docx",
+ "opened": "silent",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "silent"
+  },
+  {
+   "format": "pdf",
+   "opened": "silent"
+  },
+  {
+   "format": "txt-utf8",
+   "opened": "silent"
+  }
+ ],
+ "dialogs": [],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  },
+  {
+   "kind": "save-done",
+   "format": "txt-utf8"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "84h-custom-xml-none.word.docx",
+   "format": "docx",
+   "bytes": 13053,
+   "sha256": "6e592ff4b159e5197cf9849fd267b8ae54bf4d11c90de5c8366de89d7ff34812"
+  },
+  {
+   "name": "84h-custom-xml-none.pdf",
+   "format": "pdf",
+   "bytes": 15053,
+   "sha256": "42da93017246bd924521fbb364eb125885ce32cc18e95cd614d1a3e346349683"
+  },
+  {
+   "name": "84h-custom-xml-none.utf8.txt",
+   "format": "txt-utf8",
+   "bytes": 24,
+   "sha256": "a9a735839b59991fb759891cbfbe50b55dbc7c894cd436fb29cbc809ae9eb50e"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

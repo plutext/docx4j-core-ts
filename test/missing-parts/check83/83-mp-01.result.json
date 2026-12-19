@@ -1,0 +1,60 @@
+{
+ "job": "83-mp-01",
+ "word": "16.0.20326.20318",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "mp-01-footnotes-rel.docx",
+ "opened": "silent",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "silent"
+  },
+  {
+   "format": "pdf",
+   "opened": "silent"
+  },
+  {
+   "format": "txt-utf8",
+   "opened": "silent"
+  }
+ ],
+ "dialogs": [],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  },
+  {
+   "kind": "save-done",
+   "format": "txt-utf8"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "83-mp-01.word.docx",
+   "format": "docx",
+   "bytes": 13022,
+   "sha256": "66732ee63e325c695e642aa4aebbdce17adf01b25c0e1db50b5753520de2a122"
+  },
+  {
+   "name": "83-mp-01.pdf",
+   "format": "pdf",
+   "bytes": 19409,
+   "sha256": "8ae22bebc8e9a5507b367c774a2abb83e07505d71620352b50b0eddea13b0bab"
+  },
+  {
+   "name": "83-mp-01.utf8.txt",
+   "format": "txt-utf8",
+   "bytes": 24,
+   "sha256": "a9a735839b59991fb759891cbfbe50b55dbc7c894cd436fb29cbc809ae9eb50e"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}
