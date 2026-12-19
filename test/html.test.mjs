@@ -123,6 +123,42 @@ test('a cell whose last child is a table ends with a paragraph after it, as Word
   assert.match(xml, /<\/w:tbl><w:p\/><\/w:tc><\/w:tr><\/w:tbl>$/);
 });
 
+// CR-038: Word reads touching tables of one style as one table (docx4j CR-098's R3); docx4j-markdown's form, 68e8cd41b's
+// MarkdownImportExtensionsTest (tablesInARowKeptApart, noParagraphAddedWhereOneStandsBetween) mirrored.
+const TWO_TABLES = '<table><tr><td>a</td><td>b</td></tr></table><table><tr><td>1</td><td>2</td><td>3</td></tr></table>';
+
+test('two tables in a row get an empty paragraph between them, so Word keeps them two (CR-038)', async () => {
+  const { blocks } = convertHtml(TWO_TABLES, styleLookupOf([]), options);
+  assert.deepEqual(blocks.map((b) => b.kind), ['table', 'table']);
+  const xml = blocksToXml(blocks);
+  assert.match(xml, /<\/w:tbl><w:p\/><w:tbl>/);
+  const elements = await contentOf(xml);
+  assert.deepEqual(elements.map((el) => el.name.localPart), ['tbl', 'p', 'tbl']);
+  assert.equal(elements[1].value.content?.length ?? 0, 0, 'the paragraph is empty');
+  assert.equal(elements[1].value.pPr, undefined, 'and has no properties');
+  assert.equal(elements[2].value.tblGrid.gridCol.length, 3);
+  const pkg = await WordprocessingMLPackage.createPackage();
+  await (await pkg.getMainDocumentPart().getBody()).insertXml(xml, 'End');
+  const again = await WordprocessingMLPackage.load(await pkg.save());
+  assert.equal((await again.getMainDocumentPart().getBody()).tables.length, 2);
+});
+
+test('no paragraph is added where one stands between two tables, nor before a first table (CR-038)', async () => {
+  const between = convertHtml('<table><tr><td>a</td></tr></table><p>between</p><table><tr><td>b</td></tr></table>', styleLookupOf([]), options);
+  assert.deepEqual((await contentOf(blocksToXml(between.blocks))).map((el) => el.name.localPart), ['tbl', 'p', 'tbl']);
+  assert.doesNotMatch(blocksToXml(between.blocks), /<w:p\/>/);
+  const one = convertHtml('<table><tr><td>a</td></tr></table><p>after</p>', styleLookupOf([]), options);
+  assert.match(blocksToXml(one.blocks), /^<w:tbl>/);
+});
+
+test('in a cell too, two tables in a row are kept apart, and the cell still ends with a paragraph (CR-038, CR-002 section 55)', async () => {
+  const { blocks } = convertHtml(`<table><tr><td>${TWO_TABLES}</td></tr></table>`, styleLookupOf([]), options);
+  assert.deepEqual(blocks[0].rows[0][0].blocks.map((b) => b.kind), ['table', 'table', 'paragraph']);
+  const [outer] = await contentOf(blocksToXml(blocks));
+  const cell = outer.value.content[0].value.content[0].value.content;
+  assert.deepEqual(cell.map((el) => el.name.localPart), ['tbl', 'p', 'tbl', 'p']);
+});
+
 test('a cell spanning rows holds its place below with vMerge continuations; a cell spanning columns has its gridSpan; a header row repeats', async () => {
   const lookup = await lookupFor(await samples());
   const html = '<table><tr><th rowspan="2">a</th><th colspan="2">b</th></tr><tr><td>c</td><td>d</td></tr><tr><td>e</td><td>f</td><td>g</td></tr></table>';

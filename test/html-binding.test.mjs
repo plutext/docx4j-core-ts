@@ -90,6 +90,29 @@ test('in a table cell, markup ending in a table leaves the cell ending with a pa
   assert.deepEqual(tc[0].value.sdtContent.content.map((el) => el.name.localPart), ['p', 'tbl']);
 });
 
+test('markup holding two tables in a row is written with an empty paragraph between them, so Word keeps them two (CR-038)', async () => {
+  const { pkg, control } = await template('<table><tr><td>a</td></tr></table><table><tr><td>b</td></tr></table>');
+  const result = await pkg.customXmlParts.applyBindings({ html: { parser } });
+  assert.equal(result.updated, 1);
+  const content = control.sdt.sdtContent.content;
+  assert.deepEqual(content.map((el) => el.name.localPart), ['tbl', 'p', 'tbl']);
+  assert.equal(content[1].value.content?.length ?? 0, 0);
+  const again = await WordprocessingMLPackage.load(await pkg.save());
+  const sdt = (await again.getBody()).content.find((el) => el.name.localPart === 'sdt');
+  assert.deepEqual(sdt.value.sdtContent.content.map((el) => el.name.localPart), ['tbl', 'p', 'tbl']);
+});
+
+test('a control after a table, bound to markup starting with a table, adds nothing outside itself: the control keeps the two apart (CR-038)', async () => {
+  // docx4j-markdown's tableImportedAfterABodyEndingInATable writes a paragraph at the body's end; here the markup goes
+  // into the control, and a content control around either table keeps them apart in Word (docx4j CR-098 section 1)
+  const { pkg, body, control } = await template('<table><tr><td>b</td></tr></table>');
+  body.insertTable(1, 1, 'Start');
+  await pkg.customXmlParts.applyBindings({ html: { parser } });
+  const blocks = body.content.map((el) => el.name.localPart);
+  assert.deepEqual(blocks.slice(0, 2), ['tbl', 'sdt']);
+  assert.deepEqual(control.sdt.sdtContent.content.map((el) => el.name.localPart), ['tbl']);
+});
+
 test('a run-level control takes the first paragraph\'s inline content; the blocks after it are noted', async () => {
   const { pkg, body, control } = await template('<p>First <i>one</i></p><p>Second</p><table><tr><td>c</td></tr></table>', { run: true });
   const before = body.paragraphs.length;

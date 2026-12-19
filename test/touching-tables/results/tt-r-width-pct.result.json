@@ -1,0 +1,53 @@
+{
+ "job": "tt-r-width-pct",
+ "bridge": "958f35f",
+ "word": "16.0.20326.20440",
+ "verb": "check",
+ "input": "touching-tables-width-pct.docx",
+ "opened": "silent",
+ "problems": [],
+ "timedOut": false,
+ "complete": true,
+ "dialogs": [],
+ "check": {
+  "answered": true,
+  "reports": [
+   "{\"stage\":\"office-ready\",\"detail\":\"{\\\"host\\\":\\\"Word\\\",\\\"version\\\":\\\"16.0.20326.20440\\\",\\\"platform\\\":\\\"PC\\\"}\"}",
+   "{\"stage\":\"running\",\"detail\":null}",
+   "{\"stage\":\"answered\",\"detail\":null}"
+  ],
+  "refusedRequests": 0
+ },
+ "stripped": {
+  "parts": [
+   "word/webextensions/taskpanes.xml",
+   "word/webextensions/webextension1.xml",
+   "word/webextensions/_rels/taskpanes.xml.rels"
+  ],
+  "contentTypes": [
+   "/word/webextensions/taskpanes.xml",
+   "/word/webextensions/webextension1.xml"
+  ],
+  "relationships": [
+   {
+    "in": "_rels/.rels",
+    "id": "rId2",
+    "type": "http://schemas.microsoft.com/office/2011/relationships/webextensiontaskpanes",
+    "target": "word/webextensions/taskpanes.xml"
+   }
+  ]
+ },
+ "outputs": [
+  {
+   "name": "check-result.json",
+   "bytes": 1238,
+   "sha256": "f59b3ea0c4ae0cd4845e4ac7b8f45a709f876eda9db96b25eea12b768b462c4c"
+  },
+  {
+   "name": "touching-tables-width-pct.word.docx",
+   "format": "docx",
+   "bytes": 11353,
+   "sha256": "cb09f29036176de7536cc4364cd4e5d49349b3c0be4d146e84cda8890168324b"
+  }
+ ]
+}

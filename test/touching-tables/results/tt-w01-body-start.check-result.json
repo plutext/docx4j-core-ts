@@ -1,0 +1,276 @@
+{
+ "job": "tt-w01-body-start",
+ "about": "body.insertTable(2, 2, \"Start\") with the body starting with table A",
+ "input": "tt-template.docx",
+ "host": {
+  "host": "Word",
+  "version": "16.0.20326.20440",
+  "platform": "PC"
+ },
+ "op": "body-start",
+ "before": {
+  "tables": [
+   {
+    "rowCount": {
+     "value": 2
+    },
+    "nestingLevel": {
+     "value": 1
+    },
+    "values": {
+     "value": [
+      [
+       "A1",
+       "A2"
+      ],
+      [
+       "A3",
+       "A4"
+      ]
+     ]
+    }
+   },
+   {
+    "rowCount": {
+     "value": 2
+    },
+    "nestingLevel": {
+     "value": 1
+    },
+    "values": {
+     "value": [
+      [
+       "B1",
+       "B2"
+      ],
+      [
+       "B3",
+       "B4"
+      ]
+     ]
+    }
+   }
+  ],
+  "paragraphs": [
+   [
+    1,
+    "A1"
+   ],
+   [
+    1,
+    "A2"
+   ],
+   [
+    1,
+    "A3"
+   ],
+   [
+    1,
+    "A4"
+   ],
+   [
+    0,
+    ""
+   ],
+   [
+    1,
+    "B1"
+   ],
+   [
+    1,
+    "B2"
+   ],
+   [
+    1,
+    "B3"
+   ],
+   [
+    1,
+    "B4"
+   ],
+   [
+    0,
+    ""
+   ]
+  ],
+  "blocks": [
+   {
+    "tbl": 2,
+    "first": "A1A2"
+   },
+   {
+    "p": ""
+   },
+   {
+    "tbl": 2,
+    "first": "B1B2"
+   },
+   {
+    "p": ""
+   },
+   {
+    "p": ""
+   },
+   {
+    "other": "sectPr"
+   }
+  ]
+ },
+ "done": true,
+ "after": {
+  "tables": [
+   {
+    "rowCount": {
+     "value": 2
+    },
+    "nestingLevel": {
+     "value": 1
+    },
+    "values": {
+     "value": [
+      [
+       "N1",
+       "N2"
+      ],
+      [
+       "N3",
+       "N4"
+      ]
+     ]
+    }
+   },
+   {
+    "rowCount": {
+     "value": 2
+    },
+    "nestingLevel": {
+     "value": 1
+    },
+    "values": {
+     "value": [
+      [
+       "A1",
+       "A2"
+      ],
+      [
+       "A3",
+       "A4"
+      ]
+     ]
+    }
+   },
+   {
+    "rowCount": {
+     "value": 2
+    },
+    "nestingLevel": {
+     "value": 1
+    },
+    "values": {
+     "value": [
+      [
+       "B1",
+       "B2"
+      ],
+      [
+       "B3",
+       "B4"
+      ]
+     ]
+    }
+   }
+  ],
+  "paragraphs": [
+   [
+    1,
+    "N1"
+   ],
+   [
+    1,
+    "N2"
+   ],
+   [
+    1,
+    "N3"
+   ],
+   [
+    1,
+    "N4"
+   ],
+   [
+    0,
+    ""
+   ],
+   [
+    1,
+    "A1"
+   ],
+   [
+    1,
+    "A2"
+   ],
+   [
+    1,
+    "A3"
+   ],
+   [
+    1,
+    "A4"
+   ],
+   [
+    0,
+    ""
+   ],
+   [
+    1,
+    "B1"
+   ],
+   [
+    1,
+    "B2"
+   ],
+   [
+    1,
+    "B3"
+   ],
+   [
+    1,
+    "B4"
+   ],
+   [
+    0,
+    ""
+   ]
+  ],
+  "blocks": [
+   {
+    "tbl": 2,
+    "first": "N1N2"
+   },
+   {
+    "p": ""
+   },
+   {
+    "tbl": 2,
+    "first": "A1A2"
+   },
+   {
+    "p": ""
+   },
+   {
+    "tbl": 2,
+    "first": "B1B2"
+   },
+   {
+    "p": ""
+   },
+   {
+    "p": ""
+   },
+   {
+    "other": "sectPr"
+   }
+  ]
+ },
+ "errors": {}
+}

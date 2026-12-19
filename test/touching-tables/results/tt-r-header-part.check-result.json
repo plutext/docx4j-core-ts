@@ -1,0 +1,48 @@
+{
+ "job": "tt-r-header-part",
+ "about": "body.tables on docx4j's touching-tables-header-part.docx",
+ "input": "touching-tables-header-part.docx",
+ "host": {
+  "host": "Word",
+  "version": "16.0.20326.20440",
+  "platform": "PC"
+ },
+ "op": null,
+ "before": {
+  "tables": [],
+  "paragraphs": [
+   [
+    0,
+    "touching-tables-header-part"
+   ],
+   [
+    0,
+    "the touching tables are in the page header"
+   ],
+   [
+    0,
+    "P01 after"
+   ]
+  ],
+  "blocks": [
+   {
+    "p": "touching-tables-header-part"
+   },
+   {
+    "p": "the touching tables are in the page head"
+   },
+   {
+    "p": "P01 after"
+   },
+   {
+    "p": ""
+   },
+   {
+    "other": "sectPr"
+   }
+  ]
+ },
+ "done": null,
+ "after": null,
+ "errors": {}
+}

@@ -1,0 +1,187 @@
+{
+ "what": "docx4j CR-098's touching-table probes: the inputs of the bridge rounds gold-w19 (30) and gold-w19b's untracked job (6), Word 16.0.20326.20440, 9 December 2026",
+ "source": "bridge/portfolio/<round>/ on the share, copied unedited; built by docx4j-layout-fidelity's Corpus.java (touching-tables-<variant>); constructed probes with no corpus content",
+ "leave": "docx4j-76, 10 December 2026: copy the gold-w19 and gold-w19b inputs and Word's results whenever a round or fixtures need them",
+ "files": [
+  {
+   "name": "touching-tables-bidi.docx",
+   "round": "gold-w19-1-props",
+   "sha1": "581513661fdfd8040556b405df2ea5be048fa645"
+  },
+  {
+   "name": "touching-tables-borders.docx",
+   "round": "gold-w19-1-props",
+   "sha1": "1395fc5581995d0959cee71cd07a321be28a342a"
+  },
+  {
+   "name": "touching-tables-caption.docx",
+   "round": "gold-w19-1-props",
+   "sha1": "31925b3f87a151c1c05f8365653038b2802f6395"
+  },
+  {
+   "name": "touching-tables-cellmar.docx",
+   "round": "gold-w19-1-props",
+   "sha1": "f5c86a5423f86ec67b0dea27e3418c12f04ac0ca"
+  },
+  {
+   "name": "touching-tables-float-same.docx",
+   "round": "gold-w19-1-props",
+   "sha1": "4d222a7baf3924a73a973b5c857e403144ca120e"
+  },
+  {
+   "name": "touching-tables-float.docx",
+   "round": "gold-w19-1-props",
+   "sha1": "9e67bec991349d9e538c7b28aa000686944d1ffd"
+  },
+  {
+   "name": "touching-tables-ind.docx",
+   "round": "gold-w19-1-props",
+   "sha1": "47f9de1597fec6c979853e1e6f842e96fe5bbef5"
+  },
+  {
+   "name": "touching-tables-jc.docx",
+   "round": "gold-w19-1-props",
+   "sha1": "d62c7ee52eec56c6a3c2b8f82784ecc8625d23ba"
+  },
+  {
+   "name": "touching-tables-layout.docx",
+   "round": "gold-w19-1-props",
+   "sha1": "a3647cb650f03774cb125e2c47baa382767452d3"
+  },
+  {
+   "name": "touching-tables-look-styled.docx",
+   "round": "gold-w19-1-props",
+   "sha1": "949d27d5a9f5190cb2bd73cd0774e6a8c6ae7bc4"
+  },
+  {
+   "name": "touching-tables-look.docx",
+   "round": "gold-w19-1-props",
+   "sha1": "56d2405ac0a187fe31faeff605c96a5e1be74d87"
+  },
+  {
+   "name": "touching-tables-overlap.docx",
+   "round": "gold-w19-1-props",
+   "sha1": "634c07a43cdc9c50208287448426e87d5c4d098a"
+  },
+  {
+   "name": "touching-tables-same.docx",
+   "round": "gold-w19-1-props",
+   "sha1": "2d314bfc737489e44c403073d826e6d93fb420af"
+  },
+  {
+   "name": "touching-tables-shd.docx",
+   "round": "gold-w19-1-props",
+   "sha1": "b4de603ada8ea84ece5349c73ee20388893fb06c"
+  },
+  {
+   "name": "touching-tables-spacing.docx",
+   "round": "gold-w19-1-props",
+   "sha1": "791ba5ca77e445fc284cd87421ea49a6063f9933"
+  },
+  {
+   "name": "touching-tables-style-same.docx",
+   "round": "gold-w19-1-props",
+   "sha1": "c46b1470b8d691c196321574ce9c7db929d5e343"
+  },
+  {
+   "name": "touching-tables-style.docx",
+   "round": "gold-w19-1-props",
+   "sha1": "43e3c9f7eef875ac5b128592173985ae34ee5533"
+  },
+  {
+   "name": "touching-tables-width-pct.docx",
+   "round": "gold-w19-1-props",
+   "sha1": "e3b7b1046231f2ccc9a46617ffd82437022fc0d4"
+  },
+  {
+   "name": "touching-tables-width.docx",
+   "round": "gold-w19-1-props",
+   "sha1": "ef3e55d8dd1dbc80fa49070b54de12879892c86b"
+  },
+  {
+   "name": "touching-tables-bookmark.docx",
+   "round": "gold-w19-2-shapes",
+   "sha1": "6eff9336b0cd4933df18d15d6ffe23fbbb41863c"
+  },
+  {
+   "name": "touching-tables-cell.docx",
+   "round": "gold-w19-2-shapes",
+   "sha1": "e6becebcfe9a417e52716fe44d4fb397ec3ec0a6"
+  },
+  {
+   "name": "touching-tables-grid-cols.docx",
+   "round": "gold-w19-2-shapes",
+   "sha1": "d5be8f1f06b40a8c95f539a56ff0c58c324b8382"
+  },
+  {
+   "name": "touching-tables-grid-shift.docx",
+   "round": "gold-w19-2-shapes",
+   "sha1": "28952f15ccfc53d1e01c5f8166a9cc531eadbd5d"
+  },
+  {
+   "name": "touching-tables-header-part.docx",
+   "round": "gold-w19-2-shapes",
+   "sha1": "e6808a6f5733520407e8fe31c95331fdf00e2c59"
+  },
+  {
+   "name": "touching-tables-header-style.docx",
+   "round": "gold-w19-2-shapes",
+   "sha1": "0eaf90c3ca6e4fb0cfbe2f24e7d74ca1c7f4ad47"
+  },
+  {
+   "name": "touching-tables-header.docx",
+   "round": "gold-w19-2-shapes",
+   "sha1": "f10bc9a42f1fc941bfb7f63db627160afacf6c5f"
+  },
+  {
+   "name": "touching-tables-sdt.docx",
+   "round": "gold-w19-2-shapes",
+   "sha1": "e69cfcf13220aa3f33cc5e8f302b27a11fcd6070"
+  },
+  {
+   "name": "touching-tables-delmark.docx",
+   "round": "gold-w19-3-markup",
+   "sha1": "af5c289433e50bcbce325be833ec303fd0121891"
+  },
+  {
+   "name": "touching-tables-tracked-deleted.docx",
+   "round": "gold-w19-3-markup",
+   "sha1": "f059e490e66de4d2bf6b72c67384389c8d8a377e"
+  },
+  {
+   "name": "touching-tables-tracked-old.docx",
+   "round": "gold-w19-3-markup",
+   "sha1": "998a18171664482a959389e696a524998e764d2a"
+  },
+  {
+   "name": "touching-tables-bandsize.docx",
+   "round": "gold-w19b-1-props",
+   "sha1": "642b048c15143e6fd0e80dc0b1255f468d25e0a2"
+  },
+  {
+   "name": "touching-tables-description.docx",
+   "round": "gold-w19b-1-props",
+   "sha1": "73128070b9f4d4688999aa1dd7c8c2e31c3ce69d"
+  },
+  {
+   "name": "touching-tables-header-b.docx",
+   "round": "gold-w19b-1-props",
+   "sha1": "a4005fb4a7b4cdc6fade33dc666c267b978ef630"
+  },
+  {
+   "name": "touching-tables-ind-autofit.docx",
+   "round": "gold-w19b-1-props",
+   "sha1": "e2dcea4fe43fc0a07cc3ce4ad5bfc4adcfa2fb1b"
+  },
+  {
+   "name": "touching-tables-jc-narrow.docx",
+   "round": "gold-w19b-1-props",
+   "sha1": "3656cab6a9a20a303d32e88c0a56c2d1ca422412"
+  },
+  {
+   "name": "touching-tables-layout-reversed.docx",
+   "round": "gold-w19b-1-props",
+   "sha1": "f9c588b8a69a040b60caa6a5c862a90d2d71ebe2"
+  }
+ ]
+}

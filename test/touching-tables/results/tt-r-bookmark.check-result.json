@@ -1,0 +1,106 @@
+{
+ "job": "tt-r-bookmark",
+ "about": "body.tables on docx4j's touching-tables-bookmark.docx",
+ "input": "touching-tables-bookmark.docx",
+ "host": {
+  "host": "Word",
+  "version": "16.0.20326.20440",
+  "platform": "PC"
+ },
+ "op": null,
+ "before": {
+  "tables": [
+   {
+    "rowCount": {
+     "value": 4
+    },
+    "nestingLevel": {
+     "value": 1
+    },
+    "values": {
+     "value": [
+      [
+       "A r1 c1",
+       "A r1 c2"
+      ],
+      [
+       "A r2 c1",
+       "A r2 c2"
+      ],
+      [
+       "B r1 c1",
+       "B r1 c2"
+      ],
+      [
+       "B r2 c1",
+       "B r2 c2"
+      ]
+     ]
+    }
+   }
+  ],
+  "paragraphs": [
+   [
+    0,
+    "touching-tables-bookmark"
+   ],
+   [
+    1,
+    "A r1 c1"
+   ],
+   [
+    1,
+    "A r1 c2"
+   ],
+   [
+    1,
+    "A r2 c1"
+   ],
+   [
+    1,
+    "A r2 c2"
+   ],
+   [
+    1,
+    "B r1 c1"
+   ],
+   [
+    1,
+    "B r1 c2"
+   ],
+   [
+    1,
+    "B r2 c1"
+   ],
+   [
+    1,
+    "B r2 c2"
+   ],
+   [
+    0,
+    "P01 after"
+   ]
+  ],
+  "blocks": [
+   {
+    "p": "touching-tables-bookmark"
+   },
+   {
+    "tbl": 4,
+    "first": "A r1 c1A r1 c2"
+   },
+   {
+    "p": "P01 after"
+   },
+   {
+    "p": ""
+   },
+   {
+    "other": "sectPr"
+   }
+  ]
+ },
+ "done": null,
+ "after": null,
+ "errors": {}
+}

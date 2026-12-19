@@ -156,7 +156,17 @@ function tableXml(t: PasteTable, resolve: BuildResolvers): string {
   return `<w:tbl>${tblPr}${grid}${rows.join('')}</w:tbl>`;
 }
 
-/** The blocks as a WordprocessingML fragment: `w:p` and `w:tbl` elements, the prefixes undeclared (`insertXml` declares them). */
+/**
+ * The blocks as a WordprocessingML fragment: `w:p` and `w:tbl` elements, the prefixes undeclared (`insertXml` declares them).
+ *
+ * A table that would follow a table at once gets an empty `<w:p/>` before it, in a cell as in the fragment itself: Word reads
+ * two tables with nothing but bookmarks between them as one table unless their style, float, direction or layout differ
+ * (docx4j CR-098's rule R3), and every table written here has the same `w:tblPr` but for its style. This is docx4j-markdown's
+ * form (docx4j `68e8cd41b`, Jason: "insert an empty w:p between them"); nothing is added where a paragraph stands between
+ * (CR-038).
+ */
 export function blocksToXml(blocks: readonly PasteBlock[], resolve: BuildResolvers = {}): string {
-  return blocks.map((b) => (b.kind === 'table' ? tableXml(b, resolve) : paragraphXml(b, resolve))).join('');
+  return blocks.map((b, i) => (b.kind === 'table'
+    ? (blocks[i - 1]?.kind === 'table' ? '<w:p/>' : '') + tableXml(b, resolve)
+    : paragraphXml(b, resolve))).join('');
 }

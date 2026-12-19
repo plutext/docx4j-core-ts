@@ -1,0 +1,206 @@
+{
+ "job": "tt-w06-delete-between",
+ "about": "table A.getParagraphAfter().delete(): the only paragraph between A and B, empty",
+ "input": "tt-template.docx",
+ "host": {
+  "host": "Word",
+  "version": "16.0.20326.20440",
+  "platform": "PC"
+ },
+ "op": "delete-between",
+ "before": {
+  "tables": [
+   {
+    "rowCount": {
+     "value": 2
+    },
+    "nestingLevel": {
+     "value": 1
+    },
+    "values": {
+     "value": [
+      [
+       "A1",
+       "A2"
+      ],
+      [
+       "A3",
+       "A4"
+      ]
+     ]
+    }
+   },
+   {
+    "rowCount": {
+     "value": 2
+    },
+    "nestingLevel": {
+     "value": 1
+    },
+    "values": {
+     "value": [
+      [
+       "B1",
+       "B2"
+      ],
+      [
+       "B3",
+       "B4"
+      ]
+     ]
+    }
+   }
+  ],
+  "paragraphs": [
+   [
+    1,
+    "A1"
+   ],
+   [
+    1,
+    "A2"
+   ],
+   [
+    1,
+    "A3"
+   ],
+   [
+    1,
+    "A4"
+   ],
+   [
+    0,
+    ""
+   ],
+   [
+    1,
+    "B1"
+   ],
+   [
+    1,
+    "B2"
+   ],
+   [
+    1,
+    "B3"
+   ],
+   [
+    1,
+    "B4"
+   ],
+   [
+    0,
+    ""
+   ]
+  ],
+  "blocks": [
+   {
+    "tbl": 2,
+    "first": "A1A2"
+   },
+   {
+    "p": ""
+   },
+   {
+    "tbl": 2,
+    "first": "B1B2"
+   },
+   {
+    "p": ""
+   },
+   {
+    "p": ""
+   },
+   {
+    "other": "sectPr"
+   }
+  ]
+ },
+ "done": true,
+ "after": {
+  "tables": [
+   {
+    "rowCount": {
+     "value": 4
+    },
+    "nestingLevel": {
+     "value": 1
+    },
+    "values": {
+     "value": [
+      [
+       "A1",
+       "A2"
+      ],
+      [
+       "A3",
+       "A4"
+      ],
+      [
+       "B1",
+       "B2"
+      ],
+      [
+       "B3",
+       "B4"
+      ]
+     ]
+    }
+   }
+  ],
+  "paragraphs": [
+   [
+    1,
+    "A1"
+   ],
+   [
+    1,
+    "A2"
+   ],
+   [
+    1,
+    "A3"
+   ],
+   [
+    1,
+    "A4"
+   ],
+   [
+    1,
+    "B1"
+   ],
+   [
+    1,
+    "B2"
+   ],
+   [
+    1,
+    "B3"
+   ],
+   [
+    1,
+    "B4"
+   ],
+   [
+    0,
+    ""
+   ]
+  ],
+  "blocks": [
+   {
+    "tbl": 4,
+    "first": "A1A2"
+   },
+   {
+    "p": ""
+   },
+   {
+    "p": ""
+   },
+   {
+    "other": "sectPr"
+   }
+  ]
+ },
+ "errors": {}
+}

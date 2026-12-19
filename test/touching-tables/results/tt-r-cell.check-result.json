@@ -1,0 +1,101 @@
+{
+ "job": "tt-r-cell",
+ "about": "body.tables on docx4j's touching-tables-cell.docx",
+ "input": "touching-tables-cell.docx",
+ "host": {
+  "host": "Word",
+  "version": "16.0.20326.20440",
+  "platform": "PC"
+ },
+ "op": null,
+ "before": {
+  "tables": [
+   {
+    "rowCount": {
+     "value": 1
+    },
+    "nestingLevel": {
+     "value": 1
+    },
+    "values": {
+     "value": [
+      [
+       "outer cell\rA r1 c1\tA r1 c2\r\nA r2 c1\tA r2 c2\r\nB r1 c1\tB r1 c2\r\nB r2 c1\tB r2 c2\r\n"
+      ]
+     ]
+    }
+   }
+  ],
+  "paragraphs": [
+   [
+    0,
+    "touching-tables-cell"
+   ],
+   [
+    1,
+    "outer cell"
+   ],
+   [
+    2,
+    "A r1 c1"
+   ],
+   [
+    2,
+    "A r1 c2"
+   ],
+   [
+    2,
+    "A r2 c1"
+   ],
+   [
+    2,
+    "A r2 c2"
+   ],
+   [
+    2,
+    "B r1 c1"
+   ],
+   [
+    2,
+    "B r1 c2"
+   ],
+   [
+    2,
+    "B r2 c1"
+   ],
+   [
+    2,
+    "B r2 c2"
+   ],
+   [
+    1,
+    ""
+   ],
+   [
+    0,
+    "P01 after"
+   ]
+  ],
+  "blocks": [
+   {
+    "p": "touching-tables-cell"
+   },
+   {
+    "tbl": 1,
+    "first": "outer cellA r1 c1A r"
+   },
+   {
+    "p": "P01 after"
+   },
+   {
+    "p": ""
+   },
+   {
+    "other": "sectPr"
+   }
+  ]
+ },
+ "done": null,
+ "after": null,
+ "errors": {}
+}
