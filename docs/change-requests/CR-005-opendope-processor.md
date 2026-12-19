@@ -116,6 +116,41 @@ making them). Agreed with the editor session, 2026-09-25:
 
 Effort: two to three weeks, by the size of the Java.
 
+### 3.1 docx4j's rule changes since this was written (recorded 2026-12-06)
+
+Handed off by docx4j through the portfolio (docx4j CR-097 D6), for phase B to take in when it's built; nothing is built
+here. Both are on docx4j's `VERSION_17_3_8`, committed 2026-12-06 and unpushed when recorded: `870999ed5` (issue 707) and
+`156e5d174` (CR-097 phase 1, `docs/developer/change-requests/CR-097-position-conditions-count-shown-instances.md`,
+its section 6.1). The specification's REQ-050 and REQ-039 are to be edited to match (docx4j CR-097.2, planned), and phase
+B follows the specification once it is.
+
+1. **Emptied controls, without the reverter** (`870999ed5`, `OpenDoPEHandler.dropControlsEmptied`; docx4j's test
+   `EmptiedRepeatItemWithoutReverterTest`):
+   - a block-level `od:rptd` item or `od:condition` control that held content before conditions and repeats were
+     processed, and holds none after, is dropped, and the drop cascades upward;
+   - a control the template already had empty keeps its paragraph;
+   - plain wrappers and run, row and cell-level controls are not dropped;
+   - once the controls are removed, the result is the reverter path's.
+2. **Position conditions count shown instances** (`156e5d174`, `RepeatInstancePositions.Scanner`; docx4j's tests
+   `RptPosConShownInstancesTest`, the "apples, bananas and cherries" table across binders and modes, and
+   `RepeatInstancePositionsTest`). In both modes and for every binder, `position()` and `last()` in an `od:RptPosCon`
+   count only the shown sibling instances with the identical tag. An instance is shown when something is left once it
+   is looked through:
+   - placeholders (`od:resultConditionFalse`, `od:resultRepeatZero`) are ignored, the control and its content;
+   - other content controls, `w:customXml`, `mc:AlternateContent`, `mc:Choice` and `mc:Fallback` are looked through;
+   - `w:sdtPr`, `w:sdtEndPr` and `w:customXmlPr` never count, nor do the range marks (`EG_RangeMarkupElements`),
+     `w:permStart`, `w:permEnd` and `w:proofErr`;
+   - anything else counts, an empty paragraph included;
+   - `w15:resultRepeatZero` is not a placeholder;
+   - a shown inner instance makes its outer instance shown.
+
+   The change for existing templates: a list whose last item is hidden no longer ends with its separator.
+3. **Each instance gets a unique `w:id`** in docx4j now. That matters to an implementation that looks instances up by
+   `w:id`, and to the goldens above, which key each control by its `w:id`.
+
+docx4j's known limits, without the reverter only: a hidden cell-level instance is counted (L1), and a plain control
+emptied inside an instance makes the instance shown (L2). Phase B decides whether to follow them or the rule.
+
 ## 4. Consumers
 
 - The editor: phase A in E2.b's step B1 (its section 9 item 13); phase B replaces the
