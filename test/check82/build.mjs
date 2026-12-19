@@ -105,10 +105,13 @@ const PARTS = {
   'word/settings.xml': `${XML}<w:settings ${NS}><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>`,
 };
 
+// fflate writes the zip's local time fields, so the time is given in local fields (11:00, the UTC midnight it was first built at in Sydney's summer time) and the bytes are the same in any time zone
+const MTIME = new Date(2026, 11, 1, 11);
+
 /** The template's bytes, the same on every build. */
 export function check82Template() {
   const files = {};
-  for (const [name, xml] of Object.entries(PARTS)) files[name] = [strToU8(xml), { mtime: new Date(Date.UTC(2026, 11, 1)) }];
+  for (const [name, xml] of Object.entries(PARTS)) files[name] = [strToU8(xml), { mtime: MTIME }];
   return zipSync(files);
 }
 

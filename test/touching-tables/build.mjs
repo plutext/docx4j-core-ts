@@ -24,7 +24,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const SET = 'core-ts-touching-tables';
 const TEMPLATE = 'tt-template.docx';
 // a fixed time makes the template the same on every build
-const MTIME = new Date(Date.UTC(2026, 11, 14));
+// fflate writes the zip's local time fields, so the time is given in local fields (11:00, the UTC midnight it was first built at in Sydney's summer time) and the bytes are the same in any time zone
+const MTIME = new Date(2026, 11, 14, 11);
 
 // ------------------------------------------------------------------ the template
 

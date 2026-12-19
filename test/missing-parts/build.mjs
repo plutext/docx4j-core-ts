@@ -20,9 +20,9 @@ import { unzipSync, zipSync, strToU8, strFromU8 } from 'fflate';
 import { WordprocessingMLPackage } from '../../dist/index.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-// a fixed time makes each probe the same on every build
-const MTIME = new Date(Date.UTC(2026, 11, 2));
-const MTIME_84 = new Date(Date.UTC(2026, 11, 13));
+// a fixed time makes each probe the same on every build; fflate writes the zip's local time fields, so the time is given in local fields (11:00, the UTC midnight these were first built at in Sydney's summer time) and the bytes are the same in any time zone
+const MTIME = new Date(2026, 11, 2, 11);
+const MTIME_84 = new Date(2026, 11, 13, 11);
 
 const XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
 const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';

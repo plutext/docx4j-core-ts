@@ -22,8 +22,8 @@ import { zipSync, strToU8 } from 'fflate';
 import { THEME_2023_XML } from '../../dist/model/fonts/themes.generated.mjs';
 
 const SET = 'core-ts-word-defaults-scripts';
-// a fixed time makes each probe the same on every build
-const MTIME = new Date(Date.UTC(2026, 11, 13));
+// a fixed time makes each probe the same on every build; fflate writes the zip's local time fields, so the time is given in local fields (11:00, the UTC midnight these were first built at in Sydney's summer time) and the bytes are the same in any time zone
+const MTIME = new Date(2026, 11, 13, 11);
 
 const XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
 const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
