@@ -1,0 +1,60 @@
+{
+ "job": "85j-theme-zhtw",
+ "word": "16.0.20326.20440",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "85j-theme-zhtw.docx",
+ "opened": "silent",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "silent"
+  },
+  {
+   "format": "pdf",
+   "opened": "silent"
+  },
+  {
+   "format": "txt-utf8",
+   "opened": "silent"
+  }
+ ],
+ "dialogs": [],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  },
+  {
+   "kind": "save-done",
+   "format": "txt-utf8"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "85j-theme-zhtw.word.docx",
+   "format": "docx",
+   "bytes": 12643,
+   "sha256": "158db0f5bceb7f32d7321bacb527891be04932c4c150327be308b704cd681d1c"
+  },
+  {
+   "name": "85j-theme-zhtw.pdf",
+   "format": "pdf",
+   "bytes": 79719,
+   "sha256": "16eb74147879e321f1195f452bf5ced36437e9ce072d6c7ab2f153f50002b728"
+  },
+  {
+   "name": "85j-theme-zhtw.utf8.txt",
+   "format": "txt-utf8",
+   "bytes": 321,
+   "sha256": "7016a45d9f8f62716ce8ea6f010ed7e9c9c146ed2ab6e70f87b8ddd0a4852340"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

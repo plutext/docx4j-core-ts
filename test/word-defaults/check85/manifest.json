@@ -1,0 +1,220 @@
+{
+ "check": "core-ts check 85 (CR-039 phase 0): the portfolio's Word bridge round core-ts-word-defaults-scripts, the face Word 365 draws for East Asian and right-to-left text where a package states no run defaults, with no theme part and with the 2023 Office theme, under each w:themeFontLang",
+ "word": "Word 365 16.0.20326.20440 (Windows), bridge 958f35f, 2026-12-14 11:42:41 to 11:47:38 AEDT (to-vm 993; Jason: \"Yes, run check 85\", 2026-12-13), 10 save jobs between the control set c85-mu-control a and b, both silent; each file opened once per format",
+ "source": "~/claude-scratch-archive/core-ts/check85-results/<job>/, the portfolio's copy of bridge/portfolio/<job>/, copied unedited and renamed <job>.<file>: Word's save (.word.docx), PDF and UTF-8 text; each result.json cut to the fields CR-039 reads (the VM's work paths left out), each output checked against its sha256 there",
+ "inputs": "not copied: test/word-defaults/build.mjs writes 85a to 85j byte for byte; their SHA-1s below",
+ "inputFiles": [
+  {
+   "job": "85a-notheme-none",
+   "input": "85a-notheme-none.docx",
+   "sha1": "81fcd4dad014d32e1757e5466771951b30c8b94e"
+  },
+  {
+   "job": "85b-notheme-ja-ar",
+   "input": "85b-notheme-ja-ar.docx",
+   "sha1": "917ebca1003eedea72a2920db1a8a980b7d5f010"
+  },
+  {
+   "job": "85c-notheme-zhcn-he",
+   "input": "85c-notheme-zhcn-he.docx",
+   "sha1": "dfc326267c68e073153960526416a53274bccab6"
+  },
+  {
+   "job": "85d-notheme-ko",
+   "input": "85d-notheme-ko.docx",
+   "sha1": "5286901ae0233ca2813413b5035c404a3c5519c1"
+  },
+  {
+   "job": "85e-notheme-zhtw",
+   "input": "85e-notheme-zhtw.docx",
+   "sha1": "e7635902af764212176c5ca72beea153be73c0ba"
+  },
+  {
+   "job": "85f-theme-none",
+   "input": "85f-theme-none.docx",
+   "sha1": "ef5b6f4d9f04983cb6531432e836655c42d59a28"
+  },
+  {
+   "job": "85g-theme-ja-ar",
+   "input": "85g-theme-ja-ar.docx",
+   "sha1": "e34936d7730988183f3fcb66ee9918afcc2cabd5"
+  },
+  {
+   "job": "85h-theme-zhcn-he",
+   "input": "85h-theme-zhcn-he.docx",
+   "sha1": "565bc5dc3a1abdac5c7a2e33b30f3ced555bb5a3"
+  },
+  {
+   "job": "85i-theme-ko",
+   "input": "85i-theme-ko.docx",
+   "sha1": "384c5e79794dd38220bf49a5041ac7f629fc8b08"
+  },
+  {
+   "job": "85j-theme-zhtw",
+   "input": "85j-theme-zhtw.docx",
+   "sha1": "5738fadedff6824ab0d88f29035435ae6aaa3ef4"
+  }
+ ],
+ "files": [
+  {
+   "name": "85a-notheme-none.pdf",
+   "sha1": "5f66a5a8bc007d6bfaf806442694f319c5ac4bc8"
+  },
+  {
+   "name": "85a-notheme-none.result.json",
+   "sha1": "bd90a5b27e68c02b036d052f4f4ea4f2b2697a41"
+  },
+  {
+   "name": "85a-notheme-none.utf8.txt",
+   "sha1": "394d22cedcef728a09d6eee3d14f53be5f73e7de"
+  },
+  {
+   "name": "85a-notheme-none.word.docx",
+   "sha1": "2165e4b46b52990e6c4b0dcd48b70947c1ae3417"
+  },
+  {
+   "name": "85b-notheme-ja-ar.pdf",
+   "sha1": "dc19a999536a53d1fcfcade2fa6dbc35b9172625"
+  },
+  {
+   "name": "85b-notheme-ja-ar.result.json",
+   "sha1": "c34e01e9fa347c9193ace21199a54af111e91b88"
+  },
+  {
+   "name": "85b-notheme-ja-ar.utf8.txt",
+   "sha1": "394d22cedcef728a09d6eee3d14f53be5f73e7de"
+  },
+  {
+   "name": "85b-notheme-ja-ar.word.docx",
+   "sha1": "c3b8bcbd4cf450f1824d0ed1abb322bfb3012e26"
+  },
+  {
+   "name": "85c-notheme-zhcn-he.pdf",
+   "sha1": "3e25ed455995897cbfceea9877cd8b9265a2d543"
+  },
+  {
+   "name": "85c-notheme-zhcn-he.result.json",
+   "sha1": "f1255a170d6d61266cdcbd75e7592e32085aec84"
+  },
+  {
+   "name": "85c-notheme-zhcn-he.utf8.txt",
+   "sha1": "394d22cedcef728a09d6eee3d14f53be5f73e7de"
+  },
+  {
+   "name": "85c-notheme-zhcn-he.word.docx",
+   "sha1": "35eb810fefb80cf5f803c786129b41aa420be8bd"
+  },
+  {
+   "name": "85d-notheme-ko.pdf",
+   "sha1": "272bc6b930db019006c4b206bab0d27624c84d17"
+  },
+  {
+   "name": "85d-notheme-ko.result.json",
+   "sha1": "b5542d41d860d1efb3ebf4866ac9ff32562dc41c"
+  },
+  {
+   "name": "85d-notheme-ko.utf8.txt",
+   "sha1": "394d22cedcef728a09d6eee3d14f53be5f73e7de"
+  },
+  {
+   "name": "85d-notheme-ko.word.docx",
+   "sha1": "c8d941343beda8657c80b663f7a741b0fb0df89b"
+  },
+  {
+   "name": "85e-notheme-zhtw.pdf",
+   "sha1": "b0b3d6e509790c0844328584f2cbbdf51a7a6930"
+  },
+  {
+   "name": "85e-notheme-zhtw.result.json",
+   "sha1": "c654b08d25b5df591b70516e4486e0702b52ca79"
+  },
+  {
+   "name": "85e-notheme-zhtw.utf8.txt",
+   "sha1": "394d22cedcef728a09d6eee3d14f53be5f73e7de"
+  },
+  {
+   "name": "85e-notheme-zhtw.word.docx",
+   "sha1": "56ba901a057aa9e5e70de3a8e3e8b5eed43a0da3"
+  },
+  {
+   "name": "85f-theme-none.pdf",
+   "sha1": "32b1b0df51d891bce9bc347f61bc5ed5bb4d775f"
+  },
+  {
+   "name": "85f-theme-none.result.json",
+   "sha1": "253b79d703ee88a1f2bc199c5d901c5bd807c9dd"
+  },
+  {
+   "name": "85f-theme-none.utf8.txt",
+   "sha1": "394d22cedcef728a09d6eee3d14f53be5f73e7de"
+  },
+  {
+   "name": "85f-theme-none.word.docx",
+   "sha1": "96fd00086a752794d39c866a30ddeb55995327c8"
+  },
+  {
+   "name": "85g-theme-ja-ar.pdf",
+   "sha1": "bcaacf5c3cb242a5437bbddaae75d36c600863f6"
+  },
+  {
+   "name": "85g-theme-ja-ar.result.json",
+   "sha1": "38d75966b63d28a5898a46b512b5bef6f1afa55c"
+  },
+  {
+   "name": "85g-theme-ja-ar.utf8.txt",
+   "sha1": "394d22cedcef728a09d6eee3d14f53be5f73e7de"
+  },
+  {
+   "name": "85g-theme-ja-ar.word.docx",
+   "sha1": "4cfad02f15607809d0c24b5adfad68b5af2328f8"
+  },
+  {
+   "name": "85h-theme-zhcn-he.pdf",
+   "sha1": "59873e82fdf48fe171d8d84d24f83560de8af48f"
+  },
+  {
+   "name": "85h-theme-zhcn-he.result.json",
+   "sha1": "b83ac7af70d992c564b667fba5b17af539cc298c"
+  },
+  {
+   "name": "85h-theme-zhcn-he.utf8.txt",
+   "sha1": "394d22cedcef728a09d6eee3d14f53be5f73e7de"
+  },
+  {
+   "name": "85h-theme-zhcn-he.word.docx",
+   "sha1": "5afeea6f2f7ae4082d51e097adf363ae30c9625d"
+  },
+  {
+   "name": "85i-theme-ko.pdf",
+   "sha1": "d8857f417f075900bbf68063418330e6355e85a2"
+  },
+  {
+   "name": "85i-theme-ko.result.json",
+   "sha1": "8d23cc903b0faa154447cf5c90281e59bf45fe9b"
+  },
+  {
+   "name": "85i-theme-ko.utf8.txt",
+   "sha1": "394d22cedcef728a09d6eee3d14f53be5f73e7de"
+  },
+  {
+   "name": "85i-theme-ko.word.docx",
+   "sha1": "8eb1368f0b906e901c105725598ace4bfa84a97b"
+  },
+  {
+   "name": "85j-theme-zhtw.pdf",
+   "sha1": "eba289476ff023d87ffc8bf4deb495b2bd746fc7"
+  },
+  {
+   "name": "85j-theme-zhtw.result.json",
+   "sha1": "14bde9f919f392908859bdbcf532a7d40e747224"
+  },
+  {
+   "name": "85j-theme-zhtw.utf8.txt",
+   "sha1": "394d22cedcef728a09d6eee3d14f53be5f73e7de"
+  },
+  {
+   "name": "85j-theme-zhtw.word.docx",
+   "sha1": "3b04e0829ad4d87f85655e7b24d5f3a0a722a7b4"
+  }
+ ]
+}
