@@ -281,11 +281,8 @@ export function preprocessAlternateContent(root: Node, options: McePreprocessOpt
   const wordProcessing = options.wordProcessing ?? true;
   const result: MceResult = { resolved: 0, kept: 0, warnings: [] };
   const undeclared = new Set<string>();
-  // a list read where its element stood in the source: resolving moves a branch's content out of the mc:Choice that may declare
-  // its prefixes, as Excel's drawings declare a14 there and list it on an a:srgbClr inside
-  const asRead = new Map<Element, string[]>();
   const visit = (node: Node): void => {
-    if (node.nodeType === 1) for (const p of asRead.get(node as Element) ?? undeclaredIgnorable(node as Element)) undeclared.add(p);
+    if (node.nodeType === 1) for (const p of ignorableAsRead.get(node as Element) ?? undeclaredIgnorable(node as Element)) undeclared.add(p);
     const hostKept = node.nodeType === 1 && keptHosts.has(`{${(node as Element).namespaceURI ?? ''}}${(node as Element).localName}`);
     // A work list, not the live child list: resolving replaces a child with the branch's content,
     // which is visited in its turn (it may hold, or be, another mc:AlternateContent).
@@ -312,7 +309,7 @@ export function preprocessAlternateContent(root: Node, options: McePreprocessOpt
         continue;
       }
       const moved: Node[] = [];
-      if (branch) readInPlace(branch, asRead);
+      if (branch) readInPlace(branch);
       if (branch) for (let c = branch.firstChild; c; c = c.nextSibling) moved.push(c);
       for (const n of moved) node.insertBefore(n, el);
       node.removeChild(el);
@@ -335,15 +332,59 @@ function undeclaredIgnorable(el: Element): string[] {
 }
 
 /**
- * Before a branch's content is moved out, each list in it read where it stands, unless an outer branch's move already read it
- * there. A list in a nested branch not taken is read too, and never visited, so never said.
+ * What an attribute naming prefixes says where its element was written. A resolving pass moves a branch's content out of the
+ * elements that may declare its prefixes: Excel's drawings declare `a14` on the mc:Choice and list it on an `a:srgbClr` inside
+ * (CR-030), and an mc:AlternateContent nested in a branch may require a prefix only its outer element declares (CR-034 section
+ * 2.2, check 86's N1, N3, N6, N9 and M1, where Word reads the inner Choice). So each `mc:Ignorable` list's undeclared prefixes and
+ * each mc:Choice's required namespaces are read before the move, and the reading kept with the element. One record for every
+ * pass over a DOM, since CR-034's run-properties pass moves content the package's hook then visits.
  */
-function readInPlace(branch: Element, into: Map<Element, string[]>): void {
+const ignorableAsRead = new WeakMap<Element, string[]>();
+const requiredAsRead = new WeakMap<Element, (string | null)[]>();
+
+/**
+ * Before a branch's content is moved out, each list and each Choice in it read where it stands, unless an outer branch's move
+ * already read it there. One in a nested branch not taken is read too, and never visited, so never said.
+ */
+export function readInPlace(branch: Element): void {
   const all = branch.getElementsByTagName('*');
   for (let i = 0; i < all.length; i++) {
     const el = all.item(i)!;
-    if (!into.has(el) && el.hasAttributeNS(MCE_NS, 'Ignorable')) into.set(el, undeclaredIgnorable(el));
+    if (!ignorableAsRead.has(el) && el.hasAttributeNS(MCE_NS, 'Ignorable')) ignorableAsRead.set(el, undeclaredIgnorable(el));
+    if (!requiredAsRead.has(el) && el.namespaceURI === MCE_NS && el.localName === 'Choice') requiredAsRead.set(el, namespacesInScope(el));
   }
+}
+
+/** A Choice's `Requires` prefixes, in order. */
+function requiredPrefixes(choice: Element): string[] {
+  const requires = (choice.getAttribute('Requires') ?? '').trim();
+  return requires === '' ? [] : requires.split(/\s+/);
+}
+
+/** The namespace each of a Choice's `Requires` prefixes names where the Choice stands now, null for one nothing binds. */
+function namespacesInScope(choice: Element): (string | null)[] {
+  return requiredPrefixes(choice).map((prefix) => namespaceInScope(choice, prefix));
+}
+
+/**
+ * The namespace a prefix names on an element, by the nearest declaration among it and its ancestors. Read from the declarations
+ * themselves as well as through `lookupNamespaceURI`, which in xmldom sees only those the parser or `setAttributeNS` made: the
+ * objects package's `wml()` fragment declares its standard prefixes on a wrapper with `setAttribute`, so a fragment's
+ * `Requires="w14"` would otherwise read as unbound on `insertOoxml`'s fragment route.
+ */
+function namespaceInScope(el: Element, prefix: string): string | null {
+  for (let n: Node | null = el; n !== null && n.nodeType === 1; n = n.parentNode) {
+    const e = n as Element;
+    const declared = e.getAttributeNode(`xmlns:${prefix}`);
+    if (declared !== null) return declared.value || null;
+    if (e.prefix === prefix && e.namespaceURI) return e.namespaceURI;
+  }
+  return el.lookupNamespaceURI(prefix) || null;
+}
+
+/** The namespace each of a Choice's `Requires` prefixes names where the Choice was written, null for one nothing binds there. */
+function requiredNamespaces(choice: Element): (string | null)[] {
+  return requiredAsRead.get(choice) ?? namespacesInScope(choice);
 }
 
 function undeclaredPrefix(prefixes: string[], partName: string | undefined): McUndeclaredPrefixWarning {
@@ -379,11 +420,11 @@ function keepACellsParagraph(node: Node): void {
   cell.appendChild(p);
 }
 
-function isAlternateContent(el: Element): boolean {
+export function isAlternateContent(el: Element): boolean {
   return el.namespaceURI === MCE_NS && el.localName === 'AlternateContent';
 }
 
-function branchesOf(ac: Element): { choices: Element[]; fallback: Element | undefined } {
+export function branchesOf(ac: Element): { choices: Element[]; fallback: Element | undefined } {
   const choices: Element[] = [];
   let fallback: Element | undefined;
   for (let c = ac.firstChild; c; c = c.nextSibling) {
@@ -396,14 +437,13 @@ function branchesOf(ac: Element): { choices: Element[]; fallback: Element | unde
   return { choices, fallback };
 }
 
-function choiceUnderstood(choice: Element, understood: ReadonlySet<string>): boolean {
-  const requires = (choice.getAttribute('Requires') ?? '').trim();
-  if (requires === '') return false;
-  for (const prefix of requires.split(/\s+/)) {
-    const ns = choice.lookupNamespaceURI(prefix);
-    if (!ns || !understood.has(ns)) return false;
-  }
-  return true;
+/**
+ * Whether every prefix a Choice requires names an understood namespace (REQ-302), each decided where the Choice was written
+ * (`readInPlace`), and a Choice requiring nothing is not taken.
+ */
+export function choiceUnderstood(choice: Element, understood: ReadonlySet<string>): boolean {
+  const namespaces = requiredNamespaces(choice);
+  return namespaces.length > 0 && namespaces.every((ns) => ns !== null && understood.has(ns));
 }
 
 /** The text elements a branch's text is read from: WordprocessingML's, DrawingML's and OMML's `t`. */
@@ -440,14 +480,9 @@ function branchName(branch: Element): string {
 }
 
 /** `mce.nothing_selected`'s record: the namespaces the Choices require, each once, in order (the objects package's `NothingSelected`). */
-function nothingSelected(ac: Element, choices: Element[], removed: boolean, root: boolean, partName: string | undefined): McNothingSelectedWarning {
+export function nothingSelected(ac: Element, choices: Element[], removed: boolean, root: boolean, partName: string | undefined): McNothingSelectedWarning {
   const namespaces = new Set<string>();
-  for (const choice of choices) {
-    for (const prefix of (choice.getAttribute('Requires') ?? '').trim().split(/\s+/)) {
-      const ns = prefix === '' ? null : choice.lookupNamespaceURI(prefix);
-      if (ns) namespaces.add(ns);
-    }
-  }
+  for (const choice of choices) for (const ns of requiredNamespaces(choice)) if (ns !== null) namespaces.add(ns);
   const located = ac as Element & { lineNumber?: number; columnNumber?: number };
   const where = typeof located.lineNumber === 'number' ? ` (line ${located.lineNumber}, column ${located.columnNumber})` : '';
   return {

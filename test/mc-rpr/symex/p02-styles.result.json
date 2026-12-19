@@ -1,0 +1,46 @@
+{
+ "job": "p02-styles",
+ "word": "16.0.20326.20318",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "p02-styles.docx",
+ "opened": "silent",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "silent"
+  },
+  {
+   "format": "pdf",
+   "opened": "silent"
+  }
+ ],
+ "dialogs": [],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "p02-styles.word.docx",
+   "format": "docx",
+   "bytes": 13239,
+   "sha256": "9600e01133804cfc441237dfc8fe432a23a1aa16cff8a361ac755f7fe5b039b9"
+  },
+  {
+   "name": "p02-styles.pdf",
+   "format": "pdf",
+   "bytes": 23049,
+   "sha256": "827d23727317dacbfd7a66f60cf9c236fcc437446477ca7b8183e07a372bbb51"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

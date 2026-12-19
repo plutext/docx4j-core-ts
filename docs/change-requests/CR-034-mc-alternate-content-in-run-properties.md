@@ -5,10 +5,12 @@
 CR-091.2's two unmeasured choices: measure them", 20 December 2026). Word check 86 (sections 2.1 and 2.2) ran that
 day: Word reads both shapes as D6 (a) has them, in every position. It also found that this package's resolving load
 decides a nested element's `Requires` after its outer element's declarations are gone. D2 to D5 are decided as
-recommended (Jason: "CR-034 D2 to D5 as recommended", 20 December 2026). Nothing is built in `src/`; phase 1 is next.
+recommended (Jason: "CR-034 D2 to D5 as recommended", 20 December 2026). Phase 1 is implemented, 20 December 2026
+(section 10), following docx4j CR-091 phase 3 (`8dc4f5b03`). Phase 2, the hand-off, followed the same day (section 11).
 
 **Counterparts:**
-- docx4j's CR-091, the reference: accepted 2026-11-28, its phase 1 built and uncommitted in docx4j's working tree.
+- docx4j's CR-091, the reference: accepted 2026-11-28, its phase 1 built and uncommitted in docx4j's working tree; its phase 3
+  (`8dc4f5b03`, 20 December 2026, its section 10.2) reads a branch's repeats as check 86 and its round reparts-w1 measured.
 - Its phase 2 hands off its decisions and its two unmeasured choices (D6 here).
 - The paper's section 7.18 and WD 0.105's NOTE under REQ-302.
 - docx4j-python, under the same ruling.
@@ -299,11 +301,11 @@ expected byte for byte, since no other corpus file holds the shape.
 
 - **Phase 0, the measurements:** Word's rounds (section 2), and this package's readings of them (sections 1 and 7), done;
   check 86 for D6 (sections 2.1 and 2.2), run 20 December 2026.
-- **Phase 1, the pass and its tests:** D1 to D6 decided (20 December 2026); next. Section 3.1's pass with section 2.2's
+- **Phase 1, the pass and its tests:** D1 to D6 decided (20 December 2026). Section 3.1's pass with section 2.2's
   two additions (a nested element's `Requires` decided where it was written, shared with the resolving load; the merge
-  in a tracked original), and section 5's tests.
+  in a tracked original), and section 5's tests: implemented 20 December 2026 (section 10).
 - **Phase 2, the hand-off:** the editor, whose documents hold emoji, is told that an edited save of such a document is no
-  longer refused.
+  longer refused. Done 20 December 2026 (section 11), with the objects package's follow-ups.
 
 ## 7. The trial (2026-11-28, scratch)
 
@@ -327,3 +329,127 @@ on every load.
 - docx4j's `docs/developer/change-requests/CR-091-mc-alternate-content-in-run-properties.md`: uncommitted, read on 2026-11-28.
 - The bridge share's `bridge/portfolio/` rounds named in section 2.
 - CR-010 (keep at load), CR-022 in the objects package (a repeated child), CR-025 (the save gate), CR-029 (nothing selected).
+
+## 10. Phase 1 record, 20 December 2026
+
+**The pass.** `resolveRunPropertiesAlternateContent(doc, partName?)` in `src/opc/mce/runProperties.mts`, exported from `./opc`.
+- **Where:** first in `XmlPart.preprocessed`, after `readRoot` and ahead of CR-026's and CR-021's passes and the package's
+  hook (D3). So it runs on every read, by both load routes, in the private reads and in `isUnchangedSinceRead`'s re-read.
+  Also first on `insertOoxml`'s fragment route; the flat OPC route loads a package, whose parts read as any.
+- **What:** each `mc:AlternateContent` whose parent is a `w:rPr` in WordprocessingML's namespace, in any part whose root
+  is WordprocessingML's (D2). That covers a run's, a mark's, a style's, `w:docDefaults`', a level's, a control's
+  (`w:sdtPr`), a tracked original's and a math run's, and those in every branch of an element elsewhere, which the
+  default load keeps and reads. It is replaced, where it stands, by its selected branch's children.
+- **Silent (D4).** Only an element that selects nothing is said: it goes, with `mce.nothing_selected` (`removed: true`),
+  which the text model raises with no address. `mceResolvedIn` doesn't count these, so CR-036 D10 doesn't skip such a part.
+- **Nested:** each nested element in the selected branch is resolved first, every choice made before anything moves.
+- **Repeats, docx4j CR-091 phase 3's rule:**
+  - A property one element's content gives twice is put once, at the later's place. A `w:rFonts` takes the earlier's
+    attributes it lacks. This holds in every `w:rPr`, a tracked original's list included (P6, reparts-w1's T2 and T4).
+  - Outside a tracked original, a branch's `w:rFonts` takes the attributes it lacks from each `w:rFonts` before the
+    element, those then gone. In a run's, a style's or a level's `w:rPr` the objects package's CR-022 merge gives the same.
+    In a mark's (`ParaRPr`, where CR-022 keeps the later) this is docx4j's reading, inferred there.
+  - A tracked original's own items, outside the element, are left as written, as docx4j leaves them.
+
+**A nested element's `Requires` (section 2.2).** `src/opc/mce/preprocessor.mts`:
+- `readInPlace` records each mc:Choice's required namespaces before a branch's content moves, beside the `mc:Ignorable`
+  lists it recorded for CR-030.
+- `choiceUnderstood` and `nothingSelected` read the record, so a nested element is decided where it was written.
+- The two records are `WeakMap`s shared by every pass over one DOM. This pass moves content the package's hook then
+  visits: a `w:rPrChange` in a branch whose own element requires a prefix the outer element declares.
+- The resolving load gets the fix with it. A run-level element nested as check 86's N1 nests it, `x14` declared only on
+  the outer element, took the inner Fallback before (blue) and takes Word's Choice now (green), by `preprocessAlternateContent`
+  and by `mcePreprocess: true` alike. The default load's readers already read green.
+
+**Found on the way: a fragment's prefixes.** The objects package's `wml()` declares its standard prefixes on the wrapper it
+builds with `setAttribute`. xmldom's `lookupNamespaceURI` sees only declarations the parser or `setAttributeNS` made, so
+on `insertOoxml`'s fragment route a fragment's `Requires="w14"` read as unbound, and the Fallback was taken.
+- The reading of a `Requires` prefix now walks the declarations themselves (`namespaceInScope`), with `lookupNamespaceURI`
+  as the last resort.
+- CR-030's `mc:Ignorable` reading still uses `lookupNamespaceURI`. On that route its warning is discarded.
+- Worth a line to the objects package: `setAttributeNS` with the XMLNS namespace there would put the wrapper's
+  declarations in scope for any reader.
+
+**Measured** (`test/mc-rpr.test.mjs`): 26 sources, each by both load routes, held to Word's save read the same way. The
+sources are symex1 to symex4's 11, mcvanish1's 2, reparts-w1's 7 and check 86's 6. The facts are every run's own
+properties by character, every mark's, every tracked original, and the styles, defaults and levels a source writes an
+element or a repeat in: 367 facts a route. All agree but what is pinned:
+- **Word's save normalising:**
+  - q03's style originals, a `w:lang` added and one `w:sz` dropped (section 1's one fact of 228);
+  - mcvanish1's V5 and check 86's R4, an off toggle nothing beneath turns on, left out by Word's save, the run reading
+    the same;
+  - reparts-w1's rp2 and rp3, a `w:cs` of Times New Roman written into the defaults' `w:rFonts` (docx4j's aside).
+- **Plain repeats, no element: the objects package's reading, not this CR's.** reparts-w1's T1 and T3 are a tracked
+  original's list keeping both copies of a plain `w:color` and `w:rFonts`. T6 is a mark's second plain `w:rFonts`
+  replacing the first, which objects CR-022 left unmeasured. Word merges all three.
+  - Every other plain case of reparts-w1 (S1, S3, D1, H1, H3, F1, F3, L1) reads as Word's save here, through objects
+    CR-022. docx4j's CR-079 merges only in the main document part, so this package is ahead of docx4j there.
+  - T1, T3 and T6 are left for the objects package and Jason.
+
+Beyond the facts:
+- mcvanish1 through the text model is docx4j's `wordsMcvanishRound` string for string, by both routes, `small_caps: upper`
+  too; `Paragraph.text` leaves the hidden runs out.
+- Word's save of symex1's `s03` (seven emoji runs, each with Word's `w16se` pair) reads Segoe UI Emoji in each run, holds no
+  `part.skipped`, and saves after an edit (refused before), its run-level `w16se:symEx` pairs written as read.
+- An untouched save is byte for byte, the element kept. An edited save leaves no element in any `w:rPr`, loses nothing,
+  and reads as before. `isUnchangedSinceRead` agrees.
+- `insertOoxml` by both routes; nothing selected by both routes; the containers no round has (a math run's, a control's).
+
+Run against `9348b15`'s source, 11 of the 14 tests fail. The three that pass hold there too: the manifests, the untouched
+save and `isUnchangedSinceRead`. The `s03` text model still reads no
+emoji: `w16se:symEx` as text is WD 0.104's REQ-601 (section 8).
+
+**The suite and the corpus.** The whole suite: 2,194 of 2,194 on Node 24 (the 14 new among them), typecheck clean. Then
+section 5's save comparison, `9348b15` against this change:
+- **The corpus:** 1,919 packages, every one under `test/` and docx4j's `charts/`. Each was read with every part unmarshalled
+  and saved twice, at the defaults and with both checks off, recording each saved part's hash, each refusal and each
+  part's warnings: 3,838 saves, 45,667 saved parts, 19 refused and 140 failing to load alike.
+- **1,901 are identical** in all of it.
+- **The 18 that differ** are this phase's own round files that hold the element: 16 sources, and Word's saves of `p01` and
+  `s03`, which keep their own. Each part holding one now reads with no `part.skipped`, and is written with the branch
+  Word reads, plainly.
+
+**Not done:** under `mcePreprocess: true`, an element in a `w:rPr` inside a block-level branch the hook later discards is
+resolved first, so its `mce.nothing_selected`, if it selects nothing, is said of content no reader meets. That is a
+corner of a corner, and the default load reads every branch.
+
+**Tests:** `test/mc-rpr.test.mjs`, 14. The rounds are copied unedited into `test/mc-rpr/`, each with a SHA-1 manifest:
+- `symex/`: the sources, Word's saves, texts and trimmed results; `s03`'s PDF is kept, the others are left on the share
+  (`pdfsLeft`).
+- `mcvanish1/`: everything, with both PDFs.
+- `reparts-w1/`: under docx4j-76's leave, with every PDF.
+
+## 11. Phase 2 record, 20 December 2026
+
+Jason: "send the Objects package its follow-ups; do phase 2, then commit and push" (20 December 2026). Each message cites
+the commit that carries phase 1, sent once it was pushed.
+
+**The editor** (`../docx4j-ts-editor`) is told:
+- An edited save of a document holding an emoji, or any `mc:AlternateContent` in a `w:rPr`, is no longer refused. The
+  readers read the branch Word reads.
+- It reaches the editor with this package's next release, which is Jason's call. With 0.9.0 the refusal stands.
+- Meanwhile `mcePreprocess: true` resolves such an element already (section 1), at the price of resolving every element
+  in the part the load reads.
+
+**The objects package** (`../docx4j-generated-objects-ts`) is sent three follow-ups. None blocks this CR.
+- **reparts-w1's T6:** a paragraph mark's `w:rPr` giving `w:rFonts` twice, plainly.
+  - Word's save merges the two (Courier New with MS Mincho).
+  - CR-022's `MERGED_IN` merges a run's `w:rFonts` but not a mark's (`ParaRPr`), which keeps the later and calls the
+    case unmeasured. reparts-w1 measures it.
+- **reparts-w1's T1 and T3:** a run's and a mark's tracked original (`CTRPrChange.RPr`, `CTParaRPrOriginal`, the
+  `egrPrBase` list) giving `w:color` and `w:rFonts` twice, plainly.
+  - Word's save writes one `w:color`, the later, and one merged `w:rFonts`.
+  - The list keeps both. That is a list, not an overwrite, so `onOverwrittenElement` never sees it.
+  - docx4j leaves the same to its CR-079, on Jason's call. This CR merges only what an element's branch gives (P6, T2,
+    T4).
+- **`wml()`'s wrapper:** `parseFragment` copies the neutral element's declarations onto the wrapper chain, or onto a
+  global element, with `setAttribute`.
+  - xmldom's `lookupNamespaceURI` sees only declarations the parser or `setAttributeNS` made. So in a fragment no prefix
+    resolves (`w14`, even `w`), and a `Requires` or `mc:Ignorable` read in a fragment's hook finds nothing.
+  - `setAttributeNS('http://www.w3.org/2000/xmlns/', name, value)` puts them in scope.
+  - This package reads `Requires` from the declarations themselves now (`namespaceInScope`, section 10), so nothing here
+    waits on it.
+
+reparts-w1's paragraph properties given twice (S3, D1, H3, F3, L1, and T5's tracked original) read as Word's saves already,
+through CR-022.
+

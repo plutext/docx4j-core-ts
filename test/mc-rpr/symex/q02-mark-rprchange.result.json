@@ -1,0 +1,46 @@
+{
+ "job": "q02-mark-rprchange",
+ "word": "16.0.20326.20318",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "q02-mark-rprchange.docx",
+ "opened": "silent",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "silent"
+  },
+  {
+   "format": "pdf",
+   "opened": "silent"
+  }
+ ],
+ "dialogs": [],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "q02-mark-rprchange.word.docx",
+   "format": "docx",
+   "bytes": 14718,
+   "sha256": "fb3402b618cb258e0e4b3a6adcf6e7b9869a06313315a91ff3bec5fa6d4c2d7b"
+  },
+  {
+   "name": "q02-mark-rprchange.pdf",
+   "format": "pdf",
+   "bytes": 54651,
+   "sha256": "a8d682cabf33d06e62b7504ec7580307be07ff87b2349e747ef75dacb3c24af5"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

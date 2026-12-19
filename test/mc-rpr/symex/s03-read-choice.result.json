@@ -1,0 +1,60 @@
+{
+ "job": "s03-read-choice",
+ "word": "16.0.20326.20318",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "s03-read-choice.docx",
+ "opened": "silent",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "silent"
+  },
+  {
+   "format": "txt-utf8",
+   "opened": "silent"
+  },
+  {
+   "format": "pdf",
+   "opened": "silent"
+  }
+ ],
+ "dialogs": [],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "txt-utf8"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "s03-read-choice.word.docx",
+   "format": "docx",
+   "bytes": 13466,
+   "sha256": "7cc6d6fa646875c79dba2a1c6a7feaf15faa839790a05696f5dc8ad312f314d8"
+  },
+  {
+   "name": "s03-read-choice.utf8.txt",
+   "format": "txt-utf8",
+   "bytes": 88,
+   "sha256": "9558b96e5575de3a9613ed75c71a712dd1196142c27dda79ad9d8edf88dd7a6f"
+  },
+  {
+   "name": "s03-read-choice.pdf",
+   "format": "pdf",
+   "bytes": 84424,
+   "sha256": "1f80b63b9577e041725cd38aa39787558766706f4a8d9d12e449eca8760395a3"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

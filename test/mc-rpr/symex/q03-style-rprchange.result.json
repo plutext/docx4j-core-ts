@@ -1,0 +1,46 @@
+{
+ "job": "q03-style-rprchange",
+ "word": "16.0.20326.20318",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "q03-style-rprchange.docx",
+ "opened": "silent",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "silent"
+  },
+  {
+   "format": "pdf",
+   "opened": "silent"
+  }
+ ],
+ "dialogs": [],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "q03-style-rprchange.word.docx",
+   "format": "docx",
+   "bytes": 13320,
+   "sha256": "455d4286c963db9b73e8822423d582be6685f9b2cda96ccbf8085f87141ef4f5"
+  },
+  {
+   "name": "q03-style-rprchange.pdf",
+   "format": "pdf",
+   "bytes": 34724,
+   "sha256": "d86f6711a0a72c790facb6157a0125e3e88ae9e95a226ba7d822582e6962ecc9"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

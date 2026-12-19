@@ -1,0 +1,46 @@
+{
+ "job": "p03-docdefaults",
+ "word": "16.0.20326.20318",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "p03-docdefaults.docx",
+ "opened": "silent",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "silent"
+  },
+  {
+   "format": "pdf",
+   "opened": "silent"
+  }
+ ],
+ "dialogs": [],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "p03-docdefaults.word.docx",
+   "format": "docx",
+   "bytes": 13093,
+   "sha256": "12dbfa98d450427e4236b2b6e8fe82be19ca59658c79d2be38390f2faa1587a2"
+  },
+  {
+   "name": "p03-docdefaults.pdf",
+   "format": "pdf",
+   "bytes": 22286,
+   "sha256": "48a3aad4f2c2f7556e93aeb6a5e0284d43116169570b02c4f59a926937ab6c87"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

@@ -1,0 +1,46 @@
+{
+ "job": "p04-runprops",
+ "word": "16.0.20326.20318",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "p04-runprops.docx",
+ "opened": "silent",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "silent"
+  },
+  {
+   "format": "pdf",
+   "opened": "silent"
+  }
+ ],
+ "dialogs": [],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "p04-runprops.word.docx",
+   "format": "docx",
+   "bytes": 13123,
+   "sha256": "d7c30a997a6cee1aa4db405d7dfa9dcea916279dbab3008bda0a6029714bbf7f"
+  },
+  {
+   "name": "p04-runprops.pdf",
+   "format": "pdf",
+   "bytes": 43209,
+   "sha256": "39a00cad1bbc56a5028463f642149acf886eff793b3a6ded4276d10ea77d9e39"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

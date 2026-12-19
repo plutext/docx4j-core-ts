@@ -1,0 +1,46 @@
+{
+ "job": "s01-resave-plain",
+ "word": "16.0.20326.20318",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "s01-resave-plain.docx",
+ "opened": "silent",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "silent"
+  },
+  {
+   "format": "txt-utf8",
+   "opened": "silent"
+  }
+ ],
+ "dialogs": [],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "txt-utf8"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "s01-resave-plain.word.docx",
+   "format": "docx",
+   "bytes": 13242,
+   "sha256": "d2abbb2b74319baef01ba09c55c13ed39d5a8b9a107806ae235a1d49ee3836c3"
+  },
+  {
+   "name": "s01-resave-plain.utf8.txt",
+   "format": "txt-utf8",
+   "bytes": 135,
+   "sha256": "5c4e369e2778cc160757e61896db1148e4a18ed94d60f85a48751c0bf36e1aaf"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

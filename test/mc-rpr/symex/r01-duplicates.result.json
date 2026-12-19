@@ -1,0 +1,46 @@
+{
+ "job": "r01-duplicates",
+ "word": "16.0.20326.20318",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "r01-duplicates.docx",
+ "opened": "silent",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "silent"
+  },
+  {
+   "format": "pdf",
+   "opened": "silent"
+  }
+ ],
+ "dialogs": [],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "pdf"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "r01-duplicates.word.docx",
+   "format": "docx",
+   "bytes": 13450,
+   "sha256": "0cb0b47f2d05d8f094d231dbc8ed1b1359e6f0b4fc979d4462b0c49bcaf9d0c1"
+  },
+  {
+   "name": "r01-duplicates.pdf",
+   "format": "pdf",
+   "bytes": 119875,
+   "sha256": "9f37edbaecc3f9528f75be7666b1fb79843534b8e6aedd77a42e8ed5fe04a931"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

@@ -1,0 +1,48 @@
+{
+ "check": "The portfolio's round mcvanish1 (its text extraction paper's section 7.18, WD 0.105's NOTE under REQ-302; built by docx4j-portfolio's scripts/probes/mcvanish_build.py; docx4j CR-091's mc-rpr resources, the same bytes): w:vanish, w:caps and w:smallCaps inside an mc:AlternateContent in a run's (mv01), a mark's and styles' (mv02) run properties",
+ "word": "Word 365 16.0.20326.20318 (Windows), the portfolio's Word bridge, 28 November 2026, 10:23:59 and 10:24:13 AEDT, between the control set mcvanish1-mu-control a (10:23:42) and b (10:24:27), all silent",
+ "source": "~/vbShares/Office 2016/bridge/portfolio/<job>/, copied unedited: the input, Word's save (.word.docx), PDF and UTF-8 text, and each result.json cut to the fields CR-034 reads, each output checked against its sha256 there",
+ "pdfs": "Both PDFs are kept: what they draw hidden, in capitals and in small capitals is docx4j's expected text (McRunPropertiesTest.wordsMcvanishRound), where Word's text save shows hidden text",
+ "files": [
+  {
+   "name": "mv01-runs.docx",
+   "sha1": "c74a04726ade4cb6047e87add7425b72f9d55602"
+  },
+  {
+   "name": "mv01-runs.word.docx",
+   "sha1": "84ad488f171bc2ee24d6f64a30d0be5d1db259a6"
+  },
+  {
+   "name": "mv01-runs.utf8.txt",
+   "sha1": "b69f6f2ef4adea97fe4b3ed2f80531b983ccb18f"
+  },
+  {
+   "name": "mv01-runs.pdf",
+   "sha1": "d808ab6b48659508183d0cbf6e72376f3c5aa308"
+  },
+  {
+   "name": "mv01-runs.result.json",
+   "sha1": "36f0ac9616ef6ca5ea8552f1335ec3c10a54583e"
+  },
+  {
+   "name": "mv02-marks-styles.docx",
+   "sha1": "9e48ea3e06c739267a7a329990f3f2aa3a0fdee6"
+  },
+  {
+   "name": "mv02-marks-styles.word.docx",
+   "sha1": "9dd3601d87a6e06614fd49e1d0dd4645e7ead8ce"
+  },
+  {
+   "name": "mv02-marks-styles.utf8.txt",
+   "sha1": "9f99080209016a86cabbb721a07571de00a27320"
+  },
+  {
+   "name": "mv02-marks-styles.pdf",
+   "sha1": "6ee971e4fd0e98c0c149c16bc55f9d7ecfd7384f"
+  },
+  {
+   "name": "mv02-marks-styles.result.json",
+   "sha1": "2da3a8c2e764aec5870cd4cf23c251d9f2179f21"
+  }
+ ]
+}

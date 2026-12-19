@@ -8,6 +8,7 @@
 import { wml as parseFragment, walkAll } from '@docx4j/generated-objects-ts/builders/wml';
 import { Docx4JException } from '../../opc/exceptions.mjs';
 import { repairBreaksOutsideRuns } from '../../opc/repair/breaks.mjs';
+import { resolveRunPropertiesAlternateContent } from '../../opc/mce/runProperties.mjs';
 import { unknownElementsIn } from '../../opc/repair/unknownElements.mjs';
 import { PartName } from '../../opc/PartName.mjs';
 import { ContentTypes } from '../../opc/ContentTypes.mjs';
@@ -54,9 +55,10 @@ function refuseUnknown(names: readonly string[]): void {
  */
 export async function contentOf(ooxml: string, options: OoxmlOptions = {}): Promise<Element[]> {
   if (!isFlatOpc(ooxml)) {
-    // a w:br outside a w:r read as Word reads it first, as on load (CR-021 D1): a created package has no hook
+    // an mc:AlternateContent in run properties (CR-034 section 3.2) and a w:br outside a w:r (CR-021 D1) read as Word reads
+    // them first, as on load: a created package has no hook
     const preprocess = options.preprocess;
-    return parseFragment(ooxml, { wrapper: 'body', preprocess: (doc: Document) => { refuseUnknown(unknownElementsIn(doc).map((e) => e.nodeName)); repairBreaksOutsideRuns(doc); preprocess?.(doc); } });
+    return parseFragment(ooxml, { wrapper: 'body', preprocess: (doc: Document) => { resolveRunPropertiesAlternateContent(doc); refuseUnknown(unknownElementsIn(doc).map((e) => e.nodeName)); repairBreaksOutsideRuns(doc); preprocess?.(doc); } });
   }
   const target = options.target;
   if (!target) throw new Docx4JException('A pkg:package can only be inserted into a body that has a part');

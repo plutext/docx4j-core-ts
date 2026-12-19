@@ -1,0 +1,46 @@
+{
+ "job": "s02-resave-emojifont",
+ "word": "16.0.20326.20318",
+ "bridge": "958f35f",
+ "verb": "save",
+ "input": "s02-resave-emojifont.docx",
+ "opened": "silent",
+ "opens": [
+  {
+   "format": "docx",
+   "opened": "silent"
+  },
+  {
+   "format": "txt-utf8",
+   "opened": "silent"
+  }
+ ],
+ "dialogs": [],
+ "saves": [
+  {
+   "kind": "save-done",
+   "format": "docx"
+  },
+  {
+   "kind": "save-done",
+   "format": "txt-utf8"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "s02-resave-emojifont.word.docx",
+   "format": "docx",
+   "bytes": 13360,
+   "sha256": "49c29dbe59e15718b6c5f1a2a5e103848347176d566c582452e36c02032df971"
+  },
+  {
+   "name": "s02-resave-emojifont.utf8.txt",
+   "format": "txt-utf8",
+   "bytes": 139,
+   "sha256": "e69f2fca0056e7ec6423cde52a581d624091ef8cf05721cbc3478ea92c1eda9b"
+  }
+ ],
+ "problems": [],
+ "timedOut": false,
+ "complete": true
+}

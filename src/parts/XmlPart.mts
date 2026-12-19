@@ -9,6 +9,7 @@ import { bindSnapshot, boundsOf, type Bound } from '../model/content/binder.mjs'
 import type { PartWarning, ValueKeptWarning, ValueOutOfRangeWarning, MisplacedContentWarning } from '../opc/mce/preprocessor.mjs';
 import { repairBreaksOutsideRuns } from '../opc/repair/breaks.mjs';
 import { readThroughUnknownElements } from '../opc/repair/unknownElements.mjs';
+import { resolveRunPropertiesAlternateContent } from '../opc/mce/runProperties.mjs';
 import { skippedAttribute, skippedElement, skippedText, type ContentSkippedWarning } from '../opc/skipped.mjs';
 import { rangeOf, describeReading, UNMEASURED_RANGE } from '../model/wordIntegers.mjs';
 
@@ -289,8 +290,9 @@ export class XmlPart<T = unknown> extends Part {
   }
 
   /**
-   * The DOM before unmarshalling: a w:br outside a w:r put in a run, as Word reads it (CR-021: a reading of the file,
-   * not an option, so ahead of the package's hook, which sees the repaired DOM), then the hook.
+   * The DOM before unmarshalling: an mc:AlternateContent in run properties replaced by the branch Word reads (CR-034), an
+   * unknown w: element read through (CR-026) and a w:br outside a w:r put in a run (CR-021), as Word reads each: readings of
+   * the file, not options, so ahead of the package's hook, which sees the DOM they leave. Then the hook.
    */
   private preprocess(doc: Document): void {
     const doctype = this.parsedDoctype;
@@ -307,11 +309,13 @@ export class XmlPart<T = unknown> extends Part {
 
   private preprocessed(doc: Document): readonly PartWarning[] {
     const rooted = this.readRoot(doc);
+    // first, so the passes after it and the hook meet plain run properties, a branch not read gone (CR-034 D3)
+    const resolved = resolveRunPropertiesAlternateContent(doc, this.partName.name);
     // ahead of CR-021's, which then gives a w:br the element held a run, as Word does (`76t42`)
     const read = readThroughUnknownElements(doc, this.partName.name);
     const repaired = repairBreaksOutsideRuns(doc, this.partName.name);
     const warnings = this.preprocessor?.(doc, this as XmlPart<unknown>);
-    return [...rooted, ...read, ...repaired, ...(warnings ?? [])];
+    return [...rooted, ...resolved, ...read, ...repaired, ...(warnings ?? [])];
   }
 
   /** Replaces the contents (docx4j setJaxbElement / setContents). The root name defaults to the part's. */

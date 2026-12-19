@@ -1,0 +1,166 @@
+{
+ "check": "docx4j CR-091's Word rounds symex1 to symex4 (CR-034 section 2): an mc:AlternateContent in run properties. symex1 (s01 to s03): Word's own emoji runs, w:rFonts in a Choice requiring w16se and in a Fallback; symex2 (p01 to p04): a mark's, a numbered paragraph's mark, paragraph and character styles, w:docDefaults, a run's (b, i, color, sz), Choice w14 understood and zz not; symex3 (q01 to q03): a tracked change's original on a run, a mark and a style; symex4 (r01): a property both plainly and in the element, before or after it",
+ "word": "Word 365 16.0.20326.20318 (Windows), the portfolio's Word bridge, 28 November 2026, 09:02:09 to 09:54:07 AEDT, between the control sets symex1-mu-control a (09:01:50) and symex4-mu-control b (09:54:22), all silent; every job opened silently with no dialog",
+ "source": "~/vbShares/Office 2016/bridge/portfolio/<job>/, copied unedited: the input (<job>.docx), Word's save (.word.docx), its UTF-8 text where the job asked for one (symex1's), and each result.json cut to the fields CR-034 reads (the VM's work paths left out), each output checked against its sha256 there",
+ "pdfs": "s03-read-choice.pdf is kept: its drawing shows the branch Word read where a w16se:symEx's font differs from the run's (case F, Wingdings in an emoji run). The other PDFs (pdfsLeft) are left on the share: Word's save writes each selected branch plainly, so it answers what they show",
+ "pdfsLeft": [
+  "p01-pmark.pdf",
+  "p02-styles.pdf",
+  "p03-docdefaults.pdf",
+  "p04-runprops.pdf",
+  "q01-run-rprchange.pdf",
+  "q02-mark-rprchange.pdf",
+  "q03-style-rprchange.pdf",
+  "r01-duplicates.pdf"
+ ],
+ "files": [
+  {
+   "name": "s01-resave-plain.docx",
+   "sha1": "45e8c0c76ebaa7641e1d338f765f35303d6e52fb"
+  },
+  {
+   "name": "s01-resave-plain.word.docx",
+   "sha1": "f2186dd873896ec5dc9f9f2fb85dbc9d8b097cd3"
+  },
+  {
+   "name": "s01-resave-plain.utf8.txt",
+   "sha1": "7f3bfe52efceb77815194c6a15f8cd2ce5c4311a"
+  },
+  {
+   "name": "s01-resave-plain.result.json",
+   "sha1": "b46ebb336a5aacefa7e2d724d984283fa5dd8e97"
+  },
+  {
+   "name": "s02-resave-emojifont.docx",
+   "sha1": "c0755e1e7c235dcd29db0183184d1f1171e72925"
+  },
+  {
+   "name": "s02-resave-emojifont.word.docx",
+   "sha1": "1c27f71159089430511534f5bc4480e686e5c5ef"
+  },
+  {
+   "name": "s02-resave-emojifont.utf8.txt",
+   "sha1": "961ccb756ef73d2de754bc61e11b057ab30d509a"
+  },
+  {
+   "name": "s02-resave-emojifont.result.json",
+   "sha1": "7c3f7b9147480b27288a1934ede9197339808159"
+  },
+  {
+   "name": "s03-read-choice.docx",
+   "sha1": "89f2b7cdb4fe260c1879e84b2ab915e917a12efe"
+  },
+  {
+   "name": "s03-read-choice.word.docx",
+   "sha1": "a82535a3b88b42a069a186c60a61302b44214aac"
+  },
+  {
+   "name": "s03-read-choice.utf8.txt",
+   "sha1": "8aa860b420516a6a00268f0417dd1aa1eb3f0cd3"
+  },
+  {
+   "name": "s03-read-choice.pdf",
+   "sha1": "9ed12e46a762e0e635f5650acb313f1d416f39e2"
+  },
+  {
+   "name": "s03-read-choice.result.json",
+   "sha1": "dca1ad4a588f176dd489f8856149024948d4f503"
+  },
+  {
+   "name": "p01-pmark.docx",
+   "sha1": "bf4bde63da81cb083562d4c8aac3952d8996c1b9"
+  },
+  {
+   "name": "p01-pmark.word.docx",
+   "sha1": "d87868efe1d78c685687eaa5c27fdfb4490221a2"
+  },
+  {
+   "name": "p01-pmark.result.json",
+   "sha1": "93072ad4ab6277d6e37e2a495fde8ea026011702"
+  },
+  {
+   "name": "p02-styles.docx",
+   "sha1": "2726ffbafc361b63afaeb25974a5e393bc294adf"
+  },
+  {
+   "name": "p02-styles.word.docx",
+   "sha1": "52954b0a7de92c1ef235d75cb9145b242c4aba4f"
+  },
+  {
+   "name": "p02-styles.result.json",
+   "sha1": "9b8627d57fa7edad948750ee7c3dde5b50e2ccd6"
+  },
+  {
+   "name": "p03-docdefaults.docx",
+   "sha1": "ce9fb1bd4902d3bf722783e600cfa025483f5c27"
+  },
+  {
+   "name": "p03-docdefaults.word.docx",
+   "sha1": "edd46f3c129eb98effc77755808f5eb80a390894"
+  },
+  {
+   "name": "p03-docdefaults.result.json",
+   "sha1": "92a0afa57ce37f6bd1915e55f42a3264e41865a7"
+  },
+  {
+   "name": "p04-runprops.docx",
+   "sha1": "300a14d934c9795aa8dfccd3823ef33a2d57b4e4"
+  },
+  {
+   "name": "p04-runprops.word.docx",
+   "sha1": "ee9e83dee2175da37c24fb4488855b3b03294332"
+  },
+  {
+   "name": "p04-runprops.result.json",
+   "sha1": "31e47f2929cbf20072c709723e302b13ba11e7b1"
+  },
+  {
+   "name": "q01-run-rprchange.docx",
+   "sha1": "77368b56f315d5fb26378bb70a722c0960da5c39"
+  },
+  {
+   "name": "q01-run-rprchange.word.docx",
+   "sha1": "6b2867088b66b817df1c710633d7ebf021fd81f4"
+  },
+  {
+   "name": "q01-run-rprchange.result.json",
+   "sha1": "42eb676819a28a19d7335539fbdbf6284522c776"
+  },
+  {
+   "name": "q02-mark-rprchange.docx",
+   "sha1": "07771233d6fcfc96539b1d791a1f815b8acdcfb3"
+  },
+  {
+   "name": "q02-mark-rprchange.word.docx",
+   "sha1": "c74ab3d86dab010162e0c3854bcfdf60036d6af1"
+  },
+  {
+   "name": "q02-mark-rprchange.result.json",
+   "sha1": "b6fe96e6634af33b7824518facc87aed22316d39"
+  },
+  {
+   "name": "q03-style-rprchange.docx",
+   "sha1": "43f367b09e514c6f0f3b09891322a40efdde001a"
+  },
+  {
+   "name": "q03-style-rprchange.word.docx",
+   "sha1": "ffeb50b4028f6980b4e529f98b38f5683ad8f12b"
+  },
+  {
+   "name": "q03-style-rprchange.result.json",
+   "sha1": "eb0a164d8076cb1deacf5ea0e61a61dbddcc5fba"
+  },
+  {
+   "name": "r01-duplicates.docx",
+   "sha1": "2c5fa37803e842852237c56b0e223e44e6251382"
+  },
+  {
+   "name": "r01-duplicates.word.docx",
+   "sha1": "15c6615bafadb816154939c2766087b0d2c5c0e3"
+  },
+  {
+   "name": "r01-duplicates.result.json",
+   "sha1": "b97b430bb13a0e784f4354e5cab6037171293317"
+  }
+ ]
+}
