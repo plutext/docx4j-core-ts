@@ -1,6 +1,6 @@
 import { Docx4JException } from '../../opc/exceptions.mjs';
 import { NotSupportedError } from '../../office-js/errors.mjs';
-import { type Element, emojiBranchOf } from './tree.mjs';
+import { type Element, emojiBranchOf, emojiAround } from './tree.mjs';
 import { isSymEx } from '../../opc/mce/symEx.mjs';
 
 /** Office JS Word.SearchOptions, the subset honoured here, plus `matchRegExp` (CR-002 section 26). */
@@ -204,12 +204,7 @@ export interface OfficeMatch { start: number; end: number; match: RegExpExecArra
  * two-code emoji's `1212`, where either hit would cut it).
  */
 function cutsEmoji(segments: readonly SearchSegment[], at: number): boolean {
-  for (const seg of segments) {
-    if (seg.hidden || seg.object || at <= seg.start || at >= seg.start + seg.text.length) continue;
-    const item = seg.item as Element;
-    if (isSymEx(item) || emojiBranchOf(item) !== undefined) return true;
-  }
-  return false;
+  return emojiAround(segments, at) !== undefined;
 }
 
 /** The matches that cut no emoji (`cutsEmoji`): every match where the paragraph holds none. */

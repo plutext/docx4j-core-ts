@@ -4,9 +4,10 @@ import type { CellContext } from '../properties/table.mjs';
 import { deepCopy, marshalString } from '@docx4j/generated-objects-ts';
 import { Docx4JException } from '../../opc/exceptions.mjs';
 import { NotSupportedError } from '../../office-js/errors.mjs';
+import { InvalidArgument } from './generalException.mjs';
 import { t as textItem, br as breakItem } from '@docx4j/generated-objects-ts/builders/wml';
 import type * as mce from '@docx4j/generated-objects-ts/modules/org_docx4j_mce';
-import { type Element, segmentsOf, runsOf, runItemsOf, inShowingPlaceholder, linkParents, typeNameOf, W_NS, runOf, paragraphOf, revisionKindOf, objectInSpan, WHOLE, isAlternateContent, selectedBranchOf, inBranch, assertOutsideBranch, type HiddenRuns, type AlternateLocation, type SpanEdges, type SegmentOptions, type TextSegment, type TextViewOptions, type RevisionHolder } from './tree.mjs';
+import { type Element, segmentsOf, emojiAround, holdsSymEx, runsOf, runItemsOf, inShowingPlaceholder, linkParents, typeNameOf, W_NS, runOf, paragraphOf, revisionKindOf, objectInSpan, WHOLE, isAlternateContent, selectedBranchOf, inBranch, assertOutsideBranch, type HiddenRuns, type AlternateLocation, type SpanEdges, type SegmentOptions, type TextSegment, type TextViewOptions, type RevisionHolder } from './tree.mjs';
 import { cellContextIn } from './touchingTables.mjs';
 import { shownInDefaultView } from './story.mjs';
 import { withinWord, WORD_STORAGE } from './wordRange.mjs';
@@ -819,6 +820,8 @@ export class Paragraph {
    */
   splice(start: number, end: number, text: string, prefer: 'before' | 'after' = 'before', edges?: SpanEdges, lineBreaks?: LineBreaks): Range {
     this.assertWritable();
+    // a span cutting a Word emoji takes it whole, as a Range's edges do (CR-040 section 6.2)
+    [start, end] = this.takeEmojiWhole(start, end);
     // text into a block control showing its placeholder takes the placeholder's place (CR-002 section 63)
     const placeholder = text === '' ? undefined : this.placeholderControl;
     if (placeholder) return placeholder.writePlaceholder(text, lineBreaks ? { lineBreaks } : {});
@@ -1087,6 +1090,7 @@ export class Paragraph {
     start = Math.max(0, Math.min(start, length));
     end = Math.max(start, Math.min(end, length));
     const tracker = this.changeTracker;
+    if (start === end && text.length > 0) this.assertOutsideEmoji(start, 'Paragraph.insertText');
     this.assertPlaceable(start, end, tracker === undefined ? false : text.length > 0 ? 'replace' : 'delete');
     // a run-level control showing its placeholder that the span holds whole goes with it, as Word takes one; tracked,
     // `deleteText` marks it deleted (CR-002 section 63, D3; check 63 cases 19, 20 and 26)
@@ -1198,6 +1202,7 @@ export class Paragraph {
   insertItemsAt(offset: number, items: Element[]): void {
     this.assertWritable();
     if (items.length === 0) return;
+    this.assertOutsideEmoji(offset, 'Paragraph.insertItemsAt');
     this.assertPlaceable(offset, offset, false);
     const tracker = this.changeTracker;
     if (tracker) {
@@ -1225,9 +1230,14 @@ export class Paragraph {
     for (const item of items) linkParents(item, owner);
   }
 
-  /** Splits the run at a text offset so that [offset, ...) begins a run; returns nothing when the offset is already a boundary. */
+  /**
+   * Splits the run at a text offset so that [offset, ...) begins a run; returns nothing when the offset is already a boundary.
+   * An offset inside a Word emoji is refused, `InvalidArgument` (CR-040 section 6.2), where docx4j-python's `split_at`
+   * moves it to the emoji's edge and returns the offset it used.
+   */
   splitAt(offset: number): void {
     this.assertWritable();
+    this.assertOutsideEmoji(offset, 'Paragraph.splitAt');
     this.assertPlaceable(offset, offset, false);
     const seg = this.segments().find((s) => s.editable && s.start < offset && offset < s.end);
     if (!seg) return;
@@ -1694,7 +1704,7 @@ export class Paragraph {
    * `Range.font` write formats). A kept `mc:AlternateContent`'s branch splits with its run (section 12.2).
    */
   splitRunsAround(start: number, end: number): void {
-    this.isolate(start, end);
+    this.isolate(...this.takeEmojiWhole(start, end));
   }
 
   /**
@@ -1725,6 +1735,41 @@ export class Paragraph {
       if (!split) return inside;
     }
     return this.segments({ objects: true }).filter(inSpan);
+  }
+
+  /**
+   * @internal The span of the Word emoji whose text holds `at` strictly inside (`emojiAround`: a `w16se:symEx`'s `12`,
+   * bare or in its run-level `mc:AlternateContent`), where `Range` widens an edge to (CR-040 section 6.2); undefined
+   * where none does. A paragraph holding no `w16se:symEx` is answered without its segments.
+   */
+  emojiAt(at: number): { start: number; end: number } | undefined {
+    if (!holdsSymEx(this.p)) return undefined;
+    const seg = emojiAround(this.segments(), at);
+    return seg && { start: seg.start, end: seg.end };
+  }
+
+  /**
+   * [start, end) widened over each Word emoji it cuts, as a `Range`'s edges are (CR-040 section 6.2), so that `splice`
+   * and `splitRunsAround` called with such offsets take the emoji whole, as docx4j-python's `splice` does; a collapsed
+   * span is left, an insertion point the writers refuse inside an emoji.
+   */
+  private takeEmojiWhole(start: number, end: number): [number, number] {
+    if (end <= start || !holdsSymEx(this.p)) return [start, end];
+    const segments = this.segments();
+    return [emojiAround(segments, start)?.start ?? start, emojiAround(segments, end)?.end ?? end];
+  }
+
+  /**
+   * @internal Refuses, before anything changes, a place strictly inside a Word emoji's text, where nothing can go in:
+   * to Office JS's search an emoji is atomic (CR-040 D7), so an insertion point inside one is refused, as docx4j-python
+   * refuses it (`range.cuts_emoji`), here with Office JS's code for an argument it won't take, `InvalidArgument`
+   * (section 6.2).
+   */
+  assertOutsideEmoji(at: number, member: string): void {
+    const emoji = this.emojiAt(at);
+    if (!emoji) return;
+    throw new InvalidArgument(`${member}: offset ${at} is inside the emoji at [${emoji.start}, ${emoji.end}), `
+      + 'which nothing can go into; a place before or after it can (CR-040 section 6.2)');
   }
 
   /**

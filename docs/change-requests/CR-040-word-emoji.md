@@ -19,6 +19,10 @@ all four into the emoji port", 22 December 2026; recorded first in CR-034 sectio
   rounds' jobs, run through the Word shim, to Word's reports and saves, and mirrors docx4j's `TrackedChangesEmojiTest`.
 - **Done.** Committed `5458739` (Jason: "commit", 22 December 2026). Phases 0 and 1 are the CR's two; nothing is left
   open.
+- **Section 6.2 is implemented** (Jason: "yes to both" and "commit", 22 December 2026): docx4j-python's two rules for a
+  `Range` made from offsets. An edge inside an emoji widens to take it whole, and an insertion point inside one is refused
+  with `InvalidArgument`. Office JS makes no such range. One difference from docx4j-python is left for Jason: its
+  `split_at` moves an offset inside an emoji to the emoji's edge, where `splitAt` here refuses it.
 
 **Counterparts:**
 - WD 0.104's REQ-601 (portfolio `30e2e93`, 28 November 2026) maps `w16se:symEx` to the character its `w16se:char`
@@ -393,6 +397,60 @@ The pins:
   extends the `w:t` before it.
 
 Full suite 2,364 of 2,364 on Node 24 at 4 workers (the portfolio's slot), typecheck clean.
+
+### 6.2 A range's edge and an insertion point inside an emoji
+
+Ordered 22 December 2026 (Jason: "yes to both", to "Adopt python's two rules?"), after docx4j-python asked whether core-ts
+agrees with two choices of its own that no round measures. Office JS has no range that starts or ends inside an emoji:
+its search is atomic (D7), and it makes no range from offsets. This package does: `new Range(paragraph, start, end)`
+takes any offsets, and the editor makes ranges from the text model's offsets. At `5458739` such a range read half an
+emoji, and two writes went wrong:
+
+| On `em-read`'s `[12]` | At `5458739` | Now |
+|---|---|---|
+| `new Range(p, 2, 3).text` | `2` | `12`: the range is `[1, 3)` |
+| `new Range(p, 2, 3).delete()` | `[]` | `[]` |
+| `new Range(p, 2, 3).insertText('X', 'Replace')` | `[]X`: the text put at offset 2 after the emoji went | `[X]` |
+| `new Range(p, 2, 2).insertText('X', 'Start')` | `[12X]`, the returned range `[2, 3)` reading `2` | `InvalidArgument` |
+| the same at `'After'` | `[X12]` | `InvalidArgument` |
+| `p.splice(2, 3, 'X')` | `[]X`, as `Replace` | `[X]`, the returned range `[1, 2)` |
+| `p.splice(2, 4, 'X')` | `[X`, the returned range `[2, 3)` reading nothing | `[X`, the returned range `[1, 2)` reading `X` |
+
+docx4j-python's rules (its CR-042, `d1306cd`), now this package's:
+
+- **A range's edge inside an emoji widens to take it whole.** `Range`'s constructor moves a start inside an emoji's `12`
+  (`1212` for a two-code Choice kept whole) to the emoji's start, and an end inside one to its end, each in its own
+  paragraph (`Paragraph.emojiAt`, over `emojiAround`, the rule `search` uses since phase 1). A range made with width
+  never has an edge inside one, so its reads read the emoji whole and its writes take it whole (D2) and land where it
+  stood. A paragraph holding no `w16se:symEx` is answered by a walk that resolves nothing (`holdsSymEx`). The paragraph's
+  span primitives, `Paragraph.splice` (every text write's) and `splitRunsAround`, widen a span given them the same way,
+  as docx4j-python's `splice` does, so a caller passing them offsets never cuts an emoji either.
+- **An insertion point inside an emoji is refused, before anything changes.** A collapsed range inside one is left as it
+  is; a write there (`insertText` of any text at any location, `text =`, `insertParagraph`, `insertOoxml`,
+  `insertComment`, `insertContentControl`) throws `InvalidArgument`, Office JS's code for an argument it won't take, as
+  do `Paragraph.splitAt` and `insertItemsAt` at such an offset and the text writers' own primitive
+  (`Paragraph.assertOutsideEmoji`). docx4j-python refuses with its own code, `range.cuts_emoji`. Word has no measured
+  answer here, since Office JS can't make such a point, so each engine uses its own code, as for an equation
+  (`range.cuts_equation` there, `NotSupportedError` here). An empty write there changes nothing and is not refused.
+
+An equation, the other segment of several characters that is one item, keeps its own rule: an edit whose edge cuts it is
+refused with `NotSupportedError` (CR-012 phase 4), not widened.
+
+`test/emoji.test.mjs` gains four tests: the widening by both load routes and in the bare form, across paragraphs and in
+a two-code Choice (one `1212` kept, two `12` resolved); the writes over a widened range; the paragraph's span
+primitives, tracked and not; and every insertion refused, tracked too, with the places either side of the emoji taken.
+Each fails at `5458739`.
+
+docx4j-python's probe of `c30d1d6` found three differences from this section as first built: it widened at a write, so
+its reads cut; it refused an empty `insert_text` at a point inside an emoji; and it refused a font write there. It aligned
+all three with this section at `9fcf61e` (its CR-042 section 10.6, `78b84ef` and `cb559d8`; Jason's word in its session,
+22 December 2026). One difference is left, and aligning it is Jason's call:
+- **A run split at an offset inside an emoji.** docx4j-python's `Paragraph.split_at` moves the offset to the emoji's start
+  or end, as it moves one inside a grapheme cluster, and returns the offset it used. `Paragraph.splitAt` here refuses it,
+  `InvalidArgument`: it returns nothing, so a split moved elsewhere would break its promise, that `[offset, ...)` begins a
+  run, without the caller knowing.
+
+Full suite 2,368 of 2,368 on Node 24 at 4 workers (the portfolio's slot), typecheck clean.
 
 ## 7. Sources
 

@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { unzipSync, strFromU8, strToU8 } from 'fflate';
 import {
-  WordprocessingMLPackage, Texts, PlainText, parseXml, serializeXml, symExCharacter, symExText, isSymEx, SYMEX_OFFICE_TEXT,
+  WordprocessingMLPackage, Range, Texts, PlainText, parseXml, serializeXml, symExCharacter, symExText, isSymEx, SYMEX_OFFICE_TEXT,
 } from '../dist/index.mjs';
 import { Word } from '../dist/office-js/index.mjs';
 import * as phase0 from './emoji/build.mjs';
@@ -441,4 +441,102 @@ test('CR-040 D2 (a): a delete, a replace and bold over a span holding an emoji t
   p.getRange('Content').delete();
   assert.doesNotMatch(await documentXml(pkg), /symEx|AlternateContent/);
   assert.ok(isSymEx({ name: { localPart: 'symEx', namespaceURI: SE } }));
+});
+
+// ------------------------------------------------------------------ section 6.2: a range's edges and an insertion point
+
+test("CR-040 section 6.2: a range's edge inside an emoji widens to take it whole, by both load routes and in the bare form", async () => {
+  for (const [route, options] of ROUTES) {
+    const body = await (await WordprocessingMLPackage.load(await phase0.templateOf('em-read.docx'), options)).getBody();
+    const [p0, p1, p2, p3] = body.paragraphs;
+    const span = (r) => `[${r.start},${r.end}) ${JSON.stringify(r.text)}`;
+    assert.equal(p1.text, '[12]', route);
+    assert.equal(span(new Range(p1, 2, 3)), '[1,3) "12"', route);
+    assert.equal(span(new Range(p1, 1, 2)), '[1,3) "12"', route);
+    assert.equal(span(new Range(p1, 2, 4)), '[1,4) "12]"', route);
+    assert.equal(span(new Range(p1, 0, 2)), '[0,3) "[12"', route);
+    assert.equal(span(new Range(p1, 1, 3)), '[1,3) "12"', `${route}: edges at the emoji's own are left`);
+    // a two-code Choice is one "1212" kept; a resolving load makes its codes two elements of the run, two emoji
+    assert.equal(span(new Range(p2, 2, 3)), options.mcePreprocess ? '[1,3) "12"' : '[1,5) "1212"', route);
+    assert.equal(span(new Range(p2, 2, 4)), '[1,5) "1212"', route);
+    // a collapsed range inside one is left as it is, an insertion point (refused below)
+    assert.equal(span(new Range(p1, 2, 2)), '[2,2) ""', route);
+    // across paragraphs each edge in its own paragraph
+    const across = new Range(p1, 2, 2, false, false, p3);
+    assert.deepEqual([across.start, across.end, across.text], [1, 3, '12]\r[1212]\r[12'], route);
+    // a paragraph holding no emoji is untouched
+    assert.equal(span(new Range(p0, 2, 3)), '[2,3) "r"', route);
+  }
+  const bare = (await (await WordprocessingMLPackage.load(await phase0.templateOf('em-bare.docx'))).getBody()).paragraphs[1];
+  assert.equal(bare.text, '[12]');
+  assert.deepEqual([new Range(bare, 2, 3).start, new Range(bare, 2, 3).end], [1, 3], "a w16se:symEx as the run's own child");
+});
+
+test('CR-040 section 6.2: a write over a widened range takes the emoji whole and lands where it stood', async () => {
+  for (const [route, options] of ROUTES) {
+    const load = async () => (await (await WordprocessingMLPackage.load(await phase0.templateOf('em-read.docx'), options)).getBody()).paragraphs[1];
+    let p = await load();
+    const r = new Range(p, 2, 3).insertText('X', 'Replace');
+    assert.deepEqual([p.text, r.start, r.end, r.text], ['[X]', 1, 2, 'X'], `${route}: 5458739 wrote "[]X"`);
+    p = await load();
+    new Range(p, 2, 3).delete();
+    assert.equal(p.text, '[]', route);
+    p = await load();
+    new Range(p, 2, 4).delete();
+    assert.equal(p.text, '[', route);
+  }
+});
+
+test("CR-040 section 6.2: Paragraph's span primitives widen a span cutting an emoji as a Range does, tracked or not", async () => {
+  for (const [route, options] of ROUTES) {
+    const load = async (track) => {
+      const pkg = await WordprocessingMLPackage.load(await phase0.templateOf('em-read.docx'), options);
+      if (track) pkg.changeTrackingMode = 'TrackAll';
+      return (await pkg.getBody()).paragraphs[1];
+    };
+    const span = (r) => `[${r.start},${r.end}) ${JSON.stringify(r.text)}`;
+    let p = await load();
+    assert.equal(span(p.splice(2, 3, 'X')), '[1,2) "X"', `${route}: 5458739 wrote "[]X"`);
+    assert.equal(p.text, '[X]', route);
+    p = await load();
+    assert.equal(span(p.splice(2, 4, 'X')), '[1,2) "X"', `${route}: 5458739 returned [2,3) ""`);
+    assert.equal(p.text, '[X', route);
+    p = await load();
+    p.splice(2, 3, '');
+    assert.equal(p.text, '[]', route);
+    // tracked, the deletion's isolate used to meet splitAt's refusal
+    p = await load(true);
+    p.splice(2, 3, 'X');
+    assert.equal(p.text, '[X]', `${route}: tracked`);
+    p = await load();
+    p.splitRunsAround(2, 3);
+    assert.equal(p.text, '[12]', route);
+    assert.equal(span(new Range(p, 1, 3)), '[1,3) "12"', route);
+  }
+});
+
+test('CR-040 section 6.2: an insertion point inside an emoji is refused, InvalidArgument, before anything changes', async () => {
+  for (const [route, options] of ROUTES) {
+    const pkg = await WordprocessingMLPackage.load(await phase0.templateOf('em-read.docx'), options);
+    const p = (await pkg.getBody()).paragraphs[1];
+    const before = tokensOf(bodyParagraphs(await pkg.save())[1]);
+    const refused = { name: 'InvalidArgument', code: 'InvalidArgument', message: /inside the emoji at \[1, 3\)/ };
+    const at = () => new Range(p, 2, 2);
+    for (const location of ['Before', 'After', 'Start', 'End', 'Replace']) assert.throws(() => at().insertText('X', location), refused, `${route}: ${location}`);
+    assert.throws(() => { at().text = 'X'; }, refused, route);
+    assert.throws(() => at().insertParagraph('X', 'Before'), refused, route);
+    assert.throws(() => at().insertContentControl(), refused, route);
+    await assert.rejects(() => at().insertComment('c'), refused, route);
+    await assert.rejects(() => at().insertOoxml(`<w:p xmlns:w="${W}"><w:r><w:t>X</w:t></w:r></w:p>`, 'Before'), refused, route);
+    assert.throws(() => p.splitAt(2), { ...refused, message: /^Paragraph\.splitAt: offset 2 is inside the emoji/ }, route);
+    pkg.changeTrackingMode = 'TrackAll';
+    assert.throws(() => at().insertText('X', 'Start'), refused, `${route}: tracked`);
+    pkg.changeTrackingMode = 'Off';
+    // nothing changed; an empty write and the places either side of the emoji are taken
+    assert.equal(tokensOf(bodyParagraphs(await pkg.save())[1]), before, route);
+    at().insertText('', 'Start');
+    assert.equal(new Range(p, 3, 3).insertText('X', 'Start').text, 'X', route);
+    assert.equal(new Range(p, 1, 1).insertText('Y', 'Start').text, 'Y', route);
+    assert.equal(p.text, '[Y12X]', route);
+  }
 });

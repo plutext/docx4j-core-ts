@@ -72,6 +72,21 @@ export class Range {
     this.holdsWhole = whole;
     this.holdsMark = mark;
     this.lastMarkText = endMark;
+    // An edge inside a Word emoji's `12` widens to take it whole, as docx4j-python's ranges do: to Office JS's search
+    // an emoji is atomic (CR-040 D7), and the writers take it whole (D2). A collapsed range inside one is left, an
+    // insertion point nothing can go into (`assertOutsideEmoji`; section 6.2).
+    if (start !== end || this.lastParagraph !== paragraph) {
+      this.start = paragraph.emojiAt(start)?.start ?? start;
+      this.end = this.lastParagraph.emojiAt(end)?.end ?? end;
+    }
+  }
+
+  /**
+   * Refuses, before anything changes, a write at a collapsed range strictly inside a Word emoji's text, where nothing
+   * can go in (`InvalidArgument`, CR-040 section 6.2). A range with any width has its edges outside one already.
+   */
+  private assertOutsideEmoji(member: string): void {
+    if (this.start === this.end && !this.spansParagraphs) this.paragraph.assertOutsideEmoji(this.start, `Range.${member}`);
   }
 
   /** @internal Which of a paragraph's own ranges this is, where its writes at the end are the paragraph's End's (D12). */
@@ -468,6 +483,7 @@ export class Range {
    * deletion, as Word writes it. A range holding its paragraph's mark is replaced so too under tracking.
    */
   insertText(text: string, location: 'Before' | 'After' | 'Start' | 'End' | 'Replace'): Range {
+    if (text.length > 0) this.assertOutsideEmoji('insertText');
     // a control's own range: into a control showing its placeholder, or an empty run-level one, its writes go inside it,
     // and a Replace over a whole run-level control showing its placeholder takes it (CR-002 section 63, D3 and D4)
     const through = this.ofControl?.control.writeThrough(this.ofControl.part, text, location);
@@ -520,6 +536,7 @@ export class Range {
    */
   insertParagraph(text: string, location: 'Before' | 'After'): Paragraph {
     this.assertWritableSpan();
+    this.assertOutsideEmoji('insertParagraph');
     const spans = this.spansParagraphs;
     if (location === 'Before') {
       const { inserted, firstHalf } = insertParagraphAt(this.paragraph, this.start, text);
@@ -549,6 +566,7 @@ export class Range {
    */
   async insertOoxml(ooxml: string, location: 'Before' | 'After' | 'Replace'): Promise<(Paragraph | BlockElement)[]> {
     this.assertWritableSpan();
+    this.assertOutsideEmoji('insertOoxml');
     const body = this.paragraph.parentBody;
     const preprocess = body.package_?.loadOptions.preprocessor;
     const elements = await insertedContentOf(ooxml, { preprocess: preprocess ? (doc) => preprocess(doc) : undefined, target: body.part, package: body.package_ });
@@ -903,6 +921,7 @@ export class Range {
   async insertComment(content: CommentContent, options?: CommentOptions): Promise<Comment> {
     // across paragraphs (CR-014 phase 3) the markers go in the first and the last paragraph, as Word's (check 52)
     this.assertWritableSpan();
+    this.assertOutsideEmoji('insertComment');
     return commentApi().insertComment(this, content, options);
   }
 
@@ -916,6 +935,7 @@ export class Range {
   insertContentControl(kind?: ContentControlType): ContentControl {
     if (this.spansParagraphs) return this.wrapParagraphs(kind);
     this.paragraph.assertWritable();
+    this.assertOutsideEmoji('insertContentControl');
     const paragraph = this.paragraph;
     const body = paragraph.parentBody;
     // The control is built empty first: `sdt` refuses a kind that cannot be run-level (a repeating

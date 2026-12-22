@@ -2,7 +2,7 @@
 // builders (walk, find, linkParents, textOf and the element helpers come from there).
 import type * as wml from '@docx4j/generated-objects-ts/modules/org_docx4j_wml';
 import type * as mce from '@docx4j/generated-objects-ts/modules/org_docx4j_mce';
-import { isElement, typeNameOf, runItemsOf, mcBranchOf, type McOptions, sdtProperty, type Element } from '@docx4j/generated-objects-ts/builders/wml';
+import { isElement, typeNameOf, runItemsOf, mcBranchOf, type McOptions, sdtProperty, find, type Element } from '@docx4j/generated-objects-ts/builders/wml';
 import { isMath, mathTextOf } from './mathText.mjs';
 import { NotSupportedError } from '../../office-js/errors.mjs';
 import { isSymEx, symExText } from '../../opc/mce/symEx.mjs';
@@ -210,6 +210,31 @@ export function emojiBranchOf(item: Element): Element[] | undefined {
   const branch = selectedBranchOf(item.value as mce.AlternateContent);
   return branch && branch.some(isSymEx) && branch.every(isElement) && !branch.some(isDrawn) ? branch : undefined;
 }
+
+/**
+ * The segment of a Word emoji whose text holds `at` strictly inside: a `w16se:symEx`'s `12`, bare or in its run-level
+ * `mc:AlternateContent` (`emojiBranchOf`, `1212` for two codes); undefined where none does. An emoji is atomic to
+ * Office JS's search (CR-040 D7, the round core-ts-emoji-search), and so to a range's edges, which widen to take it
+ * whole, and to an insertion point, which is refused inside one (section 6.2, docx4j-python's rule).
+ */
+export function emojiAround<S extends { item: unknown; start: number; text: string; hidden?: boolean; object?: boolean }>(
+  segments: readonly S[], at: number): S | undefined {
+  for (const seg of segments) {
+    if (seg.hidden || seg.object || at <= seg.start || at >= seg.start + seg.text.length) continue;
+    if (isSymEx(seg.item) || (isElement(seg.item) && emojiBranchOf(seg.item) !== undefined)) return seg;
+  }
+  return undefined;
+}
+
+/**
+ * Whether a paragraph holds a `w16se:symEx` anywhere, in either form: a walk resolving no properties, which spares a
+ * paragraph without an emoji `segmentsOf` where a range is made (CR-040 section 6.2).
+ */
+export function holdsSymEx(p: object): boolean {
+  return find(p, SYMEX_TYPE).length > 0;
+}
+
+const SYMEX_TYPE = 'org_docx4j_w15symex.CTSymEx';
 
 /**
  * An item's text in Office JS's text, Word's own character stream (CR-012 phase 4; check 48, Word 365):
