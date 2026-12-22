@@ -87,10 +87,13 @@ test("CR-018: a new comment is stamped to the minute, its w:date in the package'
   const body = await pkg.getBody();
   const before = Date.now();
   const comment = await body.insertParagraph('a comment here', 'End').insertComment('Needs work');
+  const after = Date.now();
   const made = comment.creationDate;
   assert.equal(made.getUTCSeconds(), 0, 'to the minute');
   assert.equal(made.getUTCMilliseconds(), 0);
-  assert.ok(made.getTime() <= before && before - made.getTime() < 61_000, 'now, truncated');
+  // the stamp is taken between before and after, so it is one of their minutes: a minute can end between the two
+  const minuteOf = (ms) => ms - (ms % 60_000);
+  assert.ok(minuteOf(before) <= made.getTime() && made.getTime() <= minuteOf(after), 'now, truncated');
   const given = await body.insertParagraph('another', 'End').insertComment('Given a date', { date: new Date('2024-02-03T04:05:06Z') });
   assert.equal(given.creationDate.toISOString(), '2024-02-03T04:05:06.000Z', "a caller's date as given, to the second");
   const xml = await partOf(pkg, 'word/comments.xml');
