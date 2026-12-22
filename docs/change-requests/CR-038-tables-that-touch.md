@@ -34,6 +34,12 @@ empty paragraph between adjacent tables in HTML paste and the XHTML binding, and
   writes, `nestingLevel` and the paragraphs either side (D10), and `tableJoin.mts`: `joinTables`, `splitTable`,
   `splitTableAt` and `deleteParagraphBetweenTables`, exported from `./model` (D12 to D15). Every job of the four rounds runs
   through the shim held to Word's report, and the helpers to Word's saves; what differs is pinned.
+- **D16 (b) and section 7.14 are implemented** (22 December 2026; Jason: "D16: add the outline field that names the joined
+  table"; "Section 7.10's three findings: fix 1 and 3, run the round for 2"). `outline()` names a joined table by its first
+  part's address. `Table.style` reads the default table style's name. `insertTable` writes Office JS's Table Grid and
+  `w:tblLook`. `headerRowCount` and `isHeader` follow Word's rule, measured by the round `core-ts-header-rows`.
+- **Done.** Committed `79bb65c` and pushed (Jason: "Commit and push CR-038", 22 December 2026). Section 7.7's items are not
+  scheduled.
 
 **Counterparts:**
 - docx4j CR-098 (DONE 2026-12-10): rule R3, its §2.2 to §2.4 measurements and its §4.3 hand-off.
@@ -988,7 +994,20 @@ Jason, 22 December 2026: "Section 7.10's three findings: fix 1 and 3, run the ro
 - **This package's before.** CR-002 section 42.5 item 7's form, from Word's Insert Table dialog: no style, no
   `w:tblLook`.
 - **Now.** `Body.insertTable` writes Word's style and look, and asks for `TableGrid` to be defined on save
-  (`requireStyles`, from docx4j's `KnownStyles.xml` where the package lacks it), as Word's save adds it.
+  (`requireStyles`, from docx4j's `KnownStyles.xml` where the package lacks it), so the style the table names is in
+  the package. Every template of this CR's rounds held Table Grid, so they don't show what Word's insert does without
+  it. The editor's two rounds do (22 December 2026, Word 16.0.20326.20440; its fixtures in
+  `packages/editor-model/test/fixtures/table-grid/`, uncommitted there):
+  - `editor-table-grid` confirms Word's table form above. Word keeps a document's own Table Grid byte for byte.
+  - `editor-table-grid-2`: Word's `insertTable` adds Table Grid to a styles part that lacks it (`tg05`), and makes a
+    styles part holding it where there is none (`tg06`). Reads alone (`getOoxml()`, `body.tables`) add nothing (`tg07`).
+    So Word does what `requireStyles` does here.
+  - Word's definition is not `KnownStyles.xml`'s, which `createPackage` writes too. Both have the paragraph spacing
+    (after 0, line 240 auto). Word's has `w:uiPriority` 39 and its borders' `w:color` `auto`. docx4j's has
+    `w:uiPriority` 59, its borders `000000` with `w:themeColor="text1"`, and a `w:tblInd` of 0 and cell margins of 108
+    that Table Normal gives anyway. They draw alike wherever the theme's `text1` is black. This package keeps docx4j's
+    definition, one source with `createPackage` and docx4j. Whether `KnownStyles.xml` should take Word 365's form is
+    docx4j's to decide first.
 - **A difference left.** Word's cells were 4508 twips over a text width of 9026, where this package's share it equally
   (4513). One table of two columns doesn't give Word's rule, so it isn't guessed at.
 
