@@ -676,7 +676,9 @@ REQ-702's date form, masked until CR-012 section 23.7, now agrees with nothing m
   CR-046, the text model this package's CR-012 follows), to `VERSION_17_3_6` on 2026-11-01 when 17.3.5
   was released (tag `docx4j-17.3.5`, `64fae4cd0`), and to `VERSION_17_3_7` on 2026-11-08 when 17.3.6 was
   released (tag `docx4j-17.3.6`, `4afcf4be8`; 17.3.6 ships `RepairMode`, docx4j CR-075, which this package's
-  CR-031 follows). The parity workflow checks out `VERSION_17_3_7` (since 2026-11-10), and
+  CR-031 follows), then released 17.3.7 (2026-11-28, `6bd641973`), 17.3.8 (2026-12-06, `568acb417`) and 17.3.9
+  (2026-12-17, `788512ca3`), development now on `VERSION_17_3_10`. The parity workflow checks out `VERSION_17_3_10`
+  (since 2026-12-23, CR-001 section 28; it stayed on `VERSION_17_3_7` past that branch's release until then), and
   `test/java/pom.xml` resolves the 17.3.6 release for a hand-run (the workflow reads docx4j's
   `<revision>` instead), the release every golden is cut from (CR-001 section 27). The classes being
   ported are under `docx4j-core/src/main/java/org/docx4j/`: `openpackaging/` (`io3/` for

@@ -2771,3 +2771,64 @@ The text extraction suite changed between the tags too: 134 files, 2,936 lines a
 (`extraction-probe-opaque.docx`), HTML-reader tables and the understood namespaces file. It is still the
 copy made at the 17.3.5 release (CR-012 section 24.6, D1). Copying it again is a step of its own, since
 new rows can claim what the adapter doesn't do yet.
+
+## 28. The parity workflow red on a refusal, and moved to `VERSION_17_3_10` (2026-12-23)
+
+Jason, 2026-12-23: "fix the parity workflow". Three faults, each hidden by the one before it.
+
+**The red run.** The weekly run 50821787890 (2026-12-21) failed at "Run the text harness": "384 goldens in
+10199 ms, 3 FAILED". docx4j hadn't moved since the green run of 2026-12-15 (`6bd641973` both times). This repository
+had: between the two runs `main` was pushed from `924fa0b` to `dfce2cb`, which brought CR-036 phase 0's copy of the
+suite under `test/text-extraction/` at 17.3.7 (`53cd060`, 2026-12-01), with `broken-part/`, `part-not-read/` and
+`compact/`. Three of `broken-part/`'s files are main parts that can't be read
+(`broken-part-document-encoding`, `-entity` and `-truncated`), and docx4j's `Texts.of` refuses each, as REQ-801 says and
+the suite's README records ("Word will not open them, and docx4j refuses to read them"). The harness counted docx4j's
+answer as its own failure and exited 1, so no comparison ran.
+
+`TextHarness` now records a refusal as the answer. A reading whose `Texts.of` throws one of docx4j's own exceptions
+(`Docx4JException`, `Docx4JRuntimeException` and their subclasses) is `{"options": ..., "refused": {"exception": ...,
+"message": ...}}`, with `sameAs` folding the readings that refuse alike, and the golden has no `metadata` when no reading
+gave any. A package `load` refuses is `{"header": ..., "refused": ...}`. Any other exception, a `NullPointerException`
+say, is still a failure of the run, since it is a crash rather than an answer. No golden of the earlier shape changes, so
+the harness stays at version 2 (`test/java/README.md`, "The text harness").
+
+**The stale branch.** The workflow checked out `VERSION_17_3_7`, which froze at the 17.3.7 release on 2026-11-28.
+docx4j has released 17.3.8 (2026-12-06, `568acb417`) and 17.3.9 (2026-12-17, `788512ca3`) since, and develops on
+`VERSION_17_3_10` (`17.3.10-SNAPSHOT`). So the runs of 2026-11-30, 12-07 and 12-15 measured the 17.3.7 release, and found
+it agreeing with every committed golden; none measured the head. The workflow now checks out `VERSION_17_3_10`, and the
+comment there says the branch moves on each docx4j release. `test/java/pom.xml` still resolves 17.3.6 for a hand-run,
+the release every committed golden is cut from.
+
+**Verified** on 2026-12-23, as the workflow runs, before any push: docx4j at `VERSION_17_3_10`'s head, `8697542b6`,
+exported with `git archive` and built into a Maven repository of its own (`docx4j-core` jar `4c6ab11ab41ad53f`), and the
+four harnesses run over a `git archive` of this repository's committed fixtures, so without the git-ignored files the
+check tests build. All four completed: 62 property, 62 XPath, 96 revisions and 387 text goldens, none failed. The
+workflow's comparison, run by hand on that output, finds 106 goldens differing from the committed ones:
+
+| | goldens | what |
+|---|---|---|
+| property | 55 of 62 | `effectivePPr` in 157 places, a table's `tableStyleId` in 10, and East Asian font mappings (MS Gothic, MS Mincho, DengXian). docx4j's CR-085 phases 1 and 1b (`ab4ea1dfa`, `bcd226ab7`, `77d96dad5`, `83795c2a8`: Word's defaults where a package states none, the default paragraph style by its name, Normal Table), which this package's CR-039 proposes to port, and `e39be3afd` (a `w:basedOn` chain followed as Word follows it) |
+| XPath | none | |
+| revisions | none | |
+| text | 2 changed | `fixtures/parity/tables-conditions` and `-mode12`: the cell context (docx4j `99112e16c`, after 17.3.6), which `text-parity.test.mjs`'s `PENDING` sets aside until a recut |
+| text | 49 new | the suite's files copied since the recut: 38 in `broken-part/`, 8 in `part-not-read/`, 2 in `compact/`, 1 in `phase0/`. Three are refusals, the three main parts above |
+
+**The pull request's body would have failed next.** Its commit list was every docx4j commit since the goldens'
+`4afcf4be8`: 807 by 2026-12-23, about 130,000 characters, where GitHub refuses a body over 65,536. So the first run on the
+new branch would have failed at "Open a pull request". The list is now the commits that touch `docx4j-core/src/main`,
+where the answers come from (214 of the 807), and each of the body's two lists stops at a byte budget (25,000 for the
+goldens' names, 32,000 for the commits), whole lines, with a line counting what it left out. The step run by hand on
+the output above writes 38,084 characters, the commit list cut with 16 left out; the run's artifact holds every fresh
+golden.
+
+So the first run after a push opens the drift pull request with those 106. It is for reading, not merging: the text
+test counts 338 goldens and has no path yet for a refused one, and the goldens are cut from a release, not a head
+(section 27). The recut is its own step, as section 27's was: Jason decided on 2026-12-01 to recut from the 17.3.8
+release, and 17.3.9 has been released since; on 2026-12-23 he chose 17.3.9, after the math revisions port (answering "Which
+release should the recut use, and when?": "17.3.9, later"). It adds the 49 and the text test's reading of a refusal.
+
+**This package on the three refusals**, read on 2026-12-23: it reads `broken-part-document-encoding` (xmldom decodes the
+cp1252 bytes with replacement characters) and `broken-part-document-entity` (its DOCTYPE's internal entity expanded, as
+CR-033 has it, where docx4j's StAX reads the entity as undeclared), and refuses `broken-part-document-truncated`
+(`PartUnmarshalException`). Word opens none of the three. The recut records the two differences, as a test that asserts
+them (section 19).

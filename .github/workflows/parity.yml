@@ -1,5 +1,5 @@
 # CR-001 Phase B step 1, option C: the goldens under test/golden/ are docx4j's answers,
-# and docx4j moves.  Once a week this rebuilds docx4j at the head of VERSION_17_3_7, runs
+# and docx4j moves.  Once a week this rebuilds docx4j at the head of VERSION_17_3_10, runs
 # the harness (test/java/) over the same fixtures, and opens a pull request when any
 # golden differs, with the docx4j commits since the hash the goldens record in its body.
 #
@@ -29,14 +29,17 @@ jobs:
       # 2026-10-07 when 17.3.1 was released, to VERSION_17_3_3 on 2026-10-09 when 17.3.2
       # was released, to VERSION_17_3_4 on 2026-10-17 when 17.3.3 was released, to
       # VERSION_17_3_5 on 2026-10-22 when 17.3.4 was released, to VERSION_17_3_6 on
-      # 2026-11-01 when 17.3.5 was released, and to VERSION_17_3_7 on 2026-11-08 when 17.3.6
-      # was released (the release branches are frozen at their releases).  Rename here when
-      # docx4j moves again.
-      - name: Check out docx4j (VERSION_17_3_7)
+      # 2026-11-01 when 17.3.5 was released, to VERSION_17_3_7 on 2026-11-08 when 17.3.6 was
+      # released, and on through 17.3.7 (2026-11-28), 17.3.8 (2026-12-06) and 17.3.9 (2026-12-17)
+      # to VERSION_17_3_10 (the release branches are frozen at their releases).  This stayed on
+      # VERSION_17_3_7 until 2026-12-23, so its runs from 2026-11-30 measured the 17.3.7 release,
+      # not the head (CR-001 section 28).  Rename here when docx4j moves again: a docx4j release is the
+      # day its branch stops moving, and the head is the next VERSION_ branch.
+      - name: Check out docx4j (VERSION_17_3_10)
         uses: actions/checkout@v4
         with:
           repository: plutext/docx4j
-          ref: VERSION_17_3_7
+          ref: VERSION_17_3_10
           path: .docx4j
           fetch-depth: 0     # the pull request body lists the commits since the recorded hash
 
@@ -49,7 +52,7 @@ jobs:
       - name: The commit the goldens were made from, docx4j's head, and its version
         id: commits
         # docx4j's <revision> is what its build installs and what the harness must resolve
-        # (17.3.6-SNAPSHOT on the branch before, 17.3.7-SNAPSHOT on this one); read it from the checkout so
+        # (17.3.9-SNAPSHOT on the branch before, 17.3.10-SNAPSHOT on this one); read it from the checkout so
         # the branch name above is the only thing to change when docx4j moves on.
         run: |
           old=$(node -e "const g=require('./test/golden/invoice.json'); process.stdout.write(g.header.docx4jCommit)")
@@ -127,7 +130,8 @@ jobs:
         # CR-012 phase 6 (its D8 c): what docx4j's org.docx4j.model.text (Texts.of, PlainText.of) answers for
         # every WordprocessingML document under test/fixtures/ and test/text-extraction/, at any depth, in four
         # readings (test/golden/text/, a golden's path the directory's name and then the document's, compared
-        # by test/text-parity.test.mjs).
+        # by test/text-parity.test.mjs).  A document docx4j refuses (the suite's broken-part/ main parts, REQ-801)
+        # is a golden recording the refusal, not a failure of this step (CR-001 section 28).
         run: >
           mvn -B -q exec:java
           -Dexec.mainClass=org.docx4j.parity.TextHarness
@@ -200,21 +204,33 @@ jobs:
         # variable of the action's process, and on 2026-11-09 338 golden names and 115 of docx4j's long commit
         # subjects went past the 128 KB a single one may hold ("Argument list too long"), so the drift went
         # unreported.  Each commit's subject is cut at 150 characters (git's own truncation, which counts characters,
-        # not bytes), which keeps the body inside GitHub's 65,536 too.
+        # not bytes).  GitHub refuses a body over 65,536 characters, and by 2026-12-23 the goldens' 4afcf4be8 was 807
+        # commits behind the head, about 130,000 characters (CR-001 section 28), so the list is the commits that touch
+        # docx4j-core/src/main, where the answers come from (214 of them then), and each list stops at a byte budget
+        # (`within`: whole lines, bytes counted, which is never fewer than characters) with a line saying how many it left
+        # out.  The artifact above holds every fresh golden.
         run: |
+          within() { LC_ALL=C awk -v budget="$1" '{ n += length($0) + 1; if (n > budget) { cut++; next } print } END { if (cut) print "... and " cut " more" }'; }
+          old=${{ steps.commits.outputs.old }}
+          new=${{ steps.commits.outputs.new }}
           {
             echo "docx4j's answers changed for:"
             echo
             files="${{ steps.compare.outputs.files }}"   # a variable: a name such as x.json(missing) is no word list
-            for f in $files; do echo "- \`$f\`"; done
+            for f in $files; do echo "- \`$f\`"; done | within 25000
             echo
-            echo "Goldens were made from \`${{ steps.commits.outputs.old }}\`; \`VERSION_17_3_7\` is now at \`${{ steps.commits.outputs.new }}\`."
+            echo "Goldens were made from \`$old\`; \`VERSION_17_3_10\` is now at \`$new\`."
             echo
-            echo "docx4j commits in between:"
-            echo
-            echo '```'
-            git -C .docx4j log --format='%h %<(150,trunc)%s' ${{ steps.commits.outputs.old }}..${{ steps.commits.outputs.new }} || echo "(the recorded commit is not an ancestor of the head; history was rewritten or the branch moved)"
-            echo '```'
+            if all=$(git -C .docx4j rev-list --count "$old..$new" 2>/dev/null); then
+              core=$(git -C .docx4j rev-list --count "$old..$new" -- docx4j-core/src/main)
+              echo "docx4j commits in between that touch \`docx4j-core/src/main\` ($core of $all):"
+              echo
+              echo '```'
+              git -C .docx4j log --format='%h %<(150,trunc)%s' "$old..$new" -- docx4j-core/src/main | within 32000
+              echo '```'
+            else
+              echo "(the recorded commit is not an ancestor of the head; history was rewritten or the branch moved)"
+            fi
             echo
             echo "Read the diff before merging: a change here is a change in what \`@docx4j/core-ts\` must reproduce (CR-001 section 14). If it is a docx4j fix, the port follows; if it is a regression there, raise it in docx4j rather than encoding it."
           } > "${{ runner.temp }}/parity-body.md"
@@ -228,6 +244,6 @@ jobs:
           base: main
           add-paths: test/golden
           commit-message: "CR-001 Phase B: refresh the parity goldens against docx4j ${{ steps.commits.outputs.new }}"
-          title: "Parity goldens differ from docx4j VERSION_17_3_7"
+          title: "Parity goldens differ from docx4j VERSION_17_3_10"
           body-path: ${{ runner.temp }}/parity-body.md
           delete-branch: true

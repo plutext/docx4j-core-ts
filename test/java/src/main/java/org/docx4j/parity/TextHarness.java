@@ -25,6 +25,12 @@
  * reading's, to the character, is written as {"options": ..., "sameAs": "<that reading>"}: most
  * documents have no revisions, so their three views agree.  Json.writeFolded puts each small object
  * on one line.
+ *
+ * A document docx4j refuses is an answer too, not the harness's failure (core-ts CR-001 section 28): a
+ * reading whose Texts.of throws one of docx4j's own exceptions (REQ-801: a main part that cannot be read)
+ * is {"options": ..., "refused": {"exception": ..., "message": ...}}, and the golden has no metadata if no
+ * reading gave any; a package docx4j refuses to load is {"header": ..., "refused": ...}, with no readings.
+ * Any other exception fails the run.  No golden of the earlier shape changes, so the version stays 2.
  */
 package org.docx4j.parity;
 
@@ -59,6 +65,8 @@ import org.docx4j.model.text.TextRow;
 import org.docx4j.model.text.TextRun;
 import org.docx4j.model.text.TextWarning;
 import org.docx4j.model.text.Texts;
+import org.docx4j.openpackaging.exceptions.Docx4JException;
+import org.docx4j.openpackaging.exceptions.Docx4JRuntimeException;
 import org.docx4j.openpackaging.packages.WordprocessingMLPackage;
 
 public class TextHarness {
@@ -167,23 +175,38 @@ public class TextHarness {
 	// ----------------------------------------------------------------- per document
 
 	static Map<String, Object> golden(File file, String name, String commit) throws Exception {
-		WordprocessingMLPackage pkg = WordprocessingMLPackage.load(file);
+		WordprocessingMLPackage pkg;
+		try {
+			pkg = WordprocessingMLPackage.load(file);
+		} catch (Exception e) {
+			Map<String, Object> golden = new LinkedHashMap<String, Object>();
+			golden.put("header", header(file, name, commit));
+			golden.put("refused", refusal(e));
+			return golden;
+		}
 
 		Map<String, Object> readings = new LinkedHashMap<String, Object>();
 		Map<String, String> bodies = new LinkedHashMap<String, String>();   // a reading's body as JSON -> its name
 		Map<String, Object> metadata = null;
 		for (Map.Entry<String, Map<String, Object>> reading : READINGS.entrySet()) {
-			TextResult result = Texts.of(pkg, TextOptions.of(reading.getValue()));
-			if (metadata == null) metadata = result.metadata();
 			Map<String, Object> body = new LinkedHashMap<String, Object>();
-			body.put("plainText", PlainText.of(result));
-			body.put("blocks", blocks(result.blocks()));
-			List<Object> comments = new ArrayList<Object>();
-			for (TextComment c : result.comments().values()) comments.add(comment(c));
-			put(body, "comments", comments);
-			List<Object> warnings = new ArrayList<Object>();
-			for (TextWarning w : result.warnings()) warnings.add(warning(w));
-			put(body, "warnings", warnings);
+			TextResult result = null;
+			try {
+				result = Texts.of(pkg, TextOptions.of(reading.getValue()));
+			} catch (RuntimeException e) {
+				body.put("refused", refusal(e));
+			}
+			if (result != null) {
+				if (metadata == null) metadata = result.metadata();
+				body.put("plainText", PlainText.of(result));
+				body.put("blocks", blocks(result.blocks()));
+				List<Object> comments = new ArrayList<Object>();
+				for (TextComment c : result.comments().values()) comments.add(comment(c));
+				put(body, "comments", comments);
+				List<Object> warnings = new ArrayList<Object>();
+				for (TextWarning w : result.warnings()) warnings.add(warning(w));
+				put(body, "warnings", warnings);
+			}
 			Map<String, Object> r = new LinkedHashMap<String, Object>();
 			r.put("options", reading.getValue());
 			String json = Json.write(body);
@@ -196,6 +219,14 @@ public class TextHarness {
 			readings.put(reading.getKey(), r);
 		}
 
+		Map<String, Object> golden = new LinkedHashMap<String, Object>();
+		golden.put("header", header(file, name, commit));
+		if (metadata != null) golden.put("metadata", value(metadata));
+		golden.put("readings", readings);
+		return golden;
+	}
+
+	private static Map<String, Object> header(File file, String name, String commit) throws Exception {
 		Map<String, Object> header = new LinkedHashMap<String, Object>();
 		header.put("harnessVersion", HARNESS_VERSION);
 		header.put("docx4jCommit", commit);
@@ -206,12 +237,21 @@ public class TextHarness {
 		header.put("fixtureBytes", Files.size(file.toPath()));
 		header.put("timeZone", TIME_ZONE);
 		header.put("mcPreferChoice", Harness.MC_PREFER_CHOICE);
+		return header;
+	}
 
-		Map<String, Object> golden = new LinkedHashMap<String, Object>();
-		golden.put("header", header);
-		golden.put("metadata", value(metadata));
-		golden.put("readings", readings);
-		return golden;
+	/**
+	 * docx4j's refusal of a document, as its answer: the exception's class and message. Only docx4j's own exceptions
+	 * are an answer (a main part that cannot be read is a Docx4JRuntimeException from Texts.of, REQ-801; a package
+	 * RepairMode refuses, a Docx4JException from load). Anything else, a NullPointerException say, is rethrown and
+	 * fails the run, as a crash rather than a refusal.
+	 */
+	private static Map<String, Object> refusal(Exception e) throws Exception {
+		if (!(e instanceof Docx4JException) && !(e instanceof Docx4JRuntimeException)) throw e;
+		Map<String, Object> m = new LinkedHashMap<String, Object>();
+		m.put("exception", e.getClass().getName());
+		put(m, "message", e.getMessage());
+		return m;
 	}
 
 	// ----------------------------------------------------------------- the block model
