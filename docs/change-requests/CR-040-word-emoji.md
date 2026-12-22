@@ -17,6 +17,8 @@ all four into the emoji port", 22 December 2026; recorded first in CR-034 sectio
   `core-ts-emoji-search` ran first (section 4.2): to Office JS's `search` an emoji is atomic, so a hit takes its `12`
   whole or leaves it. Sections 3.1 to 3.6 are built as decided, with that search rule. `test/emoji.test.mjs` holds both
   rounds' jobs, run through the Word shim, to Word's reports and saves, and mirrors docx4j's `TrackedChangesEmojiTest`.
+- **Done.** Committed `5458739` (Jason: "commit", 22 December 2026). Phases 0 and 1 are the CR's two; nothing is left
+  open.
 
 **Counterparts:**
 - WD 0.104's REQ-601 (portfolio `30e2e93`, 28 November 2026) maps `w16se:symEx` to the character its `w16se:char`
