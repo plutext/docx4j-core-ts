@@ -2,11 +2,12 @@ import { Part } from './Part.mjs';
 import { PartName } from '../opc/PartName.mjs';
 import { ContentTypes, isStoredUncompressed } from '../opc/ContentTypes.mjs';
 import { Namespaces } from './Namespaces.mjs';
-import { Docx4JException } from '../opc/exceptions.mjs';
+import { Docx4JException, PartContentMissingException } from '../opc/exceptions.mjs';
 
 /** A part whose content is bytes (docx4j BinaryPart): images, fonts, embeddings, anything unknown. */
 export class BinaryPart extends Part {
   private bytes: Uint8Array | undefined;
+  private absentFromSource = false;
 
   constructor(partName: PartName | string, contentType: string = ContentTypes.OCTET_STREAM, relationshipType: string = '') {
     super(partName, contentType, relationshipType);
@@ -16,13 +17,33 @@ export class BinaryPart extends Part {
     return this.bytes !== undefined;
   }
 
+  /**
+   * Whether a relationship names this part and the package's container lacks it (CR-037 D1 and D4; docx4j's
+   * `isContentMissing()`): the load reads such a part as absent, with a `package.missing_part` warning, at every value of
+   * `repair`. Its bytes are a `PartContentMissingException`, every reader here takes it as no part, and a save leaves it out,
+   * its relationship and any `Override` written as the package had them. False again once `setBytes` gives it content.
+   */
+  get absent(): boolean {
+    return this.absentFromSource && this.bytes === undefined;
+  }
+
+  /** For the load: this part is named by a relationship and the container lacks it (docx4j's `setAbsentFromSource`). */
+  markAbsent(): void {
+    this.absentFromSource = true;
+  }
+
   override get compress(): boolean {
     return !isStoredUncompressed(this.contentType);
   }
 
-  /** The bytes, loaded from the source container on first call. */
+  /** The bytes, loaded from the source container on first call; a `PartContentMissingException` for an absent part (CR-037). */
   async getBytes(): Promise<Uint8Array> {
     if (this.bytes === undefined) {
+      if (this.absentFromSource) {
+        const rel = this.sourceRelationship;
+        const rels = this.owningRelationshipPart;
+        throw new PartContentMissingException(this.partName.name, rel && rels ? { id: rel.id, relationshipsPart: rels.partName.name } : undefined);
+      }
       const loaded = await this.loadSourceBytes();
       if (loaded === undefined) throw new Docx4JException(`Part ${this.partName} has no content and no source container`);
       this.bytes = loaded;
@@ -33,6 +54,11 @@ export class BinaryPart extends Part {
   setBytes(bytes: Uint8Array): void {
     this.bytes = bytes;
   }
+}
+
+/** Whether a part is a binary part the package doesn't hold (CR-037): what every reader here takes as no part. */
+export function isAbsent(part: Part | undefined): boolean {
+  return part instanceof BinaryPart && part.absent;
 }
 
 /** An image of any kind (docx4j BinaryPartAbstractImage and its Image*Part subclasses); the kind is the content type. */

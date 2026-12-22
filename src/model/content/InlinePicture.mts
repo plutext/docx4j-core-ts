@@ -481,11 +481,12 @@ export class InlinePicture {
     return this.partFor(this.svgRelId);
   }
 
+  /** The image part a relationship names, if the package holds it: an absent one (CR-037) is no image, as Word draws a box. */
   private partFor(relId: string | undefined): ImagePart | undefined {
     const source = this.paragraph.parentBody.part;
     if (!relId || !source) return undefined;
     const part = source.relationshipsPart?.getPart(relId);
-    return part instanceof ImagePart ? part : undefined;
+    return part instanceof ImagePart && !part.absent ? part : undefined;
   }
 
   /**

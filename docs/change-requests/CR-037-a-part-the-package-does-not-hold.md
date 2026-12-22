@@ -6,7 +6,8 @@ D10 (which missing part is XML, raised by WD 0.109's draft) is decided (c), the 
 "decisions as recommended", 15 December 2026), after check 84 (sections 3.3 and 3.4, 13 December 2026) found Word goes by
 the relationship type alone; REQ-209's draft changing to it is the portfolio's. A missing XML part stays refused
 until D2's own
-section is written. Nothing in `src/` is built; phase 1 waits on Jason's word. Phase 0 is done: Word's opens
+section is written. Phase 1 is implemented (section 10, 2026-12-23; Jason: "fix the parity workflow, then build CR-037 phase
+1"). Phase 0 is done: Word's opens
 and saves of every shape are measured, by docx4j-76's bridge round `dx17-mp-w1` and by check 83, the bridge round
 `core-ts-missing-parts` run on 2 December 2026 (sections 3 and 3.2; the results in `test/missing-parts/`). Word opened
 every binary shape and every unused XML part silently, and repaired only a missing XML part that a note or header
@@ -648,3 +649,104 @@ not copied, since `build.mjs` writes them byte for byte and `dx17-mp-w1/` holds 
 - neurotic_docx_bench: `corpus/word/documents.csv` row `d72fd74138` and `AGENTS.md`'s "The oracle".
 - The bridge round `dx17-mp-w1` (`~/vbShares/Office 2016/bridge/portfolio/dx17-mp-w1-mp-*/`): each probe, its
   `result.json` and its dialogs, read in place.
+
+## 10. Phase 1 (2026-12-23)
+
+Built on Jason's word ("fix the parity workflow, then build CR-037 phase 1", 23 December 2026), as sections 4 and 5 have it.
+
+**The load** (`src/opc/Load.mts`, `createPart`):
+- A part the container lacks is XML or binary by its relationship's type alone (D10 (c)). The type is looked up in
+  section 4.1.1's list, `XML_PART_RELATIONSHIP_TYPES` (`src/opc/xmlPartRelationships.mts`, exported from `./opc` with
+  `isXmlPartRelationship`): 58 types, 56 from Part 1 and 2 from Part 2.
+- An XML part is refused as before ("cannot find part"), until D2's section. So is a main part named by any of the
+  package's main relationship types (REQ-321), `graphicFrameDoc` included, which isn't on the list.
+- A binary part gets the class the registry makes where that is a `BinaryPart`, else a plain `BinaryPart` with the
+  content type the package gives the name, or `application/octet-stream`. It is marked absent (`markAbsent()`), at every
+  value of `repair`.
+- Its relationships part isn't looked for.
+- It gets no shortcut. Every binary relationship type that sets one (`commentsExtended`, `commentsIds`,
+  `commentsExtensible`, `people`) types it as an XML part, which an absent `BinaryPart` isn't, so a reader finds no part,
+  as section 4.1.1's third choice asks.
+- A second relationship to the same name finds the same part and joins its warning's detail.
+
+**The warning:** `MissingPartWarning` (`package.missing_part`) on `pkg.missingParts` and `pkg.warnings`, after the
+load's other findings, once per part name:
+- `partName`, the selector;
+- `relationships` (`source`, `id`, `type`, `target`), in the order the load met them;
+- `detail`, those relationships, one per line, each with its fields separated by spaces, as agreed with the portfolio;
+- a `message`.
+
+`repaired` doesn't count it. The text model raises `TextWarning.PACKAGE_MISSING_PART` with the same selector and
+detail, no address. docx4j's text model doesn't raise it yet; it waits for WD 0.109.
+
+**Reading (D4):** `BinaryPart.absent`, true until `setBytes`. `getBytes()` throws `PartContentMissingException`
+(`./opc`, a `Docx4JException` carrying `partName`). Its message is docx4j's ("… has no content: the package doesn't hold
+it (…, but the package's source has no entry …)"), and it names the relationship: "rIdX in
+/word/_rels/document.xml.rels names it". Of section 4.2's readers:
+- **`InlinePicture`:** an absent image is no image part. `imagePart()` is `undefined`, `imageFormat` is `Unsupported`, and
+  `getBase64()` refuses as for a linked image.
+- **The picture pass:** `updateFromPictureControl` skips a control whose image is absent, as for no image.
+- **`insertOoxml` and Word fragments:** `copyReferencedParts` copies an absent part as an absent part, under its
+  relationship, and removes the `Override` that `addPart` gives it. So the target's save leaves it out and keeps the
+  relationship. The target's `missingParts` doesn't list it, since it isn't a load finding.
+- **The flat OPC export:** the save, below.
+- **`MarkdownExporter`:** already wrote a picture whose bytes it can't read as `![alt]()`, REQ-703's form. Tested.
+- **`InspectStore`:** already read around a part it can't read. Held to docx4j below.
+- **`TextContext`, `WordprocessingMLPackage` and `picturePlaceholder.mts`:** unchanged.
+  - `TextContext` reads the core and extended properties and the custom XML stores, all on section 4.1.1's list, so all
+    still refused when missing.
+  - `seedAnnotationIds` reads only `XmlPart`s.
+  - The placeholder reads only the image part it added itself.
+- **The text model:** keeps an absent image's part on its `TextImage`, as docx4j's model gives it. Its default describer
+  reads no bytes.
+
+**The save** (`src/opc/Save.mts`): an absent part is not written (zip, directory or flat OPC) and is listed on
+`lastSave.absent`. `dropDoctypes` no longer counts an absent part as an edit. Before this, an untouched save of a package
+holding one would have rewritten every part with a DOCTYPE. `clone()` goes through the save, so the clone reads the
+same absent part.
+
+**Corrections to the sections above:**
+- **Section 4.1** named `84e`'s missing altChunk as a plain `BinaryPart`. The registry decides an altChunk by its
+  relationship, so it is an `AlternativeFormatInputPart`, as section 3.3 says of the part present. `84f` and `84g` are
+  too. Only `84h` and `84i`, the unknown type's `.xml` targets, are plain `BinaryPart`s, where the registry would make a
+  `DefaultXmlPart`.
+- **Section 4.3 and D9** said an untouched relationships part is copied byte for byte. It isn't, and never was here:
+  every relationships part is marshalled on save, its attributes in this package's order (`Id`, `Target`, `Type`). What
+  D9 asks holds: each relationship is written with the `Id`, `Type`, `Target` and `TargetMode` the package gave it,
+  which the test compares.
+
+**Departures from docx4j, as decided:**
+- D2: the XML shapes (`mp-01` to `mp-04`, `83g`, `84a`, `84c`, `84d`, a custom XML store's missing properties part) are
+  refused here, where docx4j reads them since `6e937442f`.
+- D7: `83f` is read here, where docx4j refuses it.
+- D10: `84a` (docx4j: an absent `BinaryPart`) is refused here as a header. `84i` (docx4j: an absent
+  `CustomXmlDataStoragePart`) is an absent `BinaryPart` here.
+
+**Tests:** `test/missing-parts.test.mjs`, 25 tests:
+- **The rounds:** each round's manifest; `build.mjs`'s probes are the bytes Word was given.
+- **The load:** section 4.1.1's list; every probe at every value of `repair` (14 binary probes read as absent, 8 XML ones
+  refused, the controls, the backslash names still refused); the exception.
+- **docx4j's `MissingPartSaveTest`:** mirrored, its XML cases as D2's departure.
+- **The save:** relationships, `Override`s, an edited save, the DOCTYPE case, `clone()`, a second relationship, the
+  shortcut.
+- **Each reader above.**
+- **Word's saves:** all 27 jobs of checks 83 and 84 read with Word's text, the notes Word's repair made (`83-mp-02`,
+  `84d`) aside. The five that keep a relationship to `Target="NULL"` (`83b`, `83c`, `83f`, `84h`, `84i`) were refused
+  before and now read `/word/NULL` as absent.
+
+Each reader test was checked by taking its guard out of `dist/` and seeing it fail.
+
+**Held to docx4j outside the tests.** docx4j's `Inspect.of` and this package's were run on every probe, and on section
+0's two files read in place. docx4j was `VERSION_17_3_10` at `8697542b6`, built for CR-001 section 28.
+- **Field for field the same** (kinds and parts) wherever both read the file: `83a` to `83d`, `84i`, `mp-05` to `mp-07`,
+  the controls, `84b`, the inspector corpus's `da5a9731…` (its 2,723 characters of findings identical) and the bench's
+  `d72fd74138`. Both files load here now, save without the part and reload with the same text.
+- **docx4j throws `PartContentMissingException`** from `Inspect.of` on `83e` (a `w:object` whose OLE binary is missing)
+  and on `84e`, `84f` and `84g` (an altChunk whose chunk is missing): its inspector reads those bytes unguarded. Here
+  `83e` gives `object.embedded` at the missing part, `COMPLETE`. Each altChunk gives `altchunk` with the chunk skipped as
+  `unreadable`, `PARTIAL`. Owed: a report to docx4j-76, through the portfolio.
+- **The 835-document run** of CR-036 section 5.5 isn't repeated. Its one load difference of this kind, `da5a9731…`, now
+  agrees.
+
+**Still owed:** D2's own section (a missing XML part). The registry entry, after the commit. The docx4j inspector
+report above.

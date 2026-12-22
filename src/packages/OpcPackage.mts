@@ -6,7 +6,7 @@ import { ZipPartStore, ZipPartSink } from '../opc/ZipPartStore.mjs';
 import { FlatOpcPartStore, FlatOpcPartSink, type FlatOpcSinkOptions } from '../opc/FlatOpcPartStore.mjs';
 import { loadPackage, type LoadOptions } from '../opc/Load.mjs';
 import { savePackage, type SaveReport } from '../opc/Save.mjs';
-import { Docx4JException, type DuplicateEntryWarning, type ExternalMainPartWarning, type MultipleMainPartsWarning, type RelationshipsNamespaceWarning, type RelationshipsNotReadWarning, type DoctypeWarning } from '../opc/exceptions.mjs';
+import { Docx4JException, type DuplicateEntryWarning, type ExternalMainPartWarning, type MissingPartWarning, type MultipleMainPartsWarning, type RelationshipsNamespaceWarning, type RelationshipsNotReadWarning, type DoctypeWarning } from '../opc/exceptions.mjs';
 import { Namespaces } from '../parts/Namespaces.mjs';
 import { Part, type RelationshipSource } from '../parts/Part.mjs';
 import { Parts } from '../parts/Parts.mjs';
@@ -18,8 +18,11 @@ import { assertTimeZone, runtimeTimeZone } from '../model/dateZone.mjs';
 import { mceKeep, mcePreprocess, type PartWarning, type MisplacedContentWarning } from '../opc/mce/preprocessor.mjs';
 import { createPackageForContentType, registerGenericPackageClass } from './registry.mjs';
 
-/** A warning on `pkg.warnings`: the load's (a duplicated entry, CR-024; an `External` main relationship, CR-031) or a part's. */
-export type PackageWarning = DuplicateEntryWarning | MultipleMainPartsWarning | ExternalMainPartWarning | PartWarning;
+/**
+ * A warning on `pkg.warnings`: the load's (a duplicated entry, CR-024; an `External` main relationship, CR-031; a binary part the
+ * container lacks, CR-037) or a part's.
+ */
+export type PackageWarning = DuplicateEntryWarning | MultipleMainPartsWarning | ExternalMainPartWarning | MissingPartWarning | PartWarning;
 
 /**
  * What a load repaired (WD REQ-207's `repaired`, CR-031): `'own'` where a repair of this package's own was made, `'word'` where
@@ -65,6 +68,12 @@ export class OpcPackage implements RelationshipSource {
    * `LoadOptions.repair: 'all'` (WD REQ-206's NOTE, CR-031 section 2.2); undefined otherwise.
    */
   externalMainPart: ExternalMainPartWarning | undefined;
+  /**
+   * Each binary part a relationship names and the container lacks, read as absent at every value of `repair` (CR-037, WD
+   * REQ-209's draft): once per part name, with every relationship naming it, in the order the load met them; empty for a
+   * package that holds every part it names, or made here. Not a repair, so `repaired` doesn't count it.
+   */
+  missingParts: readonly MissingPartWarning[] = [];
   loadOptions: LoadOptions = {};
   docPropsCorePart: DocPropsCorePart | undefined;
   docPropsExtendedPart: DocPropsExtendedPart | undefined;
@@ -202,6 +211,7 @@ export class OpcPackage implements RelationshipSource {
     const out: PackageWarning[] = [...this.duplicateEntries];
     if (this.multipleMainParts) out.push(this.multipleMainParts);
     if (this.externalMainPart) out.push(this.externalMainPart);
+    out.push(...this.missingParts);
     out.push(...this.doctypes);
     for (const part of this.parts) {
       if (part instanceof XmlPart) out.push(...part.warnings);

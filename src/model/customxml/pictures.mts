@@ -278,7 +278,8 @@ export async function updateFromPictureControl(control: ContentControl): Promise
   const relId = svgBlipOf(blip)?.embed || blip?.embed;
   if (!relId || !source) return false;
   const part = source.relationshipsPart?.getPart(relId);
-  if (!(part instanceof ImagePart)) return false;
+  // a picture whose image the package doesn't hold (CR-037) has no bytes to write to its node
+  if (!(part instanceof ImagePart) || part.absent) return false;
   const bytes = await part.getBytes();
   const held = base64Decode(node.text);
   if (held.length === bytes.length && held.every((b, i) => b === bytes[i])) return false;

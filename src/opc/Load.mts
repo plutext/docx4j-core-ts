@@ -2,13 +2,15 @@ import type { Relationship } from '@docx4j/generated-objects-ts/modules/org_docx
 import type { PartStore } from './PartStore.mjs';
 import { PartName, CONTENT_TYPES_NAME } from './PartName.mjs';
 import { ContentTypeManager } from './ContentTypeManager.mjs';
-import { Docx4JException, DuplicateEntryException, ExternalMainPartException, InvalidFormatException, MultipleMainPartsException, PartUnmarshalException, DoctypeException, type DoctypeWarning, type DuplicateEntryWarning, type ExternalMainPartWarning, type MultipleMainPartsWarning } from './exceptions.mjs';
+import { Docx4JException, DuplicateEntryException, ExternalMainPartException, InvalidFormatException, MultipleMainPartsException, PartUnmarshalException, DoctypeException, type DoctypeWarning, type DuplicateEntryWarning, type ExternalMainPartWarning, type MissingPartWarning, type MultipleMainPartsWarning } from './exceptions.mjs';
 import { Namespaces } from '../parts/Namespaces.mjs';
 import { RelationshipsPart, isExternal } from '../parts/RelationshipsPart.mjs';
 import { XmlPart, type DomPreprocessor } from '../parts/XmlPart.mjs';
 import { CustomXmlDataStoragePart } from '../parts/DefaultXmlPart.mjs';
 import { CustomXmlDataStoragePropertiesPart, DS_NS } from '../parts/customXml/index.mjs';
 import { PartRegistry, defaultPartRegistry } from '../parts/PartRegistry.mjs';
+import { BinaryPart, isAbsent } from '../parts/BinaryPart.mjs';
+import { isXmlPartRelationship } from './xmlPartRelationships.mjs';
 import type { Part, RelationshipSource } from '../parts/Part.mjs';
 import type { OpcPackage } from '../packages/OpcPackage.mjs';
 import { decodeXmlText, parseXml } from '../xml/dom.mjs';
@@ -68,8 +70,18 @@ export interface LoadOptions {
    * (`part.not_read`) on the part. `_rels/.rels` that lost the main part's relationship so is refused. Here `repair` decides
    * the save: under `'word'` and `'all'` it writes that repaired form, as Word's save does; under `'refuse'` it throws
    * `SaveLossException` unless `pkg.checkLossOnSave` is false.
+   *
+   * And at every value a binary part a relationship names and the container lacks is read as absent (CR-037, WD REQ-209's
+   * draft), as Word reads it: `BinaryPart.absent`, a `MissingPartWarning` (`package.missing_part`) on `pkg.warnings`, and a save
+   * that leaves it out. A missing part is XML or binary by its relationship's type alone (`XML_PART_RELATIONSHIP_TYPES`, D10),
+   * and a missing XML part is still refused at the load (D2's own section is owed).
    */
   repair?: RepairMode;
+}
+
+/** A relationship as `package.missing_part`'s detail gives it (CR-037): its source part's name (`/` for the package), Id, Type and Target. */
+function relationshipOf(rp: RelationshipsPart, r: Relationship): MissingPartWarning['relationships'][number] {
+  return { source: rp.sourceName.name, id: r.id, type: r.type, target: r.target };
 }
 
 /** Relationship types whose target is the main part (docx4j PackageRelsUtil.getNameOfMainPart). */
@@ -137,6 +149,7 @@ export async function loadPackage<P extends OpcPackage>(
 
   const loader = new Loader(pkg, store, registry, options.preprocessor, followsWord);
   await loader.addPartsFromRelationships(pkg, packageRels);
+  pkg.missingParts = loader.missingParts;
   await loader.registerCustomXmlDataStorageParts();
   // after the walk, so a target the kept part reaches by a relationship of its own, or a second relationship names, keeps its type
   for (const name of mainParts?.dropped ?? []) if (!pkg.getPart(name)) ctm.removeOverrideContentType(name);
@@ -252,6 +265,8 @@ function duplicateEntriesOf(store: PartStore, followsWord: boolean): DuplicateEn
 
 class Loader {
   private readonly handled = new Set<string>();
+  /** Each part read as absent (CR-037), by its key, in the order the load met it, with the relationships naming it. */
+  private readonly missing = new Map<string, { partName: string; relationships: MissingPartWarning['relationships'] }>();
 
   constructor(
     private readonly pkg: OpcPackage,
@@ -278,16 +293,22 @@ class Loader {
     const existing = this.handled.has(partName.key) ? this.pkg.getPart(partName) : undefined;
     if (existing) {
       // A part can be the target of several relationships (a header used by two sections, an image twice).
-      source.setPartShortcut(existing, r.type);
+      if (!isAbsent(existing)) source.setPartShortcut(existing, r.type);
       existing.sourceRelationships.push(r);
+      // a second relationship to a part the container lacks finds the same absent part, and is in its warning's detail
+      this.missing.get(partName.key)?.relationships.push(relationshipOf(rp, r));
       return;
     }
     const part = this.createPart(partName, r, rp);
-    source.setPartShortcut(part, r.type);
+    // an absent part is no part to a reader (CR-037 section 4.1.1): the shortcuts a binary relationship type sets are typed as
+    // XML parts (commentsExtended, people, ...), which an absent BinaryPart isn't
+    if (!isAbsent(part)) source.setPartShortcut(part, r.type);
     if (part.relationshipType === '') part.relationshipType = r.type;
     if (part instanceof XmlPart && this.preprocessor) part.preprocessor = this.preprocessor;
     rp.loadPart(part, r);
     this.handled.add(partName.key);
+    // a part that isn't there has no relationships part to look for
+    if (isAbsent(part)) return;
 
     const relsName = PartName.relsFor(partName).storeName;
     if (this.store.has(relsName)) {
@@ -302,10 +323,37 @@ class Loader {
 
   private createPart(partName: PartName, r: Relationship, rp: RelationshipsPart): Part {
     const storeName = partName.storeName;
-    if (!this.store.has(storeName) && !this.store.has(decodeURIComponent(storeName))) {
+    const contentType = this.pkg.contentTypeManager.getContentType(partName);
+    if (this.store.has(storeName) || this.store.has(decodeURIComponent(storeName))) return this.registry.createPart(partName, contentType, r);
+    // CR-037: a part the container lacks is XML or binary by its relationship's type alone (D10 (c), as Word decides it, check
+    // 84). An XML one is refused, as before, until D2's own section; so is the main part, whatever its relationship (REQ-321)
+    if (isXmlPartRelationship(r.type) || (rp.isPackageRelationshipPart && MAIN_PART_RELATIONSHIPS.includes(r.type))) {
       throw new Docx4JException(`For source ${rp.sourceName}, cannot find part ${partName} from rel ${r.id}=${r.target}`);
     }
-    return this.registry.createPart(partName, this.pkg.contentTypeManager.getContentType(partName), r);
+    // a binary one is read as absent at every value of repair (D1, D6), the class the registry makes where that is a binary
+    // part (an ImagePart under an image relationship, with a content type or none; an AlternativeFormatInputPart under an
+    // altChunk, whatever its content type, 84e), else a plain BinaryPart (an unknown relationship's .xml target, 84h and 84i).
+    // Nothing is added to the content types (D5)
+    const made = this.registry.createPart(partName, contentType, r);
+    const part = made instanceof BinaryPart ? made : new BinaryPart(partName, contentType ?? ContentTypes.OCTET_STREAM, r.type);
+    part.markAbsent();
+    this.missing.set(partName.key, { partName: partName.name, relationships: [relationshipOf(rp, r)] });
+    return part;
+  }
+
+  /** Each part read as absent, its relationships in the order the load met them (CR-037). */
+  get missingParts(): MissingPartWarning[] {
+    return [...this.missing.values()].map(({ partName, relationships }) => {
+      const first = relationships[0]!;
+      const by = relationships.length === 1 ? `${first.id} of ${first.source}` : `${relationships.length} relationships`;
+      return {
+        code: 'package.missing_part' as const,
+        partName,
+        relationships,
+        detail: relationships.map((x) => `${x.source} ${x.id} ${x.type} ${x.target}`).join('\n'),
+        message: `${partName}: named by ${by} and not in the package, so read as absent (REQ-209)`,
+      };
+    });
   }
 
   /** Indexes custom XML parts by the itemID of their properties part (docx4j Load.registerCustomXmlDataStorageParts). */

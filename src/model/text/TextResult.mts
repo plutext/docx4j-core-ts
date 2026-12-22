@@ -618,6 +618,13 @@ export class TextWarning {
    * once a part, no address, the relationships part's name the selector, the relationships read `detail`.
    */
   static readonly PACKAGE_RELATIONSHIPS_NAMESPACE = 'package.relationships_namespace';
+  /**
+   * A binary part a relationship names and the container lacks, read as absent at every value of `repair`, as Word reads it
+   * (WD REQ-209's draft, CR-037): once a part, no address, the part's name the selector (`/docProps/thumbnail.jpeg`,
+   * `/word/NULL`), and `detail` each relationship naming it, a line each: its source part's name, `Id`, `Type` and `Target`
+   * as written, separated by spaces (the joining the WD leaves open, as this package agreed it with the portfolio).
+   */
+  static readonly PACKAGE_MISSING_PART = 'package.missing_part';
   /** An image the `ImageDescriber` failed to describe (REQ-514). */
   static readonly IMAGE_NOT_DESCRIBED = 'image.not_described';
   /**
@@ -638,14 +645,15 @@ export class TextWarning {
      * For `content.not_read`, `part.not_read` and `part.absent`, the part's name; for `image.not_described`, the image part's; for `altchunk.not_expanded`,
      * the chunk's (`/word/afchunk.rtf`), so that a host can read it itself; for `paragraph.drop_cap_joined`, the part the
      * paragraphs are in (`/word/document.xml`); for `package.multiple_main_parts` and `package.external_main_part`, the part
-     * read; for `package.relationships_namespace`, the relationships part; for `mce.nothing_selected`,
-     * the part holding the element.
+     * read; for `package.relationships_namespace`, the relationships part; for `package.missing_part`, the part the container
+     * lacks; for `mce.nothing_selected`, the part holding the element.
      */
     readonly partName?: string,
     /**
      * What the kind says beyond its selector (REQ-801's `detail`): for `package.duplicate_entry`, the entries of the name; for
      * `package.multiple_main_parts`, the relationships; for `package.external_main_part`, the first URL as written; for
-     * `package.relationships_namespace`, the relationships read; for `mce.nothing_selected`, the namespaces required.
+     * `package.relationships_namespace`, the relationships read; for `package.missing_part`, the relationships naming the part;
+     * for `mce.nothing_selected`, the namespaces required.
      */
     readonly detail?: number | string,
   ) {}

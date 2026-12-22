@@ -465,6 +465,11 @@ export class Extractor {
     for (const r of this.trees.pkg?.relationshipsNotRead ?? []) {
       this.warn(new TextWarning(TextWarning.PART_NOT_READ, undefined, undefined, undefined, r.partName, r.count));
     }
+    // a binary part a relationship names and the container lacks, read as absent at every value of repair (CR-037; WD REQ-209's
+    // draft): once a part, no address, its name the selector and the relationships naming it the detail
+    for (const m of this.trees.pkg?.missingParts ?? []) {
+      this.warn(new TextWarning(TextWarning.PACKAGE_MISSING_PART, undefined, undefined, undefined, m.partName, m.detail));
+    }
     const metadata = this.metadata();
     const main = this.trees.main;
     const body = main?.document.body as { content?: Element[]; sectPr?: wml.SectPr } | undefined;

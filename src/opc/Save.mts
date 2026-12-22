@@ -14,6 +14,7 @@ import type { OpcPackage } from '../packages/OpcPackage.mjs';
 import { encodeText, decodeXmlText } from '../xml/dom.mjs';
 import { hasDoctype } from '../xml/doctype.mjs';
 import { DefaultXmlPart } from '../parts/DefaultXmlPart.mjs';
+import { isAbsent } from '../parts/BinaryPart.mjs';
 
 /**
  * A value a save wrote in its normal form, or left out (CR-015 D2 and D8; the objects facade's normaliser, its
@@ -56,6 +57,12 @@ export interface SaveReport {
    * afresh, passing each through as it came.
    */
   doctypes: string[];
+  /**
+   * Each part this save left out, being a binary part the package doesn't hold that no caller has given bytes (CR-037 section
+   * 4.3): its relationship written as the package had it (D9), and any `Override` the source had for it kept (D5). Nothing is
+   * lost, since nothing was read, so the loss gate isn't involved.
+   */
+  absent: string[];
 }
 
 function valueNormalised(partName: string, n: Normalisation): ValueNormalised {
@@ -104,7 +111,7 @@ export async function savePackage<R>(pkg: OpcPackage, sink: PartSink<R>): Promis
   const result = await sink.finish();
   pkg.lastSave = {
     normalised: saver.normalised, outOfRange: saver.outOfRange, misplaced: saver.misplaced, dropped: saver.dropped, lost: saver.lost,
-    relationshipsNotRead: saver.relationshipsNotRead, doctypes: saver.doctypes,
+    relationshipsNotRead: saver.relationshipsNotRead, doctypes: saver.doctypes, absent: saver.absent,
   };
   return result;
 }
@@ -120,6 +127,8 @@ class Saver {
   /** Parts holding skipped content, read and not changed: written from their source (CR-025 section 2.2). */
   private readonly copied = new Set<string>();
   readonly doctypes: string[] = [];
+  /** Parts the package doesn't hold, left out (CR-037). */
+  readonly absent: string[] = [];
   /** Parts read afresh so that their DOCTYPE isn't written (CR-033 D4): never copied from their source. */
   private readonly rewritten = new Set<string>();
 
@@ -176,8 +185,9 @@ class Saver {
   async dropDoctypes(): Promise<void> {
     const store = this.pkg.sourcePartStore;
     const parts = [...this.pkg.parts];
+    // an absent part (CR-037) isn't in the source, and isn't written either: no edit
     const writtenAfresh = (p: Part): boolean => (p instanceof XmlPart && !p.isUntouched)
-      || (p instanceof DefaultXmlPart && p.isLoaded) || (store !== undefined && !store.has(p.partName.storeName));
+      || (p instanceof DefaultXmlPart && p.isLoaded) || (store !== undefined && !store.has(p.partName.storeName) && !isAbsent(p));
     if (store !== undefined && !parts.some(writtenAfresh)) return;
     for (const part of parts) {
       if (part.contentType === ContentTypes.DIGITAL_SIGNATURE_XML_SIGNATURE_PART) continue;
@@ -207,6 +217,11 @@ class Saver {
   private async savePart(part: Part): Promise<void> {
     if (this.handled.has(part.partName.key)) return;
     this.handled.add(part.partName.key);
+    // a part the package doesn't hold, given no bytes since (CR-037 section 4.3): not written, its relationship and Override kept
+    if (isAbsent(part)) {
+      this.absent.push(part.partName.name);
+      return;
+    }
     if (this.copied.has(part.partName.key)) {
       this.sink.put(part.partName.storeName, (await (part as XmlPart<unknown>).bytesRead()) as Uint8Array, { compress: part.compress, contentType: part.contentType });
       const held = part.relationshipsPart;

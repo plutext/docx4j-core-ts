@@ -174,6 +174,36 @@ export interface RelationshipsNotReadWarning {
 }
 
 /**
+ * A binary part a relationship names and the container lacks, read as absent (CR-037, WD REQ-209's draft): once per part name,
+ * on `pkg.warnings` (`pkg.missingParts`) and in the text model, with no address, at every value of `LoadOptions.repair`, since it
+ * is Word's reading and not a repair (`repaired` is unchanged). The code is the WD's, shared with docx4j-python (D3).
+ * `partName` is the selector, the target resolved (`/docProps/thumbnail.jpeg`, `/word/NULL`); `relationships` each one that
+ * names the part, in the order the load met them, and `detail` the same as REQ-801's `detail`: one line per relationship, its
+ * source part's name (`/` for the package), `Id`, `Type` and `Target` as written, separated by spaces, the target last.
+ */
+export interface MissingPartWarning {
+  code: 'package.missing_part';
+  partName: string;
+  relationships: { source: string; id: string; type: string; target: string }[];
+  detail: string;
+  message: string;
+}
+
+/**
+ * docx4j PartContentMissingException (its `6c6952f8c`): reading the bytes of a part the package doesn't hold, a binary part a
+ * relationship names and the container lacks (`BinaryPart.absent`, CR-037 D4). It names the part, the relationship that first
+ * named it and the entry the container lacks, in docx4j's words, where a `NullPointerException` was docx4j's before.
+ */
+export class PartContentMissingException extends Docx4JException {
+  constructor(readonly partName: string, relationship?: { id: string; relationshipsPart: string }) {
+    const entry = partName.startsWith('/') ? partName.slice(1) : partName;
+    const names = relationship ? `${relationship.id} in ${relationship.relationshipsPart} names it` : 'a relationship names it';
+    super(`${partName} has no content: the package doesn't hold it (${names}, but the package's source has no entry ${entry})`);
+    this.name = 'PartContentMissingException';
+  }
+}
+
+/**
  * docx4j CyclicStylesException: a style's `w:basedOn` chain comes back to a style it already
  * holds, or goes deeper than docx4j's limit of 32. Thrown only when
  * `throwOnCyclicStyles(true)` is set (docx4j's

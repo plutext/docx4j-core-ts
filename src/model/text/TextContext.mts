@@ -45,6 +45,8 @@ export interface TextPackage {
   readonly relationshipsNamespaces?: readonly { readonly partName: string; readonly count: number }[];
   /** The relationships parts that weren't well formed, read short, the relationships before the break kept (CR-032). */
   readonly relationshipsNotRead?: readonly { readonly partName: string; readonly count: number }[];
+  /** The binary parts a relationship names and the container lacks, read as absent at every value of `repair` (CR-037). */
+  readonly missingParts?: readonly { readonly partName: string; readonly detail: string }[];
   /** What the load repaired (REQ-207's `repaired`, CR-031). */
   readonly repaired?: 'none' | 'word' | 'own';
 }

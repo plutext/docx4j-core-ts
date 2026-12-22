@@ -12,7 +12,7 @@ import { resolveRunPropertiesAlternateContent } from '../../opc/mce/runPropertie
 import { unknownElementsIn } from '../../opc/repair/unknownElements.mjs';
 import { PartName } from '../../opc/PartName.mjs';
 import { ContentTypes } from '../../opc/ContentTypes.mjs';
-import { BinaryPart, ImagePart } from '../../parts/BinaryPart.mjs';
+import { BinaryPart, ImagePart, isAbsent } from '../../parts/BinaryPart.mjs';
 import { isExternal } from '../../parts/RelationshipsPart.mjs';
 import type { RelationshipsPart } from '../../parts/RelationshipsPart.mjs';
 import type { Part } from '../../parts/Part.mjs';
@@ -119,14 +119,10 @@ async function copyPart(source: Part, owner: Part, copied: Map<string, Part>): P
     const rel = owner.getRelationshipsPart(true)!.getRel(already.partName) ?? owner.addTargetPart(already, 'REUSE_EXISTING');
     return rel.id;
   }
-  const bytes = await source.getBytes();
-  const name = freeName(pkg, source);
-  const copy = source.contentType.startsWith('image/')
-    ? new ImagePart(name, source.contentType)
-    : new BinaryPart(name, source.contentType, source.relationshipType);
-  copy.setBytes(bytes);
+  const copy = await copyOf(source, freeName(pkg, source));
   copied.set(source.partName.key, copy);
   const rel = owner.addTargetPart(copy);
+  unlisted(copy);
   const childRels = source.relationshipsPart;
   if (childRels && childRels.size > 0) {
     const copyRels = copy.getRelationshipsPart(true)!;
@@ -145,13 +141,10 @@ async function copyChild(source: Part, owner: Part, rels: RelationshipsPart, rel
   const already = copied.get(source.partName.key);
   if (already) { rels.addPart(already, 'REUSE_EXISTING', relId); return; }
   const pkg = owner.package!;
-  const bytes = await source.getBytes();
-  const copy = source.contentType.startsWith('image/')
-    ? new ImagePart(freeName(pkg, source), source.contentType)
-    : new BinaryPart(freeName(pkg, source), source.contentType, source.relationshipType);
-  copy.setBytes(bytes);
+  const copy = await copyOf(source, freeName(pkg, source));
   copied.set(source.partName.key, copy);
   rels.addPart(copy, 'OVERWRITE_IF_NAME_EXISTS', relId);
+  unlisted(copy);
   const childRels = source.relationshipsPart;
   if (childRels && childRels.size > 0) {
     const copyRels = copy.getRelationshipsPart(true)!;
@@ -161,6 +154,24 @@ async function copyChild(source: Part, owner: Part, rels: RelationshipsPart, rel
       if (childPart) await copyChild(childPart, copy, copyRels, child.id, copied);
     }
   }
+}
+
+/**
+ * A binary copy of a part under a new name: its bytes, or, for a part the source package doesn't hold (CR-037), an absent part
+ * of the same kind, so that its relationship is kept as the source had it and a save leaves the part out.
+ */
+async function copyOf(source: Part, name: PartName): Promise<BinaryPart> {
+  const copy = source.contentType.startsWith('image/')
+    ? new ImagePart(name, source.contentType)
+    : new BinaryPart(name, source.contentType, source.relationshipType);
+  if (isAbsent(source)) copy.markAbsent();
+  else copy.setBytes(await source.getBytes());
+  return copy;
+}
+
+/** An absent copy (CR-037 D5): no content type the source didn't give it, so `addPart`'s `Override` goes. */
+function unlisted(copy: BinaryPart): void {
+  if (copy.absent) copy.package?.contentTypeManager.removeOverrideContentType(copy.partName);
 }
 
 /** A part name free in the package: `/word/media/imageN.ext` for images, else the source name with a suffix. */
