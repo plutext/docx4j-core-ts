@@ -321,7 +321,7 @@ on every load.
 ## 8. Not in scope
 
 - The element in `w:pPr`, `w:tblPr`, `w:trPr`, `w:tcPr`, `w:sectPr` and the like: not measured (docx4j CR-091 section 8).
-- Reading `w16se:symEx` as text: WD 0.104's REQ-601, not yet built here. On 22 December 2026 this package was checked
+- Reading `w16se:symEx` as text: WD 0.104's REQ-601, not yet built here; CR-040 proposes the port (22 December 2026). On 22 December 2026 this package was checked
   against docx4j's two fixes to its tracked changes (`2238db2f2` and `d9ed3e000`, on `VERSION_17_3_10`). The check found
   four more gaps, all of them for the emoji port when it is ordered (Jason: "fold all four into the emoji port",
   2026-12-22):

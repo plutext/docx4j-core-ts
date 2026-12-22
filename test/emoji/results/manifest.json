@@ -1,0 +1,226 @@
+{
+ "check": "core-ts CR-040 phase 0: the portfolio's Word bridge round core-ts-emoji: what Office JS reads of an emoji Word writes as w16se:symEx (text, search, ranges, fonts, tracked changes, getOoxml), and Word's saves after a range delete untracked and tracked, a search hit deleted and replaced, Reject All, Accept All, insertText of an emoji untracked and tracked, and bold over a span holding one",
+ "word": "Word 365 16.0.20326.20440 (Windows), bridge 958f35f, 2026-12-22 15:14:37 to 15:20:16 AEDT (to-vm 1067, the VM's go 949; Jason: \"The emoji port: Run a short Office JS round then write the CR\", 2026-12-22), 12 check jobs with formats [\"docx\"] between the control set cem-mu-control a and b, all 14 silent",
+ "source": "~/claude-scratch-archive/core-ts/emoji-results/<job>/, the portfolio's copy of the round: each job's check-result.json (the script's report) and Word's save, copied unedited and renamed <job>.<file>; each result.json cut to the fields CR-040 reads, each output checked against its sha256 there, and each input, script, page and job.json against the staged set",
+ "inputs": "not copied: test/emoji/build.mjs writes the em-*.docx templates and every check-script.js byte for byte; their SHA-1s below",
+ "jobs": [
+  {
+   "job": "e01-read",
+   "input": "em-read.docx",
+   "inputSha1": "772e2229be857057f3eb846c14693c85b88f52d5",
+   "scriptSha1": "554f9b2b16c72321ce50a2974ffe0402d80b187d"
+  },
+  {
+   "job": "e02-bare",
+   "input": "em-bare.docx",
+   "inputSha1": "9d76538be3d584105404603ec81ab11935079b0b",
+   "scriptSha1": "00063c96ca916c68ea17b29970dcb74e20d795f2"
+  },
+  {
+   "job": "e03-tracked",
+   "input": "em-tracked.docx",
+   "inputSha1": "e579523df945807f75e5fea3185f1f6519f3f60d",
+   "scriptSha1": "0bfbd8b55b6d95527fce4edf7dd3b7f808e7fa1e"
+  },
+  {
+   "job": "e04-delete",
+   "input": "em-read.docx",
+   "inputSha1": "772e2229be857057f3eb846c14693c85b88f52d5",
+   "scriptSha1": "f6c1f8f66dd470925889901ca00b17504e074437"
+  },
+  {
+   "job": "e05-delete-tracked",
+   "input": "em-read.docx",
+   "inputSha1": "772e2229be857057f3eb846c14693c85b88f52d5",
+   "scriptSha1": "28c40976cbe2de1b60856e5fb11b627294b7e369"
+  },
+  {
+   "job": "e06-delete-emoji-tracked",
+   "input": "em-read.docx",
+   "inputSha1": "772e2229be857057f3eb846c14693c85b88f52d5",
+   "scriptSha1": "890b24350d30578fafc58f7c88f5ecebe99e03c4"
+  },
+  {
+   "job": "e07-replace-emoji",
+   "input": "em-read.docx",
+   "inputSha1": "772e2229be857057f3eb846c14693c85b88f52d5",
+   "scriptSha1": "cfad0498645b7fcd9998c5b748498353ddb6e244"
+  },
+  {
+   "job": "e08-reject-all",
+   "input": "em-tracked.docx",
+   "inputSha1": "e579523df945807f75e5fea3185f1f6519f3f60d",
+   "scriptSha1": "368f57b54bee81864ff4b17701ef508203dfe511"
+  },
+  {
+   "job": "e09-accept-all",
+   "input": "em-tracked.docx",
+   "inputSha1": "e579523df945807f75e5fea3185f1f6519f3f60d",
+   "scriptSha1": "311243d142c83e373d086e8c40851149a14632b1"
+  },
+  {
+   "job": "e10-insert",
+   "input": "em-read.docx",
+   "inputSha1": "772e2229be857057f3eb846c14693c85b88f52d5",
+   "scriptSha1": "ee8d2f1cd0dfa8329f951c8d9161d99ca00daa7e"
+  },
+  {
+   "job": "e11-insert-tracked",
+   "input": "em-read.docx",
+   "inputSha1": "772e2229be857057f3eb846c14693c85b88f52d5",
+   "scriptSha1": "a4c24e39fc00720534755f71ee76deb017e3421e"
+  },
+  {
+   "job": "e12-bold-span",
+   "input": "em-read.docx",
+   "inputSha1": "772e2229be857057f3eb846c14693c85b88f52d5",
+   "scriptSha1": "e2787ce9be23f33e7d6902683c32b553663487d3"
+  }
+ ],
+ "files": [
+  {
+   "name": "e01-read.check-result.json",
+   "sha1": "ff737fc517df576daaa34eec9461957c7f85bfbd"
+  },
+  {
+   "name": "e01-read.em-read.word.docx",
+   "sha1": "3187a218510111976d5981f57e5e07f32df8572a"
+  },
+  {
+   "name": "e01-read.result.json",
+   "sha1": "be103f274e1d8f65914afedebdbb2077573e87e6"
+  },
+  {
+   "name": "e02-bare.check-result.json",
+   "sha1": "3b8c31270393802937c3cb04400211a715706565"
+  },
+  {
+   "name": "e02-bare.em-bare.word.docx",
+   "sha1": "39dcb8447d954e1f060474a6e1df87531f0ae622"
+  },
+  {
+   "name": "e02-bare.result.json",
+   "sha1": "1602069cd9305083632935857c21523a97c50a08"
+  },
+  {
+   "name": "e03-tracked.check-result.json",
+   "sha1": "5ecb9f215851cad28311fdea56132b6b43a355dc"
+  },
+  {
+   "name": "e03-tracked.em-tracked.word.docx",
+   "sha1": "61e351ef330adf4e63f3ecd260a5128d1ac2bd44"
+  },
+  {
+   "name": "e03-tracked.result.json",
+   "sha1": "ee2bd870be276420377922bab5d6dbbb4ae09d4a"
+  },
+  {
+   "name": "e04-delete.check-result.json",
+   "sha1": "8eb3937ac139bb2791239be58abcd3214e2a77ea"
+  },
+  {
+   "name": "e04-delete.em-read.word.docx",
+   "sha1": "7d2723e1ce593aa3b0a27e5cd42cbc609982b104"
+  },
+  {
+   "name": "e04-delete.result.json",
+   "sha1": "f225e41d5a691c04214834665c8e7fd546f75b0a"
+  },
+  {
+   "name": "e05-delete-tracked.check-result.json",
+   "sha1": "0efc86feffbc777545892c1323dfb501d6892c8d"
+  },
+  {
+   "name": "e05-delete-tracked.em-read.word.docx",
+   "sha1": "4522ca5548ab0ba4fb914723cdaf5c598cb7c186"
+  },
+  {
+   "name": "e05-delete-tracked.result.json",
+   "sha1": "09db81fbd2800cfe551b327f7b55c4a59f185027"
+  },
+  {
+   "name": "e06-delete-emoji-tracked.check-result.json",
+   "sha1": "d33d745df3dc953437a174b54b456bc740cdd2f9"
+  },
+  {
+   "name": "e06-delete-emoji-tracked.em-read.word.docx",
+   "sha1": "8c7073be947b82bccacf772b429de4afc4b8dbb5"
+  },
+  {
+   "name": "e06-delete-emoji-tracked.result.json",
+   "sha1": "802478f5c32a5c4c3d98d6dcbeb7e9c4e50fad63"
+  },
+  {
+   "name": "e07-replace-emoji.check-result.json",
+   "sha1": "e7b196fa914b85dd310012fd02f27f63242dcdaa"
+  },
+  {
+   "name": "e07-replace-emoji.em-read.word.docx",
+   "sha1": "2e774617fdf031c3aa01bb831c02884d34c4ded3"
+  },
+  {
+   "name": "e07-replace-emoji.result.json",
+   "sha1": "640d2710de0f0e40a0e2bbd2c158c460e24b1e06"
+  },
+  {
+   "name": "e08-reject-all.check-result.json",
+   "sha1": "0bdf9e6426fcb9707efad7150fcf3dc21a5e9704"
+  },
+  {
+   "name": "e08-reject-all.em-tracked.word.docx",
+   "sha1": "083c263bb23436923f4996884cd0c32f1d5bdd8f"
+  },
+  {
+   "name": "e08-reject-all.result.json",
+   "sha1": "337be79b33036a349437694348b12c21cf105d79"
+  },
+  {
+   "name": "e09-accept-all.check-result.json",
+   "sha1": "8ea8648e2ffc0007d179f6db74e3d617b018944c"
+  },
+  {
+   "name": "e09-accept-all.em-tracked.word.docx",
+   "sha1": "73f856e199a0fe0fc00a365d45132349f4216883"
+  },
+  {
+   "name": "e09-accept-all.result.json",
+   "sha1": "58aae434e3fb83472418887e43ae26dc54d3f9cb"
+  },
+  {
+   "name": "e10-insert.check-result.json",
+   "sha1": "3751321fea2d69b8301677ebd47b779ba2d8aa11"
+  },
+  {
+   "name": "e10-insert.em-read.word.docx",
+   "sha1": "9d1c16533f9f11b42595899b2c64dc69024dc8bd"
+  },
+  {
+   "name": "e10-insert.result.json",
+   "sha1": "6a27f09dc423b57d1847f98d89d5de96e77fff2a"
+  },
+  {
+   "name": "e11-insert-tracked.check-result.json",
+   "sha1": "33ec286aec426f67d9b3ce3b1587314ff3b6c582"
+  },
+  {
+   "name": "e11-insert-tracked.em-read.word.docx",
+   "sha1": "1250b2047135824b402321449c56131e5cbbcca5"
+  },
+  {
+   "name": "e11-insert-tracked.result.json",
+   "sha1": "9bf59fe72d970c219a359194a9f674962871016c"
+  },
+  {
+   "name": "e12-bold-span.check-result.json",
+   "sha1": "4ad9912b3d9c318cdcdfbe66a5f377d607944399"
+  },
+  {
+   "name": "e12-bold-span.em-read.word.docx",
+   "sha1": "a5bc9088a8c9d3c750c2d737ee4a6fe635b4b23d"
+  },
+  {
+   "name": "e12-bold-span.result.json",
+   "sha1": "47bab90e05d028ee8b2fc3634823549cd8253639"
+  }
+ ]
+}

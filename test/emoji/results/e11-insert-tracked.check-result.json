@@ -1,0 +1,759 @@
+{
+ "job": "e11-insert-tracked",
+ "about": "paragraph 6 \"[]\": insertText(\"😀\") after \"[\", tracking on",
+ "input": "em-read.docx",
+ "host": {
+  "host": "Word",
+  "version": "16.0.20326.20440",
+  "platform": "PC"
+ },
+ "op": "insert-tracked",
+ "before": {
+  "bodyText": {
+   "value": "core-ts emoji em-read.docx\r[12]\r[1212]\r[12]\ra12b12c\r[😀]\r[]",
+   "length": 59,
+   "codes": [
+    "63",
+    "6F",
+    "72",
+    "65",
+    "2D",
+    "74",
+    "73",
+    "20",
+    "65",
+    "6D",
+    "6F",
+    "6A",
+    "69",
+    "20",
+    "65",
+    "6D",
+    "2D",
+    "72",
+    "65",
+    "61",
+    "64",
+    "2E",
+    "64",
+    "6F",
+    "63",
+    "78",
+    "D",
+    "5B",
+    "31",
+    "32",
+    "5D",
+    "D",
+    "5B",
+    "31",
+    "32",
+    "31",
+    "32",
+    "5D",
+    "D",
+    "5B",
+    "31",
+    "32",
+    "5D",
+    "D",
+    "61",
+    "31",
+    "32",
+    "62",
+    "31",
+    "32",
+    "63",
+    "D",
+    "5B",
+    "1F600",
+    "5D",
+    "D",
+    "5B",
+    "5D"
+   ]
+  },
+  "paragraphs": [
+   {
+    "text": {
+     "value": "core-ts emoji em-read.docx",
+     "length": 26,
+     "codes": [
+      "63",
+      "6F",
+      "72",
+      "65",
+      "2D",
+      "74",
+      "73",
+      "20",
+      "65",
+      "6D",
+      "6F",
+      "6A",
+      "69",
+      "20",
+      "65",
+      "6D",
+      "2D",
+      "72",
+      "65",
+      "61",
+      "64",
+      "2E",
+      "64",
+      "6F",
+      "63",
+      "78"
+     ]
+    },
+    "whole": {
+     "value": "core-ts emoji em-read.docx\r",
+     "length": 27,
+     "codes": [
+      "63",
+      "6F",
+      "72",
+      "65",
+      "2D",
+      "74",
+      "73",
+      "20",
+      "65",
+      "6D",
+      "6F",
+      "6A",
+      "69",
+      "20",
+      "65",
+      "6D",
+      "2D",
+      "72",
+      "65",
+      "61",
+      "64",
+      "2E",
+      "64",
+      "6F",
+      "63",
+      "78",
+      "D"
+     ]
+    }
+   },
+   {
+    "text": {
+     "value": "[12]",
+     "length": 4,
+     "codes": [
+      "5B",
+      "31",
+      "32",
+      "5D"
+     ]
+    },
+    "whole": {
+     "value": "[12]\r",
+     "length": 5,
+     "codes": [
+      "5B",
+      "31",
+      "32",
+      "5D",
+      "D"
+     ]
+    }
+   },
+   {
+    "text": {
+     "value": "[1212]",
+     "length": 6,
+     "codes": [
+      "5B",
+      "31",
+      "32",
+      "31",
+      "32",
+      "5D"
+     ]
+    },
+    "whole": {
+     "value": "[1212]\r",
+     "length": 7,
+     "codes": [
+      "5B",
+      "31",
+      "32",
+      "31",
+      "32",
+      "5D",
+      "D"
+     ]
+    }
+   },
+   {
+    "text": {
+     "value": "[12]",
+     "length": 4,
+     "codes": [
+      "5B",
+      "31",
+      "32",
+      "5D"
+     ]
+    },
+    "whole": {
+     "value": "[12]\r",
+     "length": 5,
+     "codes": [
+      "5B",
+      "31",
+      "32",
+      "5D",
+      "D"
+     ]
+    }
+   },
+   {
+    "text": {
+     "value": "a12b12c",
+     "length": 7,
+     "codes": [
+      "61",
+      "31",
+      "32",
+      "62",
+      "31",
+      "32",
+      "63"
+     ]
+    },
+    "whole": {
+     "value": "a12b12c\r",
+     "length": 8,
+     "codes": [
+      "61",
+      "31",
+      "32",
+      "62",
+      "31",
+      "32",
+      "63",
+      "D"
+     ]
+    }
+   },
+   {
+    "text": {
+     "value": "[😀]",
+     "length": 4,
+     "codes": [
+      "5B",
+      "1F600",
+      "5D"
+     ]
+    },
+    "whole": {
+     "value": "[😀]\r",
+     "length": 5,
+     "codes": [
+      "5B",
+      "1F600",
+      "5D",
+      "D"
+     ]
+    }
+   },
+   {
+    "text": {
+     "value": "[]",
+     "length": 2,
+     "codes": [
+      "5B",
+      "5D"
+     ]
+    },
+    "whole": {
+     "value": "[]\r",
+     "length": 3,
+     "codes": [
+      "5B",
+      "5D",
+      "D"
+     ]
+    }
+   }
+  ],
+  "trackedChanges": [],
+  "search": {
+   "grin": {
+    "count": 1,
+    "ranges": [
+     {
+      "text": {
+       "value": "😀",
+       "length": 2,
+       "codes": [
+        "1F600"
+       ]
+      },
+      "font": {
+       "value": "Segoe UI Emoji"
+      }
+     }
+    ]
+   },
+   "thumb": {
+    "count": 0,
+    "ranges": []
+   },
+   "hash": {
+    "count": 0,
+    "ranges": []
+   },
+   "wildcard": {
+    "count": 1,
+    "ranges": [
+     {
+      "text": {
+       "value": "[😀]",
+       "length": 4,
+       "codes": [
+        "5B",
+        "1F600",
+        "5D"
+       ]
+      },
+      "font": {
+       "value": ""
+      }
+     }
+    ]
+   }
+  },
+  "bracketRange": {
+   "text": {
+    "value": "[12]",
+    "length": 4,
+    "codes": [
+     "5B",
+     "31",
+     "32",
+     "5D"
+    ]
+   },
+   "font": {
+    "value": ""
+   }
+  },
+  "xml": [
+   "<w:p w14:paraId=\"6C4BE3C7\" w14:textId=\"77777777\" w:rsidR=\"0075720B\" w:rsidRDefault=\"0075720B\"><w:r><w:t>core-ts emoji em-read.docx</w:t></w:r></w:p>",
+   "<w:p w14:paraId=\"366E34D1\" w14:textId=\"77777777\" w:rsidR=\"0075720B\" w:rsidRDefault=\"0075720B\"><w:r><w:t>[</w:t></w:r><w:r><w:rPr><mc:AlternateContent><mc:Choice Requires=\"w16se\"><w:rFonts w:ascii=\"Segoe UI Emoji\" w:eastAsia=\"Segoe UI Emoji\" w:hAnsi=\"Segoe UI Emoji\" w:cs=\"Segoe UI Emoji\"/></mc:Choice><mc:Fallback><w:rFonts w:ascii=\"Segoe UI Emoji\" w:eastAsia=\"Segoe UI Emoji\" w:hAnsi=\"Segoe UI Emoji\" w:cs=\"Segoe UI Emoji\"/></mc:Fallback></mc:AlternateContent></w:rPr><mc:AlternateContent><mc:Choice Requires=\"w16se\"><w16se:symEx w16se:font=\"Segoe UI Emoji\" w16se:char=\"1F600\"/></mc:Choice><mc:Fallback><w:t>😀</w:t></mc:Fallback></mc:AlternateContent></w:r><w:r><w:t>]</w:t></w:r></w:p>",
+   "<w:p w14:paraId=\"3CED0294\" w14:textId=\"77777777\" w:rsidR=\"0075720B\" w:rsidRDefault=\"0075720B\"><w:r><w:t>[</w:t></w:r><w:r><w:rPr><mc:AlternateContent><mc:Choice Requires=\"w16se\"><w:rFonts w:ascii=\"Segoe UI Emoji\" w:eastAsia=\"Segoe UI Emoji\" w:hAnsi=\"Segoe UI Emoji\" w:cs=\"Segoe UI Emoji\"/></mc:Choice><mc:Fallback><w:rFonts w:ascii=\"Segoe UI Emoji\" w:eastAsia=\"Segoe UI Emoji\" w:hAnsi=\"Segoe UI Emoji\" w:cs=\"Segoe UI Emoji\"/></mc:Fallback></mc:AlternateContent></w:rPr><mc:AlternateContent><mc:Choice Requires=\"w16se\"><w16se:symEx w16se:font=\"Segoe UI Emoji\" w16se:char=\"1F44D\"/></mc:Choice><mc:Fallback><w:t>👍</w:t></mc:Fallback></mc:AlternateContent></w:r><w:r><w:rPr><mc:AlternateContent><mc:Choice Requires=\"w16se\"><w:rFonts w:ascii=\"Segoe UI Emoji\" w:eastAsia=\"Segoe UI Emoji\" w:hAnsi=\"Segoe UI Emoji\" w:cs=\"Segoe UI Emoji\"/></mc:Choice><mc:Fallback><w:rFonts w:ascii=\"Segoe UI Emoji\" w:eastAsia=\"Segoe UI Emoji\" w:hAnsi=\"Segoe UI Emoji\" w:cs=\"Segoe UI Emoji\"/></mc:Fallback></mc:AlternateContent></w:rPr><mc:AlternateContent><mc:Choice Requires=\"w16se\"><w16se:symEx w16se:font=\"Segoe UI Emoji\" w16se:char=\"1F3FD\"/></mc:Choice><mc:Fallback><w:t>🏽</w:t></mc:Fallback></mc:AlternateContent></w:r><w:r><w:t>]</w:t></w:r></w:p>",
+   "<w:p w14:paraId=\"6B88BAA2\" w14:textId=\"77777777\" w:rsidR=\"0075720B\" w:rsidRDefault=\"0075720B\"><w:r><w:t>[</w:t></w:r><w:r><w:rPr><mc:AlternateContent><mc:Choice Requires=\"w16se\"><w:rFonts w:ascii=\"Segoe UI Emoji\" w:eastAsia=\"Segoe UI Emoji\" w:hAnsi=\"Segoe UI Emoji\" w:cs=\"Segoe UI Emoji\"/></mc:Choice><mc:Fallback><w:rFonts w:ascii=\"Segoe UI Emoji\" w:eastAsia=\"Segoe UI Emoji\" w:hAnsi=\"Segoe UI Emoji\" w:cs=\"Segoe UI Emoji\"/></mc:Fallback></mc:AlternateContent></w:rPr><mc:AlternateContent><mc:Choice Requires=\"w16se\"><w16se:symEx w16se:font=\"Segoe UI Emoji\" w16se:char=\"1F600\"/></mc:Choice><mc:Fallback><w:t>😀</w:t></mc:Fallback></mc:AlternateContent></w:r><w:r><w:t>]</w:t></w:r></w:p>",
+   "<w:p w14:paraId=\"776CD501\" w14:textId=\"77777777\" w:rsidR=\"0075720B\" w:rsidRDefault=\"0075720B\"><w:r><w:t>a</w:t></w:r><w:r><w:rPr><mc:AlternateContent><mc:Choice Requires=\"w16se\"><w:rFonts w:ascii=\"Segoe UI Emoji\" w:eastAsia=\"Segoe UI Emoji\" w:hAnsi=\"Segoe UI Emoji\" w:cs=\"Segoe UI Emoji\"/></mc:Choice><mc:Fallback><w:rFonts w:ascii=\"Segoe UI Emoji\" w:eastAsia=\"Segoe UI Emoji\" w:hAnsi=\"Segoe UI Emoji\" w:cs=\"Segoe UI Emoji\"/></mc:Fallback></mc:AlternateContent></w:rPr><mc:AlternateContent><mc:Choice Requires=\"w16se\"><w16se:symEx w16se:font=\"Segoe UI Emoji\" w16se:char=\"1F600\"/></mc:Choice><mc:Fallback><w:t>😀</w:t></mc:Fallback></mc:AlternateContent></w:r><w:r><w:t>b</w:t></w:r><w:r><w:rPr><mc:AlternateContent><mc:Choice Requires=\"w16se\"><w:rFonts w:ascii=\"Segoe UI Emoji\" w:eastAsia=\"Segoe UI Emoji\" w:hAnsi=\"Segoe UI Emoji\" w:cs=\"Segoe UI Emoji\"/></mc:Choice><mc:Fallback><w:rFonts w:ascii=\"Segoe UI Emoji\" w:eastAsia=\"Segoe UI Emoji\" w:hAnsi=\"Segoe UI Emoji\" w:cs=\"Segoe UI Emoji\"/></mc:Fallback></mc:AlternateContent></w:rPr><mc:AlternateContent><mc:Choice Requires=\"w16se\"><w16se:symEx w16se:font=\"Segoe UI Emoji\" w16se:char=\"1F600\"/></mc:Choice><mc:Fallback><w:t>😀</w:t></mc:Fallback></mc:AlternateContent></w:r><w:r><w:t>c</w:t></w:r></w:p>",
+   "<w:p w14:paraId=\"253486D1\" w14:textId=\"77777777\" w:rsidR=\"0075720B\" w:rsidRDefault=\"0075720B\"><w:r><w:t>[</w:t></w:r><w:r><w:rPr><w:rFonts w:ascii=\"Segoe UI Emoji\" w:eastAsia=\"Segoe UI Emoji\" w:hAnsi=\"Segoe UI Emoji\" w:cs=\"Segoe UI Emoji\"/></w:rPr><w:t>😀</w:t></w:r><w:r><w:t>]</w:t></w:r></w:p>",
+   "<w:p w14:paraId=\"6B24D8B7\" w14:textId=\"77777777\" w:rsidR=\"0075720B\" w:rsidRDefault=\"0075720B\"><w:r><w:t>[]</w:t></w:r></w:p>",
+   "<w:p w14:paraId=\"16A262D4\" w14:textId=\"77777777\" w:rsidR=\"000004DA\" w:rsidRDefault=\"000004DA\"/>"
+  ]
+ },
+ "done": true,
+ "after": {
+  "bodyText": {
+   "value": "core-ts emoji em-read.docx\r[12]\r[1212]\r[12]\ra12b12c\r[😀]\r[😀]",
+   "length": 61,
+   "codes": [
+    "63",
+    "6F",
+    "72",
+    "65",
+    "2D",
+    "74",
+    "73",
+    "20",
+    "65",
+    "6D",
+    "6F",
+    "6A",
+    "69",
+    "20",
+    "65",
+    "6D",
+    "2D",
+    "72",
+    "65",
+    "61",
+    "64",
+    "2E",
+    "64",
+    "6F",
+    "63",
+    "78",
+    "D",
+    "5B",
+    "31",
+    "32",
+    "5D",
+    "D",
+    "5B",
+    "31",
+    "32",
+    "31",
+    "32",
+    "5D",
+    "D",
+    "5B",
+    "31",
+    "32",
+    "5D",
+    "D",
+    "61",
+    "31",
+    "32",
+    "62",
+    "31",
+    "32",
+    "63",
+    "D",
+    "5B",
+    "1F600",
+    "5D",
+    "D",
+    "5B",
+    "1F600",
+    "5D"
+   ]
+  },
+  "paragraphs": [
+   {
+    "text": {
+     "value": "core-ts emoji em-read.docx",
+     "length": 26,
+     "codes": [
+      "63",
+      "6F",
+      "72",
+      "65",
+      "2D",
+      "74",
+      "73",
+      "20",
+      "65",
+      "6D",
+      "6F",
+      "6A",
+      "69",
+      "20",
+      "65",
+      "6D",
+      "2D",
+      "72",
+      "65",
+      "61",
+      "64",
+      "2E",
+      "64",
+      "6F",
+      "63",
+      "78"
+     ]
+    },
+    "whole": {
+     "value": "core-ts emoji em-read.docx\r",
+     "length": 27,
+     "codes": [
+      "63",
+      "6F",
+      "72",
+      "65",
+      "2D",
+      "74",
+      "73",
+      "20",
+      "65",
+      "6D",
+      "6F",
+      "6A",
+      "69",
+      "20",
+      "65",
+      "6D",
+      "2D",
+      "72",
+      "65",
+      "61",
+      "64",
+      "2E",
+      "64",
+      "6F",
+      "63",
+      "78",
+      "D"
+     ]
+    }
+   },
+   {
+    "text": {
+     "value": "[12]",
+     "length": 4,
+     "codes": [
+      "5B",
+      "31",
+      "32",
+      "5D"
+     ]
+    },
+    "whole": {
+     "value": "[12]\r",
+     "length": 5,
+     "codes": [
+      "5B",
+      "31",
+      "32",
+      "5D",
+      "D"
+     ]
+    }
+   },
+   {
+    "text": {
+     "value": "[1212]",
+     "length": 6,
+     "codes": [
+      "5B",
+      "31",
+      "32",
+      "31",
+      "32",
+      "5D"
+     ]
+    },
+    "whole": {
+     "value": "[1212]\r",
+     "length": 7,
+     "codes": [
+      "5B",
+      "31",
+      "32",
+      "31",
+      "32",
+      "5D",
+      "D"
+     ]
+    }
+   },
+   {
+    "text": {
+     "value": "[12]",
+     "length": 4,
+     "codes": [
+      "5B",
+      "31",
+      "32",
+      "5D"
+     ]
+    },
+    "whole": {
+     "value": "[12]\r",
+     "length": 5,
+     "codes": [
+      "5B",
+      "31",
+      "32",
+      "5D",
+      "D"
+     ]
+    }
+   },
+   {
+    "text": {
+     "value": "a12b12c",
+     "length": 7,
+     "codes": [
+      "61",
+      "31",
+      "32",
+      "62",
+      "31",
+      "32",
+      "63"
+     ]
+    },
+    "whole": {
+     "value": "a12b12c\r",
+     "length": 8,
+     "codes": [
+      "61",
+      "31",
+      "32",
+      "62",
+      "31",
+      "32",
+      "63",
+      "D"
+     ]
+    }
+   },
+   {
+    "text": {
+     "value": "[😀]",
+     "length": 4,
+     "codes": [
+      "5B",
+      "1F600",
+      "5D"
+     ]
+    },
+    "whole": {
+     "value": "[😀]\r",
+     "length": 5,
+     "codes": [
+      "5B",
+      "1F600",
+      "5D",
+      "D"
+     ]
+    }
+   },
+   {
+    "text": {
+     "value": "[😀]",
+     "length": 4,
+     "codes": [
+      "5B",
+      "1F600",
+      "5D"
+     ]
+    },
+    "whole": {
+     "value": "[😀]\r",
+     "length": 5,
+     "codes": [
+      "5B",
+      "1F600",
+      "5D",
+      "D"
+     ]
+    }
+   }
+  ],
+  "trackedChanges": [
+   {
+    "type": {
+     "value": "Added"
+    },
+    "text": {
+     "value": "😀",
+     "length": 2,
+     "codes": [
+      "1F600"
+     ]
+    },
+    "author": {
+     "value": "Author A"
+    }
+   }
+  ],
+  "search": {
+   "grin": {
+    "count": 2,
+    "ranges": [
+     {
+      "text": {
+       "value": "😀",
+       "length": 2,
+       "codes": [
+        "1F600"
+       ]
+      },
+      "font": {
+       "value": "Segoe UI Emoji"
+      }
+     },
+     {
+      "text": {
+       "value": "😀",
+       "length": 2,
+       "codes": [
+        "1F600"
+       ]
+      },
+      "font": {
+       "value": "Aptos"
+      }
+     }
+    ]
+   },
+   "thumb": {
+    "count": 0,
+    "ranges": []
+   },
+   "hash": {
+    "count": 0,
+    "ranges": []
+   },
+   "wildcard": {
+    "count": 2,
+    "ranges": [
+     {
+      "text": {
+       "value": "[😀]",
+       "length": 4,
+       "codes": [
+        "5B",
+        "1F600",
+        "5D"
+       ]
+      },
+      "font": {
+       "value": ""
+      }
+     },
+     {
+      "text": {
+       "value": "[😀]",
+       "length": 4,
+       "codes": [
+        "5B",
+        "1F600",
+        "5D"
+       ]
+      },
+      "font": {
+       "value": "Aptos"
+      }
+     }
+    ]
+   }
+  },
+  "bracketRange": {
+   "text": {
+    "value": "[12]",
+    "length": 4,
+    "codes": [
+     "5B",
+     "31",
+     "32",
+     "5D"
+    ]
+   },
+   "font": {
+    "value": ""
+   }
+  },
+  "xml": [
+   "<w:p w14:paraId=\"6C4BE3C7\" w14:textId=\"77777777\" w:rsidR=\"00014049\" w:rsidRDefault=\"00014049\"><w:r><w:t>core-ts emoji em-read.docx</w:t></w:r></w:p>",
+   "<w:p w14:paraId=\"366E34D1\" w14:textId=\"77777777\" w:rsidR=\"00014049\" w:rsidRDefault=\"00014049\"><w:r><w:t>[</w:t></w:r><w:r><w:rPr><mc:AlternateContent><mc:Choice Requires=\"w16se\"><w:rFonts w:ascii=\"Segoe UI Emoji\" w:eastAsia=\"Segoe UI Emoji\" w:hAnsi=\"Segoe UI Emoji\" w:cs=\"Segoe UI Emoji\"/></mc:Choice><mc:Fallback><w:rFonts w:ascii=\"Segoe UI Emoji\" w:eastAsia=\"Segoe UI Emoji\" w:hAnsi=\"Segoe UI Emoji\" w:cs=\"Segoe UI Emoji\"/></mc:Fallback></mc:AlternateContent></w:rPr><mc:AlternateContent><mc:Choice Requires=\"w16se\"><w16se:symEx w16se:font=\"Segoe UI Emoji\" w16se:char=\"1F600\"/></mc:Choice><mc:Fallback><w:t>😀</w:t></mc:Fallback></mc:AlternateContent></w:r><w:r><w:t>]</w:t></w:r></w:p>",
+   "<w:p w14:paraId=\"3CED0294\" w14:textId=\"77777777\" w:rsidR=\"00014049\" w:rsidRDefault=\"00014049\"><w:r><w:t>[</w:t></w:r><w:r><w:rPr><mc:AlternateContent><mc:Choice Requires=\"w16se\"><w:rFonts w:ascii=\"Segoe UI Emoji\" w:eastAsia=\"Segoe UI Emoji\" w:hAnsi=\"Segoe UI Emoji\" w:cs=\"Segoe UI Emoji\"/></mc:Choice><mc:Fallback><w:rFonts w:ascii=\"Segoe UI Emoji\" w:eastAsia=\"Segoe UI Emoji\" w:hAnsi=\"Segoe UI Emoji\" w:cs=\"Segoe UI Emoji\"/></mc:Fallback></mc:AlternateContent></w:rPr><mc:AlternateContent><mc:Choice Requires=\"w16se\"><w16se:symEx w16se:font=\"Segoe UI Emoji\" w16se:char=\"1F44D\"/></mc:Choice><mc:Fallback><w:t>👍</w:t></mc:Fallback></mc:AlternateContent></w:r><w:r><w:rPr><mc:AlternateContent><mc:Choice Requires=\"w16se\"><w:rFonts w:ascii=\"Segoe UI Emoji\" w:eastAsia=\"Segoe UI Emoji\" w:hAnsi=\"Segoe UI Emoji\" w:cs=\"Segoe UI Emoji\"/></mc:Choice><mc:Fallback><w:rFonts w:ascii=\"Segoe UI Emoji\" w:eastAsia=\"Segoe UI Emoji\" w:hAnsi=\"Segoe UI Emoji\" w:cs=\"Segoe UI Emoji\"/></mc:Fallback></mc:AlternateContent></w:rPr><mc:AlternateContent><mc:Choice Requires=\"w16se\"><w16se:symEx w16se:font=\"Segoe UI Emoji\" w16se:char=\"1F3FD\"/></mc:Choice><mc:Fallback><w:t>🏽</w:t></mc:Fallback></mc:AlternateContent></w:r><w:r><w:t>]</w:t></w:r></w:p>",
+   "<w:p w14:paraId=\"6B88BAA2\" w14:textId=\"77777777\" w:rsidR=\"00014049\" w:rsidRDefault=\"00014049\"><w:r><w:t>[</w:t></w:r><w:r><w:rPr><mc:AlternateContent><mc:Choice Requires=\"w16se\"><w:rFonts w:ascii=\"Segoe UI Emoji\" w:eastAsia=\"Segoe UI Emoji\" w:hAnsi=\"Segoe UI Emoji\" w:cs=\"Segoe UI Emoji\"/></mc:Choice><mc:Fallback><w:rFonts w:ascii=\"Segoe UI Emoji\" w:eastAsia=\"Segoe UI Emoji\" w:hAnsi=\"Segoe UI Emoji\" w:cs=\"Segoe UI Emoji\"/></mc:Fallback></mc:AlternateContent></w:rPr><mc:AlternateContent><mc:Choice Requires=\"w16se\"><w16se:symEx w16se:font=\"Segoe UI Emoji\" w16se:char=\"1F600\"/></mc:Choice><mc:Fallback><w:t>😀</w:t></mc:Fallback></mc:AlternateContent></w:r><w:r><w:t>]</w:t></w:r></w:p>",
+   "<w:p w14:paraId=\"776CD501\" w14:textId=\"77777777\" w:rsidR=\"00014049\" w:rsidRDefault=\"00014049\"><w:r><w:t>a</w:t></w:r><w:r><w:rPr><mc:AlternateContent><mc:Choice Requires=\"w16se\"><w:rFonts w:ascii=\"Segoe UI Emoji\" w:eastAsia=\"Segoe UI Emoji\" w:hAnsi=\"Segoe UI Emoji\" w:cs=\"Segoe UI Emoji\"/></mc:Choice><mc:Fallback><w:rFonts w:ascii=\"Segoe UI Emoji\" w:eastAsia=\"Segoe UI Emoji\" w:hAnsi=\"Segoe UI Emoji\" w:cs=\"Segoe UI Emoji\"/></mc:Fallback></mc:AlternateContent></w:rPr><mc:AlternateContent><mc:Choice Requires=\"w16se\"><w16se:symEx w16se:font=\"Segoe UI Emoji\" w16se:char=\"1F600\"/></mc:Choice><mc:Fallback><w:t>😀</w:t></mc:Fallback></mc:AlternateContent></w:r><w:r><w:t>b</w:t></w:r><w:r><w:rPr><mc:AlternateContent><mc:Choice Requires=\"w16se\"><w:rFonts w:ascii=\"Segoe UI Emoji\" w:eastAsia=\"Segoe UI Emoji\" w:hAnsi=\"Segoe UI Emoji\" w:cs=\"Segoe UI Emoji\"/></mc:Choice><mc:Fallback><w:rFonts w:ascii=\"Segoe UI Emoji\" w:eastAsia=\"Segoe UI Emoji\" w:hAnsi=\"Segoe UI Emoji\" w:cs=\"Segoe UI Emoji\"/></mc:Fallback></mc:AlternateContent></w:rPr><mc:AlternateContent><mc:Choice Requires=\"w16se\"><w16se:symEx w16se:font=\"Segoe UI Emoji\" w16se:char=\"1F600\"/></mc:Choice><mc:Fallback><w:t>😀</w:t></mc:Fallback></mc:AlternateContent></w:r><w:r><w:t>c</w:t></w:r></w:p>",
+   "<w:p w14:paraId=\"253486D1\" w14:textId=\"77777777\" w:rsidR=\"00014049\" w:rsidRDefault=\"00014049\"><w:r><w:t>[</w:t></w:r><w:r><w:rPr><w:rFonts w:ascii=\"Segoe UI Emoji\" w:eastAsia=\"Segoe UI Emoji\" w:hAnsi=\"Segoe UI Emoji\" w:cs=\"Segoe UI Emoji\"/></w:rPr><w:t>😀</w:t></w:r><w:r><w:t>]</w:t></w:r></w:p>",
+   "<w:p w14:paraId=\"6B24D8B7\" w14:textId=\"1975477A\" w:rsidR=\"00014049\" w:rsidRDefault=\"00014049\"><w:r><w:t>[</w:t></w:r><w:ins w:id=\"0\" w:author=\"Author A\" w:date=\"2026-12-22T15:19:00Z\" w16du:dateUtc=\"2026-12-22T04:19:00Z\"><w:r w:rsidRPr=\"007B3B13\"><w:rPr><w:rPrChange w:id=\"1\" w:author=\"Author A\" w:date=\"2026-12-22T15:19:00Z\" w16du:dateUtc=\"2026-12-22T04:19:00Z\"><w:rPr><w:rFonts w:ascii=\"Segoe UI Emoji\" w:hAnsi=\"Segoe UI Emoji\" w:cs=\"Segoe UI Emoji\"/></w:rPr></w:rPrChange></w:rPr><w:t>😀</w:t></w:r></w:ins><w:r><w:t>]</w:t></w:r></w:p>",
+   "<w:p w14:paraId=\"138152FA\" w14:textId=\"77777777\" w:rsidR=\"007C080A\" w:rsidRDefault=\"007C080A\"/>"
+  ]
+ },
+ "errors": {},
+ "changeTrackingMode": {
+  "value": "Off"
+ }
+}
