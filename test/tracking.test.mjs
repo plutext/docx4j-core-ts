@@ -476,9 +476,10 @@ test('a deleted row marks its cells: w:delText, w:del on every paragraph mark, o
   assert.equal(third.body.getTrackedChanges().length, 1, 'an inserted row reports once too');
   t3.rows[0].delete();
   const rowChanges = third.body.getTrackedChanges();
-  assert.deepEqual(rowChanges.map((c) => c.type), ['Added', 'Deleted']);
+  // and the paragraph insertTable puts after a table at a body's End (CR-038 D2), its mark inserted
+  assert.deepEqual(rowChanges.map((c) => c.type), ['Added', 'Deleted', 'Added']);
   assert.equal(t3.rows[0].cells[0].body.paragraphs.length, 1, 'the cell keeps its paragraph');
-  assert.equal(third.body.acceptAll(), 2);
+  assert.equal(third.body.acceptAll(), 3);
   assert.equal(third.body.tables.length, 0, 'no w:tbl without rows is left (section 37)');
 });
 

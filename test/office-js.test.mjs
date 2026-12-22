@@ -277,7 +277,8 @@ test("Range.getOoxml: a range's blocks, across paragraphs too, cut untracked fro
   const target = await WordprocessingMLPackage.createPackage();
   const into = await target.getBody();
   await into.insertXml(across, 'End');
-  assert.match(into.text, /beta gamma\rc1\tc2\r\ndelta$/);
+  // insertTable at the End left the paragraph after the table empty, as Word's does (CR-038 D2), so the range holds it too
+  assert.match(into.text, /beta gamma\rc1\tc2\r\n\rdelta$/);
   // a range starting or ending inside a table it doesn't hold whole is refused
   await assert.rejects(ooxml((hit) => hit('beta').expandTo(hit('c1'))), (e) => e instanceof NotSupportedError && /inside a table/.test(e.message));
   // under tracking the copies are cut, not marked deleted, and the document is untouched

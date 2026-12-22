@@ -1,0 +1,53 @@
+{
+ "job": "tt-b01-cf-joined",
+ "bridge": "958f35f",
+ "word": "16.0.20326.20440",
+ "verb": "check",
+ "input": "tt-0b-cf.docx",
+ "opened": "silent",
+ "problems": [],
+ "timedOut": false,
+ "complete": true,
+ "dialogs": [],
+ "check": {
+  "answered": true,
+  "reports": [
+   "{\"stage\":\"office-ready\",\"detail\":\"{\\\"host\\\":\\\"Word\\\",\\\"version\\\":\\\"16.0.20326.20440\\\",\\\"platform\\\":\\\"PC\\\"}\"}",
+   "{\"stage\":\"running\",\"detail\":null}",
+   "{\"stage\":\"answered\",\"detail\":null}"
+  ],
+  "refusedRequests": 0
+ },
+ "stripped": {
+  "parts": [
+   "word/webextensions/taskpanes.xml",
+   "word/webextensions/webextension1.xml",
+   "word/webextensions/_rels/taskpanes.xml.rels"
+  ],
+  "contentTypes": [
+   "/word/webextensions/taskpanes.xml",
+   "/word/webextensions/webextension1.xml"
+  ],
+  "relationships": [
+   {
+    "in": "_rels/.rels",
+    "id": "rId2",
+    "type": "http://schemas.microsoft.com/office/2011/relationships/webextensiontaskpanes",
+    "target": "word/webextensions/taskpanes.xml"
+   }
+  ]
+ },
+ "outputs": [
+  {
+   "name": "check-result.json",
+   "bytes": 6087,
+   "sha256": "3699adf1ccb14673c43c83ed115dc0c899a0691a2e46770dbd14d5565dcdf8bf"
+  },
+  {
+   "name": "tt-0b-cf.word.docx",
+   "format": "docx",
+   "bytes": 11419,
+   "sha256": "f0e7218e234f346da552a1f1d853e64a3757fc3e00d8560be3f84c6166f756fa"
+  }
+ ]
+}

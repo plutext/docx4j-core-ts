@@ -1,0 +1,134 @@
+{
+ "job": "tt-b07-sdt-one",
+ "about": "D6: a block-level content control holding a table",
+ "input": "tt-0b-sdt-one.docx",
+ "host": {
+  "host": "Word",
+  "version": "16.0.20326.20440",
+  "platform": "PC"
+ },
+ "op": null,
+ "before": {
+  "tables": [
+   {
+    "rowCount": {
+     "value": 2
+    },
+    "nestingLevel": {
+     "value": 1
+    },
+    "values": {
+     "value": [
+      [
+       "C1",
+       "C2"
+      ],
+      [
+       "C3",
+       "C4"
+      ]
+     ]
+    },
+    "headerRowCount": {
+     "value": 1
+    },
+    "style": {
+     "value": "Table Normal"
+    },
+    "shadingColor": {
+     "value": ""
+    },
+    "rangeText": {
+     "value": "C1\tC2\t\tC3\tC4\t\t"
+    },
+    "cellTables": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   }
+  ],
+  "controls": [
+   {
+    "tag": {
+     "value": "C11"
+    },
+    "tables": [
+     {
+      "rowCount": {
+       "value": 2
+      },
+      "values": {
+       "value": [
+        [
+         "C1",
+         "C2"
+        ],
+        [
+         "C3",
+         "C4"
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "paragraphs": [
+   [
+    0,
+    "P0"
+   ],
+   [
+    1,
+    "C1"
+   ],
+   [
+    1,
+    "C2"
+   ],
+   [
+    1,
+    "C3"
+   ],
+   [
+    1,
+    "C4"
+   ],
+   [
+    0,
+    "P1"
+   ]
+  ],
+  "blocks": [
+   {
+    "p": "P0"
+   },
+   {
+    "sdt": [
+     {
+      "tbl": 2,
+      "first": "C1C2"
+     }
+    ]
+   },
+   {
+    "p": "P1"
+   },
+   {
+    "p": ""
+   },
+   {
+    "other": "sectPr"
+   }
+  ]
+ },
+ "done": null,
+ "after": null,
+ "errors": {}
+}

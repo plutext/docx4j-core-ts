@@ -14,6 +14,7 @@ import { outlineReader } from './outline.mjs';
 import { Paragraph } from './Paragraph.mjs';
 import { Range } from './Range.mjs';
 import { Table, type TableRow, type TableCell } from './Table.mjs';
+import { joinedTableContextOf, readerBlocks, isBookmark, apartBecause, defaultTableStyleIdOf } from './touchingTables.mjs';
 import { ContentControl, collectControls, assertControlHolds, controlsOfTypes, type BlockRefusal, type ContentControlType, type ContentControlOptions } from './ContentControl.mjs';
 import { sdt as sdtOf, nextSdtId } from '@docx4j/generated-objects-ts/builders/wml';
 import { controlIdScope, sdtKindFor, declareSdtExtensions } from '../customxml/insert.mjs';
@@ -39,6 +40,9 @@ import { type TrackedChange, type TrackedChangeToken, type Listing, trackedChang
 import { pieceMatcher, type TrackedChangeSelection } from './trackedChangeFilter.mjs';
 import { type List, type ListLabel, listsOf, listLabelsOf } from './List.mjs';
 import { assignParaIds } from './paraIds.mjs';
+
+/** The style Office JS's `insertTable` gives a table, defined in the styles part by the time the package is saved. */
+const TABLE_GRID = 'TableGrid';
 
 /** Where a paragraph or table is, for agents and across tool calls (CR-002 section 3.3). */
 export type Address = string | { contains: string } | { paraId: string };
@@ -69,6 +73,12 @@ export interface OutlineTable {
   address: string;
   rows: number;
   cols: number;
+  /**
+   * Where this `w:tbl` is part of a table Word joins it into (CR-038's rule R3), that table: its first part's address, on
+   * every part's entry, the first's too (CR-038 D16 (b)). The entries stay one per `w:tbl`, as the text model and docx4j
+   * read them; `Body.tables` and `Table` read the run as the one table this names. Absent for a table on its own.
+   */
+  joinedTable?: string;
 }
 
 export interface Outline {
@@ -113,8 +123,15 @@ export class Body {
 
   /** Which of a paragraph's runs are hidden: a run's own `w:vanish`, else its styles' (`hiddenRunsOf`; CR-012 phase 4). */
   hiddenRuns(p: wml.P): HiddenRuns {
-    const pkg = this.package_ as { propertyResolverOrUndefined?: VanishResolver } | undefined;
-    return hiddenRunsOf(pkg?.propertyResolverOrUndefined, p);
+    const pkg = this.package_ as { propertyResolverOrUndefined?: PropertyResolver } | undefined;
+    const resolver = pkg?.propertyResolverOrUndefined;
+    if (!resolver) return hiddenRunsOf(undefined, p);
+    // a cell's table read as Word joins it (CR-038 D7)
+    const reading: VanishResolver = {
+      isVanishedByStyles: (paragraphStyleId, runStyleId) => resolver.isVanishedByStyles(paragraphStyleId, runStyleId),
+      vanishedInCell: (q) => resolver.vanishedInCell(q, (tbl) => joinedTableContextOf(resolver, tbl, this.package_)),
+    };
+    return hiddenRunsOf(reading, p);
   }
 
   /** The live content array (docx4j getContent()); block-level elements only, sectPr excluded. */
@@ -201,7 +218,7 @@ export class Body {
     for (const control of controls) put(control.element.value, control);
     const putTables = (tables: Table[]): void => {
       for (const table of tables) {
-        put(table.element.value, table);
+        for (const part of table.parts) put(part.element.value, table);   // every part's w:tbl is the one table (CR-038)
         for (const row of table.rows) {
           put(row.element.value, row);
           for (const cell of row.cells) {
@@ -228,16 +245,26 @@ export class Body {
   }
 
   /**
-   * The tables directly in this body, as Office JS reports them (nested tables are a cell's), a table in
-   * the selected branch of a kept block-level `mc:AlternateContent` among them (CR-013 phase 2).
+   * The tables in this body, as Office JS reports them: a run of touching tables Word reads as one (R3) one `Table`
+   * (CR-038 D1 (b)); a table in a block-level content control or custom XML block, at any depth, among them, as Office JS
+   * lists one (D6, phase 0b's tt-b07 to tt-b10); a table in the selected branch of a kept block-level
+   * `mc:AlternateContent` too (CR-013 phase 2). Nested tables are a cell's. R3 never joins across a control's edge.
    */
   get tables(): Table[] {
     const out: Table[] = [];
+    const defaultTableStyleId = defaultTableStyleIdOf(this.package_);
     const visit = (items: Element[]): void => {
-      for (const element of items) {
-        const tn = typeNameOf(element);
-        if (tn === 'org_docx4j_wml.Tbl') out.push(new Table(element as Element<wml.Tbl>, items, this));
-        else if (tn === ALTERNATE_CONTENT) visit(selectedBranchOf(element.value as mce.AlternateContent) ?? []);
+      let last: wml.Tbl | undefined;   // the last part of the run open here, while one is
+      for (const block of readerBlocks(items)) {
+        const tn = typeNameOf(block.element);
+        if (tn === 'org_docx4j_wml.Tbl') {
+          const tbl = block.element.value as wml.Tbl;
+          if (last === undefined || apartBecause(last, tbl, defaultTableStyleId) !== undefined) out.push(new Table(block.element as Element<wml.Tbl>, block.container, this));
+          last = tbl;
+        } else if (!isBookmark(block.element)) {
+          last = undefined;
+          if (tn === 'org_docx4j_wml.SdtBlock' || tn === 'org_docx4j_wml.CTCustomXmlBlock') visit(childrenOf(block.element.value as object) ?? []);
+        }
       }
     };
     visit(this.content);
@@ -386,19 +413,45 @@ export class Body {
   /**
    * A table of `rowCount` by `columnCount` cells at the start or end (Office JS insertTable);
    * `values` fills it row by row. The columns are equal over the section's text width.
+   *
+   * Placed as Word's `insertTable` places it, never against a table (CR-038 D2, section 7.5): at the End the body's last
+   * paragraph is split at its end, the table between the halves, as a cell's End is (CR-002 section 55.6; phase 0's tt-w02,
+   * phase 0b's tt-b06), the first half's new mark tracked as inserted where tracking is on; where the body ends in
+   * something else, or holds nothing, the table is followed by a new empty paragraph. At the Start, the table, and a new
+   * empty paragraph after it only where a table would follow it, or nothing (tt-w01, tt-b05).
    */
   insertTable(rowCount: number, columnCount: number, location: 'Start' | 'End', values?: string[][]): Table {
     if (rowCount < 1 || columnCount < 1) throw new Docx4JException(`A table needs at least one row and one column; got ${rowCount} by ${columnCount}`);
     const rows = Array.from({ length: rowCount }, (_, r) => Array.from({ length: columnCount }, (_, c) => values?.[r]?.[c] ?? ''));
     const width = writableWidthTwips(this.container as { sectPr?: wml.SectPr });
     const element = tableOf(rows, width ? { width } : {}) as Element<wml.Tbl>;
-    // Word's own default (Insert Table, fixed column width Auto; the editor's check 42, Word 365): an
-    // automatic table width, no w:tblLayout, the cells in twips sharing the text width - the grid and
-    // cells the builder wrote, the table's width made automatic (CR-002 section 42.5 item 7).
+    // Office JS's insertTable (CR-038 section 7.14; phase 0's tt-w01 and tt-w02, phase 0b's tt-b05 and tt-b06): Table
+    // Grid, tblLook 04A0 in both forms, an automatic table width, no w:tblLayout, the cells in twips sharing the text
+    // width (CR-002 section 42.5 item 7, the grid and cells the builder wrote). Word's cells were 4508 twips over a text
+    // width of 9026, where these share it equally (4513): its rule is unmeasured.
     const tblPr = (element.value.tblPr ??= {});
+    tblPr.tblStyle = { val: TABLE_GRID };
     tblPr.tblW = { w: 0, type: 'auto' };
-    this.insertElement(element as Element, location, undefined, 'InvalidArgument');
-    return new Table(element, this.content, this);
+    tblPr.tblLook = { val: '04A0', firstRow: '1', lastRow: '0', firstColumn: '1', lastColumn: '0', noHBand: '0', noVBand: '1' };
+    (this.package_ as { requireStyles?: (ids: string[]) => void } | undefined)?.requireStyles?.([TABLE_GRID]);
+    const content = this.content;
+    const blocks = [...readerBlocks(content)].filter((block) => !isBookmark(block.element));
+    if (location === 'Start') {
+      const next = blocks[0];
+      const alone = next === undefined || typeNameOf(next.element) === 'org_docx4j_wml.Tbl';
+      this.insertElement(alone ? [element as Element, paragraphOf([])] : element as Element, 'Start', undefined, 'InvalidArgument');
+      return new Table(element, content, this);
+    }
+    const last = blocks[blocks.length - 1];
+    if (last === undefined || typeNameOf(last.element) !== 'org_docx4j_wml.P' || last.container !== content) {
+      this.insertElement([element as Element, paragraphOf([])], 'End', undefined, 'InvalidArgument');
+      return new Table(element, content, this);
+    }
+    const paragraph = new Paragraph(last.element as Element<wml.P>, content, this);
+    this.insertElement(element as Element, 'After', paragraph, 'InvalidArgument');
+    // a cell's End has split it already (keepCellEnd); elsewhere it is split here, as Word's insertTable does
+    if (!endsWithParagraph(content)) keepCellMarkLast(paragraph, content);
+    return new Table(element, content, this);
   }
 
   /**

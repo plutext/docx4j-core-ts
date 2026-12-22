@@ -1,0 +1,64 @@
+{
+ "job": "th02-off",
+ "about": "tblLook firstRow off (both forms), no w:tblHeader",
+ "input": "th-off.docx",
+ "host": {
+  "host": "Word",
+  "version": "16.0.20326.20440",
+  "platform": "PC"
+ },
+ "op": null,
+ "before": {
+  "tables": [
+   {
+    "rowCount": {
+     "value": 4
+    },
+    "headerRowCount": {
+     "value": 0
+    },
+    "style": {
+     "value": "Table Normal"
+    },
+    "styleBuiltIn": {
+     "value": "Other"
+    },
+    "isHeader": [
+     {
+      "value": false
+     },
+     {
+      "value": false
+     },
+     {
+      "value": false
+     },
+     {
+      "value": false
+     }
+    ]
+   }
+  ],
+  "xml": {
+   "tblStyle": null,
+   "tblLook": {
+    "val": "0480",
+    "firstRow": "0",
+    "lastRow": "0",
+    "firstColumn": "1",
+    "lastColumn": "0",
+    "noHBand": "0",
+    "noVBand": "1"
+   },
+   "tblHeader": [
+    null,
+    null,
+    null,
+    null
+   ]
+  }
+ },
+ "done": null,
+ "after": null,
+ "errors": {}
+}

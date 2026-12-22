@@ -1,0 +1,221 @@
+{
+ "job": "tt-b23-values",
+ "about": "values set, four rows",
+ "input": "touching-tables-same.docx",
+ "host": {
+  "host": "Word",
+  "version": "16.0.20326.20440",
+  "platform": "PC"
+ },
+ "op": "values",
+ "before": {
+  "tables": [
+   {
+    "rowCount": {
+     "value": 4
+    },
+    "nestingLevel": {
+     "value": 1
+    },
+    "values": {
+     "value": [
+      [
+       "A r1 c1",
+       "A r1 c2"
+      ],
+      [
+       "A r2 c1",
+       "A r2 c2"
+      ],
+      [
+       "B r1 c1",
+       "B r1 c2"
+      ],
+      [
+       "B r2 c1",
+       "B r2 c2"
+      ]
+     ]
+    },
+    "headerRowCount": {
+     "value": 1
+    },
+    "style": {
+     "value": "Table Normal"
+    },
+    "shadingColor": {
+     "value": ""
+    },
+    "rangeText": {
+     "value": "A r1 c1\tA r1 c2\r\nA r2 c1\tA r2 c2\r\nB r1 c1\tB r1 c2\r\nB r2 c1\tB r2 c2\r\n"
+    }
+   }
+  ],
+  "paragraphs": [
+   [
+    0,
+    "touching-tables-same"
+   ],
+   [
+    1,
+    "A r1 c1"
+   ],
+   [
+    1,
+    "A r1 c2"
+   ],
+   [
+    1,
+    "A r2 c1"
+   ],
+   [
+    1,
+    "A r2 c2"
+   ],
+   [
+    1,
+    "B r1 c1"
+   ],
+   [
+    1,
+    "B r1 c2"
+   ],
+   [
+    1,
+    "B r2 c1"
+   ],
+   [
+    1,
+    "B r2 c2"
+   ],
+   [
+    0,
+    "P01 after"
+   ]
+  ],
+  "blocks": [
+   {
+    "p": "touching-tables-same"
+   },
+   {
+    "tbl": 4,
+    "first": "A r1 c1A r1 c2"
+   },
+   {
+    "p": "P01 after"
+   },
+   {
+    "p": ""
+   },
+   {
+    "other": "sectPr"
+   }
+  ]
+ },
+ "done": true,
+ "after": {
+  "tables": [
+   {
+    "rowCount": {
+     "value": 4
+    },
+    "nestingLevel": {
+     "value": 1
+    },
+    "values": {
+     "value": [
+      [
+       "V1",
+       "V2"
+      ],
+      [
+       "V3",
+       "V4"
+      ],
+      [
+       "V5",
+       "V6"
+      ],
+      [
+       "V7",
+       "V8"
+      ]
+     ]
+    },
+    "headerRowCount": {
+     "value": 1
+    },
+    "style": {
+     "value": "Table Normal"
+    },
+    "shadingColor": {
+     "value": ""
+    },
+    "rangeText": {
+     "value": "V1\tV2\r\nV3\tV4\r\nV5\tV6\r\nV7\tV8\r\n"
+    }
+   }
+  ],
+  "paragraphs": [
+   [
+    0,
+    "touching-tables-same"
+   ],
+   [
+    1,
+    "V1"
+   ],
+   [
+    1,
+    "V2"
+   ],
+   [
+    1,
+    "V3"
+   ],
+   [
+    1,
+    "V4"
+   ],
+   [
+    1,
+    "V5"
+   ],
+   [
+    1,
+    "V6"
+   ],
+   [
+    1,
+    "V7"
+   ],
+   [
+    1,
+    "V8"
+   ],
+   [
+    0,
+    "P01 after"
+   ]
+  ],
+  "blocks": [
+   {
+    "p": "touching-tables-same"
+   },
+   {
+    "tbl": 4,
+    "first": "V1V2"
+   },
+   {
+    "p": "P01 after"
+   },
+   {
+    "p": ""
+   },
+   {
+    "other": "sectPr"
+   }
+  ]
+ },
+ "errors": {}
+}

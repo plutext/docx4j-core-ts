@@ -153,6 +153,10 @@ namespace OfficeSubset {
     getRange(location?: 'Whole' | 'Start' | 'End' | 'After'): Range;
     // CR-002 section 67
     shadingColor: string;
+    // CR-038 D10 (WordApi 1.3)
+    readonly nestingLevel: number;
+    getParagraphAfter(): Paragraph;
+    getParagraphBefore(): Paragraph;
   }
   export interface TableRow {
     readonly cellCount: number;

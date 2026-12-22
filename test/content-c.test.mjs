@@ -65,7 +65,9 @@ test('table: insertTable, values, rows and cells, addRows, deleteRows, header ro
   assert.deepEqual(table.values.map((r) => r[0]), ['a', 'd', 'g']);
 
   assert.equal(body.tables.length, 1);
-  assert.deepEqual(body.paragraphs.map((p) => p.text), ['a', 'b', 'c', 'd', 'E', 'f', 'g', 'h', 'i']);
+  // insertTable at the End of a body holding nothing leaves an empty paragraph after the table, as Word's never ends a body
+  // in a table (CR-038 D2, section 7.5; phase 0's tt-w02)
+  assert.deepEqual(body.paragraphs.map((p) => p.text), ['a', 'b', 'c', 'd', 'E', 'f', 'g', 'h', 'i', '']);
 
   const back = await WordprocessingMLPackage.load(await pkg.save());
   const t2 = (await back.getBody()).tables[0];
@@ -218,7 +220,8 @@ test('insertOoxml: a pkg:package with an image is copied in with fresh names and
   target.body.insertInlinePictureFromBase64(GIF, 'End');
   target.body.insertParagraph('before', 'End');
   const inserted = await target.body.insertOoxml(flatOpc, 'End');
-  assert.equal(inserted.length, 3);
+  // the source's insertTable at the End split its paragraph, the table between the halves (CR-038 D2): p, table, p, picture's p
+  assert.equal(inserted.length, 4);
 
   const copied = target.getPart('/word/media/image1.png');
   assert.ok(copied instanceof ImagePart, 'the image part was copied under a free name');

@@ -1,0 +1,241 @@
+{
+ "job": "tt-b13-add-column-same",
+ "about": "D9: addColumns(\"End\", 1) on touching-tables-same, joined, one grid",
+ "input": "touching-tables-same.docx",
+ "host": {
+  "host": "Word",
+  "version": "16.0.20326.20440",
+  "platform": "PC"
+ },
+ "op": "add-column",
+ "before": {
+  "tables": [
+   {
+    "rowCount": {
+     "value": 4
+    },
+    "nestingLevel": {
+     "value": 1
+    },
+    "values": {
+     "value": [
+      [
+       "A r1 c1",
+       "A r1 c2"
+      ],
+      [
+       "A r2 c1",
+       "A r2 c2"
+      ],
+      [
+       "B r1 c1",
+       "B r1 c2"
+      ],
+      [
+       "B r2 c1",
+       "B r2 c2"
+      ]
+     ]
+    },
+    "headerRowCount": {
+     "value": 1
+    },
+    "style": {
+     "value": "Table Normal"
+    },
+    "shadingColor": {
+     "value": ""
+    },
+    "rangeText": {
+     "value": "A r1 c1\tA r1 c2\r\nA r2 c1\tA r2 c2\r\nB r1 c1\tB r1 c2\r\nB r2 c1\tB r2 c2\r\n"
+    }
+   }
+  ],
+  "paragraphs": [
+   [
+    0,
+    "touching-tables-same"
+   ],
+   [
+    1,
+    "A r1 c1"
+   ],
+   [
+    1,
+    "A r1 c2"
+   ],
+   [
+    1,
+    "A r2 c1"
+   ],
+   [
+    1,
+    "A r2 c2"
+   ],
+   [
+    1,
+    "B r1 c1"
+   ],
+   [
+    1,
+    "B r1 c2"
+   ],
+   [
+    1,
+    "B r2 c1"
+   ],
+   [
+    1,
+    "B r2 c2"
+   ],
+   [
+    0,
+    "P01 after"
+   ]
+  ],
+  "blocks": [
+   {
+    "p": "touching-tables-same"
+   },
+   {
+    "tbl": 4,
+    "first": "A r1 c1A r1 c2"
+   },
+   {
+    "p": "P01 after"
+   },
+   {
+    "p": ""
+   },
+   {
+    "other": "sectPr"
+   }
+  ]
+ },
+ "done": true,
+ "after": {
+  "tables": [
+   {
+    "rowCount": {
+     "value": 4
+    },
+    "nestingLevel": {
+     "value": 1
+    },
+    "values": {
+     "value": [
+      [
+       "A r1 c1",
+       "A r1 c2",
+       "C1"
+      ],
+      [
+       "A r2 c1",
+       "A r2 c2",
+       "C2"
+      ],
+      [
+       "B r1 c1",
+       "B r1 c2",
+       "C3"
+      ],
+      [
+       "B r2 c1",
+       "B r2 c2",
+       "C4"
+      ]
+     ]
+    },
+    "headerRowCount": {
+     "value": 1
+    },
+    "style": {
+     "value": "Table Normal"
+    },
+    "shadingColor": {
+     "value": ""
+    },
+    "rangeText": {
+     "value": "A r1 c1\tA r1 c2\tC1\r\nA r2 c1\tA r2 c2\tC2\r\nB r1 c1\tB r1 c2\tC3\r\nB r2 c1\tB r2 c2\tC4\r\n"
+    }
+   }
+  ],
+  "paragraphs": [
+   [
+    0,
+    "touching-tables-same"
+   ],
+   [
+    1,
+    "A r1 c1"
+   ],
+   [
+    1,
+    "A r1 c2"
+   ],
+   [
+    1,
+    "C1"
+   ],
+   [
+    1,
+    "A r2 c1"
+   ],
+   [
+    1,
+    "A r2 c2"
+   ],
+   [
+    1,
+    "C2"
+   ],
+   [
+    1,
+    "B r1 c1"
+   ],
+   [
+    1,
+    "B r1 c2"
+   ],
+   [
+    1,
+    "C3"
+   ],
+   [
+    1,
+    "B r2 c1"
+   ],
+   [
+    1,
+    "B r2 c2"
+   ],
+   [
+    1,
+    "C4"
+   ],
+   [
+    0,
+    "P01 after"
+   ]
+  ],
+  "blocks": [
+   {
+    "p": "touching-tables-same"
+   },
+   {
+    "tbl": 4,
+    "first": "A r1 c1A r1 c2C1"
+   },
+   {
+    "p": "P01 after"
+   },
+   {
+    "p": ""
+   },
+   {
+    "other": "sectPr"
+   }
+  ]
+ },
+ "errors": {}
+}

@@ -201,7 +201,10 @@ test("elsewhere docx4j's repair: a table at a control's end in a cell, the cells
   ({ pkg, cell } = await cellHolding(CELL_P));
   const inner = `<w:tbl><w:tblGrid><w:gridCol w:w="2000"/></w:tblGrid><w:tr><w:tc><w:tcPr><w:tcW w:w="2000" w:type="dxa"/></w:tcPr>${NESTED}</w:tc></w:tr></w:tbl>`;
   await pkg.body.insertXml(inner, 'End');
-  assert.deepEqual(shape(pkg.body.tables[1].getCell(0, 0).body.content), ['TBL', 'P[|]']);
+  // the inserted table touches the cell's table and R3 joins them, as Word reads them (CR-038 D1): its row is the last
+  const joined = pkg.body.tables[0];
+  assert.equal(joined.parts.length, 2);
+  assert.deepEqual(shape(joined.getCell(joined.rowCount - 1, 0).body.content), ['TBL', 'P[|]']);
   // what kept the rule: a cell's value, Range.delete of the whole range, insertText Replace, a tracked value
   ({ pkg, cell } = await cellHolding(NESTED + CELL_P));
   cell().value = 'VALUE';

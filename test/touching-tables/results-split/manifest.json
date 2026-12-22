@@ -1,0 +1,150 @@
+{
+ "check": "core-ts CR-038 D14: the portfolio's Word bridge round core-ts-table-split, what Word writes when it splits a table in two (Selection.SplitTable, the ribbon's Split Table, and Table.Split), for the editor's split (section 7.11)",
+ "word": "Word 365 16.0.20326.20440 (Windows), bridge 958f35f, trusted script table-split (word-bridge ac947d4, manifest a51910b, sha256 7ef197bc7b70f7d771f20b35d51dad4feeb169b0bc540efde5f1128e7164adcf, written by the VM session to split/README.md and installed on Jason's word there), 2026-12-22 08:30:07 to 08:32:13 AEDT (to-vm 1051 and 1053, the VM's go 935; Jason: \"order the VBA job\", 2026-12-22), one script job, ts01, between the control set ctts-mu-control a and b, all three silent; exit 0 in 56.1 s",
+ "source": "~/claude-scratch-archive/core-ts/table-split-results/ts01/table-split/, the portfolio's copy of the round: Word's 21 saves, cases.tsv and word.json copied unedited (word-options.json, the VM's window positions, left there); result.json cut to the fields CR-038 reads; each output checked against its sha256 in result.json, and each input against the staged set",
+ "inputs": "not copied: test/touching-tables/build-split.mjs writes the seven split-*.docx templates byte for byte and copies the other four (results/ and gold-w19/); their SHA-1s below",
+ "inputFiles": [
+  {
+   "name": "joined-borders.docx",
+   "sha1": "1f31713bcf2ce000959650bd499db9ff635fbf63"
+  },
+  {
+   "name": "joined-grid-shift.docx",
+   "sha1": "8cef9cf7a1a6d85c2cd22999403cf6f96597f1fa"
+  },
+  {
+   "name": "joined-look.docx",
+   "sha1": "7146f229e0157e6a33446d8e7de46ce7c58c829a"
+  },
+  {
+   "name": "split-float.docx",
+   "sha1": "427acab0ae28dd558437b38a5a9369e636a8e3ae"
+  },
+  {
+   "name": "split-grid.docx",
+   "sha1": "642ef9a89410f94d16c27e8e928ab33f2a37663f"
+  },
+  {
+   "name": "split-header.docx",
+   "sha1": "70fc5883b97011c8ec174f51ffae0f2ca9ad1d41"
+  },
+  {
+   "name": "split-nested.docx",
+   "sha1": "f5528a183ce2fde4d25b66d7ec5ab7ad6397591f"
+  },
+  {
+   "name": "split-plain.docx",
+   "sha1": "71046a90a99321e79f01a89e5467ad51e2b838ca"
+  },
+  {
+   "name": "split-sdt.docx",
+   "sha1": "e10f8664bcc9ba50b92a7fbd021dfd6c33c2b479"
+  },
+  {
+   "name": "split-vmerge.docx",
+   "sha1": "fbf82c1c869af6877b7a48f17f2c22c234cdb4d2"
+  },
+  {
+   "name": "touching-same.docx",
+   "sha1": "2d314bfc737489e44c403073d826e6d93fb420af"
+  }
+ ],
+ "files": [
+  {
+   "name": "cases.tsv",
+   "sha1": "ffd0e0fd492426713c4cf44b5c75fe63d7598ef3"
+  },
+  {
+   "name": "result.json",
+   "sha1": "2c4b87757dbb85bb644a0d7ce176742e262bf6ef"
+  },
+  {
+   "name": "s01-off.docx",
+   "sha1": "30d9cf153ebf54c5311ba7f4de630b552de53138"
+  },
+  {
+   "name": "s01-on-accepted.docx",
+   "sha1": "415c15a09fdcfaddc191224792cc2c2cb5ad818b"
+  },
+  {
+   "name": "s01-on-rejected.docx",
+   "sha1": "e39fd7c5fdd28e8fb913dd450a7410cfa8698768"
+  },
+  {
+   "name": "s01-on.docx",
+   "sha1": "6e6c3b1ed9cf1801c768f5e33cd93d5fdbf0c7d6"
+  },
+  {
+   "name": "s02-off.docx",
+   "sha1": "685da37de7cff4831cc54068b6782534271a47e7"
+  },
+  {
+   "name": "s03-off.docx",
+   "sha1": "dae43df005f63bf89fd675763bd5ccab46b88460"
+  },
+  {
+   "name": "s04-off.docx",
+   "sha1": "15e60efc0a9c6e5eb967e165a2bc3c2448bef2c4"
+  },
+  {
+   "name": "s05-off.docx",
+   "sha1": "4ab50b68d8461170779c46606c41b9587ebec3d9"
+  },
+  {
+   "name": "s06-off.docx",
+   "sha1": "16d36c59396c815a5d2504c8b1fadca75ba87c56"
+  },
+  {
+   "name": "s07-off.docx",
+   "sha1": "6bd294731fc7167273f7f1de7901ff7ac8dcfcdf"
+  },
+  {
+   "name": "s08-off.docx",
+   "sha1": "a682e5f01842850656d904585bbb52dc569f678a"
+  },
+  {
+   "name": "s09-off.docx",
+   "sha1": "e4e722b9d017a16373760cda586b7e4286471a0b"
+  },
+  {
+   "name": "s10-off.docx",
+   "sha1": "5028ffc5743b2fd13232c93b5b88bab9bf21a62d"
+  },
+  {
+   "name": "s11-off.docx",
+   "sha1": "2259d1ae611f9776dac30937518871d9cfd748c9"
+  },
+  {
+   "name": "s11-on-accepted.docx",
+   "sha1": "8ea5add6ff85f844002ef39fe250187e4bd2d091"
+  },
+  {
+   "name": "s11-on-rejected.docx",
+   "sha1": "a43a6e9b9205a7f923f9fd0ef9d8834757293d3f"
+  },
+  {
+   "name": "s11-on.docx",
+   "sha1": "a1024ebc002a2154dd14094e656924701b671e84"
+  },
+  {
+   "name": "s12-off.docx",
+   "sha1": "32d6f461bfc53904d60ae3802c917cd7097a8d02"
+  },
+  {
+   "name": "s13-off.docx",
+   "sha1": "976ce5aa510ece72ab33ff32a19c427e89a9495b"
+  },
+  {
+   "name": "s14-off.docx",
+   "sha1": "d09cbdca953a61ed669e6c6d8a32d6bc97dce94d"
+  },
+  {
+   "name": "s15-off.docx",
+   "sha1": "f2f0a9b7edea63f1f1f5175df33bbd6369bdb59f"
+  },
+  {
+   "name": "word.json",
+   "sha1": "49a75e032c70435d7027fdd5af0e9db7046e9281"
+  }
+ ]
+}

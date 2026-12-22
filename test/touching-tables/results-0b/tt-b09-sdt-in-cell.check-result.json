@@ -1,0 +1,134 @@
+{
+ "job": "tt-b09-sdt-in-cell",
+ "about": "D6: a table whose cell holds a control holding a table",
+ "input": "tt-0b-sdt-in-cell.docx",
+ "host": {
+  "host": "Word",
+  "version": "16.0.20326.20440",
+  "platform": "PC"
+ },
+ "op": null,
+ "before": {
+  "tables": [
+   {
+    "rowCount": {
+     "value": 1
+    },
+    "nestingLevel": {
+     "value": 1
+    },
+    "values": {
+     "value": [
+      [
+       "O1\rN1\tN2\t\tN3\tN4\t\t",
+       "O2"
+      ]
+     ]
+    },
+    "headerRowCount": {
+     "value": 1
+    },
+    "style": {
+     "value": "Table Normal"
+    },
+    "shadingColor": {
+     "value": ""
+    },
+    "rangeText": {
+     "value": "O1\rN1\tN2\t\tN3\tN4\t\t\tO2\t\t"
+    },
+    "cellTables": [
+     [
+      1,
+      0
+     ]
+    ]
+   }
+  ],
+  "controls": [
+   {
+    "tag": {
+     "value": "C31"
+    },
+    "tables": [
+     {
+      "rowCount": {
+       "value": 2
+      },
+      "values": {
+       "value": [
+        [
+         "N1",
+         "N2"
+        ],
+        [
+         "N3",
+         "N4"
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "paragraphs": [
+   [
+    0,
+    "P0"
+   ],
+   [
+    1,
+    "O1"
+   ],
+   [
+    2,
+    "N1"
+   ],
+   [
+    2,
+    "N2"
+   ],
+   [
+    2,
+    "N3"
+   ],
+   [
+    2,
+    "N4"
+   ],
+   [
+    1,
+    ""
+   ],
+   [
+    1,
+    "O2"
+   ],
+   [
+    0,
+    "P1"
+   ]
+  ],
+  "blocks": [
+   {
+    "p": "P0"
+   },
+   {
+    "tbl": 1,
+    "first": "O1N1N2N3N4O2"
+   },
+   {
+    "p": "P1"
+   },
+   {
+    "p": ""
+   },
+   {
+    "other": "sectPr"
+   }
+  ]
+ },
+ "done": null,
+ "after": null,
+ "errors": {}
+}

@@ -12,6 +12,7 @@ import { NotSupportedError } from '../../office-js/errors.mjs';
 import { Docx4JException } from '../../opc/exceptions.mjs';
 import type { PropertyResolver } from '../properties/PropertyResolver.mjs';
 import { type Element, typeNameOf, childrenOf, linkParents, runItemsOf, runOf, paragraphOf, revisionKindOf, objectInSpan, BLOCK_LEVEL_TYPES, ALTERNATE_CONTENT, type SpanEdges } from './tree.mjs';
+import { cellContextIn } from './touchingTables.mjs';
 import { joinWithNext, queueNoteRemovals } from './TrackedChange.mjs';
 import { markDeleted, copyRPr, markHolderDeleted, type ChangeTracker } from './tracking.mjs';
 import { storyLayout, storyOf } from './story.mjs';
@@ -402,8 +403,8 @@ export function lookOf(first: FirstCharacter, into: Paragraph): wml.RPr | undefi
   const resolver = (into.parentBody.package_ as { propertyResolverOrUndefined?: PropertyResolver } | undefined)?.propertyResolverOrUndefined;
   // the same paragraph properties (a range within one paragraph): its own properties give it its look
   if (!resolver || first.pPr === into.p.pPr) return direct;
-  const was = resolver.getEffectiveRPr(first.rPr, first.pPr, resolver.cellContextOf(first.p)) as Record<string, unknown>;
-  const now = resolver.getEffectiveRPr(first.rPr, into.p.pPr, resolver.cellContextOf(into.p)) as Record<string, unknown>;
+  const was = resolver.getEffectiveRPr(first.rPr, first.pPr, cellContextIn(resolver, first.p, into.parentBody.package_)) as Record<string, unknown>;
+  const now = resolver.getEffectiveRPr(first.rPr, into.p.pPr, cellContextIn(resolver, into.p, into.parentBody.package_)) as Record<string, unknown>;
   const out = (direct ?? { TYPE_NAME: 'org_docx4j_wml.RPr' }) as Record<string, unknown>;
   for (const key of new Set([...Object.keys(was), ...Object.keys(now)])) {
     if (SKIPPED.has(key) || same(was[key], now[key])) continue;
@@ -762,7 +763,7 @@ export function formatSpan(pieces: FontPiece[], opts: RunOptions): void {
   for (const piece of pieces) {
     const p = piece.paragraph;
     const resolver = (p.parentBody.package_ as { propertyResolverOrUndefined?: PropertyResolver } | undefined)?.propertyResolverOrUndefined;
-    const cell = resolver?.cellContextOf(p.p);
+    const cell = resolver ? cellContextIn(resolver, p.p, p.parentBody.package_) : undefined;
     if (piece.start < piece.end) p.splitRunsAround(piece.start, piece.end);
     const runs = piece.runs().filter((run) => !reads(resolver ? resolver.getEffectiveRPr(run.value.rPr, p.p.pPr, cell) : run.value.rPr, opts));
     if (runs.length > 0) Object.assign(new Font(() => runs.map((run) => run.value), () => p.fontTracking()), opts);

@@ -3952,6 +3952,8 @@ by what Office JS does (to measure).
    builder's grid and cells, and the table's width made automatic where it had been the text
    width in twips. No style is set (what Office JS's `insertTable` gives a table is unmeasured;
    `Table.style` sets one). `layoutMode` reads it as AutoFit to contents, as Word's dialog does.
+   **Since CR-038 section 7.14** (22 December 2026), measured by its Office JS rounds: `Table Grid`
+   and `w:tblLook` `04A0`, Office JS's `insertTable`'s form, the style defined on save.
 6. **Held by:** the three insertions over check 39's probe, the fixed table equal to the save in
    `w:tblW`, grid and every `w:tcW`, the window table in `w:tblW` and every `w:tcW` with a grid of
    three summing to 9,026, the contents table in `w:tblW` and every `w:tcW`; adds at the start and

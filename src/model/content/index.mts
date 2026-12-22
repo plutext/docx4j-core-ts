@@ -11,7 +11,16 @@ export {
 } from './List.mjs';
 export { type Author, type CommentContent, type CommentOptions, type CommentEntry, type CommentParts, type CommentPartsAccess, type CommentsExtensible, type CommentMarker, COMMENT_TEXT_STYLE, COMMENT_REFERENCE_STYLE, markersOf, markersOfParagraph, commentIdsOf } from './comments.mjs';
 export { Font, type UnderlineType, type RPrHolder, type FontTracking } from './Font.mjs';
-export { Table, TableRow, TableCell, cellOf } from './Table.mjs';
+export { Table, TableRow, TableCell, cellOf, type TableRunPart } from './Table.mjs';
+// tables that touch, as Word reads them: docx4j CR-098's rule R3 (CR-038 section 7.1, D12), and the editor's helpers (section 7.11)
+export {
+  apartBecause, tableRunsOf, tableRunOf, keptTablePropertiesChange, layoutOf, isBookmark, readerBlocks, defaultTableStyleIdOf, defaultTableStyleIn,
+  tablePartsOf, joinedTableContextOf, cellContextIn, type TablesApart,
+} from './touchingTables.mjs';
+export {
+  joinTables, splitTable, splitTableAt, deleteParagraphBetweenTables,
+  type TableJoinOptions, type TableSplit, type ParagraphMarkTracker, type BetweenTablesOptions, type BetweenTablesDeletion,
+} from './tableJoin.mjs';
 // Word's rule for what a cell holds (CR-002 section 55; docx4j's TableRules)
 export { endsWithParagraph, endWithParagraph } from './tableRules.mjs';
 export { layoutModeOf, textWidthTwips, gridWidthsOf, widthTypeOf, insertGridColumns, deleteGridColumns, gridRangeOf, type TableLayoutMode, type ColumnInsertion } from './tableColumns.mjs';

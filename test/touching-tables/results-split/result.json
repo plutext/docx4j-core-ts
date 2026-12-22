@@ -1,0 +1,142 @@
+{
+ "job": "ts01",
+ "bridge": "958f35f",
+ "word": "16.0.20326.20440",
+ "verb": "script",
+ "script": {
+  "name": "table-split",
+  "sha256": "7ef197bc7b70f7d771f20b35d51dad4feeb169b0bc540efde5f1128e7164adcf",
+  "args": {}
+ },
+ "scriptExit": 0,
+ "seconds": 56.1,
+ "complete": true,
+ "dialogs": [],
+ "problems": [],
+ "timedOut": false,
+ "halted": false,
+ "killed": false,
+ "newDisabledItems": [],
+ "outputs": [
+  {
+   "name": "table-split/cases.tsv",
+   "bytes": 2138,
+   "sha256": "340bb8636306c39324d37f3d8116d55e83acfa31358a38890cf7b0aab5d2fe3c"
+  },
+  {
+   "name": "table-split/s01-off.docx",
+   "bytes": 13622,
+   "sha256": "869d9b8b04c6638884f24f6284bef95687329a9201a112c127a4b871ae38842a"
+  },
+  {
+   "name": "table-split/s01-on-accepted.docx",
+   "bytes": 13666,
+   "sha256": "bdbf622a001bce0f24098078ec55a1d47d6e5747a10e91f8e0e0f4a22c336c5e"
+  },
+  {
+   "name": "table-split/s01-on-rejected.docx",
+   "bytes": 13630,
+   "sha256": "23efb252dd9289829676db753a8e370ad52e1d6432730aa924313eb50ac32cfa"
+  },
+  {
+   "name": "table-split/s01-on.docx",
+   "bytes": 13725,
+   "sha256": "bafecd73669f15be6610127e7cad02ed217c51ffece260c9cb0eda2ec79eeb48"
+  },
+  {
+   "name": "table-split/s02-off.docx",
+   "bytes": 13619,
+   "sha256": "071e719ce7214867f3f29d34f2cab31b8a802c686ccb02502b29486a4c047bbb"
+  },
+  {
+   "name": "table-split/s03-off.docx",
+   "bytes": 13611,
+   "sha256": "45e83bf1ab759bab7d666dceaae5d92872bb9225ca76625ca38acfb52b833886"
+  },
+  {
+   "name": "table-split/s04-off.docx",
+   "bytes": 13628,
+   "sha256": "1e322d12e764454dac3986330c1f568a0ad30e9576c1f5140495406dc4c5b455"
+  },
+  {
+   "name": "table-split/s05-off.docx",
+   "bytes": 13667,
+   "sha256": "fa2f6716e242e1b8dbb2a7e63080df16ef345d42718589b8eccde3277183332e"
+  },
+  {
+   "name": "table-split/s06-off.docx",
+   "bytes": 13677,
+   "sha256": "581cb41077ed9f178024c374488fd141b072739f8bb33866b3b44fbfd81d7b61"
+  },
+  {
+   "name": "table-split/s07-off.docx",
+   "bytes": 13627,
+   "sha256": "00be405d23684c11ce4925c427cbdd7b7152b338d3b5257127766ed967965010"
+  },
+  {
+   "name": "table-split/s08-off.docx",
+   "bytes": 13662,
+   "sha256": "ae4404e70ec13d74217018f47f1844b64962d440497a92c38df21301ba4d8fa4"
+  },
+  {
+   "name": "table-split/s09-off.docx",
+   "bytes": 13775,
+   "sha256": "3172b4bc6d0b3d98997382fdd9aab50be011dda853501ae5706cb02811708f9a"
+  },
+  {
+   "name": "table-split/s10-off.docx",
+   "bytes": 13683,
+   "sha256": "2f596fe569df06fdb18164e13f671c7e04eb7aa50cf0a3ed7f895fc2dd421428"
+  },
+  {
+   "name": "table-split/s11-off.docx",
+   "bytes": 13660,
+   "sha256": "dbcb2c5d298d16aaae8fe94849ab680db7020f96de2010b76191c31f504b6dfe"
+  },
+  {
+   "name": "table-split/s11-on-accepted.docx",
+   "bytes": 13710,
+   "sha256": "fce62c8a4abe631b2faa01ce446ce1d6878af4878f97420792e9b3ccf59f7e63"
+  },
+  {
+   "name": "table-split/s11-on-rejected.docx",
+   "bytes": 13742,
+   "sha256": "5ba9745d8e7e99a4c30307ff08eef4cf7bae103d8f39a1b9e11d36e386a4c588"
+  },
+  {
+   "name": "table-split/s11-on.docx",
+   "bytes": 13762,
+   "sha256": "f395710f9de99fb792b933e6686934e055b51937c1a1bdb082e8a871343ae92b"
+  },
+  {
+   "name": "table-split/s12-off.docx",
+   "bytes": 13689,
+   "sha256": "a2d07365a904eda806a6ffa6fdf8ef988e28b45945f58dcaff93c13461ad834f"
+  },
+  {
+   "name": "table-split/s13-off.docx",
+   "bytes": 13696,
+   "sha256": "6a18bc53d6befa281974f51f43955dd96557dd903a610fcfbaf58ea25178018e"
+  },
+  {
+   "name": "table-split/s14-off.docx",
+   "bytes": 13647,
+   "sha256": "6919c9faec871e5f8fe215b56e725dcb1600ea4fd1e25e3e1f070468c188d58d"
+  },
+  {
+   "name": "table-split/s15-off.docx",
+   "bytes": 13650,
+   "sha256": "d15a22d5c90cf54495b80f87abdb954877dab28705a5630efb38805900f7e4ab"
+  },
+  {
+   "name": "table-split/word-options.json",
+   "bytes": 644,
+   "sha256": "ac1fc5127b9e25be826c65486ea53c17fa9057be252d5fda97135feae7381125"
+  },
+  {
+   "name": "table-split/word.json",
+   "bytes": 92,
+   "sha256": "48856f01c946ff5d5ca1202e405bb91bf250d887baf9516a110cba7d5b4e76ae"
+  }
+ ]
+}

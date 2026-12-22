@@ -1,0 +1,53 @@
+{
+ "job": "td-06-bidi",
+ "word": "16.0.20326.20440",
+ "verb": "check",
+ "input": "td-bidi.docx",
+ "opened": "silent",
+ "problems": [],
+ "timedOut": false,
+ "complete": true,
+ "dialogs": [],
+ "check": {
+  "answered": true,
+  "reports": [
+   "{\"stage\":\"office-ready\",\"detail\":\"{\\\"host\\\":\\\"Word\\\",\\\"version\\\":\\\"16.0.20326.20440\\\",\\\"platform\\\":\\\"PC\\\"}\"}",
+   "{\"stage\":\"running\",\"detail\":null}",
+   "{\"stage\":\"answered\",\"detail\":null}"
+  ],
+  "refusedRequests": 0
+ },
+ "stripped": {
+  "parts": [
+   "word/webextensions/taskpanes.xml",
+   "word/webextensions/webextension1.xml",
+   "word/webextensions/_rels/taskpanes.xml.rels"
+  ],
+  "contentTypes": [
+   "/word/webextensions/taskpanes.xml",
+   "/word/webextensions/webextension1.xml"
+  ],
+  "relationships": [
+   {
+    "in": "_rels/.rels",
+    "id": "rId2",
+    "type": "http://schemas.microsoft.com/office/2011/relationships/webextensiontaskpanes",
+    "target": "word/webextensions/taskpanes.xml"
+   }
+  ]
+ },
+ "outputs": [
+  {
+   "name": "check-result.json",
+   "bytes": 3362,
+   "sha256": "7c0525a35b8917a120ff63735e0cedf3daff4b9d8e71816b0e4b1c170d31f1e8"
+  },
+  {
+   "name": "td-bidi.word.docx",
+   "format": "docx",
+   "bytes": 11145,
+   "sha256": "6d408117f55b8473817a34e2693d793358d869f61062e611cd032cc8b9e7c3fb"
+  }
+ ],
+ "bridge": "958f35f"
+}

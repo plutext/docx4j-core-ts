@@ -146,6 +146,10 @@ function gridOf(tr: wml.Tr, name: 'gridBefore' | 'gridAfter'): number {
  * resolver keeps none (a cached one would go stale when a row is added). The rows and cells are
  * counted with nested tables excluded, a cell's column its row's `w:gridBefore` plus the spans
  * before it.
+ *
+ * Over several `w:tbl` elements (`PropertyResolver.tableContextOver`), the parts of a table Word joins (CR-038 D7): the
+ * first part's style and band sizes, the rows indexed and counted across the parts, and each row under its own part's
+ * `w:tblLook`, as Word formats a joined table (phase 0b, tt-b01 to tt-b04).
  */
 export class TableContext {
   /** The id of the table style the table resolves to, or undefined. */
@@ -154,6 +158,7 @@ export class TableContext {
   readonly namesStyle: boolean;
   /** The table style's chain merged; shared, read it only. */
   readonly tableStyle: wml.Style;
+  /** The first part's look; a row in a later part of a joined table is under its own part's ({@link lookOfRow}). */
   readonly look: Look;
   readonly rowBandSize: number;
   readonly colBandSize: number;
@@ -162,25 +167,37 @@ export class TableContext {
   private readonly rowIndex = new Map<object, number>();
   /** [first grid column, span] per cell */
   private readonly cellColumns = new Map<object, readonly [number, number]>();
+  /** A row's look where it isn't `look`: the rows of a joined table's later parts (CR-038 D7). */
+  private readonly rowLooks = new Map<object, Look>();
 
-  /** Use `PropertyResolver.tableContext(tbl)`. */
-  constructor(tbl: wml.Tbl, resolver: TableStyleSource) {
-    const tblPr = tbl.tblPr as wml.CTTblPrBase | undefined;
+  /** Use `PropertyResolver.tableContext(tbl)`, or `tableContextOver(parts)` for a table Word joins. */
+  constructor(tbl: wml.Tbl | readonly wml.Tbl[], resolver: TableStyleSource) {
+    const parts = Array.isArray(tbl) ? tbl as readonly wml.Tbl[] : [tbl as wml.Tbl];
+    const first = parts[0]!;
+    const tblPr = first.tblPr as wml.CTTblPrBase | undefined;
     this.tableStyleId = resolver.getTableStyleIdOf(tblPr);
     this.namesStyle = tblPr?.tblStyle !== undefined;
     this.tableStyle = resolver.getTableStyleChain(this.tableStyleId);
 
     // the table's own tblPr decides the look and band sizes; the style's is the fallback
     const stylePr = this.tableStyle.tblPr;
-    if (tblPr?.tblLook !== undefined) this.look = lookOf(tblPr.tblLook);
-    else if (stylePr?.tblLook !== undefined) this.look = lookOf(stylePr.tblLook);
-    else this.look = DEFAULT_LOOK;
+    const lookOfPart = (pr: wml.CTTblPrBase | undefined): Look => (pr?.tblLook !== undefined ? lookOf(pr.tblLook)
+      : stylePr?.tblLook !== undefined ? lookOf(stylePr.tblLook) : DEFAULT_LOOK);
+    this.look = lookOfPart(tblPr);
     this.rowBandSize = tblPr?.tblStyleRowBandSize !== undefined ? rowBandSize(tblPr) : rowBandSize(stylePr);
     this.colBandSize = tblPr?.tblStyleColBandSize !== undefined ? colBandSize(tblPr) : colBandSize(stylePr);
 
     // the rows and cells Word reads: a kept row- or cell-level mc:AlternateContent's selected branch (CR-013
-    // phase 2), so that its rows count for the first row, the last and the bands
-    const rows = rowsOf(tbl, 'read');
+    // phase 2), so that its rows count for the first row, the last and the bands; a joined table's parts' rows in order
+    const rows: { element: { value: wml.Tr } }[] = [];
+    for (const part of parts) {
+      const partRows = rowsOf(part, 'read');
+      if (part !== first) {
+        const look = lookOfPart(part.tblPr as wml.CTTblPrBase | undefined);
+        for (const row of partRows) this.rowLooks.set(row.element.value, look);
+      }
+      rows.push(...partRows);
+    }
     let cols = 0;
     rows.forEach((located, r) => {
       const tr = located.element.value;
@@ -219,7 +236,12 @@ export class TableContext {
   rowConditions(tr: wml.Tr | undefined): Set<Condition> {
     const r = tr === undefined ? undefined : this.rowIndex.get(tr);
     if (r === undefined) return new Set();
-    return rowConditions(this.look, this.rowBandSize, r, this.rowCount, rowCnf(tr!.trPr));
+    return rowConditions(this.lookOfRow(tr!), this.rowBandSize, r, this.rowCount, rowCnf(tr!.trPr));
+  }
+
+  /** The look a row is under: its own part's, in a joined table (CR-038 D7), else the table's. */
+  lookOfRow(tr: wml.Tr): Look {
+    return this.rowLooks.get(tr) ?? this.look;
   }
 
   /** The table style's `w:tblStylePr` entries which apply under these conditions, in order: all of them. */
@@ -237,7 +259,7 @@ export class TableContext {
     const r = tr === undefined ? undefined : this.rowIndex.get(tr);
     const cc = tc === undefined ? undefined : this.cellColumns.get(tc);
     if (r === undefined || cc === undefined) return new Set();
-    return resolve(this.look, this.rowBandSize, this.colBandSize,
+    return resolve(this.lookOfRow(tr!), this.rowBandSize, this.colBandSize,
       r, this.rowCount, cc[0], cc[1], this.colCount,
       rowCnf(tr!.trPr), tc!.tcPr?.cnfStyle, pPr?.cnfStyle);
   }

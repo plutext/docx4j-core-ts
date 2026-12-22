@@ -1,0 +1,232 @@
+{
+ "job": "tt-b16-delete-column-shift",
+ "about": "D9: deleteColumns(0, 1) on touching-tables-grid-shift",
+ "input": "touching-tables-grid-shift.docx",
+ "host": {
+  "host": "Word",
+  "version": "16.0.20326.20440",
+  "platform": "PC"
+ },
+ "op": "delete-column",
+ "before": {
+  "tables": [
+   {
+    "rowCount": {
+     "value": 4
+    },
+    "nestingLevel": {
+     "value": 1
+    },
+    "values": {
+     "value": [
+      [
+       "A r1 c1",
+       "A r1 c2"
+      ],
+      [
+       "A r2 c1",
+       "A r2 c2"
+      ],
+      [
+       "B r1 c1",
+       "B r1 c2"
+      ],
+      [
+       "B r2 c1",
+       "B r2 c2"
+      ]
+     ]
+    },
+    "headerRowCount": {
+     "value": 1
+    },
+    "style": {
+     "value": "Table Normal"
+    },
+    "shadingColor": {
+     "value": ""
+    },
+    "rangeText": {
+     "value": "A r1 c1\tA r1 c2\r\nA r2 c1\tA r2 c2\r\nB r1 c1\tB r1 c2\r\nB r2 c1\tB r2 c2\r\n"
+    }
+   }
+  ],
+  "paragraphs": [
+   [
+    0,
+    "touching-tables-grid-shift"
+   ],
+   [
+    1,
+    "A r1 c1"
+   ],
+   [
+    1,
+    "A r1 c2"
+   ],
+   [
+    1,
+    "A r2 c1"
+   ],
+   [
+    1,
+    "A r2 c2"
+   ],
+   [
+    1,
+    "B r1 c1"
+   ],
+   [
+    1,
+    "B r1 c2"
+   ],
+   [
+    1,
+    "B r2 c1"
+   ],
+   [
+    1,
+    "B r2 c2"
+   ],
+   [
+    0,
+    "P01 after"
+   ]
+  ],
+  "blocks": [
+   {
+    "p": "touching-tables-grid-shift"
+   },
+   {
+    "tbl": 4,
+    "first": "A r1 c1A r1 c2"
+   },
+   {
+    "p": "P01 after"
+   },
+   {
+    "p": ""
+   },
+   {
+    "other": "sectPr"
+   }
+  ]
+ },
+ "done": false,
+ "after": {
+  "tables": [
+   {
+    "rowCount": {
+     "value": 4
+    },
+    "nestingLevel": {
+     "value": 1
+    },
+    "values": {
+     "value": [
+      [
+       "A r1 c1",
+       "A r1 c2"
+      ],
+      [
+       "A r2 c1",
+       "A r2 c2"
+      ],
+      [
+       "B r1 c1",
+       "B r1 c2"
+      ],
+      [
+       "B r2 c1",
+       "B r2 c2"
+      ]
+     ]
+    },
+    "headerRowCount": {
+     "value": 1
+    },
+    "style": {
+     "value": "Table Normal"
+    },
+    "shadingColor": {
+     "value": ""
+    },
+    "rangeText": {
+     "value": "A r1 c1\tA r1 c2\r\nA r2 c1\tA r2 c2\r\nB r1 c1\tB r1 c2\r\nB r2 c1\tB r2 c2\r\n"
+    }
+   }
+  ],
+  "paragraphs": [
+   [
+    0,
+    "touching-tables-grid-shift"
+   ],
+   [
+    1,
+    "A r1 c1"
+   ],
+   [
+    1,
+    "A r1 c2"
+   ],
+   [
+    1,
+    "A r2 c1"
+   ],
+   [
+    1,
+    "A r2 c2"
+   ],
+   [
+    1,
+    "B r1 c1"
+   ],
+   [
+    1,
+    "B r1 c2"
+   ],
+   [
+    1,
+    "B r2 c1"
+   ],
+   [
+    1,
+    "B r2 c2"
+   ],
+   [
+    0,
+    "P01 after"
+   ]
+  ],
+  "blocks": [
+   {
+    "p": "touching-tables-grid-shift"
+   },
+   {
+    "tbl": 4,
+    "first": "A r1 c1A r1 c2"
+   },
+   {
+    "p": "P01 after"
+   },
+   {
+    "p": ""
+   },
+   {
+    "other": "sectPr"
+   }
+  ]
+ },
+ "errors": {
+  "op": {
+   "name": "RichApi.Error",
+   "code": "GeneralException",
+   "message": "GeneralException",
+   "debugInfo": {
+    "code": "GeneralException",
+    "message": "GeneralException",
+    "errorLocation": "Table.deleteColumns"
+   }
+  }
+ }
+}

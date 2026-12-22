@@ -779,14 +779,15 @@ export class PropertyResolver {
    * the toggles combined, as Word shows them and Office JS's text leaves them out (Word check 82, CR-012 section 32.2).
    * Undefined for a paragraph in no cell (a text box in a cell included, as `cellContextOf` reads it), in a cell whose
    * table style states no `w:vanish` (where {@link isVanishedByStyles} gives the answer), or whose `PARENT` pointers
-   * aren't there. The table's context is built once a call, a walk of its rows, and only for such a table.
+   * aren't there. The table's context is built once a call, a walk of its rows, and only for such a table: by
+   * `tableContextOf` where given (the content API's, over a table Word joins: CR-038 D7).
    */
-  vanishedInCell(p: wml.P): ((runStyleId: string | undefined) => boolean) | undefined {
+  vanishedInCell(p: wml.P, tableContextOf: (tbl: wml.Tbl) => TableContext = (tbl) => this.tableContext(tbl)): ((runStyleId: string | undefined) => boolean) | undefined {
     const found = enclosingCellOf(p);
     if (found === undefined) return undefined;
     const styleId = this.getTableStyleIdOf(found.tbl.tblPr as wml.CTTblPrBase | undefined);
     if (!this.tableStyleStatesVanish(styleId)) return undefined;
-    const cellContext = this.tableContext(found.tbl).forParagraph(found.tr, found.tc, p.pPr);
+    const cellContext = tableContextOf(found.tbl).forParagraph(found.tr, found.tc, p.pPr);
     const pStyle = p.pPr?.pStyle?.val;
     const pPr = pStyle === undefined ? undefined : { TYPE_NAME: 'org_docx4j_wml.PPr', pStyle: { TYPE_NAME: 'org_docx4j_wml.PPrBase.PStyle', val: pStyle } } as wml.PPr;
     const byRunStyle = new Map<string | undefined, boolean>();
@@ -1000,6 +1001,15 @@ export class PropertyResolver {
    */
   tableContext(tbl: wml.Tbl): TableContext {
     return new TableContext(tbl, this);
+  }
+
+  /**
+   * The context of a table Word joins from several touching `w:tbl` elements (CR-038 D7), for the content API, which reads
+   * such a run as one table: the first part's style and band sizes, the rows indexed and counted across the parts, each
+   * under its own part's `w:tblLook`. The text model and docx4j's model keep one context per `w:tbl`.
+   */
+  tableContextOver(parts: readonly wml.Tbl[]): TableContext {
+    return parts.length === 1 ? new TableContext(parts[0]!, this) : new TableContext(parts, this);
   }
 
   /**

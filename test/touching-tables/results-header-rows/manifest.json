@@ -1,0 +1,262 @@
+{
+ "check": "core-ts CR-038 section 7.14: the portfolio's Word bridge round core-ts-header-rows, section 7.10's second side finding: what Table.headerRowCount and TableRow.isHeader read (the tblLook's firstRow in every form, and w:tblHeader rows) and what setting headerRowCount writes; and finding 1's open case, style under a custom default table style",
+ "word": "Word 365 16.0.20326.20440 (Windows), bridge 958f35f, 2026-12-22 12:58:09 to 13:04:27 AEDT (to-vm 1061; Jason: \"Section 7.10's three findings: fix 1 and 3, run the round for 2\", 2026-12-22), 14 check jobs with formats [\"docx\"] between the control set chr-mu-control a and b, all 16 silent",
+ "source": "~/claude-scratch-archive/core-ts/header-rows-results/<job>/, the portfolio's copy of the round: each job's check-result.json (the script's report) and Word's save, copied unedited and renamed <job>.<file>; each result.json cut to the fields CR-038 reads, each output checked against its sha256 there, and each input, script, page and job.json against the staged set",
+ "inputs": "not copied: test/touching-tables/build-header-rows.mjs writes the th-*.docx templates and every check-script.js byte for byte; their SHA-1s below",
+ "jobs": [
+  {
+   "job": "th01-on",
+   "input": "th-on.docx",
+   "inputSha1": "b247ec3fd698f06325f9d7cbd4a38827aec49c06",
+   "scriptSha1": "4248f52838e1e91052457815c94e2241416a026a"
+  },
+  {
+   "job": "th02-off",
+   "input": "th-off.docx",
+   "inputSha1": "a2dbde2456cf0817f63e5a0bd1f30034392f91c8",
+   "scriptSha1": "51f6a28c5a6c92e21d821d43fac28a422f8d0680"
+  },
+  {
+   "job": "th03-on-h12",
+   "input": "th-on-h12.docx",
+   "inputSha1": "9caad75ec0b44f24386f52fd3f5b0ae6337be1ae",
+   "scriptSha1": "9fbeea79c977f686a9b2e103c19abf0f8db75ffc"
+  },
+  {
+   "job": "th04-off-h12",
+   "input": "th-off-h12.docx",
+   "inputSha1": "5b895465f2aad91788dfaac069f648f7c05139f0",
+   "scriptSha1": "d7143a1c05c059d9e917164a5385e7e8d2d25d80"
+  },
+  {
+   "job": "th05-off-h1",
+   "input": "th-off-h1.docx",
+   "inputSha1": "a335357795b8f1a9ab8d5eb3540d45c6924c2bd7",
+   "scriptSha1": "8f2d41f4edbfb9e80d9740d72907216df1e2c372"
+  },
+  {
+   "job": "th06-on-h2",
+   "input": "th-on-h2.docx",
+   "inputSha1": "aa4eb5ccd05c9cf6440f2bb5cf1139fdda4625fa",
+   "scriptSha1": "a1c27b2839c20fead9089ef8aa9e3cefee5db260"
+  },
+  {
+   "job": "th07-none",
+   "input": "th-none.docx",
+   "inputSha1": "c710899d03c6cd93dcd211562a9bc77a7e338bf7",
+   "scriptSha1": "93740f90f87338b283fa5094c8cb5846679cf628"
+  },
+  {
+   "job": "th08-val-on",
+   "input": "th-val-on.docx",
+   "inputSha1": "f87bca713d4bdb50b984b98b3dc695e88fff18d1",
+   "scriptSha1": "1a118caa6213d306ae3240d229eaf4627987a27e"
+  },
+  {
+   "job": "th09-val-off",
+   "input": "th-val-off.docx",
+   "inputSha1": "78bfe314f4908ed51adf75d712dbfae09fa39e91",
+   "scriptSha1": "206cc1a6df786fddf79fd6d9ebe5459699b69669"
+  },
+  {
+   "job": "th10-attrs-on",
+   "input": "th-attrs-on.docx",
+   "inputSha1": "f4747b8e2735c2d793a561bb34b90a0403dc03ee",
+   "scriptSha1": "f75defb692cbe2b3e862c359e9ad1ccaeda6e417"
+  },
+  {
+   "job": "th11-custom-default",
+   "input": "th-on-custom-default.docx",
+   "inputSha1": "5e84d96bd1df410ec19336073df2db29344b81e3",
+   "scriptSha1": "e66ae3eea01be2dd7e3841f3fde1161a52dd754e"
+  },
+  {
+   "job": "th12-on-set-0",
+   "input": "th-on.docx",
+   "inputSha1": "b247ec3fd698f06325f9d7cbd4a38827aec49c06",
+   "scriptSha1": "9b0dea149a85d2af42e091864024ed52ae6841c5"
+  },
+  {
+   "job": "th13-off-set-2",
+   "input": "th-off.docx",
+   "inputSha1": "a2dbde2456cf0817f63e5a0bd1f30034392f91c8",
+   "scriptSha1": "9c29b51a448d9d3cbe5cf7f6a2b9b155cd8b9211"
+  },
+  {
+   "job": "th14-on-set-2",
+   "input": "th-on.docx",
+   "inputSha1": "b247ec3fd698f06325f9d7cbd4a38827aec49c06",
+   "scriptSha1": "dda290604781aa211efc5f80cfb20d819344cc9f"
+  }
+ ],
+ "files": [
+  {
+   "name": "th01-on.check-result.json",
+   "sha1": "0f8e1ca9c7599c87c6e8dc41add4cc09edd3e52e"
+  },
+  {
+   "name": "th01-on.th-on.word.docx",
+   "sha1": "79b8cec40e72f26a4f2a9682513ed71b963465c2"
+  },
+  {
+   "name": "th01-on.result.json",
+   "sha1": "bb2bcc7c76252749b2f0cbb68b6f55d79bf400a0"
+  },
+  {
+   "name": "th02-off.check-result.json",
+   "sha1": "8afb05d9d2a92a04508fff23eb9773cd09093305"
+  },
+  {
+   "name": "th02-off.th-off.word.docx",
+   "sha1": "ef22487accd89e20f174ad0bfc2e771596fec1fd"
+  },
+  {
+   "name": "th02-off.result.json",
+   "sha1": "79abb08441130f61eb5d154ecf5fb94d230e2790"
+  },
+  {
+   "name": "th03-on-h12.check-result.json",
+   "sha1": "3a1f8ff54332d0db821f054ad6b58e7b41a90385"
+  },
+  {
+   "name": "th03-on-h12.th-on-h12.word.docx",
+   "sha1": "8189ae3d72a47a78345af51d13831c19b92b1742"
+  },
+  {
+   "name": "th03-on-h12.result.json",
+   "sha1": "e4f6e0214ed02326135054df864a886d5e0d1569"
+  },
+  {
+   "name": "th04-off-h12.check-result.json",
+   "sha1": "4f8f32f42d42e6970130e05456c80a226ab5dd76"
+  },
+  {
+   "name": "th04-off-h12.th-off-h12.word.docx",
+   "sha1": "4feb39200cdc3e8bea77a3dc3853682d7ed7b925"
+  },
+  {
+   "name": "th04-off-h12.result.json",
+   "sha1": "459f910dc8608b1feac8cc0e69280d1f64c754a9"
+  },
+  {
+   "name": "th05-off-h1.check-result.json",
+   "sha1": "ec3999492927c522b695fb179bfcfd18807fd84d"
+  },
+  {
+   "name": "th05-off-h1.th-off-h1.word.docx",
+   "sha1": "7d2b2a5de13eaad4301197347f534c47c3465e25"
+  },
+  {
+   "name": "th05-off-h1.result.json",
+   "sha1": "f79bdbb848d2ecce8ecd6dffbe3db89392a4c86e"
+  },
+  {
+   "name": "th06-on-h2.check-result.json",
+   "sha1": "24354b456cfe5ae714cdc44e162bbfb5e6802f42"
+  },
+  {
+   "name": "th06-on-h2.th-on-h2.word.docx",
+   "sha1": "e0674dd4f2ec99846669c361251eddda347ad1ea"
+  },
+  {
+   "name": "th06-on-h2.result.json",
+   "sha1": "1f8b070c351039fe6b7fb9106f5d83b64ba7de6c"
+  },
+  {
+   "name": "th07-none.check-result.json",
+   "sha1": "419acfd2b674e922b1856da44ae8eab14887619b"
+  },
+  {
+   "name": "th07-none.th-none.word.docx",
+   "sha1": "fbf948237680c222f7388e4abe4efc392967f26a"
+  },
+  {
+   "name": "th07-none.result.json",
+   "sha1": "fb242f2b75857aaced056cfe74ca2ed7de104504"
+  },
+  {
+   "name": "th08-val-on.check-result.json",
+   "sha1": "02a4748aebe33a724d75ad02d55a403ac66fd765"
+  },
+  {
+   "name": "th08-val-on.th-val-on.word.docx",
+   "sha1": "9b8d7080a5eacd58d09dace530700d5f6c5364a2"
+  },
+  {
+   "name": "th08-val-on.result.json",
+   "sha1": "d758dc84479185fb51336d78bff90efb20ea2cf7"
+  },
+  {
+   "name": "th09-val-off.check-result.json",
+   "sha1": "2b6569870c1da4e77feb229369283f365ed16cd5"
+  },
+  {
+   "name": "th09-val-off.th-val-off.word.docx",
+   "sha1": "840b2c097e29b014535917302d3c216cb657c8bd"
+  },
+  {
+   "name": "th09-val-off.result.json",
+   "sha1": "aa9316b936dd1111101a8cd7e5526ebc2a69c783"
+  },
+  {
+   "name": "th10-attrs-on.check-result.json",
+   "sha1": "5b6f0449d8d5cf12e6997d02979b3cc6b4c6adb5"
+  },
+  {
+   "name": "th10-attrs-on.th-attrs-on.word.docx",
+   "sha1": "67d3a9fe35dec8dd97999165466bc7d07e60e55b"
+  },
+  {
+   "name": "th10-attrs-on.result.json",
+   "sha1": "36239fe0398bb218fa40ebc97e91dbced4687eb7"
+  },
+  {
+   "name": "th11-custom-default.check-result.json",
+   "sha1": "f5c6ea5ada3e9773b37ffc3fa37c66999a18dafb"
+  },
+  {
+   "name": "th11-custom-default.th-on-custom-default.word.docx",
+   "sha1": "fce0ef812face24d968341941c598eb56daae7e1"
+  },
+  {
+   "name": "th11-custom-default.result.json",
+   "sha1": "048691eb7ae4e77bfb1e7986567b37cb05426250"
+  },
+  {
+   "name": "th12-on-set-0.check-result.json",
+   "sha1": "7a777199de1cf6e93645693f160e30bb4d637cba"
+  },
+  {
+   "name": "th12-on-set-0.th-on.word.docx",
+   "sha1": "8dbe28b1c647c4c1ea6213b7ce96048e1ad6b0ee"
+  },
+  {
+   "name": "th12-on-set-0.result.json",
+   "sha1": "cde7a466b4c5fd009e464ab75eca1032c722556c"
+  },
+  {
+   "name": "th13-off-set-2.check-result.json",
+   "sha1": "7809e4036ce39705ba541424079a5914b6b0443b"
+  },
+  {
+   "name": "th13-off-set-2.th-off.word.docx",
+   "sha1": "6a82d9486a563784ff7fd95ced3ca28b32c707b6"
+  },
+  {
+   "name": "th13-off-set-2.result.json",
+   "sha1": "dcfde3098e5052ba192d9835f32ff6cdad77529c"
+  },
+  {
+   "name": "th14-on-set-2.check-result.json",
+   "sha1": "d136e5e2668ac9e36dbad931d739f23e75d33c46"
+  },
+  {
+   "name": "th14-on-set-2.th-on.word.docx",
+   "sha1": "b9f77807d4a7ca724ca87d53e4309031e7424ee4"
+  },
+  {
+   "name": "th14-on-set-2.result.json",
+   "sha1": "4f186d5f79355f92ca6987ad6ce3f4e890051934"
+  }
+ ]
+}

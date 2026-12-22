@@ -26,11 +26,14 @@ export type BuiltInStyle = (typeof BUILT_IN_STYLES)[number] | 'Other';
  * Word stores in `w:name` is not the display name (docx4j's KnownStyles.xml has the stored names).
  */
 const DISPLAY_NAMES: Readonly<Record<string, string>> = Object.freeze({
-  TableNormal: 'Normal Table', NormalWeb: 'Normal (Web)', MacroText: 'Macro Text',
+  // Office JS reads 'Table Normal' (CR-038 section 7.14, phase 0b and the delete round); Word stores 'Normal Table'
+  TableNormal: 'Table Normal', NormalWeb: 'Normal (Web)', MacroText: 'Macro Text',
   TableofAuthorities: 'Table of Authorities', TableofFigures: 'Table of Figures', TOAHeading: 'TOA Heading',
   CommentText: 'Comment Text', CommentSubject: 'Comment Subject', CommentReference: 'Comment Reference',
   '1ai': 'Outline List 1', '111111': 'Outline List 2', ArticleSection: 'Outline List 3',
 });
+/** A built-in's stored `w:name` where it is not its display name, accepted by `styleIdOf` with no styles part read. */
+const STORED_NAMES: Readonly<Record<string, string>> = Object.freeze({ TableNormal: 'Normal Table' });
 /** Word's spelling of an id where it is not Office JS's spelling of the built-in value. */
 const WORD_IDS: Readonly<Record<string, string>> = Object.freeze({
   toc1: 'TOC1', toc2: 'TOC2', toc3: 'TOC3', toc4: 'TOC4', toc5: 'TOC5', toc6: 'TOC6', toc7: 'TOC7', toc8: 'TOC8', toc9: 'TOC9',
@@ -93,5 +96,6 @@ export function styleIdOf(pkg: OpcPackage | undefined, name: string): string {
   }
   const compact = name.replace(/\s+/g, '');
   for (const [id, display] of Object.entries(DISPLAY_NAMES)) if (display.toLowerCase() === lower) return id;
+  for (const [id, stored] of Object.entries(STORED_NAMES)) if (stored.toLowerCase() === lower) return id;
   return WORD_IDS[compact.toLowerCase()] ?? compact;
 }

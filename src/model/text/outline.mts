@@ -9,6 +9,9 @@ import { PackageTrees, TextContext } from './TextContext.mjs';
 import type { TextOptions, TextOptionsInit } from './TextOptions.mjs';
 import type { TextBlock, TextStory } from './TextResult.mjs';
 import { contextFor, optionsOf, isPackage } from './Texts.mjs';
+import { tableRunOf, defaultTableStyleIdOf } from '../content/touchingTables.mjs';
+import { type Element, typeNameOf } from '../content/tree.mjs';
+import type * as wml from '@docx4j/generated-objects-ts/modules/org_docx4j_wml';
 
 /** The story a body's blocks are in, from its address prefix. */
 function storyOf(prefix: string): TextStory {
@@ -45,7 +48,28 @@ export function outlineOfBlocks(blocks: readonly TextBlock[]): Outline {
   return { paragraphs, tables };
 }
 
-setOutlineReader(async (body: Body, options: unknown, context: unknown, blocks?: readonly number[]): Promise<Outline> => {
+/**
+ * Names, on the entry of each `w:tbl` Word reads as part of a joined table, that table: its first part's address (CR-038
+ * D16 (b)), as `Body.tables` and `Table` read the run. Each entry stays its own `w:tbl`'s.
+ */
+function nameJoinedTables(outline: Outline, body: Body): Outline {
+  if (outline.tables.length === 0) return outline;
+  const defaultTableStyleId = defaultTableStyleIdOf(body.package_);
+  for (const entry of outline.tables) {
+    const found = body.elementAt(entry.address);
+    if (!found || typeNameOf(found.element) !== 'org_docx4j_wml.Tbl') continue;
+    const run = tableRunOf(found.element as Element<wml.Tbl>, found.container, defaultTableStyleId);
+    if (run.length < 2) continue;
+    const first = body.addressOf(run[0]!);
+    if (first !== undefined) entry.joinedTable = first;
+  }
+  return outline;
+}
+
+setOutlineReader(async (body: Body, options: unknown, context: unknown, blocks?: readonly number[]): Promise<Outline> =>
+  nameJoinedTables(await readOutline(body, options, context, blocks), body));
+
+async function readOutline(body: Body, options: unknown, context: unknown, blocks?: readonly number[]): Promise<Outline> {
   const o = optionsOf(options as TextOptionsInit | TextOptions | undefined);
   const pkg = body.package_ as unknown;
   const kind = storyOf(body.prefix);
@@ -66,4 +90,4 @@ setOutlineReader(async (body: Body, options: unknown, context: unknown, blocks?:
   const starts = ctx.blockStarts(body.container, JSON.stringify(o.toMap()),
     () => Extractor.fieldsAtBlocks(ctx.trees, o, 'view', ctx, body.container, kind, body.prefix, part));
   return outlineOfBlocks(new Extractor(ctx.trees, o, 'view', ctx.sibling()).extractBlocks(body.container, kind, body.prefix, part, blocks, starts).blocks);
-});
+}

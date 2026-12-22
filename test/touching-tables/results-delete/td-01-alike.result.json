@@ -1,0 +1,53 @@
+{
+ "job": "td-01-alike",
+ "word": "16.0.20326.20440",
+ "verb": "check",
+ "input": "td-alike.docx",
+ "opened": "silent",
+ "problems": [],
+ "timedOut": false,
+ "complete": true,
+ "dialogs": [],
+ "check": {
+  "answered": true,
+  "reports": [
+   "{\"stage\":\"office-ready\",\"detail\":\"{\\\"host\\\":\\\"Word\\\",\\\"version\\\":\\\"16.0.20326.20440\\\",\\\"platform\\\":\\\"PC\\\"}\"}",
+   "{\"stage\":\"running\",\"detail\":null}",
+   "{\"stage\":\"answered\",\"detail\":null}"
+  ],
+  "refusedRequests": 0
+ },
+ "stripped": {
+  "parts": [
+   "word/webextensions/taskpanes.xml",
+   "word/webextensions/webextension1.xml",
+   "word/webextensions/_rels/taskpanes.xml.rels"
+  ],
+  "contentTypes": [
+   "/word/webextensions/taskpanes.xml",
+   "/word/webextensions/webextension1.xml"
+  ],
+  "relationships": [
+   {
+    "in": "_rels/.rels",
+    "id": "rId2",
+    "type": "http://schemas.microsoft.com/office/2011/relationships/webextensiontaskpanes",
+    "target": "word/webextensions/taskpanes.xml"
+   }
+  ]
+ },
+ "outputs": [
+  {
+   "name": "check-result.json",
+   "bytes": 3022,
+   "sha256": "cbe8b09c76aa2af145db9516fdbbcb2840761ac1549e0bfe97f2ac4fc1f66287"
+  },
+  {
+   "name": "td-alike.word.docx",
+   "format": "docx",
+   "bytes": 11118,
+   "sha256": "72c2a9c6234d6a89887d703b7b7680259e924d4c9222d25f3704624ef943f620"
+  }
+ ],
+ "bridge": "958f35f"
+}

@@ -1,0 +1,64 @@
+{
+ "job": "th03-on-h12",
+ "about": "firstRow on, w:tblHeader on rows 1 and 2",
+ "input": "th-on-h12.docx",
+ "host": {
+  "host": "Word",
+  "version": "16.0.20326.20440",
+  "platform": "PC"
+ },
+ "op": null,
+ "before": {
+  "tables": [
+   {
+    "rowCount": {
+     "value": 4
+    },
+    "headerRowCount": {
+     "value": 2
+    },
+    "style": {
+     "value": "Table Normal"
+    },
+    "styleBuiltIn": {
+     "value": "Other"
+    },
+    "isHeader": [
+     {
+      "value": true
+     },
+     {
+      "value": true
+     },
+     {
+      "value": false
+     },
+     {
+      "value": false
+     }
+    ]
+   }
+  ],
+  "xml": {
+   "tblStyle": null,
+   "tblLook": {
+    "val": "04A0",
+    "firstRow": "1",
+    "lastRow": "0",
+    "firstColumn": "1",
+    "lastColumn": "0",
+    "noHBand": "0",
+    "noVBand": "1"
+   },
+   "tblHeader": [
+    {},
+    {},
+    null,
+    null
+   ]
+  }
+ },
+ "done": null,
+ "after": null,
+ "errors": {}
+}

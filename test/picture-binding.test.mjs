@@ -228,7 +228,8 @@ test('(b) in a table cell, width=N fits the cell\'s width less its margins when 
   for (const range of body.search('cell')) range.insertContentControl('RichText').tag = 'od:xpath=x2&od:Handler=picture&width=4500';
   const result = await pkg.customXmlParts.applyBindings();
   assert.deepEqual(result, { bound: 3, updated: 3, skipped: 0 });
-  const widths = body.tables.map((t) => Math.round(t.getCell(0, 0).body.paragraphs[0].inlinePictures[0].width * EMU_PER_POINT));
+  // the three touch, alike by R3, so Word reads them, and the content API lists them, as one table of three rows (CR-038 D1)
+  const widths = body.tables.flatMap((t) => t.rows).map((r) => Math.round(r.cells[0].body.paragraphs[0].inlinePictures[0].width * EMU_PER_POINT));
   assert.deepEqual(widths, [(1000 - 216) * 635, (1000 - 300) * 635, (1000 - 100) * 635]);
 });
 

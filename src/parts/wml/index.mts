@@ -12,6 +12,7 @@ import { Namespaces } from '../Namespaces.mjs';
 import { DefaultXmlPart } from '../DefaultXmlPart.mjs';
 import { ThemePart } from '../dml/index.mjs';
 import { Body } from '../../model/content/Body.mjs';
+import { defaultTableStyleIn } from '../../model/content/touchingTables.mjs';
 import { Docx4JException } from '../../opc/exceptions.mjs';
 import { readMainPartRoot, type UnexpectedRootWarning } from '../../opc/repair/mainRoot.mjs';
 import type { PartWarning } from '../../opc/mce/preprocessor.mjs';
@@ -164,11 +165,37 @@ export class MainDocumentPart extends DocumentPart<wml.Document> {
   }
 
   async getBody(): Promise<Body> {
-    await this.getContents();
+    await super.getContents();   // the resolver, built next, gives the default table style (notedDefaultTableStyleId)
     await ensurePropertyResolver(this);
     await ensureGlossaryEntries(this);
     return this.body;
   }
+
+  /**
+   * Unmarshals on first call. Where the package has no `PropertyResolver` yet, the styles part's default table style is
+   * noted too, read privately, since the body's tables read a run of touching tables by it (R3; CR-038 section 7.1,
+   * td-03) and `body`, which is synchronous, can be read before `getBody()` builds the resolver.
+   */
+  override async getContents(): Promise<wml.Document> {
+    const contents = await super.getContents();
+    if (!this.defaultTableStyleNoted) {
+      this.defaultTableStyleNoted = true;
+      const pkg = this.package as { propertyResolverOrUndefined?: unknown } | undefined;
+      const styles = this.styleDefinitionsPart;
+      if (pkg?.propertyResolverOrUndefined === undefined && styles !== undefined && !styles.isUnmarshalled) {
+        this.notedDefaultTableStyleId = defaultTableStyleIn(await readQuietly(styles));
+      }
+    }
+    return contents;
+  }
+
+  private defaultTableStyleNoted = false;
+
+  /**
+   * The styles part's default table style as `getContents()` read it, where no `PropertyResolver` was built yet
+   * (`defaultTableStyleIdOf` takes the resolver's, or the styles part's live contents, first). Internal.
+   */
+  notedDefaultTableStyleId: string | undefined;
 
   // --- fonts (CR-001 Phase B step 4) ------------------------------------------------------
 

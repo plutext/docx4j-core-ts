@@ -1,0 +1,174 @@
+{
+ "job": "tt-b10-sdt-two",
+ "about": "D6: a control holding two touching tables",
+ "input": "tt-0b-sdt-two.docx",
+ "host": {
+  "host": "Word",
+  "version": "16.0.20326.20440",
+  "platform": "PC"
+ },
+ "op": null,
+ "before": {
+  "tables": [
+   {
+    "rowCount": {
+     "value": 4
+    },
+    "nestingLevel": {
+     "value": 1
+    },
+    "values": {
+     "value": [
+      [
+       "A1",
+       "A2"
+      ],
+      [
+       "A3",
+       "A4"
+      ],
+      [
+       "B1",
+       "B2"
+      ],
+      [
+       "B3",
+       "B4"
+      ]
+     ]
+    },
+    "headerRowCount": {
+     "value": 1
+    },
+    "style": {
+     "value": "Table Normal"
+    },
+    "shadingColor": {
+     "value": ""
+    },
+    "rangeText": {
+     "value": "A1\tA2\t\tA3\tA4\t\tB1\tB2\t\tB3\tB4\t\t"
+    },
+    "cellTables": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   }
+  ],
+  "controls": [
+   {
+    "tag": {
+     "value": "C41"
+    },
+    "tables": [
+     {
+      "rowCount": {
+       "value": 4
+      },
+      "values": {
+       "value": [
+        [
+         "A1",
+         "A2"
+        ],
+        [
+         "A3",
+         "A4"
+        ],
+        [
+         "B1",
+         "B2"
+        ],
+        [
+         "B3",
+         "B4"
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "paragraphs": [
+   [
+    0,
+    "P0"
+   ],
+   [
+    1,
+    "A1"
+   ],
+   [
+    1,
+    "A2"
+   ],
+   [
+    1,
+    "A3"
+   ],
+   [
+    1,
+    "A4"
+   ],
+   [
+    1,
+    "B1"
+   ],
+   [
+    1,
+    "B2"
+   ],
+   [
+    1,
+    "B3"
+   ],
+   [
+    1,
+    "B4"
+   ],
+   [
+    0,
+    "P1"
+   ]
+  ],
+  "blocks": [
+   {
+    "p": "P0"
+   },
+   {
+    "sdt": [
+     {
+      "tbl": 4,
+      "first": "A1A2"
+     }
+    ]
+   },
+   {
+    "p": "P1"
+   },
+   {
+    "p": ""
+   },
+   {
+    "other": "sectPr"
+   }
+  ]
+ },
+ "done": null,
+ "after": null,
+ "errors": {}
+}

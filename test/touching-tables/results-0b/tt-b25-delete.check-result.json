@@ -1,0 +1,144 @@
+{
+ "job": "tt-b25-delete",
+ "about": "delete() on the joined table",
+ "input": "touching-tables-same.docx",
+ "host": {
+  "host": "Word",
+  "version": "16.0.20326.20440",
+  "platform": "PC"
+ },
+ "op": "delete",
+ "before": {
+  "tables": [
+   {
+    "rowCount": {
+     "value": 4
+    },
+    "nestingLevel": {
+     "value": 1
+    },
+    "values": {
+     "value": [
+      [
+       "A r1 c1",
+       "A r1 c2"
+      ],
+      [
+       "A r2 c1",
+       "A r2 c2"
+      ],
+      [
+       "B r1 c1",
+       "B r1 c2"
+      ],
+      [
+       "B r2 c1",
+       "B r2 c2"
+      ]
+     ]
+    },
+    "headerRowCount": {
+     "value": 1
+    },
+    "style": {
+     "value": "Table Normal"
+    },
+    "shadingColor": {
+     "value": ""
+    },
+    "rangeText": {
+     "value": "A r1 c1\tA r1 c2\r\nA r2 c1\tA r2 c2\r\nB r1 c1\tB r1 c2\r\nB r2 c1\tB r2 c2\r\n"
+    }
+   }
+  ],
+  "paragraphs": [
+   [
+    0,
+    "touching-tables-same"
+   ],
+   [
+    1,
+    "A r1 c1"
+   ],
+   [
+    1,
+    "A r1 c2"
+   ],
+   [
+    1,
+    "A r2 c1"
+   ],
+   [
+    1,
+    "A r2 c2"
+   ],
+   [
+    1,
+    "B r1 c1"
+   ],
+   [
+    1,
+    "B r1 c2"
+   ],
+   [
+    1,
+    "B r2 c1"
+   ],
+   [
+    1,
+    "B r2 c2"
+   ],
+   [
+    0,
+    "P01 after"
+   ]
+  ],
+  "blocks": [
+   {
+    "p": "touching-tables-same"
+   },
+   {
+    "tbl": 4,
+    "first": "A r1 c1A r1 c2"
+   },
+   {
+    "p": "P01 after"
+   },
+   {
+    "p": ""
+   },
+   {
+    "other": "sectPr"
+   }
+  ]
+ },
+ "done": true,
+ "after": {
+  "tables": [],
+  "paragraphs": [
+   [
+    0,
+    "touching-tables-same"
+   ],
+   [
+    0,
+    "P01 after"
+   ]
+  ],
+  "blocks": [
+   {
+    "p": "touching-tables-same"
+   },
+   {
+    "p": "P01 after"
+   },
+   {
+    "p": ""
+   },
+   {
+    "other": "sectPr"
+   }
+  ]
+ },
+ "errors": {}
+}

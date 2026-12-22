@@ -1,0 +1,232 @@
+{
+ "job": "tt-b06-end-text",
+ "about": "D2: body.insertTable(2, 2, \"End\") with the final paragraph holding text",
+ "input": "tt-0b-paras.docx",
+ "host": {
+  "host": "Word",
+  "version": "16.0.20326.20440",
+  "platform": "PC"
+ },
+ "op": "body-end",
+ "before": {
+  "tables": [
+   {
+    "rowCount": {
+     "value": 2
+    },
+    "nestingLevel": {
+     "value": 1
+    },
+    "values": {
+     "value": [
+      [
+       "A1",
+       "A2"
+      ],
+      [
+       "A3",
+       "A4"
+      ]
+     ]
+    },
+    "headerRowCount": {
+     "value": 1
+    },
+    "style": {
+     "value": "Table Normal"
+    },
+    "shadingColor": {
+     "value": ""
+    },
+    "rangeText": {
+     "value": "A1\tA2\r\nA3\tA4\r\n"
+    }
+   }
+  ],
+  "paragraphs": [
+   [
+    0,
+    "FIRST"
+   ],
+   [
+    1,
+    "A1"
+   ],
+   [
+    1,
+    "A2"
+   ],
+   [
+    1,
+    "A3"
+   ],
+   [
+    1,
+    "A4"
+   ],
+   [
+    0,
+    "FINAL"
+   ]
+  ],
+  "blocks": [
+   {
+    "p": "FIRST"
+   },
+   {
+    "tbl": 2,
+    "first": "A1A2"
+   },
+   {
+    "p": "FINAL"
+   },
+   {
+    "p": ""
+   },
+   {
+    "other": "sectPr"
+   }
+  ]
+ },
+ "done": true,
+ "after": {
+  "tables": [
+   {
+    "rowCount": {
+     "value": 2
+    },
+    "nestingLevel": {
+     "value": 1
+    },
+    "values": {
+     "value": [
+      [
+       "A1",
+       "A2"
+      ],
+      [
+       "A3",
+       "A4"
+      ]
+     ]
+    },
+    "headerRowCount": {
+     "value": 1
+    },
+    "style": {
+     "value": "Table Normal"
+    },
+    "shadingColor": {
+     "value": ""
+    },
+    "rangeText": {
+     "value": "A1\tA2\r\nA3\tA4\r\n"
+    }
+   },
+   {
+    "rowCount": {
+     "value": 2
+    },
+    "nestingLevel": {
+     "value": 1
+    },
+    "values": {
+     "value": [
+      [
+       "N1",
+       "N2"
+      ],
+      [
+       "N3",
+       "N4"
+      ]
+     ]
+    },
+    "headerRowCount": {
+     "value": 1
+    },
+    "style": {
+     "value": "Table Grid"
+    },
+    "shadingColor": {
+     "value": ""
+    },
+    "rangeText": {
+     "value": "N1\tN2\r\nN3\tN4\r\n"
+    }
+   }
+  ],
+  "paragraphs": [
+   [
+    0,
+    "FIRST"
+   ],
+   [
+    1,
+    "A1"
+   ],
+   [
+    1,
+    "A2"
+   ],
+   [
+    1,
+    "A3"
+   ],
+   [
+    1,
+    "A4"
+   ],
+   [
+    0,
+    "FINAL"
+   ],
+   [
+    1,
+    "N1"
+   ],
+   [
+    1,
+    "N2"
+   ],
+   [
+    1,
+    "N3"
+   ],
+   [
+    1,
+    "N4"
+   ],
+   [
+    0,
+    ""
+   ]
+  ],
+  "blocks": [
+   {
+    "p": "FIRST"
+   },
+   {
+    "tbl": 2,
+    "first": "A1A2"
+   },
+   {
+    "p": "FINAL"
+   },
+   {
+    "tbl": 2,
+    "first": "N1N2"
+   },
+   {
+    "p": ""
+   },
+   {
+    "p": ""
+   },
+   {
+    "other": "sectPr"
+   }
+  ]
+ },
+ "errors": {}
+}

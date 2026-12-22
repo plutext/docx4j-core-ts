@@ -1,0 +1,24 @@
+# table-split; Word 16.0.20326; 2026-12-22 08:30:50; RemovePersonalInformation=True before each save
+# text: pilcrow = paragraph mark, currency sign = cell or row end, arrow = tab
+case	file	input	call	error	tables	rows	between	style	reopened	note
+s01	s01-off.docx	split-plain.docx	Selection.SplitTable		1 -> 2	2+2	¶	Normal	2	
+s01	s01-on.docx	split-plain.docx	Selection.SplitTable		1 -> 2	2+2	¶	Normal	2	revisions 1
+s02	s02-off.docx	split-plain.docx	Table.Split(3)		1 -> 2	2+2	¶	Normal	2	
+s03	s03-off.docx	split-plain.docx	Selection.SplitTable		1 -> 1	4	¶	Normal	1	one table; between is the paragraph above it
+s04	s04-off.docx	split-plain.docx	Selection.SplitTable		1 -> 2	3+1	¶	Normal	2	
+s05	s05-off.docx	split-header.docx	Selection.SplitTable		1 -> 2	2+3	¶	Normal	2	
+s06	s06-off.docx	split-grid.docx	Selection.SplitTable		1 -> 2	2+2	¶	Normal	2	
+s07	s07-off.docx	split-vmerge.docx	Selection.SplitTable		1 -> 2	2+2	¶	Normal	2	
+s08	s08-off.docx	split-float.docx	Selection.SplitTable		1 -> 2	2+2	¶	Normal	2	
+s09	s09-off.docx	split-nested.docx	Selection.SplitTable		1 -> 2	2+2	¶	Normal	2	
+s10	s10-off.docx	split-sdt.docx	Selection.SplitTable		1 -> 2	2+2	¶	Normal	2	
+s11	s11-off.docx	joined-borders.docx	Selection.SplitTable		1 -> 2	2+2	¶	Normal	2	
+s11	s11-on.docx	joined-borders.docx	Selection.SplitTable		1 -> 2	2+2	¶	Normal	2	revisions 1
+s12	s12-off.docx	joined-look.docx	Selection.SplitTable		1 -> 2	2+2	¶	Normal	2	
+s13	s13-off.docx	joined-grid-shift.docx	Selection.SplitTable		1 -> 2	2+2	¶	Normal	2	
+s14	s14-off.docx	touching-same.docx	Selection.SplitTable		1 -> 2	2+2	¶	Normal	2	
+s15	s15-off.docx	touching-same.docx	Selection.SplitTable		1 -> 2	1+3	¶	Normal	2	
+s01	s01-on-accepted.docx	s01-on.docx	AcceptAll		2 -> 2	2+2	¶	Normal	2	revisions 0
+s01	s01-on-rejected.docx	s01-on.docx	RejectAll		2 -> 1	4	Above the table.¶	Normal	1	one table; between is the paragraph above it; revisions 0
+s11	s11-on-accepted.docx	s11-on.docx	AcceptAll		2 -> 2	2+2	¶	Normal	2	revisions 0
+s11	s11-on-rejected.docx	s11-on.docx	RejectAll		2 -> 1	4	touching-tables-borders¶	Normal	1	one table; between is the paragraph above it; revisions 0

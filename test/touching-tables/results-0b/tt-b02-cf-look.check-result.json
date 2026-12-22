@@ -1,0 +1,408 @@
+{
+ "job": "tt-b02-cf-look",
+ "about": "D7: the same, B's tblLook turning every format off",
+ "input": "tt-0b-cf-look.docx",
+ "host": {
+  "host": "Word",
+  "version": "16.0.20326.20440",
+  "platform": "PC"
+ },
+ "op": null,
+ "before": {
+  "tables": [
+   {
+    "rowCount": {
+     "value": 6
+    },
+    "nestingLevel": {
+     "value": 1
+    },
+    "values": {
+     "value": [
+      [
+       "A1",
+       "A2"
+      ],
+      [
+       "A3",
+       "A4"
+      ],
+      [
+       "A5",
+       "A6"
+      ],
+      [
+       "B1",
+       "B2"
+      ],
+      [
+       "B3",
+       "B4"
+      ],
+      [
+       "B5",
+       "B6"
+      ]
+     ]
+    },
+    "headerRowCount": {
+     "value": 1
+    },
+    "style": {
+     "value": "Touch CF"
+    },
+    "shadingColor": {
+     "value": null
+    },
+    "rangeText": {
+     "value": "A1\tA2\r\nA3\tA4\r\nA5\tA6\r\nB1\tB2\r\nB3\tB4\r\nB5\tB6\r\n"
+    },
+    "rows": [
+     {
+      "isHeader": {
+       "value": true
+      },
+      "shadingColor": {
+       "value": "#C00000"
+      },
+      "cells": [
+       {
+        "shadingColor": {
+         "value": "#C00000"
+        },
+        "value": {
+         "value": "A1"
+        },
+        "bold": {
+         "value": true
+        },
+        "italic": {
+         "value": false
+        },
+        "color": {
+         "value": "#000000"
+        }
+       },
+       {
+        "shadingColor": {
+         "value": "#C00000"
+        },
+        "value": {
+         "value": "A2"
+        },
+        "bold": {
+         "value": true
+        },
+        "italic": {
+         "value": false
+        },
+        "color": {
+         "value": "#000000"
+        }
+       }
+      ]
+     },
+     {
+      "isHeader": {
+       "value": false
+      },
+      "shadingColor": {
+       "value": "#D9D9D9"
+      },
+      "cells": [
+       {
+        "shadingColor": {
+         "value": "#D9D9D9"
+        },
+        "value": {
+         "value": "A3"
+        },
+        "bold": {
+         "value": false
+        },
+        "italic": {
+         "value": false
+        },
+        "color": {
+         "value": "#00B050"
+        }
+       },
+       {
+        "shadingColor": {
+         "value": "#D9D9D9"
+        },
+        "value": {
+         "value": "A4"
+        },
+        "bold": {
+         "value": false
+        },
+        "italic": {
+         "value": false
+        },
+        "color": {
+         "value": "#00B050"
+        }
+       }
+      ]
+     },
+     {
+      "isHeader": {
+       "value": false
+      },
+      "shadingColor": {
+       "value": "#FFF2CC"
+      },
+      "cells": [
+       {
+        "shadingColor": {
+         "value": "#FFF2CC"
+        },
+        "value": {
+         "value": "A5"
+        },
+        "bold": {
+         "value": false
+        },
+        "italic": {
+         "value": false
+        },
+        "color": {
+         "value": "#000000"
+        }
+       },
+       {
+        "shadingColor": {
+         "value": "#FFF2CC"
+        },
+        "value": {
+         "value": "A6"
+        },
+        "bold": {
+         "value": false
+        },
+        "italic": {
+         "value": false
+        },
+        "color": {
+         "value": "#000000"
+        }
+       }
+      ]
+     },
+     {
+      "isHeader": {
+       "value": false
+      },
+      "shadingColor": {
+       "value": ""
+      },
+      "cells": [
+       {
+        "shadingColor": {
+         "value": ""
+        },
+        "value": {
+         "value": "B1"
+        },
+        "bold": {
+         "value": false
+        },
+        "italic": {
+         "value": false
+        },
+        "color": {
+         "value": "#000000"
+        }
+       },
+       {
+        "shadingColor": {
+         "value": ""
+        },
+        "value": {
+         "value": "B2"
+        },
+        "bold": {
+         "value": false
+        },
+        "italic": {
+         "value": false
+        },
+        "color": {
+         "value": "#000000"
+        }
+       }
+      ]
+     },
+     {
+      "isHeader": {
+       "value": false
+      },
+      "shadingColor": {
+       "value": ""
+      },
+      "cells": [
+       {
+        "shadingColor": {
+         "value": ""
+        },
+        "value": {
+         "value": "B3"
+        },
+        "bold": {
+         "value": false
+        },
+        "italic": {
+         "value": false
+        },
+        "color": {
+         "value": "#000000"
+        }
+       },
+       {
+        "shadingColor": {
+         "value": ""
+        },
+        "value": {
+         "value": "B4"
+        },
+        "bold": {
+         "value": false
+        },
+        "italic": {
+         "value": false
+        },
+        "color": {
+         "value": "#000000"
+        }
+       }
+      ]
+     },
+     {
+      "isHeader": {
+       "value": false
+      },
+      "shadingColor": {
+       "value": ""
+      },
+      "cells": [
+       {
+        "shadingColor": {
+         "value": ""
+        },
+        "value": {
+         "value": "B5"
+        },
+        "bold": {
+         "value": false
+        },
+        "italic": {
+         "value": false
+        },
+        "color": {
+         "value": "#000000"
+        }
+       },
+       {
+        "shadingColor": {
+         "value": ""
+        },
+        "value": {
+         "value": "B6"
+        },
+        "bold": {
+         "value": false
+        },
+        "italic": {
+         "value": false
+        },
+        "color": {
+         "value": "#000000"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "paragraphs": [
+   [
+    0,
+    "CF look"
+   ],
+   [
+    1,
+    "A1"
+   ],
+   [
+    1,
+    "A2"
+   ],
+   [
+    1,
+    "A3"
+   ],
+   [
+    1,
+    "A4"
+   ],
+   [
+    1,
+    "A5"
+   ],
+   [
+    1,
+    "A6"
+   ],
+   [
+    1,
+    "B1"
+   ],
+   [
+    1,
+    "B2"
+   ],
+   [
+    1,
+    "B3"
+   ],
+   [
+    1,
+    "B4"
+   ],
+   [
+    1,
+    "B5"
+   ],
+   [
+    1,
+    "B6"
+   ],
+   [
+    0,
+    "after"
+   ]
+  ],
+  "blocks": [
+   {
+    "p": "CF look"
+   },
+   {
+    "tbl": 6,
+    "first": "A1A2"
+   },
+   {
+    "p": "after"
+   },
+   {
+    "p": ""
+   },
+   {
+    "other": "sectPr"
+   }
+  ]
+ },
+ "done": null,
+ "after": null,
+ "errors": {}
+}

@@ -7,6 +7,7 @@ import { NotSupportedError } from '../../office-js/errors.mjs';
 import { t as textItem, br as breakItem } from '@docx4j/generated-objects-ts/builders/wml';
 import type * as mce from '@docx4j/generated-objects-ts/modules/org_docx4j_mce';
 import { type Element, segmentsOf, runsOf, runItemsOf, inShowingPlaceholder, linkParents, typeNameOf, W_NS, runOf, paragraphOf, revisionKindOf, objectInSpan, WHOLE, isAlternateContent, selectedBranchOf, inBranch, assertOutsideBranch, type HiddenRuns, type AlternateLocation, type SpanEdges, type SegmentOptions, type TextSegment, type TextViewOptions, type RevisionHolder } from './tree.mjs';
+import { cellContextIn } from './touchingTables.mjs';
 import { shownInDefaultView } from './story.mjs';
 import { withinWord, WORD_STORAGE } from './wordRange.mjs';
 import { relationshipIdsIn, queueRelationshipRemovals, type RelationshipRemovals } from './relationships.mjs';
@@ -223,14 +224,15 @@ export class Paragraph {
   /**
    * Where this paragraph sits in a table, as far as its formatting goes (docx4j
    * `PropertyResolver.cellContextOf`; CR-007): the table style its table resolves to and the
-   * conditional formats it is under. Undefined outside a table, and in a text box, note or comment
+   * conditional formats it is under, its table read as Word joins it (CR-038 D7: a row in B of a joined table is
+   * that table's). Undefined outside a table, and in a text box, note or comment
    * reached from a cell. Every effective read of the paragraph and of its runs passes it, so a run
    * in a header row the table style makes bold reads bold. Each read walks the table's rows; code
    * resolving every paragraph of a large table should walk with a `TableContextTracker` instead.
    * Needs the package's resolver, as the effective reads do.
    */
   get cellContext(): CellContext | undefined {
-    return this.parentBody.propertyResolver.cellContextOf(this.p);
+    return cellContextIn(this.parentBody.propertyResolver, this.p, this.parentBody.package_);
   }
 
   /** The `w:pPr` a formatting read works from: the resolved one, or this paragraph's own. */
@@ -274,7 +276,7 @@ export class Paragraph {
     if (!resolver) return undefined;
     const { jc: _jc, pPrChange: _change, PARENT: _parent, ...rest } = this.p.pPr as wml.PPr & { PARENT?: object };
     // in a table cell what is inherited includes the table style's (CR-007)
-    return alignmentOf(resolver.getEffectivePPr(rest as wml.PPr, resolver.cellContextOf(this.p)), true) as Alignment;
+    return alignmentOf(resolver.getEffectivePPr(rest as wml.PPr, cellContextIn(resolver, this.p, this.parentBody.package_)), true) as Alignment;
   }
 
   /**
@@ -717,7 +719,7 @@ export class Paragraph {
     if (!same) {
       const rest = (props: Record<string, unknown>): string => canonical(Object.fromEntries(Object.entries(props).filter(([key]) => !FORMATTING_MEMBERS.has(key))));
       const resolver = (this.parentBody.package_ as { propertyResolverOrUndefined?: PropertyResolver } | undefined)?.propertyResolverOrUndefined;
-      const cell = resolver?.cellContextOf(this.p);
+      const cell = resolver ? cellContextIn(resolver, this.p, this.parentBody.package_) : undefined;
       same = resolver !== undefined && rest(current) === rest(before)
         && canonical(formattingOf(resolver.getEffectivePPr(current as wml.PPr, cell), true)) === canonical(formattingOf(resolver.getEffectivePPr(before as wml.PPr, cell), true));
     }

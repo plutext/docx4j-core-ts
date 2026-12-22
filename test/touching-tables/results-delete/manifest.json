@@ -1,0 +1,172 @@
+{
+ "check": "core-ts CR-038 D15: the portfolio's Word bridge round core-ts-touching-tables-delete, deleting the only paragraph between two tables that R3 keeps apart (section 7.12)",
+ "word": "Word 365 16.0.20326.20440 (Windows), bridge 958f35f, 2026-12-22 08:45:12 to 08:49:36 AEDT (to-vm 1055, the VM's go 937; Jason: \"CR-038 decisions as recommended\", 2026-12-22, deciding D15 (a): \"measure it first with a short Office JS round\"), 9 check jobs with formats [\"docx\"] between the control set ctd-mu-control a and b, all 11 silent",
+ "source": "~/claude-scratch-archive/core-ts/touching-tables-delete-results/<job>/, the portfolio's copy of the round: each job's check-result.json (the script's report) and Word's save, copied unedited and renamed <job>.<file>; each result.json cut to the fields CR-038 reads, each output checked against its sha256 there, and each input, script, page and job.json against the staged set",
+ "inputs": "not copied: test/touching-tables/build-delete.mjs writes the td-*.docx templates and every check-script.js byte for byte; their SHA-1s below",
+ "jobs": [
+  {
+   "job": "td-01-alike",
+   "input": "td-alike.docx",
+   "inputSha1": "c0595fcb1c2f76578c937da9d347d314affaa0c1",
+   "scriptSha1": "66cb2fad2bffa8b0a1ccd0c4d2c85cefaefe361b"
+  },
+  {
+   "job": "td-02-style",
+   "input": "td-style.docx",
+   "inputSha1": "96a664130e832e61504aa22ff06401c8b714d73e",
+   "scriptSha1": "0cff907433c89eaa99e1a402155bd42b073f104d"
+  },
+  {
+   "job": "td-03-default-named",
+   "input": "td-default-named.docx",
+   "inputSha1": "0917c4d262c7b4c2d2819305dcbf45a5d1d3c5e2",
+   "scriptSha1": "76c738eb6b978db1847eb272ae436eaa39cfece1"
+  },
+  {
+   "job": "td-04-layout",
+   "input": "td-layout.docx",
+   "inputSha1": "fb32ec2b034d630d37e3dd5399a5320a3105f4de",
+   "scriptSha1": "0efb13b9b7c891a49e5d58efd4cdca6f46475f67"
+  },
+  {
+   "job": "td-05-float",
+   "input": "td-float.docx",
+   "inputSha1": "422da98369686f56f1cf6dcefe4c00055b1a830d",
+   "scriptSha1": "8cb0ed15fad915b62f412dd1e355d74f297b0b37"
+  },
+  {
+   "job": "td-06-bidi",
+   "input": "td-bidi.docx",
+   "inputSha1": "b7169726ebcf57aedd9b0c5b5623cb61fc88d766",
+   "scriptSha1": "95d33488c5e30a3cf64c95b6e0acc9e8d315cd09"
+  },
+  {
+   "job": "td-07-changes",
+   "input": "td-changes.docx",
+   "inputSha1": "4819dd4490d9caafdcbc52f8e3d62c6da71c176d",
+   "scriptSha1": "56b6d51d1ddd842ca2b91a3802b2deb4f7c6476f"
+  },
+  {
+   "job": "td-08-alike-tracked",
+   "input": "td-alike.docx",
+   "inputSha1": "c0595fcb1c2f76578c937da9d347d314affaa0c1",
+   "scriptSha1": "d952d607387bd302814f56d564375559cf14df21"
+  },
+  {
+   "job": "td-09-style-tracked",
+   "input": "td-style.docx",
+   "inputSha1": "96a664130e832e61504aa22ff06401c8b714d73e",
+   "scriptSha1": "adaeb64dcf679b60bde2fa38d132bfe9288be587"
+  }
+ ],
+ "files": [
+  {
+   "name": "td-01-alike.check-result.json",
+   "sha1": "65f8b7352b67b1c819849c09d9f4dfcc7473044c"
+  },
+  {
+   "name": "td-01-alike.result.json",
+   "sha1": "440dcab05fd5413ded67ea9807f4e1047b00df56"
+  },
+  {
+   "name": "td-01-alike.td-alike.word.docx",
+   "sha1": "1124592a53db84951bb17002c1aaaec51aef0233"
+  },
+  {
+   "name": "td-02-style.check-result.json",
+   "sha1": "2b4b8bc21d970ade17218b6bc9dfaa90658c9a60"
+  },
+  {
+   "name": "td-02-style.result.json",
+   "sha1": "4a2e6a0dc2182bafb9870b6c0653bf7788672d76"
+  },
+  {
+   "name": "td-02-style.td-style.word.docx",
+   "sha1": "576c2a45b0aad96b5edd7622c5e04f1415e7f9f3"
+  },
+  {
+   "name": "td-03-default-named.check-result.json",
+   "sha1": "54663e478272932d7e0a6f3811996b46c524de50"
+  },
+  {
+   "name": "td-03-default-named.result.json",
+   "sha1": "dcc61e1c8b0b514bd526557872cc9a848359bea6"
+  },
+  {
+   "name": "td-03-default-named.td-default-named.word.docx",
+   "sha1": "1f4644197bb98780e16fbc70a11b636504615716"
+  },
+  {
+   "name": "td-04-layout.check-result.json",
+   "sha1": "9daed9cc9c75632fab76229dac8b2279ad81e6c9"
+  },
+  {
+   "name": "td-04-layout.result.json",
+   "sha1": "ce948e4d8a237fbb66c5eb8338d408126cea2d31"
+  },
+  {
+   "name": "td-04-layout.td-layout.word.docx",
+   "sha1": "5e7daa30ebf1f2aee8e4355be28bf40601446e21"
+  },
+  {
+   "name": "td-05-float.check-result.json",
+   "sha1": "2b2fee0f0ce759e6a5cf185e93a3f61369913784"
+  },
+  {
+   "name": "td-05-float.result.json",
+   "sha1": "b52b4de50aceaea5153b5c7e9517ffc12c45da5b"
+  },
+  {
+   "name": "td-05-float.td-float.word.docx",
+   "sha1": "d8f869cf249649b05429abf16a559f89edd44200"
+  },
+  {
+   "name": "td-06-bidi.check-result.json",
+   "sha1": "f47518a2e307ed72ec1e44ebd82a85d711f581df"
+  },
+  {
+   "name": "td-06-bidi.result.json",
+   "sha1": "4f036624625da2dac2b5d662480d7c29438997a8"
+  },
+  {
+   "name": "td-06-bidi.td-bidi.word.docx",
+   "sha1": "f33aea4fbdfb02730399c7bc42da0c8227aa4ac1"
+  },
+  {
+   "name": "td-07-changes.check-result.json",
+   "sha1": "de63344ef4b902d4cd24c4c04831acd33e1ac930"
+  },
+  {
+   "name": "td-07-changes.result.json",
+   "sha1": "276e2f9e9bacb39b365db92ccbc75e8c20340525"
+  },
+  {
+   "name": "td-07-changes.td-changes.word.docx",
+   "sha1": "4ab8b080d0aef7ffbf64b2c0010a77f665fa4f23"
+  },
+  {
+   "name": "td-08-alike-tracked.check-result.json",
+   "sha1": "0207ea907068ae82142c959f96d46de20797bb82"
+  },
+  {
+   "name": "td-08-alike-tracked.result.json",
+   "sha1": "f18160c51afac85bd95e93e2e4d0a8fa21b9c999"
+  },
+  {
+   "name": "td-08-alike-tracked.td-alike.word.docx",
+   "sha1": "efd346c5d208578d7103656947b8b7d1ec715a4a"
+  },
+  {
+   "name": "td-09-style-tracked.check-result.json",
+   "sha1": "d3270350b7a8c7c59657e1c24ff7c5f2e2246839"
+  },
+  {
+   "name": "td-09-style-tracked.result.json",
+   "sha1": "0440a4f65ec4494c5d0439e9e0aedcd642197d46"
+  },
+  {
+   "name": "td-09-style-tracked.td-style.word.docx",
+   "sha1": "d6471488e236494033023a2e51f2ae39c18d021c"
+  }
+ ]
+}

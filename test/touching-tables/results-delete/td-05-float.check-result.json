@@ -1,0 +1,288 @@
+{
+ "job": "td-05-float",
+ "about": "B floating (w:tblpPr)",
+ "input": "td-float.docx",
+ "host": {
+  "host": "Word",
+  "version": "16.0.20326.20440",
+  "platform": "PC"
+ },
+ "op": "delete-between",
+ "before": {
+  "tables": [
+   {
+    "rowCount": {
+     "value": 2
+    },
+    "nestingLevel": {
+     "value": 1
+    },
+    "style": {
+     "value": "Table Normal"
+    },
+    "values": {
+     "value": [
+      [
+       "A1",
+       "A2"
+      ],
+      [
+       "A3",
+       "A4"
+      ]
+     ]
+    }
+   },
+   {
+    "rowCount": {
+     "value": 2
+    },
+    "nestingLevel": {
+     "value": 1
+    },
+    "style": {
+     "value": "Table Normal"
+    },
+    "values": {
+     "value": [
+      [
+       "B1",
+       "B2"
+      ],
+      [
+       "B3",
+       "B4"
+      ]
+     ]
+    }
+   }
+  ],
+  "paragraphs": [
+   [
+    0,
+    "P0"
+   ],
+   [
+    1,
+    "A1"
+   ],
+   [
+    1,
+    "A2"
+   ],
+   [
+    1,
+    "A3"
+   ],
+   [
+    1,
+    "A4"
+   ],
+   [
+    0,
+    ""
+   ],
+   [
+    1,
+    "B1"
+   ],
+   [
+    1,
+    "B2"
+   ],
+   [
+    1,
+    "B3"
+   ],
+   [
+    1,
+    "B4"
+   ],
+   [
+    0,
+    "P1"
+   ]
+  ],
+  "trackedChanges": [],
+  "blocks": [
+   {
+    "p": "P0",
+    "markDeleted": false,
+    "markInserted": false
+   },
+   {
+    "tbl": 2,
+    "first": "A1A2",
+    "style": null,
+    "layout": "fixed",
+    "float": false,
+    "bidi": false,
+    "change": false,
+    "tblPrEx": 0
+   },
+   {
+    "p": "",
+    "markDeleted": false,
+    "markInserted": false
+   },
+   {
+    "tbl": 2,
+    "first": "B1B2",
+    "style": null,
+    "layout": "fixed",
+    "float": true,
+    "bidi": false,
+    "change": false,
+    "tblPrEx": 0
+   },
+   {
+    "p": "P1",
+    "markDeleted": false,
+    "markInserted": false
+   },
+   {
+    "p": "",
+    "markDeleted": false,
+    "markInserted": false
+   },
+   {
+    "other": "sectPr"
+   }
+  ]
+ },
+ "done": true,
+ "after": {
+  "tables": [
+   {
+    "rowCount": {
+     "value": 2
+    },
+    "nestingLevel": {
+     "value": 1
+    },
+    "style": {
+     "value": "Table Normal"
+    },
+    "values": {
+     "value": [
+      [
+       "A1",
+       "A2"
+      ],
+      [
+       "A3",
+       "A4"
+      ]
+     ]
+    }
+   },
+   {
+    "rowCount": {
+     "value": 2
+    },
+    "nestingLevel": {
+     "value": 1
+    },
+    "style": {
+     "value": "Table Normal"
+    },
+    "values": {
+     "value": [
+      [
+       "B1",
+       "B2"
+      ],
+      [
+       "B3",
+       "B4"
+      ]
+     ]
+    }
+   }
+  ],
+  "paragraphs": [
+   [
+    0,
+    "P0"
+   ],
+   [
+    1,
+    "A1"
+   ],
+   [
+    1,
+    "A2"
+   ],
+   [
+    1,
+    "A3"
+   ],
+   [
+    1,
+    "A4"
+   ],
+   [
+    1,
+    "B1"
+   ],
+   [
+    1,
+    "B2"
+   ],
+   [
+    1,
+    "B3"
+   ],
+   [
+    1,
+    "B4"
+   ],
+   [
+    0,
+    "P1"
+   ]
+  ],
+  "trackedChanges": [],
+  "blocks": [
+   {
+    "p": "P0",
+    "markDeleted": false,
+    "markInserted": false
+   },
+   {
+    "tbl": 2,
+    "first": "A1A2",
+    "style": null,
+    "layout": "fixed",
+    "float": false,
+    "bidi": false,
+    "change": false,
+    "tblPrEx": 0
+   },
+   {
+    "tbl": 2,
+    "first": "B1B2",
+    "style": null,
+    "layout": "fixed",
+    "float": true,
+    "bidi": false,
+    "change": false,
+    "tblPrEx": 0
+   },
+   {
+    "p": "P1",
+    "markDeleted": false,
+    "markInserted": false
+   },
+   {
+    "p": "",
+    "markDeleted": false,
+    "markInserted": false
+   },
+   {
+    "other": "sectPr"
+   }
+  ]
+ },
+ "errors": {}
+}

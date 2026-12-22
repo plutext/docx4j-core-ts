@@ -1,0 +1,496 @@
+{
+ "check": "core-ts CR-038 phase 0b: the portfolio's Word bridge round core-ts-touching-tables-0b, what phase 1's open choices need: a joined table's conditional formats (D7), insertTable at a body's Start and End (D2), tables in block-level content controls (D6), Word's row-level split (D8), column writes on a joined table (D9), and phase 1's writes on a joined table",
+ "word": "Word 365 16.0.20326.20440 (Windows), bridge 958f35f, 2026-12-21 12:20:02 to 12:31:38 AEDT (to-vm 1047, to-linux 929; Jason: \"order the measurements those decisions contemplate\", 2026-12-21), 27 check jobs with formats [\"docx\"] between the control set ctt0b-mu-control a and b, all 29 silent",
+ "source": "~/claude-scratch-archive/core-ts/touching-tables-0b-results/<job>/, the portfolio's copy of the round: each job's check-result.json (the script's report) and Word's save, copied unedited and renamed <job>.<file>; each result.json cut to the fields CR-038 reads, each output checked against its sha256 there, and each input, script, page and job.json against the staged set",
+ "inputs": "not copied: test/touching-tables/build-0b.mjs writes the tt-0b-*.docx templates and every check-script.js byte for byte, and gold-w19/ holds touching-tables-same.docx and touching-tables-grid-shift.docx; their SHA-1s below",
+ "jobs": [
+  {
+   "job": "tt-b01-cf-joined",
+   "input": "tt-0b-cf.docx",
+   "inputSha1": "073d36688d4c864a6575171151e32d102f5c3beb",
+   "scriptSha1": "3b40f2abdf2350c1ade76f65e9e43f86c16dc457"
+  },
+  {
+   "job": "tt-b02-cf-look",
+   "input": "tt-0b-cf-look.docx",
+   "inputSha1": "86a2e5f51f7d2437ce125e9871e71af9e0cc402f",
+   "scriptSha1": "4fc357dd29473b0a92861045349a796356b1b598"
+  },
+  {
+   "job": "tt-b03-cf-apart",
+   "input": "tt-0b-cf-apart.docx",
+   "inputSha1": "88003c1dd114549d5a9e320be1d976a4660d2b9b",
+   "scriptSha1": "56b5499de374288378cd777c6ca9fef9196bd14b"
+  },
+  {
+   "job": "tt-b04-cf-header",
+   "input": "tt-0b-cf-header.docx",
+   "inputSha1": "11f616e68a0198994944f66b01d8573cc99d322a",
+   "scriptSha1": "1fbb14faba082ffc76f18f1252405b1d5e0c5f78"
+  },
+  {
+   "job": "tt-b05-start-para",
+   "input": "tt-0b-paras.docx",
+   "inputSha1": "1584be80fe4521ae17b7849ceb7ba6078a3e8fad",
+   "scriptSha1": "68d7e2960a558eb144ac94bf3d9d36e03a3964d3"
+  },
+  {
+   "job": "tt-b06-end-text",
+   "input": "tt-0b-paras.docx",
+   "inputSha1": "1584be80fe4521ae17b7849ceb7ba6078a3e8fad",
+   "scriptSha1": "da75c6b3fd7dc3adde3498fe7451801d9a0adf21"
+  },
+  {
+   "job": "tt-b07-sdt-one",
+   "input": "tt-0b-sdt-one.docx",
+   "inputSha1": "12421921236440e236094cb8f63888f1bd2ffab1",
+   "scriptSha1": "3c095a5bd4b173eb6369a8c3297e89e4bf9654dc"
+  },
+  {
+   "job": "tt-b08-sdt-nested",
+   "input": "tt-0b-sdt-nested.docx",
+   "inputSha1": "a932da8a08a06201e47f0623dcd4de5d4f8a1254",
+   "scriptSha1": "b74b4f153d82cd0287d2a8fbe72a1cae914a3c1f"
+  },
+  {
+   "job": "tt-b09-sdt-in-cell",
+   "input": "tt-0b-sdt-in-cell.docx",
+   "inputSha1": "bc2c4ebd71a03ab3023baa1ca73bf1008ba25bd3",
+   "scriptSha1": "30713bf616ba661fedc1a7d7d24e7ff3ba39d83a"
+  },
+  {
+   "job": "tt-b10-sdt-two",
+   "input": "tt-0b-sdt-two.docx",
+   "inputSha1": "08bf8021d220151b5249fb016f4ea71a914109cd",
+   "scriptSha1": "ef87e17810a8788ed42a6bdae5a65617c2ad688a"
+  },
+  {
+   "job": "tt-b11-split",
+   "input": "tt-0b-split.docx",
+   "inputSha1": "445830f608138a5b3f92b52ea0b8c739d0f37be5",
+   "scriptSha1": "99b81b4b92afc25878f7e41dffc173549ecb7424"
+  },
+  {
+   "job": "tt-b12-split-lone",
+   "input": "tt-0b-split-lone.docx",
+   "inputSha1": "4f0f9143381b0ab4dfaf0f8955c641b7cd158fd0",
+   "scriptSha1": "5e669a603a725dcee48ac1a50d7e13606f2a5df7"
+  },
+  {
+   "job": "tt-b13-add-column-same",
+   "input": "touching-tables-same.docx",
+   "inputSha1": "2d314bfc737489e44c403073d826e6d93fb420af",
+   "scriptSha1": "26e9f6fb3212b0cff1d07a7f2f86f81c71203123"
+  },
+  {
+   "job": "tt-b14-delete-column-same",
+   "input": "touching-tables-same.docx",
+   "inputSha1": "2d314bfc737489e44c403073d826e6d93fb420af",
+   "scriptSha1": "7316cc0a26887a63f01344c9b4976149cbd36206"
+  },
+  {
+   "job": "tt-b15-add-column-shift",
+   "input": "touching-tables-grid-shift.docx",
+   "inputSha1": "28952f15ccfc53d1e01c5f8166a9cc531eadbd5d",
+   "scriptSha1": "cb5b618de505646b95e06d935c9d744d1911b0f0"
+  },
+  {
+   "job": "tt-b16-delete-column-shift",
+   "input": "touching-tables-grid-shift.docx",
+   "inputSha1": "28952f15ccfc53d1e01c5f8166a9cc531eadbd5d",
+   "scriptSha1": "a018308b266366dd34b880f47b7fa0e9da6a12e1"
+  },
+  {
+   "job": "tt-b17-add-rows-end",
+   "input": "touching-tables-same.docx",
+   "inputSha1": "2d314bfc737489e44c403073d826e6d93fb420af",
+   "scriptSha1": "358ad3040e88c1681bb9cd6d6f942006a2a42aec"
+  },
+  {
+   "job": "tt-b18-add-rows-start",
+   "input": "touching-tables-same.docx",
+   "inputSha1": "2d314bfc737489e44c403073d826e6d93fb420af",
+   "scriptSha1": "88a9b84c98e8b06c4c15efce8d5cefe1d6889588"
+  },
+  {
+   "job": "tt-b19-delete-rows-across",
+   "input": "touching-tables-same.docx",
+   "inputSha1": "2d314bfc737489e44c403073d826e6d93fb420af",
+   "scriptSha1": "cc43e162f81c482c70f55dd0e3c687a0cdcd51d8"
+  },
+  {
+   "job": "tt-b20-delete-rows-b",
+   "input": "touching-tables-same.docx",
+   "inputSha1": "2d314bfc737489e44c403073d826e6d93fb420af",
+   "scriptSha1": "9b50b65e7bd9b2932d6b5ea4e03a4c57843fe616"
+  },
+  {
+   "job": "tt-b21-style",
+   "input": "touching-tables-same.docx",
+   "inputSha1": "2d314bfc737489e44c403073d826e6d93fb420af",
+   "scriptSha1": "b255cf994d09b5c925ebffb1a066dd6c0f0314a1"
+  },
+  {
+   "job": "tt-b22-cell-value",
+   "input": "touching-tables-same.docx",
+   "inputSha1": "2d314bfc737489e44c403073d826e6d93fb420af",
+   "scriptSha1": "278005e1b55e411f64075d519bfb5774964369a8"
+  },
+  {
+   "job": "tt-b23-values",
+   "input": "touching-tables-same.docx",
+   "inputSha1": "2d314bfc737489e44c403073d826e6d93fb420af",
+   "scriptSha1": "65cd612ec42fc28e34c073ddd90e386db4cb49d6"
+  },
+  {
+   "job": "tt-b24-header-rows",
+   "input": "touching-tables-same.docx",
+   "inputSha1": "2d314bfc737489e44c403073d826e6d93fb420af",
+   "scriptSha1": "fde8889ea57c9f93e4ecd1747e36182f1d3b13c3"
+  },
+  {
+   "job": "tt-b25-delete",
+   "input": "touching-tables-same.docx",
+   "inputSha1": "2d314bfc737489e44c403073d826e6d93fb420af",
+   "scriptSha1": "f6a6bdb02d6b50f5356a5304ce9e547a616a883c"
+  },
+  {
+   "job": "tt-b26-insert-rows",
+   "input": "touching-tables-same.docx",
+   "inputSha1": "2d314bfc737489e44c403073d826e6d93fb420af",
+   "scriptSha1": "947b9abeaf6fdcaf9ad1c9d13e3f7acee0a861e4"
+  },
+  {
+   "job": "tt-b27-shading",
+   "input": "touching-tables-same.docx",
+   "inputSha1": "2d314bfc737489e44c403073d826e6d93fb420af",
+   "scriptSha1": "d0294647723ccc6dae8fe1380bf404d9e646302f"
+  }
+ ],
+ "files": [
+  {
+   "name": "tt-b01-cf-joined.check-result.json",
+   "sha1": "72565801ef14c221d1441baa2ded0bcb0708d6f4"
+  },
+  {
+   "name": "tt-b01-cf-joined.tt-0b-cf.word.docx",
+   "sha1": "cf0f4e26a908411049a28381407e07c473daaaa5"
+  },
+  {
+   "name": "tt-b01-cf-joined.result.json",
+   "sha1": "dbf3a04ab6ffc6b2d5769a30147096a12dac3b88"
+  },
+  {
+   "name": "tt-b02-cf-look.check-result.json",
+   "sha1": "54815b49600365aa600d1fd949e42fa818e8b8ac"
+  },
+  {
+   "name": "tt-b02-cf-look.tt-0b-cf-look.word.docx",
+   "sha1": "919d3e414c9f1ce9872ebee633865f2e06f42a7c"
+  },
+  {
+   "name": "tt-b02-cf-look.result.json",
+   "sha1": "fd604130ff7c32e658f1a480f77000131c384179"
+  },
+  {
+   "name": "tt-b03-cf-apart.check-result.json",
+   "sha1": "df8d75e850320aa5d7adf6473b122f618034d71a"
+  },
+  {
+   "name": "tt-b03-cf-apart.tt-0b-cf-apart.word.docx",
+   "sha1": "ee9b5d591789a623c6278fc3514b58bf40900a4a"
+  },
+  {
+   "name": "tt-b03-cf-apart.result.json",
+   "sha1": "c59148878668524dab8ee58821df6650ea4fa59d"
+  },
+  {
+   "name": "tt-b04-cf-header.check-result.json",
+   "sha1": "e419f40983a5b1f467017a9d2fd5c10b3d606f4d"
+  },
+  {
+   "name": "tt-b04-cf-header.tt-0b-cf-header.word.docx",
+   "sha1": "de1265b6b701a76b4f1f7fc7318da0d0e50e4dbe"
+  },
+  {
+   "name": "tt-b04-cf-header.result.json",
+   "sha1": "bdaea4e64061829451960bffdc9a0e70b9c4f29f"
+  },
+  {
+   "name": "tt-b05-start-para.check-result.json",
+   "sha1": "dd85886b30765c8a6b657fd7dc6795edbc745919"
+  },
+  {
+   "name": "tt-b05-start-para.tt-0b-paras.word.docx",
+   "sha1": "7c5fad4db6b820dc1433d2ad94a2666801fab43d"
+  },
+  {
+   "name": "tt-b05-start-para.result.json",
+   "sha1": "d04130f955ba7fca287d1bcd201c7cfaa059c1c7"
+  },
+  {
+   "name": "tt-b06-end-text.check-result.json",
+   "sha1": "ede9e69d0808a15631697bf8fc47da9529d9b7c3"
+  },
+  {
+   "name": "tt-b06-end-text.tt-0b-paras.word.docx",
+   "sha1": "a1d320d4dccc4d1b917a527096a089c63030cfe0"
+  },
+  {
+   "name": "tt-b06-end-text.result.json",
+   "sha1": "e12fa9f288ed692656bbf684565b5dda9e39c1d4"
+  },
+  {
+   "name": "tt-b07-sdt-one.check-result.json",
+   "sha1": "17218a310919fdf88546b11c84ebd706e268657d"
+  },
+  {
+   "name": "tt-b07-sdt-one.tt-0b-sdt-one.word.docx",
+   "sha1": "7aa567cdb9e7ce9f406c67b5651ecbe148b0a2bb"
+  },
+  {
+   "name": "tt-b07-sdt-one.result.json",
+   "sha1": "a59611288433c40544d10119b40378658d1002ed"
+  },
+  {
+   "name": "tt-b08-sdt-nested.check-result.json",
+   "sha1": "eed75d9b8c373dd838f56bf955e52cdeb2aa3040"
+  },
+  {
+   "name": "tt-b08-sdt-nested.tt-0b-sdt-nested.word.docx",
+   "sha1": "0832f67ba5aed072588bfe457a093850f74e2ec3"
+  },
+  {
+   "name": "tt-b08-sdt-nested.result.json",
+   "sha1": "87c3f123cf0cc1551c51a547dd6b03e6559bc25e"
+  },
+  {
+   "name": "tt-b09-sdt-in-cell.check-result.json",
+   "sha1": "fb9a44a1f6b71cff618671e229e639b06e347d85"
+  },
+  {
+   "name": "tt-b09-sdt-in-cell.tt-0b-sdt-in-cell.word.docx",
+   "sha1": "ea4b21a72c6bec0c6e9a55d943c78b2af48f79ea"
+  },
+  {
+   "name": "tt-b09-sdt-in-cell.result.json",
+   "sha1": "97aa1d86857744bd2d75ba762acef6610486b1f3"
+  },
+  {
+   "name": "tt-b10-sdt-two.check-result.json",
+   "sha1": "5a55771f2a8e1e2d6caae76b936a4399e3c62f1a"
+  },
+  {
+   "name": "tt-b10-sdt-two.tt-0b-sdt-two.word.docx",
+   "sha1": "13146bf53c592f9b708c4bd839e2fbc4981d3918"
+  },
+  {
+   "name": "tt-b10-sdt-two.result.json",
+   "sha1": "3927342796747f8f1e068566f987fb27a7cf79d1"
+  },
+  {
+   "name": "tt-b11-split.check-result.json",
+   "sha1": "70566e654e42577c1aac79bdabf80b3352e9a694"
+  },
+  {
+   "name": "tt-b11-split.tt-0b-split.word.docx",
+   "sha1": "284d471ed578f6a11388d642377678379bec7c91"
+  },
+  {
+   "name": "tt-b11-split.result.json",
+   "sha1": "ce2ad36e0ce4828077d197a8a6654a0d90e6c0e6"
+  },
+  {
+   "name": "tt-b12-split-lone.check-result.json",
+   "sha1": "d1b4d8aa216b4e08fc15a1d4f2502649b58a1616"
+  },
+  {
+   "name": "tt-b12-split-lone.tt-0b-split-lone.word.docx",
+   "sha1": "14cfff3bf84d69e1292134cebf212f0a4899863c"
+  },
+  {
+   "name": "tt-b12-split-lone.result.json",
+   "sha1": "9eb2c8ee0c252d89b978eb046aa7f8a439250b79"
+  },
+  {
+   "name": "tt-b13-add-column-same.check-result.json",
+   "sha1": "79ccbcac5f33c8435ad765ba27f7e8ac7ebe21dd"
+  },
+  {
+   "name": "tt-b13-add-column-same.touching-tables-same.word.docx",
+   "sha1": "4c51a2fa48aa4bc5e1debd4af796e750aa6c6046"
+  },
+  {
+   "name": "tt-b13-add-column-same.result.json",
+   "sha1": "86f9bb77baa58e3b9e012994679bf67dccb96c26"
+  },
+  {
+   "name": "tt-b14-delete-column-same.check-result.json",
+   "sha1": "dd0bb0e6d5d901305afb93a0ce08cfbec7077309"
+  },
+  {
+   "name": "tt-b14-delete-column-same.touching-tables-same.word.docx",
+   "sha1": "c27aa99e026e7e1ab83ee333f227b0666466e381"
+  },
+  {
+   "name": "tt-b14-delete-column-same.result.json",
+   "sha1": "f3e4752c1435c9be1b498924c9ef8d86f68e7c7a"
+  },
+  {
+   "name": "tt-b15-add-column-shift.check-result.json",
+   "sha1": "63898567d9d8e5fbada393231e4a83603c717c1a"
+  },
+  {
+   "name": "tt-b15-add-column-shift.touching-tables-grid-shift.word.docx",
+   "sha1": "e5e71de3d459619d5a57ba989890cec89557c8ff"
+  },
+  {
+   "name": "tt-b15-add-column-shift.result.json",
+   "sha1": "201003b246af241cf86cda5796717bee1f5a862c"
+  },
+  {
+   "name": "tt-b16-delete-column-shift.check-result.json",
+   "sha1": "b14faee9ddd6ca84229ed5da4bbf72503e32c06d"
+  },
+  {
+   "name": "tt-b16-delete-column-shift.touching-tables-grid-shift.word.docx",
+   "sha1": "60fd0760e86d152efc85b9ca91cdb3ba7870b0c7"
+  },
+  {
+   "name": "tt-b16-delete-column-shift.result.json",
+   "sha1": "2fc93d251aee2d02a4765464a025b89a7a644fc2"
+  },
+  {
+   "name": "tt-b17-add-rows-end.check-result.json",
+   "sha1": "d898625fc84b5bbc3a3418fde3cdd7fa6aed50f5"
+  },
+  {
+   "name": "tt-b17-add-rows-end.touching-tables-same.word.docx",
+   "sha1": "9bff806d65f50c91482db75a593610b51b898a66"
+  },
+  {
+   "name": "tt-b17-add-rows-end.result.json",
+   "sha1": "db47eedecd591c471469daac3ce51299975ef7e6"
+  },
+  {
+   "name": "tt-b18-add-rows-start.check-result.json",
+   "sha1": "8460ee33d92c9188d585787e039f26f842769d92"
+  },
+  {
+   "name": "tt-b18-add-rows-start.touching-tables-same.word.docx",
+   "sha1": "a2494098b711a1aceb419b454f7b9fdd605d7298"
+  },
+  {
+   "name": "tt-b18-add-rows-start.result.json",
+   "sha1": "ed27512efe8063de9b92ceaba653a22d694f4142"
+  },
+  {
+   "name": "tt-b19-delete-rows-across.check-result.json",
+   "sha1": "249e5edcd5de1a377070ad7ad33885713df0fbf5"
+  },
+  {
+   "name": "tt-b19-delete-rows-across.touching-tables-same.word.docx",
+   "sha1": "352b5db76575fc3a728053a4ae154f1497753cdb"
+  },
+  {
+   "name": "tt-b19-delete-rows-across.result.json",
+   "sha1": "69bf1f05f6b75408cf2c53f3c67675987966e030"
+  },
+  {
+   "name": "tt-b20-delete-rows-b.check-result.json",
+   "sha1": "033dfa43f0ea4869dacf597e6cafd45e3fb0f72d"
+  },
+  {
+   "name": "tt-b20-delete-rows-b.touching-tables-same.word.docx",
+   "sha1": "58279e8ce195dd67bda883b9ee72304f30b8272d"
+  },
+  {
+   "name": "tt-b20-delete-rows-b.result.json",
+   "sha1": "1fef421c83427cca0355ea6b4130ad6c9fb47b4f"
+  },
+  {
+   "name": "tt-b21-style.check-result.json",
+   "sha1": "be50ee9ce47c87131921bd8f0e1b1a3203737495"
+  },
+  {
+   "name": "tt-b21-style.touching-tables-same.word.docx",
+   "sha1": "7e3c04e022ed5bcce8eeee651d2f66d3edb7c1c1"
+  },
+  {
+   "name": "tt-b21-style.result.json",
+   "sha1": "b39ce55bcc6fd59edd01763183e5f069a1459eb7"
+  },
+  {
+   "name": "tt-b22-cell-value.check-result.json",
+   "sha1": "b33fbb9747278934543fd6f9ba3a4ef833a54ce8"
+  },
+  {
+   "name": "tt-b22-cell-value.touching-tables-same.word.docx",
+   "sha1": "61013dc1fc60a5d308445ad178fba1f39dca8d13"
+  },
+  {
+   "name": "tt-b22-cell-value.result.json",
+   "sha1": "d929d7b9d0c51373d2e1a6f4b0f19013d0f395c2"
+  },
+  {
+   "name": "tt-b23-values.check-result.json",
+   "sha1": "15f9c2a0a0e4f889a7a20aa51ba4f03021445e02"
+  },
+  {
+   "name": "tt-b23-values.touching-tables-same.word.docx",
+   "sha1": "ad4d6ac52f41e46132b865bda86ab489c9f6c0ac"
+  },
+  {
+   "name": "tt-b23-values.result.json",
+   "sha1": "02706d774b8eedd5f6aca83037cc82259a24f731"
+  },
+  {
+   "name": "tt-b24-header-rows.check-result.json",
+   "sha1": "b76d1815ffa3260a4301215be64477d5e8bbc6ed"
+  },
+  {
+   "name": "tt-b24-header-rows.touching-tables-same.word.docx",
+   "sha1": "b958a98c5de9f16ebc7d7b3af8e4f1bdc3b657b5"
+  },
+  {
+   "name": "tt-b24-header-rows.result.json",
+   "sha1": "5d4cd1ac4acb4f9861a8aa3ca043586565191b8d"
+  },
+  {
+   "name": "tt-b25-delete.check-result.json",
+   "sha1": "d8db9d6e738685d5f96d6000dc95a42c2efd6ee1"
+  },
+  {
+   "name": "tt-b25-delete.touching-tables-same.word.docx",
+   "sha1": "f597441a49edd66888835e297c672eb671935720"
+  },
+  {
+   "name": "tt-b25-delete.result.json",
+   "sha1": "7db2949bd9f86ea9a4eeb1a426eaf7a0645ca902"
+  },
+  {
+   "name": "tt-b26-insert-rows.check-result.json",
+   "sha1": "ff47855a25b72d47f7b4dec33d7746021cc9d70a"
+  },
+  {
+   "name": "tt-b26-insert-rows.touching-tables-same.word.docx",
+   "sha1": "c4fa493d4a96c54b6da4fcc7b1d97cb597f85d03"
+  },
+  {
+   "name": "tt-b26-insert-rows.result.json",
+   "sha1": "d36a5f3d3bffb459b4041b063ade30bfcf438db9"
+  },
+  {
+   "name": "tt-b27-shading.check-result.json",
+   "sha1": "d92e927171160c70d3953277c93946e07a601500"
+  },
+  {
+   "name": "tt-b27-shading.touching-tables-same.word.docx",
+   "sha1": "16b43799afe14319e6255e31f75edd86c120057d"
+  },
+  {
+   "name": "tt-b27-shading.result.json",
+   "sha1": "1f6335d682f8424a3a9d31a23676dba46f9a68fd"
+  }
+ ]
+}
