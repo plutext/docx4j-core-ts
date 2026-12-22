@@ -321,7 +321,21 @@ on every load.
 ## 8. Not in scope
 
 - The element in `w:pPr`, `w:tblPr`, `w:trPr`, `w:tcPr`, `w:sectPr` and the like: not measured (docx4j CR-091 section 8).
-- Reading `w16se:symEx` as text: WD 0.104's REQ-601, not yet built here.
+- Reading `w16se:symEx` as text: WD 0.104's REQ-601, not yet built here. On 22 December 2026 this package was checked
+  against docx4j's two fixes to its tracked changes (`2238db2f2` and `d9ed3e000`, on `VERSION_17_3_10`). The check found
+  four more gaps, all of them for the emoji port when it is ordered (Jason: "fold all four into the emoji port",
+  2026-12-22):
+  1. A tracked change's text reads an emoji as nothing, by both load routes. An inserted, deleted or moved emoji's change
+     reads `""`, and an emoji that isn't tracked doesn't keep two changes apart: two insertions around one are listed as
+     one change, `ab`.
+  2. `rejectAllRevisions` leaves a deleted emoji's Fallback as `w:delText`. An emoji that isn't tracked has its Fallback
+     as `w:t` (symex5's E0).
+  3. `Range.delete` over a span holding an emoji leaves the emoji in place and untracked, with tracking off and on. A
+     tracked `Paragraph.delete` leaves it outside the `w:del`. The cause is the readers, which give the emoji no
+     segment; a hidden run in the same place is deleted.
+  4. A tracked delete of a kept run-level branch renames only the selected branch's `w:t`. In Word's save of a deleted
+     emoji, the Fallback's text is `w:delText` too (docx4j's round symex5). A branch that isn't an emoji's is not
+     measured.
 - The load pass's `mce.branches_differ` comparing an empty branch: CR-010's rule, put to Jason separately with WD 0.104.
 
 ## 9. Sources
