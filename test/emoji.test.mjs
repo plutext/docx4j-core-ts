@@ -487,6 +487,17 @@ test('CR-040 section 6.2: a write over a widened range takes the emoji whole and
   }
 });
 
+test('CR-002 section 68: text put between the two emoji a resolving load makes of a two-code Choice lands between them', async () => {
+  for (const track of [false, true]) {
+    const pkg = await WordprocessingMLPackage.load(await phase0.templateOf('em-read.docx'), { mcePreprocess: true });
+    if (track) pkg.changeTrackingMode = 'TrackAll';
+    const p = (await pkg.getBody()).paragraphs[2];
+    assert.equal(p.text, '[1212]');
+    const r = new Range(p, 3, 3).insertText('x', 'Before');
+    assert.deepEqual([p.text, r.start, r.end, r.text], ['[12x12]', 3, 4, 'x'], `${track ? 'tracked' : 'untracked'}: 1c298b4 wrote "[x1212]"`);
+  }
+});
+
 test("CR-040 section 6.2: Paragraph's span primitives widen a span cutting an emoji as a Range does, tracked or not", async () => {
   for (const [route, options] of ROUTES) {
     const load = async (track) => {

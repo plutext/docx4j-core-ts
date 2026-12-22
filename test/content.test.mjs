@@ -1123,3 +1123,84 @@ test('selectObjects reaches a wildcard child through the imported copy', async (
   hits[0].object.setAttribute('name', 'Renamed');
   assert.match(await drawing.getXml(), /name="Renamed"/);
 });
+
+test('CR-002 section 68: text put between two items of one run lands there, every location, tracked or not', async () => {
+  const SYM = '<w:sym w:font="Wingdings" w:char="F04A"/>';
+  const make = async (items, track = false) => {
+    const pkg = await WordprocessingMLPackage.createPackage();
+    const [p] = await parseWml(`<w:p><w:r><w:t>[</w:t></w:r><w:r>${items}</w:r><w:r><w:t>]</w:t></w:r></w:p>`);
+    pkg.body.insertElement(p, 'End');
+    if (track) pkg.changeTrackingMode = 'TrackAll';
+    return pkg.body.paragraphs.at(-1);
+  };
+  const TABS = '<w:tab/><w:tab/><w:tab/>';
+  const span = (r) => `[${r.start},${r.end}) ${JSON.stringify(r.text)}`;
+  for (const track of [false, true]) {
+    const mode = track ? 'tracked' : 'untracked';
+    const cases = [
+      [2, 2, 'Before', '[\tx\t\t]'], [2, 2, 'After', '[\tx\t\t]'], [2, 2, 'Start', '[\tx\t\t]'], [2, 2, 'End', '[\tx\t\t]'],
+      [1, 2, 'After', '[\tx\t\t]'], [2, 3, 'Start', '[\tx\t\t]'], [2, 3, 'Before', '[\tx\t\t]'], [1, 3, 'End', '[\t\tx\t]'],
+    ];
+    for (const [a, b, location, want] of cases) {
+      const p = await make(TABS, track);
+      assert.equal(p.text, '[\t\t\t]');
+      const r = new Range(p, a, b).insertText('x', location);
+      // tracked, the paragraph's text holds the insertion as Office JS reads it, as untracked
+      assert.equal(p.text, want, `${mode} [${a},${b}) ${location}: 1c298b4 put it at the run's start or end`);
+      assert.equal(r.text, 'x', `${mode} [${a},${b}) ${location}: the returned range reads what went in`);
+    }
+    let p = await make(TABS, track);
+    const r = new Range(p, 2, 3).insertText('x', 'Replace');
+    assert.equal(span(r), '[2,3) "x"', mode);
+    assert.equal(p.text, '[\tx\t]', `${mode}: Replace takes the middle tab`);
+    for (const [items, text, want] of [[`${SYM}${SYM}`, '[((]', '[(x(]'], [`${SYM}<w:tab/>`, '[(\t]', '[(x\t]']]) {
+      p = await make(items, track);
+      assert.equal(p.text, text);
+      assert.equal(new Range(p, 2, 2).insertText('x', 'Before').text, 'x', mode);
+      assert.equal(p.text, want, mode);
+    }
+  }
+  // the writers of run-level items, by the same split
+  let p = await make(TABS);
+  await new Range(p, 2, 2).insertOoxml(`<w:p xmlns:w="${W}"><w:r><w:t>x</w:t></w:r></w:p>`, 'Before');
+  assert.equal(p.text, '[\tx\t\t]', 'insertOoxml inline');
+  p = await make(TABS);
+  new Range(p, 2, 2).insertContentControl().insertText('x', 'Start');
+  assert.equal(p.text, '[\tx\t\t]', 'insertContentControl');
+  p = await make(TABS);
+  p.insertItemsAt(2, await parseWml('<w:r><w:t>x</w:t></w:r>'));
+  assert.equal(p.text, '[\tx\t\t]', 'insertItemsAt');
+  p = await make(TABS);
+  await new Range(p, 2, 2).insertComment('c');
+  assert.deepEqual(p.p.content.map((c) => c.name.localPart === 'r' ? c.value.content.map((i) => i.name.localPart).join('+') : c.name.localPart),
+    ['t', 'tab', 'commentRangeStart', 'commentRangeEnd', 'commentReference', 'tab+tab', 't'], "insertComment's markers: 1c298b4 put them before the run");
+  // a w:t beside the item in one run, the run-level writers at the point between them (docx4j-python's second shape)
+  const shapeOf = (q) => q.p.content.map((c) => c.name.localPart === 'r' ? c.value.content.map((i) => i.name.localPart).join('+') : c.name.localPart);
+  for (const track of [false, true]) {
+    const mode = track ? 'tracked' : 'untracked';
+    p = await make('<w:t>a</w:t><w:tab/>', track);
+    await new Range(p, 2, 2).insertOoxml(`<w:p xmlns:w="${W}"><w:r><w:t>x</w:t></w:r></w:p>`, 'Before');
+    assert.equal(p.text, '[ax\t]', `${mode} insertOoxml beside a w:t: 1c298b4 put it at the run's start or end`);
+    p = await make('<w:t>a</w:t><w:tab/>', track);
+    await new Range(p, 2, 2).insertComment('c');
+    assert.deepEqual(shapeOf(p).slice(1, 6), ['t', 'commentRangeStart', 'commentRangeEnd', 'commentReference', 'tab'], `${mode} insertComment beside a w:t`);
+    p = await make('<w:t>a</w:t><w:tab/>', track);
+    new Range(p, 2, 2).insertContentControl();
+    assert.equal(shapeOf(p).filter((n) => n === 't' || n === 'tab' || n === 'sdt').join(' '), 't t sdt tab t', `${mode} insertContentControl beside a w:t`);
+    // every item Office JS reads as a character, the text put at each boundary in turn
+    p = await make('<w:br/><w:cr/><w:noBreakHyphen/><w:softHyphen/>', track);
+    assert.equal(p.text, '[\v\r\u001e\u001f]');
+    for (const at of [2, 4, 6]) new Range(p, at, at).insertText('x', 'Before');
+    assert.equal(p.text, '[\vx\rx\u001ex\u001f]', mode);
+  }
+  // the run split between them keeps its properties on both pieces, and a font write on the middle item takes only it
+  p = await make(TABS);
+  p.p.content[1].value.rPr = (await parseWml('<w:r><w:rPr><w:i/></w:rPr></w:r>'))[0].value.rPr;
+  new Range(p, 2, 2).insertText('x', 'Before');
+  assert.deepEqual(p.p.content.map((r) => [r.value.content.map((i) => i.name.localPart).join('+'), Boolean(r.value.rPr?.i)]),
+    [['t', false], ['tab', true], ['t', true], ['tab+tab', true], ['t', false]]);
+  p = await make(TABS);
+  new Range(p, 2, 3).font.bold = true;
+  assert.deepEqual(p.p.content.map((r) => [r.value.content.map((i) => i.name.localPart).join('+'), Boolean(r.value.rPr?.b)]),
+    [['t', false], ['tab', false], ['tab', true], ['tab', false], ['t', false]]);
+});

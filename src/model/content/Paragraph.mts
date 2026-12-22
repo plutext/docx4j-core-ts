@@ -1176,7 +1176,10 @@ export class Paragraph {
         const at = start - target.start;
         setText(t, target.text.substring(0, at) + text + target.text.substring(at));
       } else {
-        // no w:t to extend: a new run next to the segment at `start`, with that run's formatting
+        // no w:t to extend: a new run next to the segment at `start`, with that run's formatting, the run holding the
+        // items either side of `start` split between them first, so the new one lands at `start`, not at its edge
+        this.splitRunBetweenItems(start, segs);
+        segs = this.segments();
         const before = [...segs].reverse().find((s) => s.end <= start);
         const after = segs.find((s) => s.start >= start);
         const neighbour = prefer === 'after' ? after ?? before : before ?? after;
@@ -1239,8 +1242,12 @@ export class Paragraph {
     this.assertWritable();
     this.assertOutsideEmoji(offset, 'Paragraph.splitAt');
     this.assertPlaceable(offset, offset, false);
-    const seg = this.segments().find((s) => s.editable && s.start < offset && offset < s.end);
-    if (!seg) return;
+    const segments = this.segments();
+    const seg = segments.find((s) => s.editable && s.start < offset && offset < s.end);
+    if (!seg) {
+      this.splitRunBetweenItems(offset, segments);
+      return;
+    }
     const at = offset - seg.start;
     const t = seg.item.value as wml.Text;
     const head = seg.text.substring(0, at);
@@ -1260,6 +1267,32 @@ export class Paragraph {
    * selected one holding the rest of its items and the others empty, so that a reader taking any branch
    * takes the same one in both. The run's items after the element go with the second piece.
    */
+  /**
+   * Splits the run holding the items either side of `offset` between them, where one run holds both: two tabs, two
+   * symbols, a symbol and a tab, the two `w16se:symEx` a resolving load makes of a two-code emoji. No `w:t` is there to
+   * split, so without this a run put at `offset` went beside the whole run, at its start or its end, and the range
+   * returned read the wrong character (docx4j-python's finding, 22 December 2026). Items in one branch of a run-level
+   * `mc:AlternateContent` split it as `splitRunAtItem` does; items either side of such an element split the run at the
+   * element.
+   */
+  private splitRunBetweenItems(offset: number, segments: readonly TextSegment[]): void {
+    const after = segments.find((s) => s.start === offset && s.end > s.start);
+    const before = [...segments].reverse().find((s) => s.end === offset && s.end > s.start);
+    if (!after || !before || after.math || before.math || after.run !== before.run) return;
+    if (after.owner === before.owner) {
+      this.splitRunAtItem(after, after.owner, after.index);
+      return;
+    }
+    // one item in a run-level branch and the other beside its element, or in another's branch: split at the element
+    const inRun = (s: TextSegment): { owner: Element[]; index: number } => {
+      const alternate = s.alternate?.level === 'run' && s.owner === s.alternate.branch ? s.alternate : undefined;
+      return alternate ? { owner: alternate.owner, index: alternate.owner.indexOf(alternate.element) } : { owner: s.owner, index: s.index };
+    };
+    const at = inRun(after);
+    if (at.owner !== inRun(before).owner || at.index < 0) return;
+    this.splitRunAtItem({ ...after, alternate: undefined }, at.owner, at.index);
+  }
+
   private splitRunAtItem(seg: TextSegment, owner: Element[], index: number): void {
     const alternate = seg.alternate?.level === 'run' && owner === seg.alternate.branch ? seg.alternate : undefined;
     let moved: Element[];

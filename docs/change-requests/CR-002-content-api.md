@@ -8189,3 +8189,56 @@ These are section 35's records, which this package already lists as one change a
 - **Units:** the values and refusals, `getCell` at a continuation, a theme fill as drawn, the table's own shading not read, a continuation's own shading not making its row mixed, the record kept once and settled.
 
 16 mutants were each caught, among them the editor's `w:color="auto"`, a continuation skipped, the cells or the table's own left by the table setter, the style, its conditions or the theme ignored, the table's own read, `getCell` returning a continuation, no record, theme attributes kept, a clear written as `fill="auto"`, names or bare hex refused, and no settle.
+
+## 68. Text put between two items of one run (2026-12-22)
+
+**Found by** docx4j-python, in its own writer, which is a port of this one. Jason asked it to put the finding to this
+package, and it was reproduced here at `1c298b4` before the fix (Jason: "fix it", 2026-12-22).
+
+**The defect.** A point between two items of one run that aren't `w:t` (two `w:tab`, two `w:sym`, a `w:sym` and a `w:tab`,
+the two `w16se:symEx` a resolving load makes of a two-code emoji, CR-040) had no `w:t` to put text into, so a write there
+made a run of its own. That run went beside the whole run holding the items, at its start or its end, not between them.
+The `Range` returned kept the offsets asked for, so it read the wrong character. On `[`, then `<w:r><w:tab/><w:tab/><w:tab/></w:r>`,
+then `]`, which reads `[\t\t\t]`:
+
+| Write | At `1c298b4` | Now |
+|---|---|---|
+| `Range(2, 2).insertText('x', 'Before')`, or `'Start'` | `[x\t\t\t]`, the range returned reading `\t` | `[\tx\t\t]`, reading `x` |
+| `Range(1, 2).insertText('x', 'After')` | `[\t\t\tx]` | `[\tx\t\t]` |
+| `Range(2, 3).insertText('x', 'Replace')` | `[\t\tx]` | `[\tx\t]` |
+| the same under tracking | `Before`: `[x\t\t\t]`; `Replace`: `[x\t\t]` | as untracked |
+| `insertOoxml` of one paragraph, `insertContentControl`, `insertItemsAt` at 2 | `[x\t\t\t]` | `[\tx\t\t]` |
+| `insertComment` at 2 | its markers and reference before the run | between the first tab and the others |
+| on a resolving load of CR-040's `[1212]`, `Range(3, 3).insertText('x', 'Before')` | `[x1212]` | `[12x12]` |
+| on `[`, `<w:r><w:t>a</w:t><w:tab/></w:r>`, `]`, `insertOoxml` of one paragraph at 2 | `[xa\t]`; tracked, `[a\tx]` | `[ax\t]` |
+| the same with `insertComment` or `insertContentControl` | the markers or the control before the run; tracked, the control after it | between the `w:t` and the tab |
+| a `w:br`, `w:cr`, `w:noBreakHyphen` and `w:softHyphen` in one run, `x` put at each boundary | `[xxx\v\r\u001e\u001f]` | `[\vx\rx\u001ex\u001f]` |
+
+docx4j-python had it only untracked, with the text at the run's end. Here every route that puts something at a point had it,
+since each placed its run beside the neighbouring segment's run. Which side depended on `prefer`: a write going in
+`'after'` (`Before`, `Start`) went to the run's start, and one going in `'before'` (`After`, `Replace`) to its end.
+
+**The cause.** `Paragraph.splitAt`, which every writer calls before placing anything at a point, split a run only inside a
+`w:t`. A point between two segments of one run was left unsplit. The untracked text write's own branch for "no `w:t` to
+extend" didn't split either.
+
+**Fixed:** `splitAt` splits the run between its items where the segments either side of the offset are in one run
+(`splitRunBetweenItems`). The second run takes a copy of the run properties, as a split inside a `w:t` does. Items in one
+branch of a run-level `mc:AlternateContent` split that branch as `splitRunAtItem` already does for text (CR-012 section 12.2).
+Items either side of such an element split the run at the element. `spliceText`'s untracked branch makes the same split
+before it places its run. So every writer at a point lands there, tracked or not: `insertText` at every location,
+`Replace`, `insertOoxml` inline, `insertContentControl`, `insertComment`'s markers, `insertItemsAt` and the tracked
+insertion. A font write over one of the items took it alone already, through `isolate`, and still does. Neither form is
+measured in Word: no check puts text between two tabs of one run. Word's own runs either side of what it types are its
+business; the text's place is not.
+
+**The tests.** `test/content.test.mjs` has one test: every location on three tabs in one run, untracked and tracked, the
+text and the range returned; `Replace`; two `w:sym`, and a `w:sym` and a `w:tab`; `insertOoxml`, `insertContentControl`,
+`insertItemsAt` and `insertComment`'s markers; `insertOoxml`, `insertComment` and `insertContentControl` at a point between
+a `w:t` and a tab of one run; `x` put between a `w:br`, a `w:cr`, a `w:noBreakHyphen` and a `w:softHyphen`; the run properties on both pieces; and a font write on the middle tab. `test/emoji.test.mjs` has the
+resolved two-code emoji, untracked and tracked. The insertions fail at `1c298b4`.
+
+docx4j-python fixed the same defect the same way at its `a684100` (its CR-013 section 14.14, `ff7adea`). Its cause was
+this package's: its split cut only inside a `w:t`, and its writers placed beside the neighbouring segment's whole run.
+
+Full suite 2,370 of 2,370 on Node 24 at 4 workers (the portfolio's slot), typecheck clean.
