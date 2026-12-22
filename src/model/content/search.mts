@@ -1,5 +1,7 @@
 import { Docx4JException } from '../../opc/exceptions.mjs';
 import { NotSupportedError } from '../../office-js/errors.mjs';
+import { type Element, emojiBranchOf } from './tree.mjs';
+import { isSymEx } from '../../opc/mce/symEx.mjs';
 
 /** Office JS Word.SearchOptions, the subset honoured here, plus `matchRegExp` (CR-002 section 26). */
 export interface SearchOptions {
@@ -195,6 +197,27 @@ export interface SearchSegment {
 /** One match, as offsets in `Paragraph.text`, with the expression's match over the search's own text. */
 export interface OfficeMatch { start: number; end: number; match: RegExpExecArray }
 
+/**
+ * Whether an offset falls strictly inside a Word emoji's text (`12` for each `w16se:symEx`, CR-040 D1 (a)). To Office JS's
+ * search an emoji is atomic: a hit takes its text whole or leaves it, never cutting it (D7, the round
+ * core-ts-emoji-search: `12` finds a single-code emoji; `1`, `2` and `21` find nothing; and `12` finds nothing in a
+ * two-code emoji's `1212`, where either hit would cut it).
+ */
+function cutsEmoji(segments: readonly SearchSegment[], at: number): boolean {
+  for (const seg of segments) {
+    if (seg.hidden || seg.object || at <= seg.start || at >= seg.start + seg.text.length) continue;
+    const item = seg.item as Element;
+    if (isSymEx(item) || emojiBranchOf(item) !== undefined) return true;
+  }
+  return false;
+}
+
+/** The matches that cut no emoji (`cutsEmoji`): every match where the paragraph holds none. */
+function wholeEmoji<T extends { start: number; end: number }>(segments: readonly SearchSegment[], matches: T[]): T[] {
+  if (matches.length === 0 || !segments.some((seg) => isSymEx(seg.item) || emojiBranchOf(seg.item as Element) !== undefined)) return matches;
+  return matches.filter((m) => !cutsEmoji(segments, m.start) && !cutsEmoji(segments, m.end));
+}
+
 /** The object replacement character: a picture's place in the text `search` reads, which `^g` matches. */
 const OBJECT = '￼';
 
@@ -233,7 +256,7 @@ export function officeMatches(segments: readonly SearchSegment[], query: string,
     const start = Math.max(0, from);
     const span = whole.substring(start, Math.min(whole.length, to));
     if (keepSoftHyphens || !span.includes('\u001F')) {
-      return matchesOf(span, pattern).map((match) => ({ start: start + match.index, end: start + match.index + match[0].length, match }));
+      return wholeEmoji(segments, matchesOf(span, pattern).map((match) => ({ start: start + match.index, end: start + match.index + match[0].length, match })));
     }
   }
   let text = '';
@@ -265,7 +288,7 @@ export function officeMatches(segments: readonly SearchSegment[], query: string,
     if (tokens.some((kind, i) => kind !== undefined && !(notes[a + i] ?? '').startsWith(kind))) continue;
     out.push({ start: starts[a]!, end: ends[b - 1]!, match });
   }
-  return out;
+  return wholeEmoji(segments, out);
 }
 
 /** A paragraph's part in a wildcard search across its marks: its segments, the [from, to) of its text read, its text's length, whether its mark follows. */
@@ -302,7 +325,7 @@ export function wildcardMatchesAcross(pieces: readonly MarkedSegments[], query: 
     const a = match.index;
     const b = a + match[0].length;
     return { first: starts[a]![0], start: starts[a]![1], last: ends[b - 1]![0], end: ends[b - 1]![1], mark: marks[b - 1]!, match };
-  });
+  }).filter((m) => !cutsEmoji(pieces[m.first]!.segments, m.start) && !(!m.mark && cutsEmoji(pieces[m.last]!.segments, m.end)));
 }
 
 /**

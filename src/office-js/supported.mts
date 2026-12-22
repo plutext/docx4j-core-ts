@@ -35,6 +35,8 @@ const SHIM_MEMBERS = [
   'List.numId', 'List.definition', 'List.element', 'List.abstractElement', 'List.level',
   'List.levelExists', 'List.separate', 'List.restart', 'List.body',
   'ListItem.list', 'ListItem.paragraph',
+  // Office JS's TrackedChangeCollection verbs (WordApi 1.6), each change's own accept() or reject() (CR-040)
+  'TrackedChangeCollection.acceptAll', 'TrackedChangeCollection.rejectAll',
 ];
 
 function build(): Set<string> {

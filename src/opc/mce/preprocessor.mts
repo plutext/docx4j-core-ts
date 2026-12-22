@@ -22,6 +22,7 @@
 //   reads the root.
 import type { XmlPart } from '../../parts/XmlPart.mjs';
 import { UNDERSTOOD_NAMESPACES } from './understood.mjs';
+import { symExCharacter, W16SE_NS } from './symEx.mjs';
 import type { BrOutsideRunWarning } from '../repair/breaks.mjs';
 import type { UnexpectedRootWarning } from '../repair/mainRoot.mjs';
 import type { ContentSkippedWarning } from '../skipped.mjs';
@@ -454,8 +455,9 @@ const TEXT_NAMESPACES: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * The text a branch holds: its w:t, a:t and m:t, whitespace collapsed. A nested
- * mc:AlternateContent contributes the branch the same rule selects, and nothing where it selects nothing.
+ * The text a branch holds: its w:t, a:t and m:t, and a `w16se:symEx`'s character (WD REQ-307 since WD 0.104, CR-040
+ * section 3.3: so Word's own emoji, its Choice's character the Fallback's text, raises nothing), whitespace collapsed. A
+ * nested mc:AlternateContent contributes the branch the same rule selects, and nothing where it selects nothing.
  */
 function textOfBranch(node: Node, understood: ReadonlySet<string>): string {
   const out: string[] = [];
@@ -468,6 +470,7 @@ function textOfBranch(node: Node, understood: ReadonlySet<string>): string {
         const branch = choices.find((x) => choiceUnderstood(x, understood)) ?? fallback;
         if (branch) walk(branch);
       } else if (el.localName === 't' && TEXT_NAMESPACES.has(el.namespaceURI ?? '')) out.push(el.textContent ?? '');
+      else if (el.localName === 'symEx' && el.namespaceURI === W16SE_NS) out.push(symExCharacter(el.getAttributeNS(W16SE_NS, 'char')));
       else walk(el);
     }
   };

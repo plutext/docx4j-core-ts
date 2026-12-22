@@ -14,7 +14,7 @@ import {
 } from '@docx4j/generated-objects-ts/factory/org_docx4j_wml';
 import { rPrToElements, rPrFromElements } from '@docx4j/generated-objects-ts/builders/wml';
 import { Docx4JException } from '../../opc/exceptions.mjs';
-import { type Element, type RevisionHolder, W_NS, linkParents, walk, typeNameOf, revisionKindOf, childrenOf, rowsOf, cellsOf, isAlternateContent, selectedBranchOf, branchesOf, ALTERNATE_CONTENT } from './tree.mjs';
+import { type Element, type RevisionHolder, W_NS, linkParents, walk, typeNameOf, revisionKindOf, childrenOf, rowsOf, cellsOf, isAlternateContent, isElement, branchesOf, ALTERNATE_CONTENT } from './tree.mjs';
 import type * as mce from '@docx4j/generated-objects-ts/modules/org_docx4j_mce';
 import type { Author } from './comments.mjs';
 
@@ -810,20 +810,24 @@ function rename(run: wml.R, table: Record<string, string>, deleting: boolean): v
 }
 
 /**
- * `rename` over a run's items, and over a kept `mc:AlternateContent`'s selected branch among them: a
- * deletion of a branch's text writes the selected branch's `w:delText` and keeps the other branches as
- * they were (CR-012 section 12.2, the editor's ED-009 section 3.6).
+ * `rename` over a run's items, and over every branch of a kept `mc:AlternateContent` among them: a deletion
+ * writes `w:delText` in each branch, and its rejection `w:t` back, as Word's saves have an emoji's `Fallback`
+ * (CR-040 D3 (a): phase 0's `e05` and `e08`, docx4j's round symex5 and `d9ed3e000`). Before CR-040 only the
+ * selected branch was renamed (CR-012 section 12.2, the editor's ED-009 section 3.6). A branch's unbound
+ * content (DOM) is left as it is.
  */
 function renameIn(content: Element[] | undefined, parent: object, table: Record<string, string>, deleting: boolean): void {
   if (!content) return;
   for (let i = 0; i < content.length; i++) {
     const item = content[i]!;
     if (isAlternateContent(item)) {
-      const branch = selectedBranchOf(item.value as mce.AlternateContent);
-      const holder = branch === undefined ? undefined : ((branch[0]?.value as { PARENT?: object } | undefined)?.PARENT ?? parent);
-      if (branch && holder) renameIn(branch, holder, table, deleting);
+      const ac = item.value as mce.AlternateContent;
+      for (const branch of [...(ac.choice ?? []), ...(ac.fallback ? [ac.fallback] : [])]) {
+        if (branch.any) renameIn(branch.any as Element[], branch, table, deleting);
+      }
       continue;
     }
+    if (!isElement(item)) continue;
     const to = table[item.name.localPart];
     if (to === undefined) continue;
     const v = item.value as wml.Text;

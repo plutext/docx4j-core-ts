@@ -286,8 +286,9 @@ test("Accept All and Reject All resolve every branch's text box, and count the s
 // CR-012 section 12.2 (the editor's ED-009 rule, phase 4): a kept mc:AlternateContent whose selected
 // branch holds text reads as that branch's items, among the runs (the editor's case 8, the shape of
 // docx4j's text-extraction probes) or in a run (cases 1, 2 and 6), and an edit lands in that branch,
-// the other branches kept as they were read. Section 12.4's NotSupportedError (0.5.0's silent misplaced
-// edits) is gone with it. Each edit gives the text a resolved load gives.
+// the other branches kept as they were read, but for a tracked deletion of a run-level element's text, which renames
+// in every branch since CR-040 D3. Section 12.4's NotSupportedError (0.5.0's silent misplaced edits) is gone with it.
+// Each edit gives the text a resolved load gives.
 test('ED-009: an edit over a kept element\'s text lands in its selected branch, the others kept; resolved, the same text', async () => {
   const W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
   const WPS = 'http://schemas.microsoft.com/office/word/2010/wordprocessingShape';
@@ -359,12 +360,13 @@ test('ED-009: an edit over a kept element\'s text lands in its selected branch, 
   assert.match(await f.getXml(), new RegExp('<w:r><mc:AlternateContent><mc:Choice Requires="wps"><w:t>f</w:t></mc:Choice><mc:Fallback><w:t>round</w:t></mc:Fallback></mc:AlternateContent></w:r>'
     + '<w:r><w:rPr><w:b/><w:bCs/></w:rPr><mc:AlternateContent><mc:Choice Requires="wps"><w:t>lat</w:t></mc:Choice><mc:Fallback/></mc:AlternateContent></w:r>'
     + '<w:r><mc:AlternateContent><mc:Choice Requires="wps"><w:tab/><w:t>really</w:t></mc:Choice><mc:Fallback/></mc:AlternateContent><w:t>!</w:t></w:r>'));
-  // a tracked deletion: the Choice's w:delText inside w:del, the Fallback's w:t kept (ED-009 section 3.6, P3)
+  // a tracked deletion: w:delText inside w:del in every branch, the Fallback's too (CR-040 D3 (a), as Word's saves have an
+  // emoji's and docx4j's d9ed3e000 writes; until CR-040 the Fallback's w:t was kept, ED-009 section 3.6's P3)
   const d = await runParagraph();
   d.parentBody.package_.changeTrackingMode = 'TrackAll';
   d.search('flat')[0].delete();
   assert.equal(d.text, 'The Earth is \treally!');
-  assert.match(await d.getXml(), /<w:del [^>]*><w:r><mc:AlternateContent><mc:Choice Requires="wps"><w:delText>flat<\/w:delText><\/mc:Choice><mc:Fallback><w:t>round<\/w:t><\/mc:Fallback><\/mc:AlternateContent><\/w:r><\/w:del>/);
+  assert.match(await d.getXml(), /<w:del [^>]*><w:r><mc:AlternateContent><mc:Choice Requires="wps"><w:delText>flat<\/w:delText><\/mc:Choice><mc:Fallback><w:delText>round<\/w:delText><\/mc:Fallback><\/mc:AlternateContent><\/w:r><\/w:del>/);
   // all of its text deleted: the element goes, the run keeps what else it held
   const all = await runParagraph();
   all.search('flat\treally')[0].delete();

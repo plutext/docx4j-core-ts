@@ -5,6 +5,7 @@ import type * as mce from '@docx4j/generated-objects-ts/modules/org_docx4j_mce';
 import { isElement, typeNameOf, runItemsOf, mcBranchOf, type McOptions, sdtProperty, type Element } from '@docx4j/generated-objects-ts/builders/wml';
 import { isMath, mathTextOf } from './mathText.mjs';
 import { NotSupportedError } from '../../office-js/errors.mjs';
+import { isSymEx, symExText } from '../../opc/mce/symEx.mjs';
 
 export { isElement, typeNameOf, walk, find, linkParents, textOf, W_NS, type Element } from '@docx4j/generated-objects-ts/builders/wml';
 
@@ -193,15 +194,38 @@ function shows(view: TextView, kind: RevisionKind): boolean {
 export { runItemsOf };
 
 /**
+ * Office JS's text for a `w16se:symEx`, Word's emoji: the two characters `1` and `2` for each one, whatever it names,
+ * as it reads a `w:sym` as `(` (CR-040 D1 (a); phase 0's round core-ts-emoji, Word 365: `[😀]` reads `[12]`, two codes in
+ * one Choice `[1212]`, the bare element too).
+ */
+export const SYMEX_OFFICE_TEXT = '12';
+
+/**
+ * The selected branch of a run-level `mc:AlternateContent` that is Word's emoji (CR-040 section 1): one holding a
+ * `w16se:symEx`, every item typed and none drawn. Such an element is one item to the readers and the writers (D2 (a)):
+ * a delete takes it whole, a format formats its run, as Word's do (phase 0's `e04`, `e05`, `e12`).
+ */
+export function emojiBranchOf(item: Element): Element[] | undefined {
+  if (!isAlternateContent(item)) return undefined;
+  const branch = selectedBranchOf(item.value as mce.AlternateContent);
+  return branch && branch.some(isSymEx) && branch.every(isElement) && !branch.some(isDrawn) ? branch : undefined;
+}
+
+/**
  * An item's text in Office JS's text, Word's own character stream (CR-012 phase 4; check 48, Word 365):
  * a `w:br` U+000B, of type page U+000C and column U+000E; a `w:cr` U+000D; a `w:ptab` `0`; the
  * non-breaking and optional hyphens U+001E and U+001F; any `w:sym` `(`, whatever its font or code
  * (check 48b); a footnote or endnote reference U+0002, and so the note's own mark (`w:footnoteRef`,
- * `w:endnoteRef`, not measured). Undefined for an item that adds no text: a comment reference, a
- * field's characters and code, a drawing.
+ * `w:endnoteRef`, not measured); a `w16se:symEx` `12` (`SYMEX_OFFICE_TEXT`), and so a run-level
+ * `mc:AlternateContent` that is Word's emoji (`emojiBranchOf`) its branch's text, one item (CR-040). Undefined for
+ * an item that adds no text: a comment reference, a field's characters and code, a drawing.
  */
 export function officeItemText(item: Element): string | undefined {
   const v = item.value as Record<string, unknown>;
+  if (isAlternateContent(item)) {
+    const branch = emojiBranchOf(item);
+    return branch?.map((o) => officeItemText(o) ?? '').join('');
+  }
   switch (item.name.localPart) {
     case 't': case 'delText': return String(v.value ?? '');
     case 'tab': return '\t';
@@ -211,6 +235,7 @@ export function officeItemText(item: Element): string | undefined {
     case 'noBreakHyphen': return '\u001E';
     case 'softHyphen': return '\u001F';
     case 'sym': return '(';
+    case 'symEx': return isSymEx(item) ? SYMEX_OFFICE_TEXT : undefined;
     case 'footnoteReference': case 'endnoteReference': case 'footnoteRef': case 'endnoteRef': return '\u0002';
     default: return undefined;
   }
@@ -228,9 +253,20 @@ function standIn(math: Element): wml.R {
 
 /**
  * The item text the revision listings and the text model's plan count (`itemTextOf`): whether a run
- * holds text, in the characters `textOf` gives. Not Office JS's (`officeItemText`).
+ * holds text, in the characters `textOf` gives. Not Office JS's (`officeItemText`). A `w16se:symEx` is its
+ * character, and a run-level `mc:AlternateContent` its selected branch's text, undefined where that branch holds
+ * none (a drawing's), as docx4j's `Trees.itemText` reads them since `2238db2f2` (CR-040 section 3.5).
  */
 function itemText(item: Element): string | undefined {
+  if (!isElement(item)) return undefined;                         // a kept branch's unbound content (DOM)
+  if (isAlternateContent(item)) {
+    let out: string | undefined;
+    for (const o of selectedBranchOf(item.value as mce.AlternateContent) ?? []) {
+      const s = itemText(o as Element);
+      if (s !== undefined) out = (out ?? '') + s;
+    }
+    return out;
+  }
   const t = item.name.localPart;
   const v = item.value as Record<string, unknown>;
   switch (t) {
@@ -244,6 +280,7 @@ function itemText(item: Element): string | undefined {
       const code = v._char ?? v.char;
       return typeof code === 'string' && /^[0-9A-Fa-f]{4}$/.test(code) ? String.fromCharCode(parseInt(code, 16)) : '';
     }
+    case 'symEx': return isSymEx(item) ? symExText(v as { _char?: string }) : undefined;
     default: return undefined;
   }
 }
@@ -277,8 +314,9 @@ export function segmentsOf(container: object, options?: SegmentOptions): TextSeg
       const where = { owner: content, index: j, run, runOwner, runIndex };
       if (office && isAlternateContent(item)) {
         const branch = selectedBranchOf(item.value as mce.AlternateContent);
-        // a branch holding content the model doesn't bind (DOM) is one object, as a drawing is
-        if (branch && branch.every(isElement) && !branch.some(isDrawn)) {
+        // a branch holding content the model doesn't bind (DOM) is one object, as a drawing is; Word's emoji is one item
+        // of text (`emojiBranchOf`, CR-040 D2 (a)), read below
+        if (branch && branch.every(isElement) && !branch.some(isDrawn) && !branch.some(isSymEx)) {
           runContent(run, runEl, branch, runOwner, runIndex, revision, { element: item, owner: content, branch, level: 'run' }, hidden);
           continue;
         }

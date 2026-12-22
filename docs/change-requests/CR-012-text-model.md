@@ -812,7 +812,9 @@ case by case.
 2. **A paragraph-level element** reads as the runs its selected branch holds. That goes for
    `segmentsOf` too, so the text and the mutators agree.
 3. **An edit** through the content API over such a paragraph lands in the selected branch. The
-   other branches are kept as they were read.
+   other branches are kept as they were read. Since CR-040 D3 (a) (22 December 2026), a tracked
+   deletion of a run-level element's text, and its rejection, rename `w:t` and `w:delText` in every
+   branch, as Word's saves have an emoji's `Fallback` and docx4j's `d9ed3e000` writes.
 4. **A deletion** that takes the whole element takes every branch with it, as now (CR-010 section
    13.1).
 5. **CR-010's one-object rule stays** for the shape Word writes, a text box. A selected branch

@@ -13,7 +13,10 @@ all four into the emoji port", 22 December 2026; recorded first in CR-034 sectio
   tracked changes give the character. The emoji is one item to the writers, and a deletion renames every branch. The load
   pass keeps CR-010's rule, and an inserted emoji is plain text. A three-job Office JS round on `search` over an emoji is
   phase 1's first step (D7 (a)).
-- **Nothing in `src/` is built.** Phase 1 waits on Jason's word.
+- **Phase 1 is implemented** (Jason: "implement CR-040" and "commit", 22 December 2026; section 6.1). D7's round
+  `core-ts-emoji-search` ran first (section 4.2): to Office JS's `search` an emoji is atomic, so a hit takes its `12`
+  whole or leaves it. Sections 3.1 to 3.6 are built as decided, with that search rule. `test/emoji.test.mjs` holds both
+  rounds' jobs, run through the Word shim, to Word's reports and saves, and mirrors docx4j's `TrackedChangesEmojiTest`.
 
 **Counterparts:**
 - WD 0.104's REQ-601 (portfolio `30e2e93`, 28 November 2026) maps `w16se:symEx` to the character its `w16se:char`
@@ -130,7 +133,10 @@ still warns, as docx4j's does. D4 is about the rule beside it.
 `officeItemText` (`tree.mts`) gives a `w16se:symEx` Office JS's text, `12` for each one, as it gives a `w:sym` `(`
 (CR-012 phase 4, check 48b). The emoji then takes its place in `Paragraph.text`, `Body.text`, ranges and every offset,
 each offset the one Word counts. `search('😀')` finds a plain-text emoji and not this one, as Word's does. What a
-search for `1`, `2` or `12` finds there is D7.
+search for `1`, `2` or `12` finds there was D7. D7's round answered it (section 4.2): a hit never starts or ends strictly
+inside an emoji's text, so `12` finds a single-code emoji whole, and `1`, `2`, `21` and a two-code emoji's half find
+nothing. Every kind of query follows the rule: plain, wildcards, a regular expression, `^p` across marks and
+`Range.search`. `replaceText` does too.
 
 ### 3.5 Tracked changes
 
@@ -230,6 +236,28 @@ under a SHA-1 manifest that also records each input's and script's SHA-1 as the 
   Emoji's `w:rFonts` as the old properties. Office JS lists one change, `Added`, text `😀`.
 - `e12`, bold over `[😀]`: `w:b` on all three runs, the emoji's after its `w:rPr` element.
 
+### 4.2 D7's round `core-ts-emoji-search`
+
+Phase 1's first step (D7 (a); Jason: "implement CR-040", 22 December 2026). It ran on 22 December 2026, 16:37:14 to
+16:39:59 AEDT, on Word 16.0.20326.20440, bridge `958f35f` (the VM's go 953). There were 3 jobs between the controls
+`ces-mu-control-a` and `-b`, and all 5 opened silently. `test/emoji/build-search.mjs` writes every script byte for
+byte; the input is phase 0's `em-read.docx`, the same bytes. `test/emoji/results-search/` holds each job's report,
+Word's save and the trimmed `result.json`, under a SHA-1 manifest.
+
+Every job reads `search('12')`, `search('1')`, `search('2')` and `search('21')` over the body. Then it deletes every hit
+of its own query in paragraph 1, `[😀]` in Word's form, with tracking off:
+
+| Job | Query | Hits in paragraph 1 | Word's save |
+|---|---|---|---|
+| `s01-search-12` | `12` | 1 | the emoji's run gone whole, its `w:rPr` element with it; the paragraph reads `[]` |
+| `s02-search-1` | `1` | 0 | the template's |
+| `s03-search-2` | `2` | 0 | the template's |
+
+Before any write, in every job, `search('12')` finds four hits, each in Segoe UI Emoji: paragraph 1's `[12]`, paragraph
+3's `[12]` (the `#` Fallback), and both in `a12b12c`. It finds none in paragraph 2's `[1212]`, the one `Choice`
+holding two `w16se:symEx`. `1`, `2` and `21` find nothing anywhere. So an emoji is atomic to the search: a hit may take
+the element's text whole and never cuts it. `1212` and `[12]` are not measured; the rule predicts a match.
+
 ## 5. Decisions
 
 Decided as recommended, 22 December 2026 (Jason: "CR-040's decisions as recommended; commit"): D1 (a), D2 (a),
@@ -290,12 +318,79 @@ D3 (a), D4 (a), D5 (a) and D7 (a). D6 is settled by `e12`.
 ## 6. Tests and phases
 
 - **Phase 0:** done (section 4.1). `test/emoji/build.mjs` and `test/emoji/results/`, with a SHA-1 manifest.
-- **Phase 1:** D7's round first, then sections 3.1 to 3.6 as decided:
+- **Phase 1:** implemented (section 6.1). D7's round first (section 4.2), then sections 3.1 to 3.6 as decided:
   - docx4j's `TrackedChangesEmojiTest` mirrored;
   - the symex1 and `mc-rpr` Word saves read by the text model and held to Word's text saves;
   - the load pass silent on Word's form;
   - each phase 0 job's own script run through the Word shim on the job's own input, held to Word's report, and the
     writes to Word's saves, what differs pinned (`e03`'s failing listing, `e11`'s `w:rPrChange`).
+
+### 6.1 Phase 1, as built
+
+Built and committed 22 December 2026.
+
+- **The character** (section 3.1): `src/opc/mce/symEx.mts`, under `src/opc/` since the load pass uses it and `src/opc/`
+  imports nothing from `src/model/`. `symExCharacter(code)` is docx4j's `Extractor.symExText`: `[0-9A-Fa-f]+`, leading
+  zeros dropped, more than six digits, a surrogate or past 10FFFF none. `symExText(symEx)` reads a typed element's,
+  `isSymEx(item)` tells one, `W16SE_NS` is the namespace. All are exported from `./opc` and `.`. `Texts.symExText` is
+  docx4j's public name.
+- **The text model** (section 3.2): `Extractor.runItem`'s `case 'symEx'`, beside `w:sym`, in a branch or as a run's own
+  child, the resolving load's form. `branchText`, REQ-307's comparison, counts it, as docx4j's `normalized` does.
+- **The load pass** (section 3.3): `textOfBranch` counts a DOM `w16se:symEx`. On symex1's `s03`, Word's save now raises
+  nothing, by both routes, where HEAD raised seven. The source raises six, as docx4j's does. `em-read`'s `#` Fallback
+  raises one.
+- **The Office JS readers** (section 3.4): `officeItemText` gives a `w16se:symEx` `SYMEX_OFFICE_TEXT`, `12`. A run-level
+  `mc:AlternateContent` whose selected branch holds one (`emojiBranchOf`: every item typed, none drawn) is one segment,
+  the element's own, its text the branch's (D2 (a)). `segmentsOf` no longer steps into such a branch. Both are exported
+  from `./model`.
+- **`officeOffset`** (the editor's question, 22 December 2026): the text model reads each `w16se:symEx`, and the
+  content API the element, so `officeSpans` gives each `w16se:symEx` in an emoji's branch a span of its own, `12` long.
+  A run's `officeOffset` is then set where the character is as long, as CR-012 section 4.4 sets `w:sym`'s: every emoji
+  outside the BMP, whose run then joins its neighbours. A BMP emoji (U+2764) is one unit against two, so its run has no
+  offset and stands alone, and a caller mapping a hit through it gets no span rather than a wrong one.
+- **Search** (D7, section 4.2): `officeMatches` and `wildcardMatchesAcross` (`search.mts`) drop a hit whose start or
+  end falls strictly inside an emoji's segment. A resolving load writes a two-code `Choice`'s codes as two elements of
+  the run, each its own `12`, so `12` finds two hits in `[1212]` there. Word's save writes the two codes as two
+  elements too (symex1); whether Word's search then finds them is not measured.
+- **Tracked changes** (section 3.5): `itemText` (`tree.mts`), the listings' and `TrackedChange.text`'s characters,
+  reads a `w16se:symEx` as its character and a run-level `mc:AlternateContent` as its selected branch's text, undefined
+  where that holds none, as docx4j's `Trees.itemText`. So the change's text is the emoji and Lister's break fires. No
+  revisions golden moved: none of the 96 fixtures holds a run-level element in a change.
+- **The writers** (section 3.6): D2 (a) needs nothing else. The emoji's segment is not editable and its owner is the
+  run's content, so a delete splices the element out, `isolate` splits the run around it, and a format formats that
+  run. `renameIn` (`tracking.mts`) renames in every `Choice` and the `Fallback` (D3 (a)), a branch's DOM left alone. That
+  covers every route through `toDeletedText` and `toRestoredText`: a tracked delete, Reject, and a move half made plain.
+  A `w:moveFrom` rejected keeps its `w:t`. `kept-branches.test.mjs`'s ED-009 case now expects the Fallback's
+  `w:delText`.
+- **The shim** gains `TrackedChangeCollection.acceptAll` and `rejectAll` (WordApi 1.6), each change's own `accept()` or
+  `reject()` in document order, listed in `supported.mts` beside the shim's own members. `e08` and `e09` run through it.
+
+`test/emoji.test.mjs` (47 tests) holds:
+- the character's rules;
+- symex1's three sources and Word's saves by the text model, by both routes, against Word's text saves, with the load
+  pass's and the text model's warnings;
+- `Paragraph.text` and `Body.text` on both templates by both routes, and the `officeOffset` rule;
+- D7's rule by every kind of query, and `replaceText`;
+- docx4j's `TrackedChangesEmojiTest`, mirrored. Its `aStruckEmojiBecomesDeletedText` is ManualRedline's, which this
+  package doesn't have (CR-019); a tracked delete through the content API stands in.
+- every job of both rounds run through the Word shim on its own input, held to Word's report with every difference
+  pinned, and the save after it held to Word's save paragraph by paragraph.
+
+The pins:
+- **The bridge's view.** Its Word shows all markup, so Office JS reads deleted text (`e03`, `e05`, `e08`, `e09`).
+- **Office JS's listing.** It fails on `em-tracked` (`e03`, `e08`, `e09`).
+- **D1.** A tracked change's text is the character here and `12` in Office JS (`e05`).
+- **The shim's author.**
+- **`Font.name` on `createPackage()`'s runs.** It reads `""` where Word reads Aptos. HEAD reads the same, so it isn't the
+  emoji's; it is CR-039's ground.
+- **`getFirst()`'s error.** It is raised a level higher (`e04`).
+- **Word's normalising of what it opened,** in paragraphs no write touched. Word splits a two-code `Choice`, rewrites
+  a Fallback from its `Choice`, writes the bare form in its own, and writes a deleted emoji's `w:t` Fallback as
+  `w:delText`.
+- **D5's run boundaries and `e11`'s `w:rPrChange`.** Word puts an inserted emoji in a run of its own; this package
+  extends the `w:t` before it.
+
+Full suite 2,364 of 2,364 on Node 24 at 4 workers (the portfolio's slot), typecheck clean.
 
 ## 7. Sources
 
@@ -305,3 +400,4 @@ D3 (a), D4 (a), D5 (a) and D7 (a). D6 is settled by `e12`.
 - docx4j-python `af97529` and its follow-up on `mce.branches_differ` (22 December 2026, through the portfolio).
 - CR-034 section 8: the four gaps and Jason's word folding them in.
 - `test/emoji/results/`: this CR's round, copied from `~/claude-scratch-archive/core-ts/emoji-results/`.
+- `test/emoji/results-search/`: D7's round, copied from `~/claude-scratch-archive/core-ts/emoji-search-results/`.

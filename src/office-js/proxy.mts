@@ -296,6 +296,15 @@ export class Wrapper {
       define('getByTag', (tag: string) => matching('tag', tag));
       define('getByTitle', (title: string) => matching('title', title));
     }
+    if (itemClass === 'TrackedChange') {
+      // Office JS's TrackedChangeCollection.acceptAll and rejectAll (WordApi 1.6): each change of the collection, in
+      // document order, as its own accept() or reject() (CR-040's phase 0 jobs e08 and e09)
+      const resolveAll = (verb: 'accept' | 'reject'): void => {
+        for (const item of items) (item as unknown as Record<string, () => void>)[verb]!();
+      };
+      define('acceptAll', () => resolveAll('accept'));
+      define('rejectAll', () => resolveAll('reject'));
+    }
     define('load', () => collectionProxy);
     define('track', () => collectionProxy);
     define('untrack', () => collectionProxy);

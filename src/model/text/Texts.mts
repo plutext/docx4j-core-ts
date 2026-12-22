@@ -7,6 +7,7 @@ import { Extractor } from './Extractor.mjs';
 import { PlainText } from './PlainText.mjs';
 import { PackageTrees, TextContext, type TextPackage } from './TextContext.mjs';
 import { normalize } from './normalize.mjs';
+import { symExText } from '../../opc/mce/symEx.mjs';
 
 type Options = TextOptionsInit | TextOptions | undefined;
 
@@ -184,6 +185,15 @@ export class Texts {
   /** WD REQ-1201's normalisation, under which texts are compared. */
   static normalize(value: string | undefined | null): string {
     return normalize(value);
+  }
+
+  /**
+   * A `w16se:symEx`'s character (Word's emoji; WD REQ-601), as the text model gives it: the code point its
+   * `w16se:char` gives in hex, in either case and with leading zeros; empty where the value names no character
+   * (missing, empty, not hex, a surrogate or past 10FFFF). docx4j's `Texts.symExText` (17.3.10; CR-040).
+   */
+  static symExText(symEx: { _char?: string | null } | null | undefined): string {
+    return symExText(symEx);
   }
 
   private static async context(pkg: TextPackage, given: TextContext | undefined, o: TextOptions): Promise<TextContext> {

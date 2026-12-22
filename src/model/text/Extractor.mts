@@ -18,7 +18,7 @@ import type { PropertyResolver } from '../properties/PropertyResolver.mjs';
 import type { CellContext, TableContext } from '../properties/table.mjs';
 import type { Emulator, NumberingResult } from '../listnumbering/Emulator.mjs';
 import type { NumberingState } from '../listnumbering/state.mjs';
-import { type Element, runItemsOf, selectedBranchOf, segmentsOf, hiddenRunsOf, SDT_TYPES } from '../content/tree.mjs';
+import { type Element, runItemsOf, selectedBranchOf, segmentsOf, hiddenRunsOf, emojiBranchOf, officeItemText, SDT_TYPES } from '../content/tree.mjs';
 import type { ResolvedView } from '../content/ResolvedView.mjs';
 import type { TextOptions, TextModelView } from './TextOptions.mjs';
 import {
@@ -28,6 +28,7 @@ import {
 import { type TextContext, type PackageTrees, type UnreadPart } from './TextContext.mjs';
 import { revisionDateText } from '../content/tracking.mjs';
 import { normalize } from './normalize.mjs';
+import { isSymEx, symExText } from '../../opc/mce/symEx.mjs';
 
 const W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 const R_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
@@ -207,7 +208,16 @@ interface OfficeSpan { offset: number; length: number }
 function officeSpans(p: wml.P, resolver: PropertyResolver | undefined): Map<unknown, OfficeSpan> {
   const out = new Map<unknown, OfficeSpan>();
   for (const seg of segmentsOf(p, { hidden: hiddenRunsOf(resolver, p) })) {
-    if (!seg.math) out.set(seg.item, { offset: seg.start, length: seg.end - seg.start });
+    if (seg.math) continue;
+    out.set(seg.item, { offset: seg.start, length: seg.end - seg.start });
+    // Word's emoji is one segment, its element's (CR-040 D2 (a)); the text model reads each w16se:symEx in its branch,
+    // `12` in Paragraph.text, so each has its own span, and a run's `officeOffset` is set where the character is as long
+    let at = seg.start;
+    for (const o of emojiBranchOf(seg.item) ?? []) {
+      const length = (officeItemText(o) ?? '').length;
+      out.set(o, { offset: at, length });
+      at += length;
+    }
   }
   return out;
 }
@@ -1331,6 +1341,11 @@ export class Extractor {
         }
         return;
       }
+      case 'symEx':
+        // Word's emoji (CR-040, WD REQ-601): in an mc:Choice Requires="w16se" whose Fallback holds the character as
+        // text, or a run's own child (a program's form, and the resolving load's); docx4j's `case "symEx"`
+        if (isSymEx(item)) this.text(para, symExText(v as { _char?: string }), hidden, state, source);
+        return;
       case 'footnoteReference':
       case 'endnoteReference': {
         // in a computed field's cached result, a copy of a reference: neither written nor numbered
@@ -2270,7 +2285,7 @@ function svgBlipEmbed(blip: { extLst?: { ext?: { uri?: string; any?: unknown }[]
   return undefined;
 }
 
-/** A branch's text (`w:t`, `m:t`, `a:t`), normalised as REQ-1201 normalises. docx4j `normalized`. */
+/** A branch's text (`w:t`, `m:t`, `a:t`, a `w16se:symEx`'s character), normalised as REQ-1201 normalises. docx4j `normalized`. */
 function branchText(branch: unknown[]): string {
   let out = '';
   const visitor: Visitor = {
@@ -2280,6 +2295,7 @@ function branchText(branch: unknown[]): string {
       if (tn === 'org_docx4j_wml.Text' && nameOf(item) === 't') out += String((v as wml.Text).value ?? '');
       else if (tn === 'org_docx4j_math.CTText') out += String((v as { value?: string }).value ?? '');
       else if (tn === 'org_docx4j_dml.CTRegularTextRun') out += String((v as { t?: string }).t ?? '');
+      else if (tn === 'org_docx4j_w15symex.CTSymEx') out += symExText(v as { _char?: string });
       return true;
     },
   };

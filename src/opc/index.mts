@@ -10,6 +10,7 @@ export { savePackage, type ValueNormalised, type SaveReport } from './Save.mjs';
 export { mceKeep, mcePreprocess, createMcePreprocessor, resolveAlternateContent, preprocessAlternateContent, MCE_NS, KEPT_HOSTS, type McePreprocessOptions, type McBranchesDifferWarning, type McNothingSelectedWarning, type McUndeclaredPrefixWarning, type ValueKeptWarning, type ValueOutOfRangeWarning, type MisplacedContentWarning, type PartWarning, type MceResult } from './mce/preprocessor.mjs';
 export { repairBreaksOutsideRuns, type BrOutsideRunWarning } from './repair/breaks.mjs';
 export { resolveRunPropertiesAlternateContent } from './mce/runProperties.mjs';
+export { symExCharacter, symExText, isSymEx, W16SE_NS } from './mce/symEx.mjs';
 export { readMainPartRoot, type UnexpectedRootWarning } from './repair/mainRoot.mjs';
 export type { ContentSkippedWarning } from './skipped.mjs';
 export { UNDERSTOOD_NAMESPACES, TRAVERSAL_NAMESPACES } from './mce/understood.mjs';

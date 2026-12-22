@@ -1,0 +1,64 @@
+{
+ "check": "core-ts CR-040 D7 (a): the portfolio's Word bridge round core-ts-emoji-search: what Office JS's search(\"12\"), search(\"1\"), search(\"2\") and search(\"21\") find over an emoji Word writes as w16se:symEx (each hit's text, font and paragraph), before and after a delete of every hit of the job's query in paragraph 1 \"[😀]\", tracking off, and Word's save after it",
+ "word": "Word 365 16.0.20326.20440 (Windows), bridge 958f35f, 2026-12-22 16:37:14 to 16:39:59 AEDT (the VM's go 953; Jason: \"CR-040's decisions as recommended; commit\" deciding D7 (a), and \"implement CR-040\", 2026-12-22), 3 check jobs with formats [\"docx\"] between the control set ces-mu-control a and b, all 5 silent",
+ "source": "~/claude-scratch-archive/core-ts/emoji-search-results/<job>/, the portfolio's copy of the round: each job's check-result.json (the script's report) and Word's save, copied unedited and renamed <job>.<file>; each result.json cut to the fields CR-040 reads, each output checked against its sha256 there, and each input, script, page and job.json against the staged set",
+ "inputs": "not copied: test/emoji/build-search.mjs writes every check-script.js byte for byte, and test/emoji/build.mjs the em-read.docx template (the same bytes as phase 0's); their SHA-1s below",
+ "jobs": [
+  {
+   "job": "s01-search-12",
+   "input": "em-read.docx",
+   "inputSha1": "772e2229be857057f3eb846c14693c85b88f52d5",
+   "scriptSha1": "d514f2323042f45db6827215f586a12d507291e4"
+  },
+  {
+   "job": "s02-search-1",
+   "input": "em-read.docx",
+   "inputSha1": "772e2229be857057f3eb846c14693c85b88f52d5",
+   "scriptSha1": "1e5dd6253af543a131ef6557a49fb4d546778c16"
+  },
+  {
+   "job": "s03-search-2",
+   "input": "em-read.docx",
+   "inputSha1": "772e2229be857057f3eb846c14693c85b88f52d5",
+   "scriptSha1": "38524e61d340094aab7a702e4728e3ccd4d9e458"
+  }
+ ],
+ "files": [
+  {
+   "name": "s01-search-12.check-result.json",
+   "sha1": "45679f76060e6e1dd119f752963bd06757055731"
+  },
+  {
+   "name": "s01-search-12.em-read.word.docx",
+   "sha1": "362eaf9424f91dd6cca29a808375de6dcc433c70"
+  },
+  {
+   "name": "s01-search-12.result.json",
+   "sha1": "c7ac8b13ca72eb84df53ea2756c9262d97ffeec7"
+  },
+  {
+   "name": "s02-search-1.check-result.json",
+   "sha1": "c354bc3bba2bf4f0ce3e618659058fa3feb8cd1e"
+  },
+  {
+   "name": "s02-search-1.em-read.word.docx",
+   "sha1": "26ccd2dabf56527ce18387561b2ce4e9b33c514b"
+  },
+  {
+   "name": "s02-search-1.result.json",
+   "sha1": "74f93eea513c4f4b8f02c8041ac5ff6f4cc7a857"
+  },
+  {
+   "name": "s03-search-2.check-result.json",
+   "sha1": "40c5604e54f9dc56c90b0edb13e29f1b967a3075"
+  },
+  {
+   "name": "s03-search-2.em-read.word.docx",
+   "sha1": "6d46637ed70cb93fb3dcf6b8ebf73cfcc6224d08"
+  },
+  {
+   "name": "s03-search-2.result.json",
+   "sha1": "410cf15108b3bd97fe3964fc19b5cd0327833354"
+  }
+ ]
+}
