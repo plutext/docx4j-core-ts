@@ -117,7 +117,13 @@ docx4j's rules, as its `LenientInteger` now holds them:
   Whatever `w:type` said, the type is set once both attributes are read.
 - **`CT_TcMar`** gains `w:start` and `w:end`.
 
-What that CR decides is its own. Its recommendations, as its session gave them on 2026-11-29, all undecided:
+What that CR decides is its own. Its recommendations, as its session gave them on 2026-11-29, were decided as recommended
+on 2026-12-23 (its `78dc521`, at Jason's word, as its session reported the same day), and
+built the same day (its `da09f52`, `modules/` regenerated from docx4j `c8c09a13d`, and `2deff20`, the facade, tests and
+docs; pushed the same day, origin/main at `2deff20`, at Jason's "push then do the port"; its release 0.10.0 waits on this
+package's go). Its D6
+(the smoke test reads the rounds' cases as data, and Word's saves follow as fixtures with their owners' leave) touches only
+that package:
 - **D1, the attributes:** a table, `WORD_MEASURES` in `helpers/wml`, by `TYPE_NAME` and property. It holds the 47
   attributes in 20 classes that docx4j's `wml.xsd` types as a twips, signed twips, signed half-point or
   measurement-or-percent type, and `CT_HpsMeasure/@w:val`, each marked `twips`, `halfPoints` or `width`.
@@ -138,9 +144,22 @@ What that CR decides is its own. Its recommendations, as its session gave them o
 
 On this side:
 - each new kind reaches `ValueKeptWarning` on the part and `pkg.warnings`, with a message in CR-017 P1's form ("read as
-  567, as Word 365 reads it");
+  567, as Word 365 reads it"). `ValueKeptWarning.code` is a closed union of today's four kinds
+  (`src/opc/mce/preprocessor.mts`), and `XmlPart`'s `valueKept` assigns `WordReading.kind` to it, so the union widens with
+  the raise, in the same commit, or the raise fails the typecheck (the objects session, 2026-12-23);
 - the `value.refused` message, "dropped: Word 365 refuses a document with this value", stays for the forms Word was
-  measured to refuse.
+  measured to refuse;
+- the regeneration's other changes, as its session listed them on 2026-12-23, reach the raise too:
+  - `el.ins` and `el.del` no longer set `TYPE_NAME`. Nothing here calls them: this package writes a `w:ins` or `w:del`
+    with its `TYPE_NAME` itself (`src/model/content/tracking.mts`'s `ins` and `del`);
+  - `CTRPrChange.rPr` stays required in the type but is undefined in Word's nested form (a structure's `m:ctrlPr`
+    `w:ins`). Every read here goes through `change.rPr?.` (`TrackedChange.mts`, `tracking.mts`), so none throws; what such
+    a change means is the port of docx4j `28b5a4e91` and `c8c09a13d`'s revision and text rules, which this package takes
+    with the raise and which waits on Jason's order, as a math run's `w:ins` holding a `w:del` does;
+  - `RPr` and `ParaRPr` gain `alternateContent` typed and unresolved. CR-034's pass replaces every such element on the
+    DOM before the unmarshal, on both load routes and `insertOoxml`'s fragment route, so only a tree built by hand holds one;
+  - the objects package's `test/fixtures/cr025-probe/` holds all eight rounds' parts (cr089-j1, -w1, -w2; cr043-c, -c2,
+    -d1; mathrev-w1, -w2) beside Word's saves, which this CR's own round tests can read.
 
 ### 3.2 This package
 
