@@ -344,6 +344,24 @@ test('CR-036 phase 1: the elements walked are counted while a part is read, and 
   assert.equal((await Inspect.of(pkg)).status, 'COMPLETE');
 });
 
+// docx4j 3de8d48c5 (VERSION_17_3_10): its walk read the styles part before the package went on the walking stack, so a stop
+// there read COMPLETE with nothing inspected; this walk puts the package on the stack first, as docx4j's does since
+test('CR-036: the element budget spent in the styles part stops the inspection PARTIAL, the document not inspected (docx4j InspectTest, 3de8d48c5)', async () => {
+  const d = await Doc.create();
+  d.p(hidden('HIDDEN'));
+  const styles = d.main.styleDefinitionsPart;
+  const many = Array.from({ length: 300 }, (_, n) => `<w:style w:type="paragraph" w:styleId="Many${n}"><w:name w:val="Many ${n}"/></w:style>`).join('');
+  styles.setBytes(encode(new TextDecoder().decode(await styles.getBytes()).replace('</w:styles>', `${many}</w:styles>`)));
+  // fewer elements than the styles part alone has
+  const i = await inspectWithin(d.done(), { maxFindings: Inspect.MAX_FINDINGS, maxPayloadBytes: Inspect.MAX_PAYLOAD_BYTES,
+    maxTotalBytes: Inspect.MAX_TOTAL_BYTES, maxElements: 200 });
+  assert.equal(i.status, 'PARTIAL');
+  assert.ok(i.skipped.map(String).includes('limit.elements@|/word/document.xml|'), i.skipped.join('; '));
+  const whole = await Inspect.of(d.pkg);
+  assert.equal(whole.status, 'COMPLETE');
+  assert.equal(whole.findings.filter((f) => f.kind === 'text.hidden').length, 1);
+});
+
 test('CR-036 phase 1: the skipped entries are listed to 1,000, and the rest counted (docx4j InspectTest)', async () => {
   const d = await Doc.create();
   for (let n = 0; n < 1100; n++) d.chunk(`/word/r${String(n).padStart(4, '0')}.rtf`, 'text/rtf', encode('{\\rtf1 x}'));

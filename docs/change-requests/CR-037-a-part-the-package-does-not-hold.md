@@ -748,5 +748,9 @@ Each reader test was checked by taking its guard out of `dist/` and seeing it fa
 - **The 835-document run** of CR-036 section 5.5 isn't repeated. Its one load difference of this kind, `da5a9731…`, now
   agrees.
 
-**Still owed:** D2's own section (a missing XML part). The registry entry, after the commit. The docx4j inspector
-report above.
+**Still owed:** D2's own section (a missing XML part). The registry entry went to the portfolio after the commit
+(`a056251`, 23 December 2026), and the docx4j inspector report above with it, for docx4j-76. docx4j fixed it the same day,
+at Jason's word ("fix, as an ordinary fix, the inspector throwing when an OLE object's binary or an altChunk's part is
+missing"), in `85368cfb7` (local, its push Jason's): `InspectPackage.bytes()` reads a missing part as none, so `83e` gives
+`object.embedded` and the chunks `altchunk` skipped as `unreadable`, as here. To check once pushed: these probes against
+docx4j's build. docx4j's text model has no `package.missing_part` yet, a change of its own for Jason.
