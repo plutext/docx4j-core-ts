@@ -1,0 +1,38 @@
+{
+ "round": "mathrev-w2, docx4j-76's bridge round for docx4j c8c09a13d (CR-041): a structure one author inserted and another deleted",
+ "word": "Word 365 16.0.20326.20440, bridge 958f35f, 22 December 2026, golden.ps1 (ShowMarkup inline), controls matched, no dialog raised",
+ "source": "docx4j-76's archive ~/claude-scratch-archive/docx4j/mathrev-w2-results/<job>/, as for mathrev-w1; each input matches mathrev-w2.sha256's SHA-256; built by mathrev-w2-src/build.py",
+ "leave": "docx4j-76: the mathrev-w1 probes are purpose-built and fine to copy (20 December 2026), and mathrev-w2's are ours to copy (22 December 2026)",
+ "files": [
+  {
+   "name": "goldens__mathrev2-nested.pdf",
+   "sha1": "02b6d269f13d26c677fe3b7bb9fdf4ec9a4d2e03",
+   "what": "Word's PDF of the input, markup shown inline (golden.ps1)"
+  },
+  {
+   "name": "goldens__mathrev2-outer.pdf",
+   "sha1": "391de7d2d275b567546d0aa9cd388c0ed4ebf028",
+   "what": "Word's PDF of the input, markup shown inline (golden.ps1)"
+  },
+  {
+   "name": "mathrev2-nested.docx",
+   "sha1": "ccd31b71adcdcddd437ee875825205ee7e133ea1",
+   "what": "ECMA-376's nested form, a structure's m:ctrlPr w:ins holding a w:del (S1 a fraction and its runs, S2 the fraction alone, S5 a radical and its run)"
+  },
+  {
+   "name": "mathrev2-outer.docx",
+   "sha1": "b8bdec143ed75102eb9a7960465710af68e5a894",
+   "what": "a w:ins around an equation whose structure is deleted inside (S3 a fraction, S6 a radical), and around a w:del around a fraction (S4); Word's save writes the nested form"
+  },
+  {
+   "name": "resaved__mathrev2-nested.docx",
+   "sha1": "ea9a1f1f1b382ce862762d264a093feea82acf2c",
+   "what": "Word's save of the input"
+  },
+  {
+   "name": "resaved__mathrev2-outer.docx",
+   "sha1": "ed8da93eeabea9574de6687cc2f9965d15f020fe",
+   "what": "Word's save of the input"
+  }
+ ]
+}

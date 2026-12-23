@@ -117,10 +117,13 @@ export interface McUndeclaredPrefixWarning {
  * are docx4j-python CR-018's (its `KeptValue.reason`). An integer attribute's value Word reads by its own rule (the objects
  * package's CR-015, CR-017 P1): `value.truncated` for a decimal, cut toward zero as Word cuts it (`"720.5"` reads 720);
  * `value.refused` for a form Word refuses a document for (`" 240 "`, `"0x10"`), dropped; `""` and the forms with no
- * digit (`"."`, `"+"`) read as 0, `value.kept.invalid`.
+ * digit (`"."`, `"+"`) read as 0, `value.kept.invalid`. A measure (the objects package's CR-025, this package's CR-035):
+ * `value.universal` for a universal measure in a twips, half-point or width attribute (`"10mm"` read as 567 twips,
+ * `"24pt"` on `w:sz` as 48), `value.percentage` for a table width's percentage (`"50%"` read as 2500 fiftieths), a
+ * width's `w:type` then `dxa` or `pct`; a unit form Word refuses (`"10MM"`) stays `value.refused`.
  */
 export interface ValueKeptWarning {
-  code: 'value.kept.exact' | 'value.kept.invalid' | 'value.truncated' | 'value.refused';
+  code: 'value.kept.exact' | 'value.kept.invalid' | 'value.truncated' | 'value.refused' | 'value.universal' | 'value.percentage';
   partName: string | undefined;
   /** Where the element starts in the part, where the DOM records it (xmldom does; a browser's DOMParser does not). */
   line?: number;

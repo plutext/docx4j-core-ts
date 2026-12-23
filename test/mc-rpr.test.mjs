@@ -204,16 +204,15 @@ const KNOWN = {
   ], [
     'docDefaults: w:color(val=00B050) w:lang(bidi=ar-SA eastAsia=en-US val=en-AU) w:rFonts(ascii=Courier New eastAsia=MS Mincho hAnsi=Courier New) w:sz(val=22) w:szCs(val=22)',
   ]],
-  // plain repeats, no element: a tracked original's list keeps both copies (T1, T3), and a mark's second w:rFonts replaces the
-  // first (T6), where Word merges every one (the objects package's CR-022 reading, which docx4j's CR-079 leaves too; section 9)
+  // plain repeats, no element: a tracked original's list keeps both copies (T1, T3), where Word merges every one (the objects
+  // package's CR-022 reading, which docx4j's CR-079 leaves too; section 9). A mark's second w:rFonts (T6), which replaced the
+  // first, merges as Word's since objects 0.10.0 (its CR-026, 289a676)
   'rp7-tracked': [[
     'document p1 [T1] "Sample text T1": w:i || original: w:color(val=00B050) w:rFonts(ascii=Courier New eastAsia=MS Mincho hAnsi=Courier New)',
     'document p3 [T3] mark: w:i || original: w:color(val=00B050) w:rFonts(ascii=Courier New eastAsia=MS Mincho hAnsi=Courier New)',
-    'document p6 [T6] mark: w:color(val=00B050) w:rFonts(ascii=Courier New eastAsia=MS Mincho hAnsi=Courier New)',
   ], [
     'document p1 [T1] "Sample text T1": w:i || original: w:color(val=00B050) w:color(val=FF0000) w:rFonts(ascii=Courier New hAnsi=Courier New) w:rFonts(eastAsia=MS Mincho)',
     'document p3 [T3] mark: w:i || original: w:color(val=00B050) w:color(val=FF0000) w:rFonts(ascii=Courier New hAnsi=Courier New) w:rFonts(eastAsia=MS Mincho)',
-    'document p6 [T6] mark: w:color(val=00B050) w:rFonts(eastAsia=MS Mincho)',
   ]],
 };
 

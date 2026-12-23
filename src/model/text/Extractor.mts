@@ -2327,9 +2327,20 @@ function delimit(text: string, display: boolean): string {
   return display ? `$$${text}$$` : `$${text}$`;
 }
 
-/** For a `w:ins` or `w:del` in an equation's run, whether it is an insertion; else undefined. */
+/**
+ * For a `w:ins` or `w:del` in an equation's run, or a structure's own (its `m:ctrlPr`'s `w:ins` or `w:del`, or the
+ * `w:del` inside that `w:ins`, Word's form for a structure one author inserted and another deleted: docx4j `c8c09a13d`,
+ * round mathrev-w2, CR-041), whether it is an insertion; else undefined.
+ */
 function mathRevisionType(o: unknown): boolean | undefined {
-  if (typeOf(unwrap(o)) === 'org_docx4j_wml.CTMathRunTrackChange') return nameOf(o) === 'ins';
+  const v = unwrap(o);
+  const tn = typeOf(v);
+  if (tn === 'org_docx4j_wml.CTMathRunTrackChange') return nameOf(o) === 'ins';
+  if (tn === 'org_docx4j_wml.CTRPrChange') {
+    const parent = (v as { PARENT?: { TYPE_NAME?: string; ins?: unknown; del?: unknown; PARENT?: { TYPE_NAME?: string } } }).PARENT;
+    if (parent?.TYPE_NAME === 'org_docx4j_math.CTCtrlPr') return parent.ins === v ? true : parent.del === v ? false : undefined;
+    if (parent?.TYPE_NAME === 'org_docx4j_wml.CTRPrChange' && parent.del === v && parent.PARENT?.TYPE_NAME === 'org_docx4j_math.CTCtrlPr') return false;
+  }
   return undefined;
 }
 
@@ -2363,15 +2374,17 @@ function mathRunsText(v: unknown, keep: (o: unknown) => boolean): string {
     if (value === undefined || value === null || depth > 64) return;
     const tn = typeOf(value);
     if (tn === 'org_docx4j_math.CTR') {
-      for (const o of ((value as { content?: unknown[] }).content ?? [])) {
-        if (!keep(o)) continue;
-        const ov = unwrap(o);
-        if (typeOf(ov) === 'org_docx4j_wml.CTMathRunTrackChange') {
-          for (const inner of ((ov as { rest?: unknown[] }).rest ?? [])) item(inner);
-          continue;
+      // a wrapper's content, the view's rule applied to what is nested in it too (m:r/w:ins/w:del: docx4j
+      // mathRunItems, 28b5a4e91, CR-041)
+      const items = (list: unknown[]): void => {
+        for (const o of list) {
+          if (!keep(o)) continue;
+          const ov = unwrap(o);
+          if (typeOf(ov) === 'org_docx4j_wml.CTMathRunTrackChange') items((ov as { rest?: unknown[] }).rest ?? []);
+          else item(o);
         }
-        item(o);
-      }
+      };
+      items((value as { content?: unknown[] }).content ?? []);
       return;
     }
     if (tn === 'org_docx4j_math.CTCtrlPr') return;

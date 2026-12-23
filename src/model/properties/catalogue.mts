@@ -819,8 +819,12 @@ export const RUN: readonly Property<RunProps, never>[] = ([
   w14<RunProps>('cntxtAlts'),
 ] as unknown[] as Property<RunProps, never>[]);
 
-/** Members of `w:rPr` and `w:pPr/w:rPr` that are not in {@link RUN} (revision records). */
-export const RUN_EXCLUDED: readonly string[] = ['rPrChange', 'ins', 'del', 'moveFrom', 'moveTo'];
+/**
+ * Members of `w:rPr` and `w:pPr/w:rPr` that are not in {@link RUN}: the revision records, and the `mc:AlternateContent` the
+ * objects package types since 0.10.0 (docx4j CR-091's element), which CR-034's pass replaces on every read by the branch
+ * Word reads, so no tree here holds one (docx4j's `PropertyCatalogueTest` leaves it out the same way).
+ */
+export const RUN_EXCLUDED: readonly string[] = ['rPrChange', 'ins', 'del', 'moveFrom', 'moveTo', 'alternateContent'];
 
 /**
  * The names of the **toggle properties** of `w:rPr`, in the order ECMA-376-1 §17.7.3 lists

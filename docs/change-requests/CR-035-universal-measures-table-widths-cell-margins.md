@@ -1,7 +1,8 @@
 # CR-035: universal measures, table widths and a cell's start and end margins, read as Word reads them
 
 **Status:** Proposed 2026-11-29, docs only (Jason: "do it", 2026-11-29). D1 to D5 are open, each with a recommendation.
-Nothing is built. Phase B waits on the objects package's CR-025 and its release, which would be 0.10.0 (section 3.1).
+Phase B's first item, the raise to the objects package's 0.10.0, is done with CR-041, 2026-12-23 (Jason: "Yes, port +
+raise"; section 6.1), on 0.10.0 as released to npm that day; the rest of phase B and all of phase A wait on D1 to D5.
 
 **Counterparts:**
 - docx4j's CR-089, the reference:
@@ -247,6 +248,26 @@ On this side:
   - D3's cell half;
   - D5 if decided (b);
   - `universal-measures.test.mjs` over the rounds' files.
+
+### 6.1 The raise, built with CR-041 (2026-12-23)
+
+Built and tested against the objects package's pushed `2deff20`, linked with `npm install --no-save`. The objects package
+released 0.10.0 the same day (tag `7669df4`, `2deff20` and the version, shasum `362db678...`); `package.json` and the lockfile
+are at `^0.10.0`, in the commit with CR-041. Its `dist/` and `modules/` are byte for byte the checkout's tested here.
+- `ValueKeptWarning.code` takes `value.universal` and `value.percentage`. Their message says the form, "is a universal
+  measure" or "is a percentage", where the other kinds' says "is not a value its type allows", then "read as 567, as Word
+  365 reads it" (`XmlPart`'s `valueKept`).
+- The property catalogue's `RUN_EXCLUDED` gains `alternateContent`, the member `RPr` and `ParaRPr` gain: CR-034's pass
+  replaces the element on every read, and docx4j's `PropertyCatalogueTest` leaves it out the same way.
+- `mc-rpr.test.mjs` drops reparts-w1's T6 from its pin: the objects package's CR-026 merges a mark's repeated `w:rFonts` as
+  Word does.
+- Nothing else moved: the full suite 2,409 of 2,411 before those two and 2,411 of 2,411 after (with CR-041), the typecheck
+  clean; on npm's 0.10.0, the typecheck clean and the full suite 2,412 of 2,412 (one more test since, CR-036's). Every part a load re-marshals, 9,200 in 555 fixtures here and docx4j's `charts/` resources, hashes the same under
+  0.9.1 and `2deff20`, and the same 19 files are refused: none holds a universal measure, a mark's repeated `w:rFonts` or a
+  nested math revision, and CR-034's pass takes an `mc:AlternateContent` out of run properties before the unmarshal.
+
+Not built: D2's merge, D3's table and cell halves, D4's page margin, D5, and `universal-measures.test.mjs`. A universal measure
+now reads as Word's integer through the objects package, with nothing here to decide.
 
 ## 7. Scratch (2026-11-29)
 

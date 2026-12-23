@@ -1,0 +1,115 @@
+{
+ "oracle": "docx4j 17.3.10-SNAPSHOT at 8697542b6 (VERSION_17_3_10, which holds 28b5a4e91, 5762e6b30 and c8c09a13d), run 23 December 2026 on both rounds' inputs and Word's saves (CR-041)",
+ "files": [
+  {
+   "name": "MathRevProbes.java",
+   "sha1": "b712beb6e0ac41875eaef8e46624b13b6bbde5e4",
+   "what": "the harness that made the rest: javac and java against a docx4j 17.3.10-SNAPSHOT build of 8697542b6 (a git archive export, its own Maven local repository)"
+  },
+  {
+   "name": "listing.tsv",
+   "sha1": "c9dd23c87343b72c219a6677fa6a55f516a83402",
+   "what": "docx4j's TrackedChanges.in of each file of both rounds, input and Word's save: file, type, author, kind, text; then each resolve-all's count and the changes left"
+  },
+  {
+   "name": "mathrev-forms.accept.docx",
+   "sha1": "f668ac974a8fb01e6dd5cba5ee3d5fb73d6671ee",
+   "what": "docx4j's TrackedChanges.acceptAll of mathrev-forms.docx, saved"
+  },
+  {
+   "name": "mathrev-forms.reject.docx",
+   "sha1": "42a54e778757bb291009ef068aedd6c7a4fae0f0",
+   "what": "docx4j's TrackedChanges.rejectAll of mathrev-forms.docx, saved"
+  },
+  {
+   "name": "mathrev-moves.accept.docx",
+   "sha1": "799ef8590a4e2ee095c6eed454e2bed1d4059816",
+   "what": "docx4j's TrackedChanges.acceptAll of mathrev-moves.docx, saved"
+  },
+  {
+   "name": "mathrev-moves.reject.docx",
+   "sha1": "29f7445d9e4f71778b08b20bac657939591f8fa5",
+   "what": "docx4j's TrackedChanges.rejectAll of mathrev-moves.docx, saved"
+  },
+  {
+   "name": "mathrev-wrappers.accept.docx",
+   "sha1": "b3691d762126e45c66be44edf6b0b4cc39db6405",
+   "what": "docx4j's TrackedChanges.acceptAll of mathrev-wrappers.docx, saved"
+  },
+  {
+   "name": "mathrev-wrappers.reject.docx",
+   "sha1": "c299e1fd153b21ded1f2a041af06308ab11612f4",
+   "what": "docx4j's TrackedChanges.rejectAll of mathrev-wrappers.docx, saved"
+  },
+  {
+   "name": "mathrev2-nested.accept.docx",
+   "sha1": "f0de83023c0f96facd4e27a13c001ad997b91c84",
+   "what": "docx4j's TrackedChanges.acceptAll of mathrev2-nested.docx, saved"
+  },
+  {
+   "name": "mathrev2-nested.reject.docx",
+   "sha1": "7467d4de4cdbb24b6d28ff86c92f30d7dc2d32ac",
+   "what": "docx4j's TrackedChanges.rejectAll of mathrev2-nested.docx, saved"
+  },
+  {
+   "name": "mathrev2-outer.accept.docx",
+   "sha1": "07151f00ac4d504f9ff151d601ca41579ee0860b",
+   "what": "docx4j's TrackedChanges.acceptAll of mathrev2-outer.docx, saved"
+  },
+  {
+   "name": "mathrev2-outer.reject.docx",
+   "sha1": "0a580ba74b25064462c81cde47c01fed54d67b6c",
+   "what": "docx4j's TrackedChanges.rejectAll of mathrev2-outer.docx, saved"
+  },
+  {
+   "name": "resaved__mathrev-forms.accept.docx",
+   "sha1": "0785421f2dc93245279b35704f43e0c69fe5b38a",
+   "what": "docx4j's TrackedChanges.acceptAll of resaved__mathrev-forms.docx, saved"
+  },
+  {
+   "name": "resaved__mathrev-forms.reject.docx",
+   "sha1": "82c44d1685062ebe1ae11077f83e270fdfcc133e",
+   "what": "docx4j's TrackedChanges.rejectAll of resaved__mathrev-forms.docx, saved"
+  },
+  {
+   "name": "resaved__mathrev-moves.accept.docx",
+   "sha1": "bb029d3294402ae10c138368b93443d9e5b9193c",
+   "what": "docx4j's TrackedChanges.acceptAll of resaved__mathrev-moves.docx, saved"
+  },
+  {
+   "name": "resaved__mathrev-moves.reject.docx",
+   "sha1": "97ea7dd81992882b1b68886d072d95298c308056",
+   "what": "docx4j's TrackedChanges.rejectAll of resaved__mathrev-moves.docx, saved"
+  },
+  {
+   "name": "resaved__mathrev-wrappers.accept.docx",
+   "sha1": "491794d0922a87c92a7f9f8f12dd83697ead9942",
+   "what": "docx4j's TrackedChanges.acceptAll of resaved__mathrev-wrappers.docx, saved"
+  },
+  {
+   "name": "resaved__mathrev-wrappers.reject.docx",
+   "sha1": "47acb8ed1a1006a17e4e207738a02764bb858d76",
+   "what": "docx4j's TrackedChanges.rejectAll of resaved__mathrev-wrappers.docx, saved"
+  },
+  {
+   "name": "resaved__mathrev2-nested.accept.docx",
+   "sha1": "194c4d3580c0e4a546fa99a6166c4c63374c3add",
+   "what": "docx4j's TrackedChanges.acceptAll of resaved__mathrev2-nested.docx, saved"
+  },
+  {
+   "name": "resaved__mathrev2-nested.reject.docx",
+   "sha1": "c6c18a228e6d7712715e1f800554704865967eed",
+   "what": "docx4j's TrackedChanges.rejectAll of resaved__mathrev2-nested.docx, saved"
+  },
+  {
+   "name": "resaved__mathrev2-outer.accept.docx",
+   "sha1": "06f7cdf176d1d481ac576ab38a4134c631de8d6e",
+   "what": "docx4j's TrackedChanges.acceptAll of resaved__mathrev2-outer.docx, saved"
+  },
+  {
+   "name": "resaved__mathrev2-outer.reject.docx",
+   "sha1": "b8762587a22b5064c7e78bdf88983ccfff0b261b",
+   "what": "docx4j's TrackedChanges.rejectAll of resaved__mathrev2-outer.docx, saved"
+  }
+ ]
+}

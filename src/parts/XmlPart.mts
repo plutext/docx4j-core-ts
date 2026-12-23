@@ -42,12 +42,15 @@ function valueKept(reading: WordReading, partName: string): ValueKeptWarning {
   const read = value === true ? 'on' : value === undefined ? 'absent' : JSON.stringify(value);
   // a form Word refuses a document for is dropped (the objects package's CR-015; CR-017 P1)
   const outcome = reading.kind === 'value.refused' ? 'dropped: Word 365 refuses a document with this value' : `read as ${read}, as Word 365 reads it`;
+  // a universal measure or a width's percentage is ECMA-376's own form, read as an integer (CR-035)
+  const form = reading.kind === 'value.universal' ? 'is a universal measure'
+    : reading.kind === 'value.percentage' ? 'is a percentage' : 'is not a value its type allows';
   return {
     code: reading.kind, partName,
     ...(typeof node.lineNumber === 'number' ? { line: node.lineNumber } : {}),
     ...(typeof node.columnNumber === 'number' ? { column: node.columnNumber } : {}),
     element: node.nodeName, attribute, text: reading.text, value,
-    message: `${partName}: ${node.nodeName}/@${attribute}=${JSON.stringify(reading.text)}${positionOf(node.lineNumber, node.columnNumber)} is not a value its type allows; ${outcome}`,
+    message: `${partName}: ${node.nodeName}/@${attribute}=${JSON.stringify(reading.text)}${positionOf(node.lineNumber, node.columnNumber)} ${form}; ${outcome}`,
   };
 }
 
@@ -203,7 +206,7 @@ export class XmlPart<T = unknown> extends Part {
    * What the last parse of this part reported: an mc:AlternateContent whose branches' text differs
    * (`mce.branches_differ`, CR-010 phase 1), each attribute value its type refuses that was read as
    * Word 365 reads it (`value.kept.exact`, `value.kept.invalid`, `value.truncated`, `value.refused`: CR-015 D8,
-   * CR-017 P1), each integer attribute value past what Word stores, kept as written (`value.out_of_range`,
+   * CR-017 P1; `value.universal`, `value.percentage`: CR-035), each integer attribute value past what Word stores, kept as written (`value.out_of_range`,
    * CR-017 P2), and each child its container never admits, kept as read but a string the runtime drops
    * (`target.misplaced`, CR-016 D7), and a w:br outside a w:r read as Word reads it (`br.outside_run`, CR-021).
    * Empty until the part is parsed, by `getContents()` or a private read, and again

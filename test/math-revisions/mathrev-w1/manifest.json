@@ -1,0 +1,53 @@
+{
+ "round": "mathrev-w1, docx4j-76's bridge round for docx4j 28b5a4e91 (CR-041): how Word reads, draws and saves tracked changes in equations",
+ "word": "Word 365 16.0.20326.20440, bridge 958f35f, 20 December 2026, golden.ps1 (ShowMarkup inline), no dialog raised; opened is not recorded by golden.ps1",
+ "source": "docx4j-76's archive ~/claude-scratch-archive/docx4j/mathrev-w1-results/<job>/: the input, golden/resaved__<stem>.docx and golden/goldens__<stem>.pdf, copied unedited; each input matches mathrev-w1.sha256's SHA-256; built by mathrev-w1-src/build.py",
+ "leave": "docx4j-76: the mathrev-w1 probes are purpose-built and fine to copy (20 December 2026), and mathrev-w2's are ours to copy (22 December 2026)",
+ "files": [
+  {
+   "name": "goldens__mathrev-forms.pdf",
+   "sha1": "358f0ea9e4f2eb2e066a2d60a064306c1bc4d222",
+   "what": "Word's PDF of the input, markup shown inline (golden.ps1)"
+  },
+  {
+   "name": "goldens__mathrev-moves.pdf",
+   "sha1": "a276c64aedca73f680c2fb3526763e65b637b5a9",
+   "what": "Word's PDF of the input, markup shown inline (golden.ps1)"
+  },
+  {
+   "name": "goldens__mathrev-wrappers.pdf",
+   "sha1": "dc7fd5ddad59ae107bf3bd6a7334093991af4578",
+   "what": "Word's PDF of the input, markup shown inline (golden.ps1)"
+  },
+  {
+   "name": "mathrev-forms.docx",
+   "sha1": "d482259e3df015b59e1b2d9f9121a3a1bf72a890",
+   "what": "Word's own forms: a w:ins or w:del inside an m:r, and in a structure's m:ctrlPr (W0 to W16)"
+  },
+  {
+   "name": "mathrev-moves.docx",
+   "sha1": "cc204f4468ef6d7c96c024258c981ebc9a8946ff",
+   "what": "w:moveFrom and w:moveTo around an equation and around math runs in one (M0 to M4)"
+  },
+  {
+   "name": "mathrev-wrappers.docx",
+   "sha1": "fb1c7034cef09289919285f45736f90576b8a207",
+   "what": "a w:ins or w:del outside the math: around an m:oMath, an m:oMathPara, m:r runs or a fraction (O0 to O7); O5 an outer w:ins around an equation with a run deleted inside, which Word's save writes as m:r/w:ins/w:del"
+  },
+  {
+   "name": "resaved__mathrev-forms.docx",
+   "sha1": "d530f17b4eff19ea4a3e8601691bce67397a37a2",
+   "what": "Word's save of the input"
+  },
+  {
+   "name": "resaved__mathrev-moves.docx",
+   "sha1": "e1299a4d33b98c8e8a41dd921aaf97a76480fc25",
+   "what": "Word's save of the input"
+  },
+  {
+   "name": "resaved__mathrev-wrappers.docx",
+   "sha1": "8c7bd6a77de91850dbe1bfcfa40c318298da2af5",
+   "what": "Word's save of the input"
+  }
+ ]
+}

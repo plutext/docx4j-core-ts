@@ -1,0 +1,129 @@
+mathrev-forms.docx	DELETED	Probe A	RUN_DELETION	a+b
+mathrev-forms.docx	ADDED	Probe B	RUN_INSERTION	c+d
+mathrev-forms.docx	DELETED	Probe A	RUN_DELETION	y
+mathrev-forms.docx	ADDED	Probe B	RUN_INSERTION	z
+mathrev-forms.docx	DELETED	Probe A	DELETION	ab
+mathrev-forms.docx	ADDED	Probe B	INSERTION	ab
+mathrev-forms.docx	DELETED	Probe A	DELETION	x+1
+mathrev-forms.docx	ADDED	Probe B	INSERTION	x+1
+mathrev-forms.docx	DELETED	Probe A	DELETION	x2
+mathrev-forms.docx	DELETED	Probe A	DELETION	01f(x)dx
+mathrev-forms.docx	DELETED	Probe A	DELETION	a+b
+mathrev-forms.docx	DELETED	Probe A	MATH_STRUCTURE_DELETION	
+mathrev-forms.docx	ADDED	Probe B	MATH_STRUCTURE_INSERTION	
+mathrev-forms.docx	DELETED	Probe A	RUN_DELETION	gone g
+mathrev-forms.docx	ADDED	Probe B	RUN_INSERTION	new n
+mathrev-forms.docx	DELETED	Probe A	DELETION	y=a+b2
+mathrev-forms.docx	ADDED	Probe B	INSERTION	y=a+b2
+mathrev-forms.docx	DELETED	Probe A	RUN_DELETION	a+b+c+d+e+f+g+h
+mathrev-forms.docx	acceptAll	18	left 0
+mathrev-forms.docx	rejectAll	18	left 0
+mathrev-moves.docx	DELETED	Probe C	MOVE	moved m+n
+mathrev-moves.docx	ADDED	Probe C	MOVE	moved m+n
+mathrev-moves.docx	DELETED	Probe C	MOVE	p+q
+mathrev-moves.docx	ADDED	Probe C	MOVE	p+q
+mathrev-moves.docx	acceptAll	4	left 0
+mathrev-moves.docx	rejectAll	4	left 0
+mathrev-wrappers.docx	DELETED	Probe A	RUN_DELETION	text e=mc
+mathrev-wrappers.docx	ADDED	Probe B	RUN_INSERTION	text e=mc
+mathrev-wrappers.docx	DELETED	Probe A	RUN_DELETION	a+b
+mathrev-wrappers.docx	ADDED	Probe B	RUN_INSERTION	c+d
+mathrev-wrappers.docx	ADDED	Probe B	RUN_INSERTION	x=+1
+mathrev-wrappers.docx	DELETED	Probe A	RUN_DELETION	y
+mathrev-wrappers.docx	DELETED	Probe A	RUN_DELETION	ab
+mathrev-wrappers.docx	DELETED	Probe A	RUN_DELETION	y=a+b
+mathrev-wrappers.docx	acceptAll	8	left 0
+mathrev-wrappers.docx	rejectAll	8	left 0
+mathrev2-nested.docx	ADDED	Probe B	INSERTION	ab
+mathrev2-nested.docx	ADDED	Probe B	MATH_STRUCTURE_INSERTION	
+mathrev2-nested.docx	DELETED	Probe A	MATH_STRUCTURE_DELETION	
+mathrev2-nested.docx	ADDED	Probe B	RUN_INSERTION	
+mathrev2-nested.docx	DELETED	Probe A	RUN_DELETION	a
+mathrev2-nested.docx	ADDED	Probe B	RUN_INSERTION	
+mathrev2-nested.docx	DELETED	Probe A	RUN_DELETION	b
+mathrev2-nested.docx	ADDED	Probe B	MATH_STRUCTURE_INSERTION	
+mathrev2-nested.docx	DELETED	Probe A	MATH_STRUCTURE_DELETION	
+mathrev2-nested.docx	ADDED	Probe B	MATH_STRUCTURE_INSERTION	
+mathrev2-nested.docx	DELETED	Probe A	MATH_STRUCTURE_DELETION	
+mathrev2-nested.docx	ADDED	Probe B	RUN_INSERTION	
+mathrev2-nested.docx	DELETED	Probe A	RUN_DELETION	x
+mathrev2-nested.docx	acceptAll	13	left 0
+mathrev2-nested.docx	rejectAll	13	left 0
+mathrev2-outer.docx	ADDED	Probe B	INSERTION	ab
+mathrev2-outer.docx	ADDED	Probe B	RUN_INSERTION	q=
+mathrev2-outer.docx	DELETED	Probe A	DELETION	ab
+mathrev2-outer.docx	ADDED	Probe B	RUN_INSERTION	q=ab
+mathrev2-outer.docx	DELETED	Probe A	RUN_DELETION	ab
+mathrev2-outer.docx	ADDED	Probe B	RUN_INSERTION	r=
+mathrev2-outer.docx	DELETED	Probe A	DELETION	x
+mathrev2-outer.docx	acceptAll	7	left 0
+mathrev2-outer.docx	rejectAll	7	left 0
+resaved__mathrev-forms.docx	DELETED	Probe A	RUN_DELETION	a+b
+resaved__mathrev-forms.docx	ADDED	Probe B	RUN_INSERTION	c+d
+resaved__mathrev-forms.docx	DELETED	Probe A	RUN_DELETION	y
+resaved__mathrev-forms.docx	ADDED	Probe B	RUN_INSERTION	z
+resaved__mathrev-forms.docx	DELETED	Probe A	DELETION	ab
+resaved__mathrev-forms.docx	ADDED	Probe B	INSERTION	ab
+resaved__mathrev-forms.docx	DELETED	Probe A	DELETION	x+1
+resaved__mathrev-forms.docx	ADDED	Probe B	INSERTION	x+1
+resaved__mathrev-forms.docx	DELETED	Probe A	DELETION	x2
+resaved__mathrev-forms.docx	DELETED	Probe A	DELETION	01f(x)dx
+resaved__mathrev-forms.docx	DELETED	Probe A	DELETION	a+b
+resaved__mathrev-forms.docx	DELETED	Probe A	MATH_STRUCTURE_DELETION	
+resaved__mathrev-forms.docx	ADDED	Probe B	MATH_STRUCTURE_INSERTION	
+resaved__mathrev-forms.docx	DELETED	Probe A	RUN_DELETION	gone g
+resaved__mathrev-forms.docx	ADDED	Probe B	RUN_INSERTION	new n
+resaved__mathrev-forms.docx	DELETED	Probe A	DELETION	y=a+b2
+resaved__mathrev-forms.docx	ADDED	Probe B	INSERTION	y=a+b2
+resaved__mathrev-forms.docx	DELETED	Probe A	RUN_DELETION	a+b+c+d+e+f+g+h
+resaved__mathrev-forms.docx	acceptAll	18	left 0
+resaved__mathrev-forms.docx	rejectAll	18	left 0
+resaved__mathrev-moves.docx	DELETED	Probe C	MOVE	moved m+n end
+resaved__mathrev-moves.docx	ADDED	Probe C	MOVE	moved m+n end
+resaved__mathrev-moves.docx	acceptAll	2	left 0
+resaved__mathrev-moves.docx	rejectAll	2	left 0
+resaved__mathrev-wrappers.docx	DELETED	Probe A	RUN_DELETION	text e=mc
+resaved__mathrev-wrappers.docx	ADDED	Probe B	RUN_INSERTION	text e=mc
+resaved__mathrev-wrappers.docx	DELETED	Probe A	RUN_DELETION	a+b
+resaved__mathrev-wrappers.docx	ADDED	Probe B	RUN_INSERTION	c+d
+resaved__mathrev-wrappers.docx	ADDED	Probe B	RUN_INSERTION	x=
+resaved__mathrev-wrappers.docx	DELETED	Probe A	RUN_DELETION	y
+resaved__mathrev-wrappers.docx	ADDED	Probe B	RUN_INSERTION	+1
+resaved__mathrev-wrappers.docx	DELETED	Probe A	DELETION	ab
+resaved__mathrev-wrappers.docx	DELETED	Probe A	RUN_DELETION	y=a+b
+resaved__mathrev-wrappers.docx	acceptAll	9	left 0
+resaved__mathrev-wrappers.docx	rejectAll	9	left 0
+resaved__mathrev2-nested.docx	ADDED	Probe B	INSERTION	ab
+resaved__mathrev2-nested.docx	ADDED	Probe B	MATH_STRUCTURE_INSERTION	
+resaved__mathrev2-nested.docx	DELETED	Probe A	MATH_STRUCTURE_DELETION	
+resaved__mathrev2-nested.docx	ADDED	Probe B	RUN_INSERTION	
+resaved__mathrev2-nested.docx	DELETED	Probe A	RUN_DELETION	a
+resaved__mathrev2-nested.docx	ADDED	Probe B	RUN_INSERTION	
+resaved__mathrev2-nested.docx	DELETED	Probe A	RUN_DELETION	b
+resaved__mathrev2-nested.docx	ADDED	Probe B	MATH_STRUCTURE_INSERTION	
+resaved__mathrev2-nested.docx	DELETED	Probe A	MATH_STRUCTURE_DELETION	
+resaved__mathrev2-nested.docx	ADDED	Probe B	MATH_STRUCTURE_INSERTION	
+resaved__mathrev2-nested.docx	DELETED	Probe A	MATH_STRUCTURE_DELETION	
+resaved__mathrev2-nested.docx	ADDED	Probe B	RUN_INSERTION	
+resaved__mathrev2-nested.docx	DELETED	Probe A	RUN_DELETION	x
+resaved__mathrev2-nested.docx	acceptAll	13	left 0
+resaved__mathrev2-nested.docx	rejectAll	13	left 0
+resaved__mathrev2-outer.docx	ADDED	Probe B	INSERTION	ab
+resaved__mathrev2-outer.docx	ADDED	Probe B	INSERTION	q=
+resaved__mathrev2-outer.docx	DELETED	Probe A	MATH_STRUCTURE_DELETION	
+resaved__mathrev2-outer.docx	ADDED	Probe B	RUN_INSERTION	
+resaved__mathrev2-outer.docx	DELETED	Probe A	RUN_DELETION	a
+resaved__mathrev2-outer.docx	ADDED	Probe B	RUN_INSERTION	
+resaved__mathrev2-outer.docx	DELETED	Probe A	RUN_DELETION	b
+resaved__mathrev2-outer.docx	ADDED	Probe B	INSERTION	q=
+resaved__mathrev2-outer.docx	DELETED	Probe A	MATH_STRUCTURE_DELETION	
+resaved__mathrev2-outer.docx	ADDED	Probe B	RUN_INSERTION	
+resaved__mathrev2-outer.docx	DELETED	Probe A	RUN_DELETION	a
+resaved__mathrev2-outer.docx	ADDED	Probe B	RUN_INSERTION	
+resaved__mathrev2-outer.docx	DELETED	Probe A	RUN_DELETION	b
+resaved__mathrev2-outer.docx	ADDED	Probe B	INSERTION	r=
+resaved__mathrev2-outer.docx	DELETED	Probe A	MATH_STRUCTURE_DELETION	
+resaved__mathrev2-outer.docx	ADDED	Probe B	RUN_INSERTION	
+resaved__mathrev2-outer.docx	DELETED	Probe A	RUN_DELETION	x
+resaved__mathrev2-outer.docx	acceptAll	17	left 0
+resaved__mathrev2-outer.docx	rejectAll	17	left 0

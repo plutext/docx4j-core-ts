@@ -398,7 +398,8 @@ element or a repeat in: 367 facts a route. All agree but what is pinned:
   replacing the first, which objects CR-022 left unmeasured. Word merges all three.
   - Every other plain case of reparts-w1 (S1, S3, D1, H1, H3, F1, F3, L1) reads as Word's save here, through objects
     CR-022. docx4j's CR-079 merges only in the main document part, so this package is ahead of docx4j there.
-  - T1, T3 and T6 are left for the objects package and Jason.
+  - T1, T3 and T6 are left for the objects package and Jason. T6 reads as Word's save since objects 0.10.0 (its CR-026,
+    `289a676`, from this CR's section 11), and the test's pin lost it with the raise (CR-041, 23 December 2026).
 
 Beyond the facts:
 - mcvanish1 through the text model is docx4j's `wordsMcvanishRound` string for string, by both routes, `small_caps: upper`

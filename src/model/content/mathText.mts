@@ -34,20 +34,21 @@ export function mathTextOf(math: unknown, view: View = 'accepted'): string {
   const runText = (run: { content?: unknown[] }): void => {
     const rPr = mathRunProperties(run);
     const add = (text: unknown): void => { out += styled(String(text ?? ''), rPr); };
-    for (const o of run.content ?? []) {
-      const el = o as { name?: { localPart?: string }; value?: { TYPE_NAME?: string; value?: unknown; rest?: unknown[] } };
-      const v = el.value;
-      if (v?.TYPE_NAME === MATH_RUN_TRACK_CHANGE) {
-        if (hides(el.name?.localPart)) continue;
-        for (const inner of v.rest ?? []) {
-          const iv = (inner as { value?: { TYPE_NAME?: string; value?: unknown } }).value;
-          if (iv?.TYPE_NAME === MATH_TEXT) add(iv.value);
+    // a revision's content as the view has it, one nested in it (m:r/w:ins/w:del, inserted math another author
+    // deleted: docx4j 28b5a4e91, CR-041) by its own kind, so neither view has that text
+    const items = (list: unknown[], nested: boolean): void => {
+      for (const o of list) {
+        const el = o as { name?: { localPart?: string }; value?: { TYPE_NAME?: string; value?: unknown; rest?: unknown[] } };
+        const v = el.value;
+        if (v?.TYPE_NAME === MATH_RUN_TRACK_CHANGE) {
+          if (!hides(el.name?.localPart)) items(v.rest ?? [], true);
+          continue;
         }
-        continue;
+        if (v?.TYPE_NAME === MATH_TEXT) add(v.value);
+        else if (!nested && v?.TYPE_NAME === 'org_docx4j_wml.Text' && el.name?.localPart === 't') add(v.value);
       }
-      if (v?.TYPE_NAME === MATH_TEXT) add(v.value);
-      else if (v?.TYPE_NAME === 'org_docx4j_wml.Text' && el.name?.localPart === 't') add(v.value);
-    }
+    };
+    items(run.content ?? [], false);
   };
   const visit = (value: unknown, depth: number): void => {
     if (typeof value !== 'object' || value === null || depth > 64) return;
@@ -85,14 +86,16 @@ export function mathTextOf(math: unknown, view: View = 'accepted'): string {
 /**
  * True when a structure is inserted or deleted, in Word's form a `w:ins` or `w:del` in the `m:ctrlPr` of its own
  * properties (`m:sSupPr`, `m:fPr`, ...), and the view hides that revision. An argument's own `m:ctrlPr` marks no
- * structure (CR-002 section 51).
+ * structure (CR-002 section 51). A `w:del` inside the `w:ins` (a structure one author inserted and another deleted:
+ * docx4j `c8c09a13d`, CR-041) is a deletion too, so either view hides that structure.
  */
 function hidesStructure(structure: object, hides: (name: string) => boolean): boolean {
   for (const key of Object.keys(structure)) {
     if (key === 'PARENT' || key === 'TYPE_NAME') continue;
-    const properties = (structure as Record<string, unknown>)[key] as { TYPE_NAME?: string; ctrlPr?: { ins?: unknown; del?: unknown } } | undefined;
+    const properties = (structure as Record<string, unknown>)[key] as { TYPE_NAME?: string; ctrlPr?: { ins?: { del?: unknown }; del?: unknown } } | undefined;
     if (!properties?.TYPE_NAME?.endsWith('Pr') || !properties.ctrlPr) continue;
-    if ((properties.ctrlPr.del && hides('del')) || (properties.ctrlPr.ins && hides('ins'))) return true;
+    const { ins, del } = properties.ctrlPr;
+    if (((del || ins?.del) && hides('del')) || (ins && hides('ins'))) return true;
   }
   return false;
 }

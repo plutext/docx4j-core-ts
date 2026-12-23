@@ -109,16 +109,20 @@ export type TrackedChangeTarget =
    * `item` is the `w:ins` or `w:del` in the run's content, `run` the `m:r` and `runOwner` its list.
    * Kept, its content takes its place in the run; not kept, it goes, and a run left with no text with it
    * (CR-002 section 51). `equation` is the `m:oMath` or `m:oMathPara` in the paragraph that holds it.
+   * `holder` is the list `item` was listed in: the run's content, or the `rest` of the `w:ins` or `w:del` around it,
+   * Word's `m:r/w:ins/w:del` for inserted math another author deleted (docx4j `28b5a4e91`, round mathrev-w1, CR-041).
    */
-  | { kind: 'mathRun'; revision: 'ins' | 'del'; item: Element; run: Element<math.CTR>; runOwner: Element[]; value: wml.CTMathRunTrackChange; equation?: Element }
+  | { kind: 'mathRun'; revision: 'ins' | 'del'; item: Element; run: Element<math.CTR>; runOwner: Element[]; holder: Element[]; value: wml.CTMathRunTrackChange; equation?: Element }
   /**
    * A `w:ins` or `w:del` in an equation structure's `m:ctrlPr`, Word's mark of an `m:sSup`, an `m:acc`,
    * ... inserted or deleted as a whole. `structure` is that element and `owner` its list, two up from
    * the `m:ctrlPr`; undefined for an argument's own `m:ctrlPr` (an `m:e`'s), which marks no structure.
    * Kept, the marker goes and the run properties it recorded become the control's; not kept, the
-   * structure goes whole, as Word's Accept All and Reject All did (CR-002 section 51).
+   * structure goes whole, as Word's Accept All and Reject All did (CR-002 section 51). `nestedIn` is the
+   * `m:ctrlPr`'s `w:ins` for the `w:del` inside it, Word's form for a structure one author inserted and another
+   * deleted (docx4j `c8c09a13d`, round mathrev-w2, CR-041); undefined for the `m:ctrlPr`'s own.
    */
-  | { kind: 'mathStructure'; revision: 'ins' | 'del'; ctrlPr: math.CTCtrlPr; structure?: Element; owner?: Element[]; value: wml.CTRPrChange; equation?: Element };
+  | { kind: 'mathStructure'; revision: 'ins' | 'del'; ctrlPr: math.CTCtrlPr; structure?: Element; owner?: Element[]; value: wml.CTRPrChange; nestedIn?: wml.CTRPrChange; equation?: Element };
 
 /**
  * A subset of Office JS `Word.TrackedChange`: `type`, `author`, `date`, `text`, `accept()`,
@@ -252,8 +256,9 @@ export class TrackedChange {
       // a deleted row's content is `w:delText` inside `w:del`, which the accepted view skips:
       // its text is what the row said before, as for a run deletion
       case 'row': return rowText(t.tr.value, t.row === 'del' ? 'original' : 'accepted');
-      // an equation's text: its m:t, as docx4j gives it; a structure's own marker covers no text
-      case 'mathRun': return (t.value.rest ?? []).map((item) => mathTextOf(item as Element) ?? '').join('');
+      // an equation's text: its m:t, as docx4j gives it, an insertion's as accepted and a deletion's as rejected, so a
+      // deletion nested in an insertion is the deletion's text (CR-041); a structure's own marker covers no text
+      case 'mathRun': return mathRunText((t.value.rest ?? []) as Element[], t.revision === 'ins' ? 'accepted' : 'original');
       default: return '';
     }
   }
@@ -445,7 +450,9 @@ export class TrackedChange {
       case 'run':
         return inList(t.owner, t.element);
       case 'mathRun':
-        return ((t.run.value.content ?? []) as Element[]).includes(t.item);
+        // in the list it was listed in, or the one that took it, and its m:r still in the equation: a deletion nested
+        // in an insertion rejected since went with the insertion's run (CR-041)
+        return mathOwner(t.holder, t.item).includes(t.item) && inList(t.runOwner, t.run as Element);
       case 'tableProperties':
         return hasTableRecords(t.tbl.value);                 // resolved from the table's records as they stand
       case 'group':
@@ -471,8 +478,10 @@ export class TrackedChange {
       case 'field':
         return t.span.length > 0 && inList(t.owner, t.span[0]!);
       case 'mathStructure':
-        // an equation's lists are not the ones childrenOf gives its PARENT, so the structure's own
-        return t.ctrlPr[t.revision] === t.value && (!t.structure || !t.owner || currentOwner(t.owner, t.structure).includes(t.structure));
+        // an equation's lists are not the ones childrenOf gives its PARENT, so the structure's own; a nested
+        // deletion is current while it is in the m:ctrlPr's w:ins it was listed in
+        return (t.nestedIn ? t.ctrlPr.ins === t.nestedIn && t.nestedIn.del === t.value : t.ctrlPr[t.revision] === t.value)
+          && (!t.structure || !t.owner || currentOwner(t.owner, t.structure).includes(t.structure));
     }
   }
 
@@ -1477,24 +1486,65 @@ function mathTextOf(item: Element): string | undefined {
   return String((item.value as { value?: unknown } | undefined)?.value ?? '');
 }
 
+const MATH_RUN_TRACK_CHANGE = 'org_docx4j_wml.CTMathRunTrackChange';
+
+/**
+ * The list a math run's revision is in now (docx4j `Resolver.listOf` and `currentOwner`, `28b5a4e91`): its `m:r`'s
+ * content, or the `rest` of the `w:ins` or `w:del` around it (`m:r/w:ins/w:del`), or the `m:r`'s again once that
+ * wrapper was kept; else `holder`, as it was listed.
+ */
+function mathOwner(holder: Element[], item: Element): Element[] {
+  const parent = (item.value as { PARENT?: { TYPE_NAME?: string; content?: Element[]; rest?: Element[] } } | undefined)?.PARENT;
+  const actual = parent?.TYPE_NAME === 'org_docx4j_math.CTR' ? parent.content : parent?.TYPE_NAME === MATH_RUN_TRACK_CHANGE ? parent.rest : undefined;
+  return actual?.includes(item) ? actual : holder;
+}
+
+/**
+ * The text of an `m:r`'s content, or of a `w:ins` or `w:del` in it, in a view: a wrapper's content counts where the
+ * view keeps it, and one nested in another (`m:r/w:ins/w:del`) is read by its own kind, so neither view has that
+ * text (docx4j `Trees.appendMathRunText`, `28b5a4e91`).
+ */
+function mathRunText(items: readonly Element[], view: 'accepted' | 'original'): string {
+  let out = '';
+  for (const item of items) {
+    if ((item?.value as { TYPE_NAME?: string } | undefined)?.TYPE_NAME === MATH_RUN_TRACK_CHANGE) {
+      if ((item.name.localPart === 'ins') === (view === 'accepted')) out += mathRunText(((item.value as wml.CTMathRunTrackChange).rest ?? []) as Element[], view);
+      continue;
+    }
+    out += mathTextOf(item) ?? '';
+  }
+  return out;
+}
+
+/** Whether an `m:r`'s content, or a wrapper's in it, holds text, looking into its `w:ins` and `w:del` (docx4j `Trees.mathRunHasText`). */
+function mathRunHasText(items: readonly Element[]): boolean {
+  return items.some((item) => (item?.value as { TYPE_NAME?: string } | undefined)?.TYPE_NAME === MATH_RUN_TRACK_CHANGE
+    ? mathRunHasText(((item.value as wml.CTMathRunTrackChange).rest ?? []) as Element[])
+    : mathTextOf(item) !== undefined);
+}
+
 /**
  * A math run's revision resolved: `keep` (an insertion accepted, a deletion rejected) puts its content in
- * its place in the `m:r`; otherwise it goes, and the `m:r` with it when no text is left in it (docx4j's
- * reading of Word's Accept All and Reject All of `tracked-changes-equations.docx`).
+ * its place, in the `m:r` or in the wrapper it is nested in; otherwise it goes. Either way an `m:r` left with no
+ * text, looking into its wrappers, goes, so an insertion accepted after the deletion nested in it was accepted
+ * leaves nothing (docx4j's reading of Word's Accept All and Reject All of `tracked-changes-equations.docx`, and
+ * `Resolver.mathRun` since `28b5a4e91`, CR-041).
  */
 function resolveMathRun(t: Extract<TrackedChangeTarget, { kind: 'mathRun' }>, keep: boolean): void {
-  const content = (t.run.value.content ?? []) as Element[];
+  const content = mathOwner(t.holder, t.item);
   const i = content.indexOf(t.item);
   if (i < 0) return;
+  const runContent = (t.run.value.content ?? []) as Element[];
   if (keep) {
+    const parent = content === runContent ? t.run.value : (t.item.value as { PARENT?: object }).PARENT ?? t.run.value;
     const moved = ((t.value.rest ?? []) as Element[]).splice(0);
     content.splice(i, 1, ...moved);
-    linkParents(moved, t.run.value);
-    return;
+    linkParents(moved, parent);
+  } else {
+    discarding(t.item);
+    content.splice(i, 1);
   }
-  discarding(t.item);
-  content.splice(i, 1);
-  if (!content.some((item) => mathTextOf(item) !== undefined || (item.value as { TYPE_NAME?: string } | undefined)?.TYPE_NAME === 'org_docx4j_wml.CTMathRunTrackChange')) {
+  if (!mathRunHasText(runContent)) {
     const container = (t.run.value as { PARENT?: object }).PARENT;
     remove(t.runOwner, t.run as Element);
     dropEmptiedEquation(container);
@@ -1507,13 +1557,38 @@ function resolveMathRun(t: Extract<TrackedChangeTarget, { kind: 'mathRun' }>, ke
  * whole from its list. An argument's own marker has no structure, and is dropped either way.
  */
 function resolveMathStructure(t: Extract<TrackedChangeTarget, { kind: 'mathStructure' }>, keep: boolean): void {
+  const ctrlPr = t.ctrlPr;
+  if (t.nestedIn) {
+    // the w:del inside the m:ctrlPr's w:ins (docx4j c8c09a13d, round mathrev-w2): accepted, the structure goes, as
+    // for any deletion; rejected, the insertion stays, its run properties the deletion's
+    if (!keep && t.structure && t.owner) {
+      const container = (t.structure.value as { PARENT?: object } | undefined)?.PARENT;
+      remove(t.owner, t.structure);
+      dropEmptiedEquation(container);
+      return;
+    }
+    const del = t.nestedIn.del;
+    if (del && !t.nestedIn.rPr && del.rPr) {
+      t.nestedIn.rPr = del.rPr;
+      linkParents(del.rPr, t.nestedIn);
+    }
+    delete t.nestedIn.del;
+    return;
+  }
+  const nested = t.revision === 'ins' ? ctrlPr.ins?.del : undefined;
+  if (nested && keep) {
+    // an insertion holding another author's deletion, accepted: the deletion stays, now the structure's own
+    delete ctrlPr.ins;
+    ctrlPr.del = nested;
+    (nested as { PARENT?: object }).PARENT = ctrlPr;
+    return;
+  }
   if (!keep && t.structure && t.owner) {
     const container = (t.structure.value as { PARENT?: object } | undefined)?.PARENT;
     remove(t.owner, t.structure);
     dropEmptiedEquation(container);
     return;
   }
-  const ctrlPr = t.ctrlPr;
   if (!ctrlPr.rPr && t.value.rPr) {
     ctrlPr.rPr = rPrFromElements(t.value.rPr.egrPrBase ?? []);
     linkParents(ctrlPr.rPr, ctrlPr);
@@ -1566,11 +1641,26 @@ function equationOf(stack: MathLevel[]): { equation?: Element } {
 function mathTokens(paragraph: Paragraph | undefined, value: object, item: unknown, owner: Element[] | undefined, stack: MathLevel[], out: TrackedChangeToken[]): void {
   const tn = (value as { TYPE_NAME?: string }).TYPE_NAME;
   if (tn === 'org_docx4j_math.CTR') {
-    for (const c of ((value as math.CTR).content ?? []) as Element[]) {
+    const content = ((value as math.CTR).content ?? []) as Element[];
+    // a w:ins or w:del in the m:r, then what is nested in it: a revision inside a revision (Word's m:r/w:ins/w:del,
+    // inserted math another author deleted, round mathrev-w1) listed apart, as a run's is (docx4j Lister.mathRunChange)
+    const mathRunChange = (c: Element, holder: Element[], runOwner: Element[]): void => {
+      const cv = c.value as wml.CTMathRunTrackChange;
+      out.push(new TrackedChange({ kind: 'mathRun', revision: c.name.localPart === 'del' ? 'del' : 'ins', item: c, run: item as Element<math.CTR>, runOwner, holder, value: cv, ...equationOf(stack) }, paragraph));
+      const rest = (cv.rest ?? []) as Element[];
+      let nested = false;
+      for (const n of rest) {
+        if ((n?.value as { TYPE_NAME?: string } | undefined)?.TYPE_NAME !== MATH_RUN_TRACK_CHANGE) continue;
+        if (!nested) out.push(BREAK);
+        nested = true;
+        mathRunChange(n, rest, runOwner);
+      }
+      if (nested) out.push(BREAK);
+    };
+    for (const c of content) {
       const cv = c?.value as { TYPE_NAME?: string } | undefined;
-      if (cv?.TYPE_NAME === 'org_docx4j_wml.CTMathRunTrackChange' && owner) {
-        out.push(new TrackedChange({ kind: 'mathRun', revision: c.name.localPart === 'del' ? 'del' : 'ins', item: c, run: item as Element<math.CTR>, runOwner: owner, value: cv as wml.CTMathRunTrackChange, ...equationOf(stack) }, paragraph));
-      } else if (mathTextOf(c) !== undefined) out.push(BREAK);
+      if (cv?.TYPE_NAME === MATH_RUN_TRACK_CHANGE && owner) mathRunChange(c, content, owner);
+      else if (mathTextOf(c) !== undefined) out.push(BREAK);
     }
     return;
   }
@@ -1582,6 +1672,12 @@ function mathTokens(paragraph: Paragraph | undefined, value: object, item: unkno
     const grand = parent && (parent.value as { TYPE_NAME?: string }).TYPE_NAME !== 'org_docx4j_math.CTOMathArg' ? stack[stack.length - 2] : undefined;
     const structure = { ...(grand?.owner ? { structure: grand.item as Element, owner: grand.owner } : {}), ...equationOf(stack) };
     if (ctrlPr.ins) out.push(new TrackedChange({ kind: 'mathStructure', revision: 'ins', ctrlPr, value: ctrlPr.ins, ...structure }, paragraph));
+    if (ctrlPr.ins?.del) {
+      // a w:del inside the w:ins (docx4j c8c09a13d, round mathrev-w2): its own change, kept apart from the insertion
+      out.push(BREAK);
+      out.push(new TrackedChange({ kind: 'mathStructure', revision: 'del', ctrlPr, value: ctrlPr.ins.del, nestedIn: ctrlPr.ins, ...structure }, paragraph));
+      out.push(BREAK);
+    }
     if (ctrlPr.del) out.push(new TrackedChange({ kind: 'mathStructure', revision: 'del', ctrlPr, value: ctrlPr.del, ...structure }, paragraph));
     return;
   }
