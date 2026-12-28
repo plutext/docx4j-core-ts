@@ -124,9 +124,23 @@ function elementClass(el: Element, ignorable: boolean): SaveClass {
   return lost(host !== undefined ? FOREIGN_REFUSED[host] : undefined);
 }
 
-/** An attribute's class: an unknown `w:` one, or one in a namespace Word doesn't understand, ignorable or not, Word's save drops (76h to 76j). */
-function attributeClass(ns: string | null | undefined, ignorable: boolean): SaveClass {
-  if (ns === W) return dropped('76j');
+/**
+ * ISO/IEC 29500's password attributes on the two protection elements, which the model doesn't bind yet (docx4j CR-088 part 1,
+ * the objects package's CR-019 section 7). They aren't unknown to Word as `76j`'s is: Word 365 asks for the password they hold
+ * and takes it (docx4j CR-088 D4), so without them the restriction stays and the password behind it is gone.
+ */
+const PROTECTION: ReadonlySet<string> = new Set(['documentProtection', 'writeProtection']);
+const ISO_PASSWORD: ReadonlySet<string> = new Set(['algorithmName', 'hashValue', 'saltValue', 'spinCount']);
+
+/**
+ * An attribute's class: an unknown `w:` one, or one in a namespace Word doesn't understand, ignorable or not, Word's save drops
+ * (76h to 76j); a protection element's ISO password is lost (CR-025 section 11).
+ */
+function attributeClass(ns: string | null | undefined, localName: string, owner: Element, ignorable: boolean): SaveClass {
+  if (ns === W) {
+    if (owner.namespaceURI === W && PROTECTION.has(owner.localName) && ISO_PASSWORD.has(localName)) return lost('docx4j CR-088 D4');
+    return dropped('76j');
+  }
   if (!ns || UNDERSTOOD_NAMESPACES.has(ns)) return lost();
   return dropped(ignorable ? '76h' : '76i');
 }
@@ -163,7 +177,7 @@ export function skippedAttribute(name: { namespaceURI?: string; localPart: strin
   const shown = name.prefix ? `${name.prefix}:${name.localPart}` : name.localPart;
   const ignorable = isIgnorable(name.namespaceURI, name.prefix, owner);
   return warning('attribute', shown, owner, `${pathOf(owner)}/@${shown}`, ignorable, owner, partName, parentClass,
-    name.namespaceURI || null, attributeClass(name.namespaceURI, ignorable));
+    name.namespaceURI || null, attributeClass(name.namespaceURI, name.localPart, owner, ignorable));
 }
 
 /** A stretch of text, as a text or CDATA node. */

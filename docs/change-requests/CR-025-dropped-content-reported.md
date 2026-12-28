@@ -3,7 +3,7 @@
 **Status:** Proposed 2026-11-05, at Jason's "we'd better draft those CRs please", after the portfolio session's question on the
 repair policy's P7. Measured here the same day (section 1). D1 to D8 decided 2026-11-05, all as recommended (Jason: "CR-025 decisions as
 recommended"; section 5), D1's code agreed with python the same day (its CR-033 Q9, `f96f463`); D2 is P7 for this package. D4, which waited for Word check 76 (run 2026-11-05), decided the same day as recommended (Jason: "CR-025 D4 as recommended"): what a read drops stays dropped. D9, raised afterwards, decided the same day as recommended (Jason: "CR-025 D9 as recommended"): CR-021's pass reports what it removes. Its wording decided 2026-11-06, python's narrower reading (Jason: "CR-025 D9's wording: take python's narrower version"): what goes with its content. Docs only, nothing implemented. Its sibling is docx4j-python's CR-033 (phase B, proposed), whose names this CR follows where the two packages'
-shapes allow. D7 changed 2026-11-06 at Jason's word: this CR goes in 0.7.0. Implemented 2026-11-06, phases 1 to 3 (sections 2.8 to 2.10), unreleased. CR-026 depends on this CR. Section 8, a follow-up proposed 2026-11-08 (Jason: "rn-06/rn-07: CR-025 follow-up"): a relationships part in a wrong namespace, which loses parts past this CR's report and gate. D10 to D13 decided 2026-11-08 as recommended (Jason: "yes, build it as recommended"), built (section 8.5) and committed at his "commit section 8". Section 9, a fault in the copy step after objects 0.8.0, fixed 2026-11-09 (`c65032e`). Section 10, a follow-up proposed 2026-11-09 (Jason: "commit, then read python's CR-033 then draft the CR-025 follow-up"): what Word's own save drops written without it and listed, not refused, as python's CR-033 now has it. D14 to D19 decided the same day as recommended (Jason: "section 10.6 decisions as recommended. please implement"), and implemented (section 10.7), unreleased.
+shapes allow. D7 changed 2026-11-06 at Jason's word: this CR goes in 0.7.0. Implemented 2026-11-06, phases 1 to 3 (sections 2.8 to 2.10), unreleased. CR-026 depends on this CR. Section 8, a follow-up proposed 2026-11-08 (Jason: "rn-06/rn-07: CR-025 follow-up"): a relationships part in a wrong namespace, which loses parts past this CR's report and gate. D10 to D13 decided 2026-11-08 as recommended (Jason: "yes, build it as recommended"), built (section 8.5) and committed at his "commit section 8". Section 9, a fault in the copy step after objects 0.8.0, fixed 2026-11-09 (`c65032e`). Section 10, a follow-up proposed 2026-11-09 (Jason: "commit, then read python's CR-033 then draft the CR-025 follow-up"): what Word's own save drops written without it and listed, not refused, as python's CR-033 now has it. D14 to D19 decided the same day as recommended (Jason: "section 10.6 decisions as recommended. please implement"), and implemented (section 10.7), released in 0.7.0. Section 11, a fault in section 10's classes, fixed 2026-12-29 (Jason: "yes, push, then make the password fix"), unreleased: a protection element's ISO password was written away as `dropped`.
 
 ## 0. Summary
 
@@ -459,3 +459,46 @@ Jason, 2026-11-09: "section 10.6 decisions as recommended. please implement". On
 - **Mutants.** Fifteen, each failing a test: the save's dropped list left empty, every item treated as lost, an ignorable foreign element not dropped, a `w:` attribute or a not-ignorable foreign one lost, a run in a property host not refused, an unknown `w:` element left whole in a content host dropped, text in one lost, a nested `w:document` dropped, `mr-11`'s `w:sectPr` lost, an understood namespace's item not lost, a property in a `w:pPr` lost, and each of the read-through pass's three classes lost. Two first written didn't build under TypeScript's narrowing and were rewritten.
 
 `npm run typecheck` passes, and `npm test` passes 1,971 of 1,971 on Node 18, 20 and 22; the 1,224 saves compared with the raise's build are the same byte for byte.
+
+## 11. A protection element's ISO password is lost, not dropped (fixed 2026-12-29)
+
+Found 2026-12-29, when docx4j's CR-088 part 1 (`6ba991b67`) bound ISO's password attributes there. Jason: "yes, push, then make the password fix".
+
+### 11.1 The fault
+
+Section 10 classed every `w:` attribute the model doesn't hold as `dropped`, by `76j`. That file's attribute is one Word doesn't know, `w:madeUp`. ISO/IEC 29500 has `w:` attributes that Word does know and the model lacks, which section 1 had listed, and the class took them in with the rest.
+
+The four on `w:documentProtection` and `w:writeProtection` matter: `w:algorithmName`, `w:hashValue`, `w:saltValue` and `w:spinCount`. Once the settings part was changed, which switching change tracking on does (`w:trackRevisions`), a save wrote the restriction without its password and refused nothing. The four were only listed on `lastSave.dropped`, which says Word's own save drops them too. Released in 0.7.0, 0.8.0 and 0.9.0. An untouched settings part, or one read and not changed, was always copied with its password.
+
+### 11.2 What Word does
+
+- **It reads them.** Word 365 opened four files docx4j had read and saved, three with a password in ISO's form (two on `w:documentProtection`, one on `w:writeProtection`), and took the password in each (docx4j CR-088 D4, measured by Jason, 2026-12-29).
+- **It writes them.** Of the 132 documents in the portfolio's count with this form, 111 name Word 16 as their producer (docx4j CR-088's phase 0 findings, section 1).
+- **Not settled:** what a save of such a file keeps. In docx4j's Word round `cr088-w1` (2026-12-29), a script's save of a protected file came back with `w:enforcement="0"` and no password, in ISO's form (p01) and with both forms there (p02). docx4j's findings leave open whether Word or the round's save step lifted the protection. It isn't Word dropping an attribute it doesn't know, since the older form went as well, so it's no ground for `76j`'s class.
+
+### 11.3 The fix
+
+`attributeClass` (`src/opc/skipped.mts`) is given the attribute's owner and local name. The four, on those two elements, are `lost`, `measured: 'docx4j CR-088 D4'`. So a save of a changed settings part holding them is refused (`SaveLossException`, `save.content_lost`), unless `pkg.checkLossOnSave` is off, when they're on `lastSave.lost`. Any other `w:` attribute the model lacks is `dropped` as before, on those elements too.
+
+What a caller meets: a document protected in this form can be edited and saved as before, and refuses a save only where the settings part changed too. The portfolio counted the form in 132 of 3,242,806 documents, against 49,906 with the older `w:hash` form, which the model holds and which round trips. None of the 132 has both (its scan of 2026-12-29), so for each the hash refused here is the only one the file has.
+
+### 11.4 The other ISO attributes
+
+| Attribute | Documents (of 3,242,806) | Class | Why |
+|---|---|---|---|
+| `w:cnfStyle`'s twelve | 41,958 | `dropped`, as before | Word writes them beside a `w:val` with the same bits, which the model keeps. To class them lost would refuse the save after any edit to such a document's body |
+| `w:cnfStyle`'s twelve with no `w:val` | 178 | `dropped`, as before | The element is written empty. Nothing Word draws goes with it: Word draws a table by position whatever its `w:cnfStyle` says, and its save writes both forms afresh (`cr088-w1`'s p03, p04 and p09) |
+| `w:numFmt w:format` | 1,131 (2,111 levels) | `dropped`, as before | Word writes it inside a `w:lvl`'s `mc:AlternateContent`. At the default load that element is skipped whole and is already `lost`, so a changed numbering part is refused. Under `mcePreprocess: true`, or bare in the `w:lvl`, the format does go: `w:val="custom"` with it, which leaves `<w:numFmt/>` |
+| `w:tc w:id` | 0 | `dropped`, as before | |
+
+The third, where it isn't refused, is a loss under this CR's own rule, listed on `lastSave.dropped` with a class nobody measured for it (seen here 2026-12-29, in both loads). It's left for Jason's decision, since to class it lost would refuse saves that go through today.
+
+A reading fault beside the second, not this CR's and not fixed here: the read leaves such a `w:cnfStyle` empty, and `TableStyleConditions.resolve` takes an empty one as a cache saying "no conditions", so the first cell of a table loses its first-row and first-column formats where Word draws them. docx4j's CR-088 part 2 reads an element with neither form as absent, and the position decides; the port waits for its commit.
+
+The cure for all of them is the binding: docx4j CR-088's schema, regenerated in the objects package and raised to here. Then nothing is skipped, and the class has nothing to act on.
+
+### 11.5 Tests
+
+`test/save-classes.test.mjs`: the four on each element `lost`; an attribute Word doesn't know there, and the same names on a `w:p`, `dropped`; the older form skipping nothing; `w:cnfStyle` unchanged; a body edit saving with the settings part byte for byte; tracking switched on refused, naming the settings part and four items, and written without them with the check off. Six mutants of the rule each failed one. The tests assert that the model lacks the four, so the raise that binds them fails here and says so.
+
+`npm run typecheck` passes, and the full suite passes 2,414 of 2,414 (Node 24, 2026-12-29).

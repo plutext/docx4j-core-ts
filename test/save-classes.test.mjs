@@ -145,3 +145,60 @@ test('CR-025 section 10.3: a w:document inside a w:document, which Word refuses 
   await pkg.unmarshalAll();
   assert.deepEqual(classes(pkg), [['w:document', W, 'lost', 'nd-10']]);
 });
+
+// CR-025 section 11: ISO's password attributes, which the model lacks and Word reads (docx4j CR-088 D4). When the objects package binds
+// them (docx4j CR-088 part 1 regenerated), nothing is skipped and these assertions fail: hold the attributes to the round trip instead.
+const ISO_PASSWORD = 'w:algorithmName="SHA-512" w:hashValue="AAAA" w:saltValue="BBBB" w:spinCount="100000"';
+const ISO_NAMES = ['w:algorithmName', 'w:hashValue', 'w:saltValue', 'w:spinCount'];
+
+/** A created package whose settings part holds `protection` first, not yet read. */
+async function protectedBy(protection) {
+  const entries = unzipSync(await (await WordprocessingMLPackage.createPackage()).save());
+  entries['word/settings.xml'] = strToU8(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:settings xmlns:w="${W}">${protection}<w:zoom w:percent="100"/></w:settings>`);
+  return { settings: entries['word/settings.xml'], pkg: await WordprocessingMLPackage.load(zipSync(entries)) };
+}
+
+test('CR-025 section 11: a protection element\'s ISO password is lost, not dropped: Word reads it', async () => {
+  const lost = ISO_NAMES.map((name) => [name, W, 'lost', 'docx4j CR-088 D4']);
+  const rows = [
+    [`<w:documentProtection w:edit="readOnly" w:enforcement="1" ${ISO_PASSWORD}/>`, lost],
+    [`<w:writeProtection ${ISO_PASSWORD}/>`, lost],
+    // an attribute Word doesn't know there is still 76j's
+    ['<w:documentProtection w:edit="readOnly" w:madeUp="1"/>', [['w:madeUp', W, 'dropped', '76j']]],
+    // the older form, which the model holds
+    ['<w:documentProtection w:edit="readOnly" w:enforcement="1" w:cryptProviderType="rsaAES" w:cryptAlgorithmClass="hash" w:cryptAlgorithmType="typeAny" w:cryptAlgorithmSid="14" w:cryptSpinCount="100000" w:hash="AAAA" w:salt="BBBB"/>', []],
+  ];
+  for (const [protection, expected] of rows) {
+    const { pkg } = await protectedBy(protection);
+    await pkg.unmarshalAll();
+    assert.deepEqual(classes(pkg), expected, protection);
+  }
+  // the names mean a password on those two elements alone, and a w:cnfStyle's twelve repeat its w:val, which is kept
+  assert.deepEqual(classes(await packageOf('<w:p w:hashValue="AAAA"><w:r><w:t>a</w:t></w:r></w:p>')), [['w:hashValue', W, 'dropped', '76j']]);
+  assert.deepEqual(classes(await packageOf('<w:p><w:pPr><w:cnfStyle w:val="100000000000" w:firstRow="1"/></w:pPr></w:p>')), [['w:firstRow', W, 'dropped', '76j']]);
+});
+
+test('CR-025 section 11: a password survives an edit to the body, and an edit to the settings part is refused rather than losing it', async () => {
+  for (const protection of [`<w:documentProtection w:edit="readOnly" w:enforcement="1" ${ISO_PASSWORD}/>`, `<w:writeProtection ${ISO_PASSWORD}/>`]) {
+    const { pkg, settings } = await protectedBy(protection);
+    await pkg.unmarshalAll();
+    (await pkg.getBody()).insertParagraph('ADDED', 'End');
+    const entries = unzipSync(await pkg.save());
+    assert.match(strFromU8(entries['word/document.xml']), /ADDED/);
+    assert.equal(strFromU8(entries['word/settings.xml']), strFromU8(settings));
+    assert.deepEqual([pkg.lastSave.dropped, pkg.lastSave.lost], [[], []]);
+
+    pkg.changeTrackingMode = 'TrackAll'; // w:trackRevisions, in the settings part
+    await assert.rejects(pkg.save(), (e) => {
+      assert.ok(e instanceof SaveLossException, e.stack);
+      assert.deepEqual(e.losses, [{ partName: '/word/settings.xml', kind: 'skipped', count: 4 }]);
+      return true;
+    });
+    pkg.checkLossOnSave = false;
+    const written = strFromU8(unzipSync(await pkg.save())['word/settings.xml']);
+    assert.match(written, /trackRevisions/);
+    assert.doesNotMatch(written, /hashValue/);
+    assert.deepEqual(pkg.lastSave.lost.map((w) => w.name), ISO_NAMES);
+    assert.deepEqual(pkg.lastSave.dropped, []);
+  }
+});
