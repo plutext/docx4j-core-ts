@@ -247,6 +247,10 @@ Emulator.numRefFor(pkg, pPr);          // which list and level, or why Word numb
 pkg.numberingDefinitionsPart.getIndOf('3', '0');   // the indent that level contributes
 ```
 
+Word's custom number formats are numbered as Word numbers them: `001, 002, 003, ...` and its other
+zero-padded ones, Greek numerals, the Turkish and Bulgarian alphabets, and `一, 二, 三, ...`. Any other
+is decimal, as in Word.
+
 Reading labels does not unmarshal `word/numbering.xml`, so a document you only read still saves
 byte for byte. After editing the numbering or styles parts, `await pkg.refresh()`.
 

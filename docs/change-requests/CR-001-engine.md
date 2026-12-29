@@ -7,6 +7,8 @@ discovery over private reads, requested by the editor); all four released. Secti
 26 (2026-10-12 to 2026-10-17: parity on docx4j 17.3.2 with two of its fixes ported, the font tables
 regenerated at docx4j `84d0f8a5b`, objects `^0.3.2` over jsonix 3.4.1, and a styles part that cannot
 be read refusing the document with an error that says so) implemented, **released in 0.5.0** (2026-10-19).
+Section 29 (2026-12-29: a list's custom number format, `001, 002, 003, ...`, and `japaneseCounting`, numbered as Word
+does; docx4j CR-088 part 3) implemented, unreleased.
 **Depends on:** `@docx4j/generated-objects-ts` 0.1.0 (the object model and its facade),
 `@docx4j/jsonix` 3.2.0 (`parentPointers`, `deepCopy`); one small runtime addition is listed in
 section 9.
@@ -2832,3 +2834,44 @@ cp1252 bytes with replacement characters) and `broken-part-document-entity` (its
 CR-033 has it, where docx4j's StAX reads the entity as undeclared), and refuses `broken-part-document-truncated`
 (`PartUnmarshalException`). Word opens none of the three. The recut records the two differences, as a test that asserts
 them (section 19).
+
+## 29. Custom number formats, and japaneseCounting (docx4j CR-088 part 3; 2026-12-29)
+
+Jason: "proceed in the order suggested", the third step being the raise to objects 0.11.0 and then this. The port of docx4j's
+`6ccfaaa53` and its follow-up `936cc3ccb`.
+
+Word 2010 and later write a list numbered `001, 002, 003, ...` as `w:numFmt w:val="custom"` with the format in `w:format`, inside an
+`mc:AlternateContent` in the `w:lvl`: a Choice requiring `w14`, and a Fallback of `decimal`. The portfolio counts 1,131 documents with one
+in 3,242,806. This package labelled such a list `1.`, `2.`, `3.`, and its Markdown at the default load made it a bullet list, since the
+level seemed to have no format. Objects 0.11.0 keeps the markup (CR-025 section 13), and this numbers by it.
+
+**What Word knows** (docx4j's measurements, its rounds cr088-w1 to w4). Word takes a format by its whole string, and these are the ones
+it was seen to know. It draws any other in decimal, however plain (`a, b, c, ...`), and not as the Fallback says:
+
+| `w:format` | Labels |
+|---|---|
+| `01, 02, 03, ...` to `00001, 00002, 00003, ...` | Decimal, zeros before it to 2, 3, 4 or 5 digits |
+| `α, β, γ, ...` and `Α, Β, Γ, ...` | Greek numerals: στ for 6, a comma before the thousands' numeral, α again after 9999 |
+| `a, ç, ĝ, ...` and `A, Ç, Ĝ, ...` | The Turkish alphabet, a letter repeated up to 30 times and then from the start |
+| `а, й, к, ...` | The Bulgarian alphabet but for ь, the same way |
+| `一, 二, 三, ...` | Japanese counting, with no zeros |
+
+**What is here:**
+
+- `formats.mts`: `customFormatterFor(format)` is docx4j's `CustomNumberFormats.get`, and `formatValue` takes the `w:format` as a last,
+  optional argument. A format Word doesn't know gives decimal, with one console line a format and no more than a hundred of them, since
+  the string can be anything. docx4j also reports it (`numbering.custom_format`), on a report this package doesn't have.
+- `japaneseCounting` has its formatter, the same as the custom one's: 一, 二, 三, where it was 1, 2, 3.
+- `definitions.mts`: `numFmtOf(lvl)` is docx4j's `ListLevel.numFmt`, the level's own `w:numFmt`, else the one in the branch Word takes.
+  `LevelDefinition.customFormat` holds the format, through an instance's override too.
+- `List.setLevelNumbering` and `setLevelBullet` take away an `mc:AlternateContent` holding a `w:numFmt`, which would otherwise stand
+  beside the new one and say something else.
+
+The text model's `numbering.format` is `custom`, docx4j's, and the label is in `listLabel` as for any list. Markdown numbers the list
+in its own way, `1.`, as it does for every number format.
+
+**Checked.** `test/custom-num-fmt.test.mjs` mirrors docx4j's `CustomNumberFormatTest`, all but its anonymiser's case, on its three
+documents (`test/custom-num-fmt/`, with a SHA-1 manifest), whose expected labels are Word 365's; and the setters, the text model and
+Markdown. `test/numbering.test.mjs` has docx4j's `japaneseCounting` rows. Ten mutants each failed a test. Every test document's plain text,
+with its list labels, and Markdown, by both loads (3,632 readings): only the three custom documents' differ from `7fb9715`'s.
+The full suite passes 2,452 of 2,452 (Node 24).

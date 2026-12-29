@@ -23,7 +23,7 @@ import { Docx4JException } from '../../opc/exceptions.mjs';
 import { DEFAULT_NUMBERING_XML } from '../../parts/wml/defaultNumbering.mjs';
 import { NumberingState, storyKindOf } from '../listnumbering/state.mjs';
 import type { NumberingDefinitions, ListDefinition, LevelDefinition } from '../listnumbering/definitions.mjs';
-import { LEVELS } from '../listnumbering/definitions.mjs';
+import { LEVELS, isNumFmt } from '../listnumbering/definitions.mjs';
 import type { Emulator, NumRef } from '../listnumbering/Emulator.mjs';
 import { isElement, linkParents, selectedBranchOf, ALTERNATE_CONTENT, type Element } from './tree.mjs';
 import { Font, type RPrHolder } from './Font.mjs';
@@ -403,8 +403,7 @@ export class List {
    */
   setLevelNumbering(level: number, listNumbering: ListNumbering, formatString?: (string | number)[]): void {
     const lvl = this.writableLvl(level);
-    lvl.numFmt = f.createNumFmt({ val: NUMBERING_FORMATS[listNumbering] });
-    linkParents(lvl.numFmt, lvl);
+    setNumFmt(lvl, NUMBERING_FORMATS[listNumbering]);
     lvl.lvlText = f.createLvlLvlText({ val: lvlTextOf(level, formatString) });
     linkParents(lvl.lvlText, lvl);
     this.written();
@@ -422,8 +421,7 @@ export class List {
     if (code === undefined) throw new Docx4JException("setLevelBullet('Custom') needs a charCode");
     const font = fontName ?? preset?.fontName;
     const lvl = this.writableLvl(level);
-    lvl.numFmt = f.createNumFmt({ val: 'bullet' });
-    linkParents(lvl.numFmt, lvl);
+    setNumFmt(lvl, 'bullet');
     lvl.lvlText = f.createLvlLvlText({ val: String.fromCharCode(code) });
     linkParents(lvl.lvlText, lvl);
     if (font !== undefined && font !== '') {
@@ -975,6 +973,19 @@ const BULLETS: Readonly<Record<ListBullet, { charCode: number; fontName: string 
 const LVL_JC: Readonly<Record<string, wml.JcEnumeration | undefined>> = {
   Left: 'left', Centered: 'center', Right: 'right', Justified: 'both', Unknown: undefined,
 };
+
+/**
+ * A level's number format written: its `w:numFmt`, in place of the `mc:AlternateContent` Word writes around a custom format, which
+ * would otherwise stand beside it and say something else.
+ */
+function setNumFmt(lvl: wml.Lvl, val: wml.NumberFormat): void {
+  const ac = lvl.alternateContent;
+  if (ac !== undefined && [...(ac.choice ?? []), ...(ac.fallback ? [ac.fallback] : [])].some((branch) => (branch.any ?? []).some(isNumFmt))) {
+    delete lvl.alternateContent;
+  }
+  lvl.numFmt = f.createNumFmt({ val });
+  linkParents(lvl.numFmt, lvl);
+}
 
 /** Office JS's `formatString` as a `w:lvlText`: a number is a 0-based level, a string a literal. */
 function lvlTextOf(level: number, formatString?: (string | number)[]): string {

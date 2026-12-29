@@ -7,17 +7,17 @@
 //                    `ListDefinition`, and `NumberingDefinitions` over one `w:numbering`
 //   state.mts        what it is *up to*: `Counter`, `NumberingState` (one per story of one
 //                    traversal), `NumberingStates`
-//   formats.mts      the `w:numFmt` registry, fail-soft to decimal as Word is
+//   formats.mts      the `w:numFmt` registry and Word's custom formats, fail-soft to decimal as Word is
 //   Emulator.mts     the resolution (through `PropertyResolver`) and the counting
 export {
-  LEVELS, LevelDefinition, AbstractListDefinition, ListDefinition, NumberingDefinitions,
+  LEVELS, numFmtOf, LevelDefinition, AbstractListDefinition, ListDefinition, NumberingDefinitions,
   type StyleLookup,
 } from './definitions.mjs';
 export {
   Counter, NumberingState, NumberingStates, storyKindOf, type PartLike, type StoryKind,
 } from './state.mjs';
 export {
-  formatValue, formatterFor, register, registeredFormats, resetWarnings, type LabelFormatter,
+  formatValue, formatterFor, customFormatterFor, register, registeredFormats, resetWarnings, type LabelFormatter,
 } from './formats.mjs';
 export {
   Emulator, NumRef, type NumberingResult, type NumberedPackageLike, type NumberingPartLike,

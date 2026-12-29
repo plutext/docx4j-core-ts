@@ -9,7 +9,10 @@
 // `NumberFormatException` and `NumberFormatter` catches it.
 //
 // `register(numFmt, formatter)` adds or replaces one, for the counting styles docx4j does not
-// ship (Japanese, Korean, Vietnamese and most of the ideographic ones).
+// ship (Korean, Vietnamese, most of the Japanese and most of the ideographic ones).
+//
+// `w:numFmt w:val="custom"` goes by its `w:format` (docx4j `CustomNumberFormats`, its CR-088 part 3; CR-001
+// section 29): Word knows a format by its whole string, and draws any it doesn't know in decimal.
 import type * as wml from '@docx4j/generated-objects-ts/modules/org_docx4j_wml';
 import { log } from '../properties/log.mjs';
 
@@ -44,14 +47,16 @@ function romanLower(value: number): string {
  * docx4j `NumberFormatAlphabet`: the n-th letter up to the alphabet's length, then that letter
  * repeated - after z comes aa, bb, cc, not ab (ECMA-376 17.18.59, and Word).  The Cyrillic,
  * Arabic and Thai sets are the ones Word's labels use, which leave out some letters of each
- * script (Russian has no ё, й, ъ, ы, ь; Thai omits ฃ and ฅ).
+ * script (Russian has no ё, й, ъ, ы, ь; Thai omits ฃ and ฅ).  Given `maxRepeats`, the count starts
+ * again after a letter has been repeated that often, as Word's custom alphabets do.
  */
-function alphabet(letters: string): LabelFormatter {
+function alphabet(letters: string, maxRepeats?: number): LabelFormatter {
   const glyphs = Array.from(letters);
+  const size = glyphs.length;
   return (value: number): string => {
     if (value < 1) throw new RangeError(`No letter for ${value}`);
-    const size = glyphs.length;
-    return glyphs[(value - 1) % size]!.repeat(Math.floor((value - 1) / size) + 1);
+    const n = maxRepeats === undefined ? value - 1 : (value - 1) % (size * maxRepeats);
+    return glyphs[n % size]!.repeat(Math.floor(n / size) + 1);
   };
 }
 
@@ -239,6 +244,61 @@ const chineseUpper = chinese(
 
 const decimal: LabelFormatter = (value) => String(value);
 
+/**
+ * docx4j `NumberFormatJapaneseCounting`: `japaneseCounting`, and Word's custom format `一, 二, 三, ...`, which it numbers
+ * alike: 十 (10), 十一, 二十, 百 (100), 千 (1000), 一万 (10000); a one is written before 万, and before 千 only after 万
+ * (11000 is 一万一千). No zeros. Measured to 32766.
+ */
+const JAPANESE_DIGITS = Array.from('一二三四五六七八九');
+
+function japaneseCounting(value: number): string {
+  if (value < 1 || value > 99999) throw new RangeError(`No Japanese counting label for ${value}`);
+  const place = (digit: number, unit: string, one = false): string => (digit === 0 ? ''
+    : `${digit > 1 || one ? JAPANESE_DIGITS[digit - 1] : ''}${unit}`);
+  const digit = (unit: number): number => Math.floor(value / unit) % 10;
+  return place(digit(10000), '万', true) + place(digit(1000), '千', value >= 10000) + place(digit(100), '百') + place(digit(10), '十')
+    + place(digit(1), '', true);
+}
+
+/**
+ * docx4j `NumberFormatGreek`, Word's custom formats `α, β, γ, ...` and `Α, Β, Γ, ...`: Greek numerals, στ for 6, the thousands
+ * first as a comma and their numeral; after 9999 Word starts again at α (measured).
+ */
+function greek(units: string, tens: string, hundreds: string): LabelFormatter {
+  const [u, t, h] = [units, tens, hundreds].map((s) => ['', ...s.split(' ')]) as [string[], string[], string[]];
+  return (value: number): string => {
+    if (value < 1) throw new RangeError(`No Greek numeral for ${value}`);
+    const n = (value - 1) % 9999 + 1;
+    return (n >= 1000 ? `,${u[Math.floor(n / 1000)]}` : '') + h[Math.floor(n / 100) % 10] + t[Math.floor(n / 10) % 10] + u[n % 10];
+  };
+}
+
+/** Decimal, with zeros before it to a width: 001 ... 099, 100 ... 999, 1000. */
+const zeroPadded = (width: number): LabelFormatter => (value) => String(value).padStart(width, '0');
+
+/**
+ * The custom number formats (`w:numFmt w:val="custom" w:format="..."`) Word numbers, each by its whole string: the ones it was
+ * seen to know (docx4j CR-088 phase 0). It draws any other, however plain (`a, b, c, ...`), in decimal. docx4j `CustomNumberFormats`.
+ */
+const CUSTOM: ReadonlyMap<string, LabelFormatter> = new Map([
+  ['01, 02, 03, ...', zeroPadded(2)],
+  ['001, 002, 003, ...', zeroPadded(3)],
+  ['0001, 0002, 0003, ...', zeroPadded(4)],
+  ['00001, 00002, 00003, ...', zeroPadded(5)],
+  ['α, β, γ, ...', greek('α β γ δ ε στ ζ η θ', 'ι κ λ μ ν ξ ο π ϟ', 'ρ σ τ υ φ χ ψ ω ϡ')],
+  ['Α, Β, Γ, ...', greek('Α Β Γ Δ Ε ΣΤ Ζ Η Θ', 'Ι Κ Λ Μ Ν Ξ Ο Π Ϟ', 'Ρ Σ Τ Υ Φ Χ Ψ Ω Ϡ')],
+  // the Turkish alphabet, and the Bulgarian but for ь
+  ['a, ç, ĝ, ...', alphabet('abcçdefgğhıijklmnoöprsştuüvyz', 30)],
+  ['A, Ç, Ĝ, ...', alphabet('ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ', 30)],
+  ['а, й, к, ...', alphabet('абвгдежзийклмнопрстуфхцчшщъюя', 30)],
+  ['一, 二, 三, ...', japaneseCounting],
+]);
+
+/** The formatter for a custom format's `w:format`, or undefined where Word doesn't know it either. docx4j `CustomNumberFormats.get`. */
+export function customFormatterFor(format: string | undefined): LabelFormatter | undefined {
+  return format === undefined ? undefined : CUSTOM.get(format);
+}
+
 // ---------------------------------------------------------------- the registry
 
 /** `w:numFmt` -> its formatter. docx4j `NumberFormatter.REGISTRY`. */
@@ -268,6 +328,7 @@ const REGISTRY = new Map<wml.NumberFormat, LabelFormatter>([
   ['arabicAlpha', alphabet('أبتثجحخدذرزسشصضطظعغفقكلمنهوي')],
   ['thaiLetters', alphabet('กขคฆงจฉชซฌญฎฏฐฑฒณดตถทธนบปผฝพฟภมยรลวศษสหฬอฮ')],
   ['hebrew1', hebrew1],
+  ['japaneseCounting', japaneseCounting],
   // these two are the same in Chinese, no need to be processed separately
   ['chineseCounting', chineseLower],
   ['chineseCountingThousand', chineseLower],
@@ -280,6 +341,8 @@ const REGISTRY = new Map<wml.NumberFormat, LabelFormatter>([
 
 /** The formats warned about already: one warning per format, whatever the value or document. */
 const WARNED = new Set<string>();
+/** The custom formats warned about, apart, since a `w:format` can be any string: no more than a hundred. */
+const CUSTOM_WARNED = new Set<string>();
 
 /** Adds or replaces the formatter for a `w:numFmt`; `undefined` removes it. docx4j `register`. */
 export function register(numFmt: wml.NumberFormat, formatter: LabelFormatter | undefined): void {
@@ -300,6 +363,7 @@ export function registeredFormats(): wml.NumberFormat[] {
 /** Forgets which formats have been warned about; a test that asserts on the warning needs it. */
 export function resetWarnings(): void {
   WARNED.clear();
+  CUSTOM_WARNED.clear();
 }
 
 /**
@@ -307,26 +371,32 @@ export function resetWarnings(): void {
  *
  * A `w:numFmt` of undefined is decimal; so is a format with no formatter, and a value the
  * formatter cannot express - with one warning per format naming `where` ("numId 3 ilvl 0") it
- * first happened.
+ * first happened.  Where `numFmt` is `custom` it goes by `customFormat`, the level's `w:format`: one
+ * Word numbers, else decimal, with one warning for each such format.
  */
-export function formatValue(numFmt: wml.NumberFormat | undefined, value: number, where?: string): string {
+export function formatValue(numFmt: wml.NumberFormat | undefined, value: number, where?: string, customFormat?: string): string {
   if (numFmt === undefined) return String(value);
-  const formatter = REGISTRY.get(numFmt);
+  const formatter = numFmt === 'custom' ? customFormatterFor(customFormat) : REGISTRY.get(numFmt);
   if (formatter === undefined) {
-    warnOnce(numFmt, `no formatter for numFmt ${numFmt}; decimal labels used`, where);
+    if (numFmt === 'custom') {
+      warnOnce(customFormat === undefined ? 'no w:format' : `'${customFormat}'`,
+        (format) => `custom numFmt with ${format}, which Word doesn't know either; decimal labels used`, where, CUSTOM_WARNED, 100);
+      return String(value);
+    }
+    warnOnce(numFmt, () => `no formatter for numFmt ${numFmt}; decimal labels used`, where);
     return String(value);
   }
   try {
     return formatter(value);
   } catch (e) {
     if (!(e instanceof RangeError)) throw e;
-    warnOnce(numFmt, `numFmt ${numFmt} cannot express ${value} (${e.message}); decimal label used`, where);
+    warnOnce(numFmt, () => `numFmt ${numFmt} cannot express ${value} (${e.message}); decimal label used`, where);
     return String(value);
   }
 }
 
-function warnOnce(numFmt: string, message: string, where: string | undefined): void {
-  if (WARNED.has(numFmt)) return;
-  WARNED.add(numFmt);
-  log.warn(`${message}${where === undefined ? '' : ` (first at ${where})`}; not reported again for this format`);
+function warnOnce(format: string, message: (format: string) => string, where: string | undefined, warned = WARNED, limit = Infinity): void {
+  if (warned.has(format) || warned.size >= limit) return;
+  warned.add(format);
+  log.warn(`${message(format)}${where === undefined ? '' : ` (first at ${where})`}; not reported again for this format`);
 }

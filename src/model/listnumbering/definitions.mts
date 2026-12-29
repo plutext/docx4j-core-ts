@@ -13,6 +13,7 @@
 // `readContents()`, so a document whose labels are only *read* still saves byte for byte.
 import type * as wml from '@docx4j/generated-objects-ts/modules/org_docx4j_wml';
 import * as f from '@docx4j/generated-objects-ts/factory/org_docx4j_wml';
+import { mcBranchOf } from '@docx4j/generated-objects-ts/builders/wml';
 import { log } from '../properties/log.mjs';
 import type { NumberingIndents } from '../properties/styleUtil.mjs';
 import type { Counter, NumberingState } from './state.mjs';
@@ -69,6 +70,9 @@ export class LevelDefinition {
   /** `w:numFmt`, or undefined where the level states none. */
   numFmt: wml.NumberFormat | undefined;
 
+  /** The `w:numFmt`'s `w:format`, which a `custom` one numbers by (`001, 002, 003, ...`), or undefined. */
+  customFormat: string | undefined;
+
   /** Whether `w:numFmt` is `bullet`. */
   isBullet = false;
 
@@ -96,9 +100,11 @@ export class LevelDefinition {
     if (lvl.lvlText !== undefined) this.lvlText = lvl.lvlText.val;
     const hAnsi = lvl.rPr?.rFonts?.hAnsi;
     if (hAnsi !== undefined) this.font = hAnsi;
-    if (lvl.numFmt !== undefined) {
-      this.numFmt = lvl.numFmt.val;
-      this.isBullet = lvl.numFmt.val === 'bullet';
+    const numFmt = numFmtOf(lvl);
+    if (numFmt !== undefined) {
+      this.numFmt = numFmt.val;
+      this.customFormat = numFmt.format;
+      this.isBullet = numFmt.val === 'bullet';
     }
   }
 
@@ -111,6 +117,7 @@ export class LevelDefinition {
     other.lvlRestart = this.lvlRestart;
     other.lvlText = this.lvlText;
     other.numFmt = this.numFmt;
+    other.customFormat = this.customFormat;
     other.isBullet = this.isBullet;
     other.font = this.font;
     return other;
@@ -265,7 +272,7 @@ export class LevelDefinition {
   /** The count at this level, in this level's `w:numFmt`. */
   currentValueFormatted(state: NumberingState, where?: string): string {
     return formatValue(this.numFmt, this.counter(state).value,
-      where === undefined ? undefined : `${where} ilvl ${this.ilvl}`);
+      where === undefined ? undefined : `${where} ilvl ${this.ilvl}`, this.customFormat);
   }
 
   /** The count at this level as a decimal, whatever its `w:numFmt` (what `w:isLgl` shows). */
@@ -276,6 +283,24 @@ export class LevelDefinition {
   toString(): string {
     return `LevelDefinition ${this.ilvl} ${this.numFmt ?? '-'} ${JSON.stringify(this.lvlText ?? '')}`;
   }
+}
+
+/**
+ * The `w:numFmt` Word reads from a `w:lvl`: its own, else the one in the branch Word takes of its `mc:AlternateContent`, which
+ * Word writes around a custom format (a Choice requiring `w14` with `w:val="custom"` and its `w:format`, and a Fallback with
+ * `decimal`). Undefined where the level states none. docx4j `ListLevel.numFmt` (its CR-088 part 3).
+ */
+export function numFmtOf(lvl: wml.Lvl): wml.NumFmt | undefined {
+  if (lvl.numFmt !== undefined) return lvl.numFmt;
+  for (const item of mcBranchOf(lvl.alternateContent) ?? []) {
+    if (isNumFmt(item)) return item.value;
+  }
+  return undefined;
+}
+
+/** Whether a branch's item is a `w:numFmt`. */
+export function isNumFmt(item: unknown): item is { value: wml.NumFmt } {
+  return (item as { value?: { TYPE_NAME?: string } } | undefined)?.value?.TYPE_NAME === 'org_docx4j_wml.NumFmt';
 }
 
 /**

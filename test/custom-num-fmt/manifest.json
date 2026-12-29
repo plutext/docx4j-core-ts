@@ -1,0 +1,19 @@
+{
+ "probe": "docx4j CR-088 part 3: lists numbered by a w:numFmt w:val=\"custom\", in Word's mc:AlternateContent and bare",
+ "source": "docx4j-core-tests/src/test/resources/customNumFmt/ at docx4j 16fcce99f (VERSION_17_3_10), copied unedited",
+ "word": "the labels in test/custom-num-fmt.test.mjs are Word 365's, from its PDFs of these documents (docx4j's rounds cr088-w1 to w4), as docx4j's CustomNumberFormatTest has them",
+ "files": [
+  {
+   "name": "custom-bare.docx",
+   "sha1": "e68c83aba09fad52f9c1310033cb9feb1ee5d5c4"
+  },
+  {
+   "name": "custom-unknown-w14.docx",
+   "sha1": "9ffb166abc9d63be7661ed761657c82f1a6f7a73"
+  },
+  {
+   "name": "custom-w14.docx",
+   "sha1": "9459fe70e83004a8ac8e75f895eb178992c1b482"
+  }
+ ]
+}

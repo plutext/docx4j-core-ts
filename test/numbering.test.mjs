@@ -88,8 +88,12 @@ const FORMATTER_CASES = [
   ['decimalEnclosedCircle', 21, '21'], ['decimalEnclosedCircleChinese', 2, '②'],
   ['chineseCounting', 1, '一'], ['chineseLegalSimplified', 1, '壹'],
 
+  // Word's labels, docx4j's round cr088-w4
+  ['japaneseCounting', 1, '一'], ['japaneseCounting', 10, '十'], ['japaneseCounting', 21, '二十一'],
+  ['japaneseCounting', 101, '百一'], ['japaneseCounting', 1000, '千'], ['japaneseCounting', 11000, '一万一千'], ['japaneseCounting', 0, '0'],
+
   // no formatter registered: the decimal label
-  ['japaneseCounting', 7, '7'], ['koreanDigital', 3, '3'],
+  ['japaneseLegal', 7, '7'], ['koreanDigital', 3, '3'],
 ];
 
 test('LabelFormatterTest: the format table', () => {
