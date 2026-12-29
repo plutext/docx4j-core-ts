@@ -1001,7 +1001,7 @@ export class Extractor {
   /**
    * A paragraph's numbering from its effective `w:numPr` and the numbering definitions; undefined for none,
    * for `w:numId` 0, and where Word gives the paragraph no number: a `w:numId` its style brought, whose
-   * level belongs to another paragraph style (`Emulator.levelStyleId`, REQ-510).
+   * level belongs to another paragraph style (`Emulator.styleLinkedElsewhere`, the labels' rule, REQ-510).
    */
   private numbering(numPr: wml.PPrBase.NumPr | undefined, directNumId: boolean, pStyle: string | undefined): TextNumbering | undefined {
     const numIdValue = numPr?.numId?.val;
@@ -1017,7 +1017,7 @@ export class Extractor {
     let start = 1;
     const definitions = this.trees.numbering;
     try {
-      if (emulator && !directNumId && this.linkedElsewhere(emulator, numId, String(ilvl), pStyle)) return undefined;
+      if (emulator && !directNumId && emulator.styleLinkedElsewhere(numId, String(ilvl), pStyle)) return undefined;
       const list = definitions?.list(numId);
       abstractNumId = list?.abstractDefinition?.id;
       // the instance's level, its w:lvlOverride applied
@@ -1046,21 +1046,6 @@ export class Extractor {
         undefined, undefined, undefined, missing.partName));
     }
     return this.trees.numberingFor();
-  }
-
-  /** Whether the level belongs to a paragraph style that is neither the paragraph's nor one its style is based on. */
-  private linkedElsewhere(emulator: Emulator, numId: string, ilvl: string, pStyle: string | undefined): boolean {
-    const linked = emulator.levelStyleId(numId, ilvl);
-    if (linked === undefined || linked === '') return false;
-    // a paragraph naming no style is in the default paragraph style, which can own a level
-    let id = pStyle ?? this.resolver?.getDefaultParagraphStyleId();
-    const seen = new Set<string>();
-    while (id !== undefined && !seen.has(id)) {
-      seen.add(id);
-      if (linked === id) return false;
-      id = this.resolver?.getStyle(id)?.basedOn?.val;
-    }
-    return true;
   }
 
   /** The paragraph counted in its story's numbering state; undefined where it is not numbered. */

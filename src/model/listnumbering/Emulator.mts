@@ -191,8 +191,8 @@ export class Emulator {
    *
    * Two paragraph styles of one built-in name are one style to Word (docx4j's round styleids-w1), so
    * a level linked to either is linked to both: a document's own List Bullet, `Aufzhlungszeichen`
-   * say, and the copy of it `pkg.styles.ensure('ListBullet')` adds (CR-002 section 72.5; docx4j has
-   * no such rule).
+   * say, and the copy of it `pkg.styles.ensure('ListBullet')` adds (CR-002 section 72.5; docx4j's
+   * `PropertyResolver.isSameStyle`, `a7cf54ad5`; its round styleids-w3, where Word bullets both).
    */
   styleLinkedElsewhere(numId: string, ilvl: string, pStyleVal: string | undefined): boolean {
     const linked = this.levelStyleId(numId, ilvl);

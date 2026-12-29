@@ -1,14 +1,14 @@
 // CR-002 section 72: pkg.styles.ensure in a document that has Word's built-in styles under other ids, as German Word
 // writes them. It added a second Normal, Default Paragraph Font or Normal Table beside the document's own, which Word
 // takes for the whole document (docx4j's round styleids-w1). docx4j's `ActivateStyleOtherIdsTest` mirrored on its five
-// documents (style-ids/, with a SHA-1 manifest), its Word round styleids-w2, every built-in on a file of German Word's,
+// documents (style-ids/, with a SHA-1 manifest), its Word rounds styleids-w2 and styleids-w3, every built-in on a file of German Word's,
 // what else adds styles, and the ids chosen for the lists that list styles bring.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { unzipSync, zipSync, strToU8, strFromU8 } from 'fflate';
-import { WordprocessingMLPackage, Texts, PlainText } from '../dist/index.mjs';
+import { WordprocessingMLPackage, Texts, PlainText, MarkdownExporter } from '../dist/index.mjs';
 import { KNOWN_STYLES_XML } from '../dist/parts/wml/knownStyles.mjs';
 import { styleSources } from '../dist/model/content/builtInStyles.mjs';
 import { plain } from './helpers.mjs';
@@ -48,7 +48,7 @@ function assertSound(styles, before, label) {
 
 test('the documents are docx4j\'s and Word\'s', async () => {
   const { files } = JSON.parse(await readFile(new URL('manifest.json', dir), 'utf8'));
-  assert.equal(files.length, 14);
+  assert.equal(files.length, 16);
   for (const { name, sha1 } of files) assert.equal(createHash('sha1').update(await read(name)).digest('hex'), sha1, name);
 });
 
@@ -334,6 +334,28 @@ test('a list style the document has under another id is copied with its list, an
   copy.name.val = 'Meine Liste';
   pkg.refreshPropertyResolver();
   assert.equal((await labelled(pkg)).at(-1), 'copy');
+});
+
+test('a copied list style is numbered as the original, as Word 365 has it (docx4j\'s round styleids-w3)', async () => {
+  const lines = async (pkg) => (await Texts.of(pkg, { list_labels: true })).blocks.slice(-3).map((b) => [b.text, b.listLabel, b.indentLeft, b.indentHanging,
+    b.numbering && [b.numbering.level, b.numbering.format, b.numbering.levelText, b.numbering.start, b.numbering.value]]);
+  const source = await load('word/g2-list-copied.docx');
+  const docx4js = await lines(source);
+  const ids = ['Aufzhlungszeichen', 'ListBullet', 'Aufzhlungszeichen'];
+  assert.deepEqual((await source.getBody()).paragraphs.slice(-3).map((p) => p.styleId), ids);
+  assert.deepEqual(docx4js.map((line) => line[4]), [1, 2, 3].map((n) => [0, 'bullet', '\uF0B7', 1, n]), 'one list, the copy\'s paragraph counted in it');
+  assert.deepEqual(docx4js, await lines(await load('word/g2-list-copied.word.docx')));
+
+  // ours, by the same steps, and as Markdown (in a font that isn't a code one, as the document's Courier New is)
+  const pkg = await withOwnListBullet();
+  await pkg.styles.ensure('ListBullet');
+  const body = await pkg.getBody();
+  docx4js.forEach(([text], i) => { body.insertParagraph(text, 'End').styleId = ids[i]; });
+  const entries = unzipSync(await pkg.save());
+  assert.deepEqual(await lines(await WordprocessingMLPackage.load(zipSync(entries))), docx4js);
+  entries['word/styles.xml'] = strToU8(strFromU8(entries['word/styles.xml']).replaceAll('Courier New', 'Arial'));
+  const markdown = await MarkdownExporter.export(await WordprocessingMLPackage.load(zipSync(entries)));
+  assert.deepEqual(markdown.match(/^- .*$/gm), ['- A bullet by the document\'s id.', '- A bullet by the English id.', '- Another by the document\'s id.']);
 });
 
 test('the ids of the lists that list styles bring can be chosen, and the rest step past them', async () => {

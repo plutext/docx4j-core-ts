@@ -8511,8 +8511,9 @@ section 3.1 has Word's answers, from docx4j's rounds styleids-w1, normal-default
 - **A linked character style** is the one the document's paragraph style links to. German Word calls heading 2's "Überschrift 2 Zchn".
 - **Of two that fit, the later**, since that is the definition Word uses.
 
-docx4j's code differs in three small ways, which its own tests don't touch: it takes the built-in's id before
-another style of the name, the first of two that fit, and a style with the built-in's id and name whatever its `w:type`.
+docx4j's code differs in one small way: a style with the built-in's own id, type and name is taken before any other of the name, where here
+the later one is, or one that isn't custom. (At `c983ea346` it also took the first of two that fit, and a style with the built-in's id and
+name whatever its `w:type`. `a7cf54ad5` changed both to the rule above.)
 
 What `ensure` does with it:
 
@@ -8559,8 +8560,15 @@ includes one copied from the document's own, since the copy keeps the document's
 
 A German document's List Bullet is `Aufzhlungszeichen`, and its list level names that id (`w:pStyle`). A paragraph in the copy, `ListBullet`,
 then showed no bullet here: the `Emulator` gives a level that names one style to that style alone. Two paragraph styles of one name, neither
-custom, now count as one there, since Word reads them as one. docx4j's `Emulator` has no such rule, and its round had no lists, so
-**this case hasn't been seen in Word**. No parity golden moved.
+custom, now count as one there, since Word reads them as one. No parity golden moved.
+
+docx4j lost the bullet too, and has the same rule since `a7cf54ad5` (`PropertyResolver.isSameStyle`). **Word 365 agrees**: its round styleids-w3
+has a paragraph in `Aufzhlungszeichen`, one in the copied `ListBullet` and another in the first, and Word bullets all three alike.
+
+**`6f34f74` fixed half of it.** The text model asked the same question in a second place, a walk of its own in the `Extractor`, which wasn't
+changed. So the copy's paragraph had its label, but no `numbering` on its block, and Markdown, which goes by that, wrote it as a plain
+paragraph and not a list item. Found on 2026-12-29 when docx4j's commit, which changes its own `Extractor` too, was read against this package.
+The `Extractor` now asks the `Emulator`, so there is one rule. The test for the copied style had looked at labels only.
 
 ### 72.6 What wasn't changed
 
@@ -8579,7 +8587,8 @@ custom, now count as one there, since Word reads them as one. docx4j's `Emulator
 - **Against docx4j and Word.** What is added has the ids and references of docx4j's output in the round styleids-w2, and the document's
   paragraphs read here as they do in Word's saves of that output.
 - **What else adds styles:** `insertTable`, `hyperlink`, a placeholder and a header, saved and reloaded; and a comment.
-- **The list ids**, the refusals changing nothing, and the copied list style.
+- **The list ids**, the refusals changing nothing, and the copied list style: its labels, and since the correction in section 72.5 its blocks'
+  numbering, held to Word's save in the round styleids-w3 (two files added to `word/`), and its Markdown.
 - Thirty mutants of the code each fail a test.
 
 **An English document gets what it got.** Eleven styles in two calls over 131 of the repository's documents, compared with the build before:
@@ -8588,4 +8597,4 @@ based on its own default table style, with no second default added.
 
 **This package's own output hasn't been opened in Word.** docx4j's, by the same rule, has.
 
-The full suite passes 2,479 of 2,479 (Node 24).
+The full suite passes 2,480 of 2,480 (Node 24), the correction in section 72.5 included.
