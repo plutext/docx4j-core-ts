@@ -15,8 +15,9 @@ D13 as recommended"; section 6.1). Phase 3, the embedded faces and the metafiles
 phase 3"; section 5.5): the table's 227 rows of any environment and an HTML reader absent docx4j's field for field, the
 adapter claiming REQ-901, REQ-902, REQ-904 to REQ-907 and REQ-1204. docx4j CR-050 phase 7's four changes to D18's
 font tests (`d0566e30b`, `13d12be39`) and its narrowed SYMBOL text (`4a59d6fe9`) followed 2026-12-01 (Jason: "docx4j's
-d0566e30b, 13d12be39 and 4a59d6fe9 here as CR-036 section 5.6"; section 5.6), the suite copied at `4a59d6fe9`. Phase 4
-not built.
+d0566e30b, 13d12be39 and 4a59d6fe9 here as CR-036 section 5.6"; section 5.6), the suite copied at `4a59d6fe9`. Whether a
+finding is in an output judged by the formatting that output's view reads, docx4j `15ce88760` (WD 0.114), done 2026-12-29
+(Jason: "yes"; section 5.7). Phase 4 not built.
 Phases 0 to 4 (section 5).
 
 **Counterparts:**
@@ -1093,6 +1094,63 @@ ported line for line.
 - **The WD.** The portfolio reports that WD 0.108 (uncommitted) carries the narrowed text, phase 7's four rules, and a
   NOTE on the 835-document finding.
 - **Counts:** 2,175 of 2,175 tests pass on Node 24 (5 new), and the typecheck is clean.
+
+### 5.7 A finding judged by the view's own formatting: docx4j 15ce88760 (2026-12-29)
+
+Jason: "yes", to "do you want me to fix the inspector fault here, following docx4j's `15ce88760`?". The rule is WD 0.114's
+REQ-905 (portfolio `41fbe9e`).
+
+**The fault.** Since CR-012 section 33 the original view reads the formatting a tracked change recorded. The inspector still
+judged every view by the formatting as it is now. So text hidden with tracking on was in the original view's text, and its
+finding called it `omitted` there.
+
+**The rule.** What is found doesn't change: a finding is still by the formatting as a person opening the file sees it. Whether
+it is in an output (`isIn`, and so `group` and `counts`) is by the formatting that output's view reads:
+- **Text hidden with tracking on** is `unseen` in the original view, and `omitted` in the accepted and the markup views.
+- **Another finding in text that only the original view hides** (tiny text, say) is `omitted` there.
+- **Text joined to another paragraph** has that paragraph's style, in the view that joins it.
+- **A note** reached through a reference hidden in some views is in the others.
+- **A hidden paragraph** (`paragraph.hidden`) is in a view where any of its text is: a run hidden there isn't, nor one the view's
+  revisions take out (inserted, out of the original; deleted, out of the accepted; both, out of each).
+- **`text.formatting_join`** is `info` only where the view's own formatting shows the parts apart: in Markdown and the blocks
+  where they differ, in plain text where one is struck and the other isn't.
+
+Text that was hidden and no longer is has no finding of its own, as in docx4j.
+
+**The code**, docx4j's but for the last three:
+- A need `hidden:` with the views it holds in, beside `hidden`, which holds in all three (`hiddenIn`, `needsHidden`,
+  `metByDefault`, `revealView` in `InspectFinding.mts`).
+- `ResolvedView.joinedInto`, and `InspectWalk.layers` with a view (`resolvedRunIn`), reading a view only where a tracked
+  change bears on the run.
+- The views are made part by part over the trees the inspection read, at the first run that asks (`storiesOf`, which
+  `PackageTrees.stories` uses too). docx4j makes one of each for the package.
+- In a package with no styles part, the original view reads the `w:rPrChange`'s `w:rPr`. docx4j reads the formatting as it is
+  now there, so it still has the fault at `15ce88760`; reported, and fixed in its working tree the same day.
+- `paragraph.hidden` leaves out a run its revision takes out of the view (`outOfView`). `15ce88760` counts it, so a hidden
+  paragraph of inserted text is `unseen` in an original view that doesn't have it. Reported; docx4j made this rule in its
+  working tree, and it is written here from its description, to be compared with its commit.
+
+**How it was checked**
+- docx4j `15ce88760`, its changed classes compiled over a scratch jar (CR-012 section 33.5), and this package inspected the same
+  documents, and every finding's place, address, reveal, and group and `isIn` for each view and format were compared:
+  - on 400 generated documents (hidden, struck, raised and tiny runs, tracked formatting, insertions, deletions, joins,
+    styles, tables, controls, notes), 11,347 findings, all the same before the `paragraph.hidden` rule above, which moves 25, all of that kind;
+  - on the documents of `test/fixtures` and `test/text-extraction`, the only differences are older ones: bound controls (docx4j
+    CR-072), the addresses in charts and embedded packages (D7), and files one XML parser reads and the other doesn't.
+- No finding of `test/fixtures`, `test/text-extraction`, `runprops-word365`, `check52` or `s17` moved from `e73c4dd`: 4,767 the
+  same.
+- On the generated documents, `isIn` was held to the plain text the text model writes, for hidden and tiny text and hidden
+  paragraphs, 14,496 times (a hidden paragraph partly in a view left out). 27 were wrong, all in the first and third
+  corners below; 37 before the `paragraph.hidden` rule.
+- `inspect-by-view.test.mjs`: docx4j's four cases, and this package's own. 21 deliberate breakages of the new code were all
+  caught.
+
+**Known corners**, the same in docx4j, and reported to it. The first is pinned in the test:
+- Text joined into a table's first cell is judged by its own paragraph's formatting, not the cell's.
+- `revision.deleted` on a run that is also hidden says it is in the original view. This is older than the change.
+- A note with two references is judged by the better one alone.
+
+**Counts:** 2,548 of 2,548 tests pass on Node 24 (13 new), and the typecheck is clean.
 
 ## 6. Decisions
 

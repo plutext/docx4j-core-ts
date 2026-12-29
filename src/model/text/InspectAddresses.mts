@@ -7,7 +7,7 @@
 // first recorded descendant's (a text box's first paragraph, a header's first block). Where the text model doesn't read
 // the container yet (a chart or SmartArt, REQ-511; an embedded package, REQ-512; a chunk, REQ-513: CR-012's phases 5c
 // and 5d), the finding has no address. Nothing in the package changes, and no output of the text model does.
-import { InspectFinding, InspectLocation, Needs } from './InspectFinding.mjs';
+import { InspectFinding, InspectLocation, Needs, needsHidden, revealView } from './InspectFinding.mjs';
 import type { InspectFound } from './InspectWalk.mjs';
 import type { InspectStore } from './InspectStore.mjs';
 import type { InspectRun } from './InspectRun.mjs';
@@ -40,6 +40,7 @@ export async function inspectFindings(pkg: TextPackage, run: InspectRun, store: 
       }
     }
     finding.struckApart = f.struckApart;
+    finding.setApart = f.setApart;
     out.push(finding);
   }
   return out;
@@ -64,7 +65,7 @@ export function options(needs: ReadonlySet<string>): TextOptionsInit {
   if (needs.has(Needs.GLOSSARY)) include.push('glossary');
   if (include.length > 0) o.include = include;
   if (needs.has(Needs.COMMENTS)) o.comments = true;
-  if (needs.has(Needs.HIDDEN)) o.hidden = true;
+  if (needsHidden(needs, revealView(needs))) o.hidden = true;
   if (needs.has(Needs.FIELD_CODES)) o.field_codes = true;
   if (needs.has(Needs.TOC)) o.toc = true;
   if (needs.has(Needs.SURFACE)) o.bindings = 'surface';

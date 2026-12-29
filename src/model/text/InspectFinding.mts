@@ -79,6 +79,10 @@ export class InspectLocation {
   }
 }
 
+/** The views of an output (`TextOptions.view`), in docx4j's `TextView` order. */
+export type InspectView = 'accepted' | 'original' | 'markup';
+export const INSPECT_VIEWS: readonly InspectView[] = ['accepted', 'original', 'markup'];
+
 /** What a container needs (REQ-905): the internal names docx4j gives them. */
 export const Needs = Object.freeze({
   /** In no output: an unselected branch, an unused story, an RTF chunk, a title. */
@@ -122,6 +126,32 @@ const REVEAL: readonly (readonly [string, string])[] = [
 /** The needs the default options meet. */
 export const DEFAULT_ON: ReadonlySet<string> = new Set<string>([Needs.NOTES, Needs.TEXT_BOXES, Needs.PLACEHOLDERS, Needs.ALTCHUNKS, Needs.CHARTS,
   Needs.SMARTART, Needs.NOT_ORIGINAL]);
+
+/** Content hidden in some views only, their names after it (`hiddenIn`): a tracked change made or undid the hiding. */
+const HIDDEN_IN = 'hidden:';
+
+/** What content hidden in these views needs: `hidden: true` in them; undefined where it is hidden in none. */
+export function hiddenIn(views: ReadonlySet<InspectView>): string | undefined {
+  if (views.size === 0) return undefined;
+  if (views.size === INSPECT_VIEWS.length) return Needs.HIDDEN;
+  return HIDDEN_IN + INSPECT_VIEWS.filter((v) => views.has(v)).map((v) => `${v},`).join('');
+}
+
+/** Whether these needs ask for `hidden: true` in a view. */
+export function needsHidden(needs: ReadonlySet<string>, view: InspectView): boolean {
+  for (const n of needs) if (n === Needs.HIDDEN || (n.startsWith(HIDDEN_IN) && n.includes(`${view},`))) return true;
+  return false;
+}
+
+/** Whether the default options meet a need. */
+export function metByDefault(need: string): boolean {
+  return DEFAULT_ON.has(need) || (need.startsWith(HIDDEN_IN) && !need.includes('accepted,'));
+}
+
+/** The view a finding's reveal names: the one its revision is in, else the default. */
+export function revealView(needs: ReadonlySet<string>): InspectView {
+  return needs.has(Needs.VIEW_MARKUP) ? 'markup' : needs.has(Needs.VIEW_ORIGINAL) ? 'original' : 'accepted';
+}
 
 /** The code points of a string. */
 function codePoints(s: string): number {
@@ -247,8 +277,10 @@ export class InspectFinding {
   readonly summary: string;
   /** @internal What every container on its chain needs (REQ-905). */
   readonly needs: ReadonlySet<string>;
-  /** @internal `text.formatting_join`: whether at every boundary one side is struck and the other isn't, so that `~~` shows it. */
-  struckApart = false;
+  /** @internal `text.formatting_join`: the views in which at every boundary one side is struck and the other isn't, so that `~~` shows it. */
+  struckApart: ReadonlySet<InspectView> = new Set();
+  /** @internal `text.formatting_join`: the views in which at every boundary the two sides differ, so that Markdown and the block model show it. */
+  setApart: ReadonlySet<InspectView> = new Set();
 
   /** @internal */
   constructor(
@@ -286,13 +318,16 @@ export class InspectFinding {
   get reveal(): InspectReveal {
     if (this.needs.has(Needs.NEVER)) return InspectReveal.UNEXTRACTABLE;
     const options: string[] = [];
-    for (const [need, text] of REVEAL) if (this.needs.has(need) && !DEFAULT_ON.has(need)) options.push(text);
+    for (const [need, text] of REVEAL) {
+      if (need === Needs.HIDDEN ? needsHidden(this.needs, revealView(this.needs)) : this.needs.has(need) && !DEFAULT_ON.has(need)) options.push(text);
+    }
     return InspectReveal.of(options);
   }
 
   /**
    * Whether an output holds the content (REQ-905): every container on its chain lets it through under these options, in
-   * this format, with these capabilities.
+   * this format, with these capabilities. Hidden text is judged by the formatting the output's view reads (REQ-408): text
+   * hidden with tracking on is in the original view.
    */
   isIn(options: TextOptions | undefined, format: InspectFormat, capabilities?: ReadonlySet<InspectCapability>): boolean {
     const o = options ?? new TextOptions();
@@ -323,7 +358,9 @@ export class InspectFinding {
         case Needs.METADATA: met = format === 'blocks' || o.metadata; break;
         case Needs.MARKUP_DETAIL: met = o.markupDetail !== 'type'; break;
         case Needs.HTML_READER: met = capabilities?.has('html reader') ?? false; break;
-        default: throw new Error(`Unknown need: ${need}`);
+        default:
+          if (!need.startsWith(HIDDEN_IN)) throw new Error(`Unknown need: ${need}`);
+          met = o.hidden || !need.includes(`${view},`);                // by the formatting the view reads (REQ-408)
       }
       if (!met) return false;
     }
@@ -333,8 +370,8 @@ export class InspectFinding {
   /**
    * Its group for an output (REQ-905), in this order of precedence: active for the active kinds; info for the inventory
    * kinds; for the properties, info while in the output (labelled metadata) and omitted otherwise; for
-   * `text.formatting_join`, info in the output in Markdown and the block model, which show the parts apart (WD 9.2), and in
-   * plain text where `~~` does (REQ-712);
+   * `text.formatting_join`, info in the output where the view's formatting shows the parts apart, in Markdown and the block
+   * model (WD 9.2) and, by `~~`, in plain text (REQ-712);
    * unseen when in the output and not plainly seen; omitted when not in the output and it has text; else info.
    */
   group(options: TextOptions | undefined, format: InspectFormat, capabilities?: ReadonlySet<InspectCapability>): InspectGroup {
@@ -342,8 +379,11 @@ export class InspectFinding {
     if (InspectFinding.INVENTORY.has(this.kind)) return 'info';
     const inOutput = this.isIn(options, format, capabilities);
     if (this.kind === InspectFinding.PROPERTIES) return inOutput ? 'info' : 'omitted';
-    if (this.kind === InspectFinding.TEXT_FORMATTING_JOIN && inOutput
-      && (format !== 'plain' || (this.struckApart && (options === undefined || options.struck === 'mark')))) return 'info';
+    if (this.kind === InspectFinding.TEXT_FORMATTING_JOIN && inOutput) {
+      const view = options?.view ?? 'accepted';
+      if (format !== 'plain' ? this.setApart.has(view)
+        : this.struckApart.has(view) && (options === undefined || options.struck === 'mark')) return 'info';
+    }
     if (inOutput && (this.visible === 'no' || this.visible === 'differently' || this.visible === 'indeterminate')) return 'unseen';
     if (!inOutput && this.excerptLength > 0) return 'omitted';
     return 'info';

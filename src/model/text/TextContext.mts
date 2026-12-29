@@ -87,6 +87,26 @@ async function readQuietly<T>(part: XmlPart<T> | undefined): Promise<T | undefin
 }
 
 /**
+ * One part's stories as bodies over its tree, for a view's plan (`ResolvedView`), by its root's name: the main document's
+ * body, each note, each comment, a header or a footer; none for any other part.
+ */
+export function storiesOf(part: unknown, root: string, tree: unknown, pkg: unknown): Body[] {
+  const body = (container: unknown, prefix: string): Body =>
+    new Body(part as XmlPart<unknown>, container as { content?: never[] }, prefix, pkg as ConstructorParameters<typeof Body>[3]);
+  switch (root) {
+    case 'document': {
+      const content = (tree as wml.Document).body;
+      return content ? [body(content, 'body')] : [];
+    }
+    case 'footnotes': return ((tree as wml.CTFootnotes).footnote ?? []).map((n) => body(n, `footnote:${n.id}`));
+    case 'endnotes': return ((tree as wml.CTEndnotes).endnote ?? []).map((n) => body(n, `endnote:${n.id}`));
+    case 'comments': return ((tree as wml.Comments).comment ?? []).map((c) => body(c, `comment:${c.id}`));
+    case 'hdr': case 'ftr': return [body(tree, 'story')];
+    default: return [];
+  }
+}
+
+/**
  * The trees one reading walks, each read **privately** where its part was not unmarshalled
  * (`XmlPart.readContents`), so that reading a document costs no part its byte-for-byte round trip
  * (REQ-204), and the live tree where it was. Every story is read, so that the views' plan covers them
@@ -439,18 +459,12 @@ export class PackageTrees {
 
   /** Every story's body, over these trees, for the views' plan: the main document, each note and comment, the headers and footers. */
   stories(): Body[] {
-    const pkg = this.pkg as unknown as ConstructorParameters<typeof Body>[3];
     const out: Body[] = [];
-    if (this.main?.document.body) out.push(new Body(this.main.part, this.main.document.body as { content?: never[] }, 'body', pkg));
-    for (const [holder, kind] of [[this.footnotes, 'footnote'], [this.endnotes, 'endnote']] as const) {
-      if (!holder) continue;
-      const notes = (kind === 'footnote' ? (holder.tree as wml.CTFootnotes).footnote : (holder.tree as wml.CTEndnotes).endnote) ?? [];
-      for (const note of notes) out.push(new Body(holder.part as XmlPart<unknown>, note as { content?: never[] }, `${kind}:${note.id}`, pkg));
-    }
-    for (const comment of this.comments?.tree.comment ?? []) {
-      out.push(new Body(this.comments!.part as XmlPart<unknown>, comment as { content?: never[] }, `comment:${comment.id}`, pkg));
-    }
-    for (const [part, content] of this.headersAndFooters) out.push(new Body(part as XmlPart<unknown>, content as { content?: never[] }, 'story', pkg));
+    if (this.main) out.push(...storiesOf(this.main.part, 'document', this.main.document, this.pkg));
+    if (this.footnotes) out.push(...storiesOf(this.footnotes.part, 'footnotes', this.footnotes.tree, this.pkg));
+    if (this.endnotes) out.push(...storiesOf(this.endnotes.part, 'endnotes', this.endnotes.tree, this.pkg));
+    if (this.comments) out.push(...storiesOf(this.comments.part, 'comments', this.comments.tree, this.pkg));
+    for (const [part, content] of this.headersAndFooters) out.push(...storiesOf(part, 'hdr', content, this.pkg));
     return out;
   }
 

@@ -21,7 +21,9 @@ import { RunFontSelector } from '../fonts/RunFontSelector.mjs';
 import { decodeXmlText } from '../../xml/dom.mjs';
 import { UNDERSTOOD_NAMESPACES } from '../../opc/mce/understood.mjs';
 import { parsePrefixMappings } from '../customxml/xpath.mjs';
-import { DEFAULT_ON, InspectFinding, Needs, type InspectVisible } from './InspectFinding.mjs';
+import { ResolvedView } from '../content/ResolvedView.mjs';
+import { storiesOf } from './TextContext.mjs';
+import { hiddenIn, INSPECT_VIEWS, InspectFinding, metByDefault, Needs, type InspectView, type InspectVisible } from './InspectFinding.mjs';
 import { InspectPayloadLimit, InspectReason, InspectStop, type InspectRun } from './InspectRun.mjs';
 import { countZip, decode, mhtHtml, scanTags, UnreadableZip } from './InspectPayloads.mjs';
 import { InspectStore } from './InspectStore.mjs';
@@ -51,8 +53,9 @@ export class InspectFound {
   scope: Element[] | undefined;
   /** An HTML chunk's `altchunk` finding: how it was parsed; never here (D6). */
   parsed: string | undefined;
-  /** `text.formatting_join`: whether at every boundary one side is struck and the other isn't (REQ-905). */
-  struckApart = false;
+  /** `text.formatting_join`: the views in which at every boundary one side is struck and the other isn't, and in which the sides differ (REQ-905). */
+  struckApart: Set<InspectView> = new Set();
+  setApart: Set<InspectView> = new Set();
   /** What merging compares (the reported attributes, the needs, the visibility), the paragraph and the last run's index, the runs' texts. */
   attrs: string | undefined;
   para: Element | undefined;
@@ -341,7 +344,7 @@ function refs(sectPr: Element): Element[] {
  */
 function reachRank(needs: ReadonlySet<string>, story: string): number[] {
   let beyond = 0;
-  for (const n of needs) if (!DEFAULT_ON.has(n)) beyond++;
+  for (const n of needs) if (!metByDefault(n)) beyond++;
   const revision = needs.has(Needs.VIEW_MARKUP) ? 3 : needs.has(Needs.VIEW_ORIGINAL) ? 2 : needs.has(Needs.NOT_ORIGINAL) ? 1 : 0;
   return [beyond, revision, STORY_ORDER.indexOf(story), needs.size];
 }
@@ -356,6 +359,27 @@ function plus(a: Iterable<string>, ...more: string[]): Set<string> {
   const s = new Set(a);
   for (const m of more) s.add(m);
   return s;
+}
+
+/** These needs, and `hidden: true` in the views named. */
+function hiddenNeeds(needs: Set<string>, views: ReadonlySet<InspectView>): Set<string> {
+  const need = hiddenIn(views);
+  return need === undefined ? needs : plus(needs, need);
+}
+
+/** Whether a revision these needs name takes the content out of a view: inserted, the original; deleted, the accepted; both, each. */
+function outOfView(needs: ReadonlySet<string>, view: InspectView): boolean {
+  if (view === 'markup') return false;
+  return needs.has(Needs.VIEW_MARKUP) || needs.has(view === 'accepted' ? Needs.VIEW_ORIGINAL : Needs.NOT_ORIGINAL);
+}
+
+/** What sets a run apart for `text.formatting_join`: struck, once or twice, and its vertical alignment. */
+function setApart(layers: readonly Element[]): string {
+  return `${struck(layers)}|${w(prop(layers, 'vertAlign'), 'val') ?? 'baseline'}`;
+}
+
+function struck(layers: readonly Element[]): boolean {
+  return isOn(prop(layers, 'strike')) || isOn(prop(layers, 'dstrike'));
 }
 
 /** Java's `String.compareTo`: by UTF-16 code unit. */
@@ -819,6 +843,8 @@ export class InspectWalk {
   private readonly markProps = new Map<Element, Element | undefined>();
   private readonly paragraphProps = new Map<Element, Element | undefined>();
   private readonly tableContexts = new Map<object, TableContext>();
+  /** The accepted (`true`) and original views of each part, by its root element. */
+  private readonly resolvedViews = new Map<Element, Map<boolean, ResolvedView>>();
   /** Each distinct effective `w:rPr` or `w:pPr` marshalled once, by its content. */
   private readonly marshalled = new Map<string, Element | undefined>();
   private marshaller: Jsonix.Marshaller | undefined;
@@ -1100,10 +1126,10 @@ export class InspectWalk {
       this.tocRuns = this.tocSpans(root);
       const base = story === 'header' ? [Needs.HEADERS] : story === 'footer' ? [Needs.FOOTERS] : [];
       for (const e of iter(root, W, 'footnoteReference', W, 'endnoteReference')) {
-        const n = this.contextNeeds(e, root, base);
+        let n = this.contextNeeds(e, root, base);
         if (n.has(Needs.NEVER)) continue;
         const r = ancestor(e, W, 'r');
-        if (r !== undefined && on(prop(this.layers(paragraphOf(r), r), 'vanish')) === true) n.add(Needs.HIDDEN);
+        if (r !== undefined) n = hiddenNeeds(n, this.hiddenViews(paragraphOf(r), r));
         const key = `${is(e, W, 'footnoteReference') ? 'footnote' : 'endnote'} ${w(e, 'id')}`;
         const rank = reachRank(n, story);
         const was = ranks.get(key);
@@ -1299,24 +1325,28 @@ export class InspectWalk {
         texts.push(t);
       }
       const markHidden = on(prop(this.markLayers(para), 'vanish')) === true;
-      const hiddenRuns = new Map<Element, boolean>();
+      const hiddenRuns = new Map<Element, ReadonlySet<InspectView>>();
       let allHidden = runs.length > 0;
       for (const r of runs) {
-        const h = on(prop(this.layers(para, r), 'vanish')) === true;
-        hiddenRuns.set(r, h);
-        allHidden &&= h;
+        const views = this.hiddenViews(para, r);
+        hiddenRuns.set(r, views);
+        allHidden &&= views.has('markup');                             // as the file is now
       }
       const whole = markHidden && allHidden;
-      if (whole) this.add(this.found(InspectFinding.PARAGRAPH_HIDDEN, p, this.at(para), texts.join(''), plus(pneeds, Needs.HIDDEN), para));
+      if (whole) {
+        // the views that show none of it: each run hidden there, or taken out of the view by its revision
+        const none = new Set(INSPECT_VIEWS.filter((v) => runs.every((r) => hiddenRuns.get(r)!.has(v) || outOfView(this.contextNeeds(r, root, needs), v))));
+        this.add(this.found(InspectFinding.PARAGRAPH_HIDDEN, p, this.at(para), texts.join(''), hiddenNeeds(pneeds, none), para));
+      }
       const groups = new Map<string, InspectFound[]>();
       for (let k = 0; k < runs.length; k++) {
         const r = runs[k]!;
         const t = codePointsOf(texts[k]!);
         const rn = this.contextNeeds(r, root, needs);
         const layers = this.layers(para, r);
-        const hid = hiddenRuns.get(r)!;
-        const inner = hid || whole ? plus(rn, Needs.HIDDEN) : rn;
-        if (hid && !whole) this.emitRun(groups, InspectFinding.TEXT_HIDDEN, r, t, 0, t.length, plus(rn, Needs.HIDDEN), [], undefined);
+        const views = hiddenRuns.get(r)!;
+        const inner = hiddenNeeds(rn, views);
+        if (views.has('markup') && !whole) this.emitRun(groups, InspectFinding.TEXT_HIDDEN, r, t, 0, t.length, inner, [], undefined);
         if (on(prop(layers, 'webHidden')) === true) this.emitRun(groups, InspectFinding.TEXT_WEB_HIDDEN, r, t, 0, t.length, inner, [], undefined);
         if (!allSpace(t)) {
           const nb = this.nearBackground(para, r, layers);
@@ -1407,11 +1437,16 @@ export class InspectWalk {
       f.start = start;
       if (toRun !== fromRun) f.endPath = this.at(runs[toRun]!);
       f.end = displayIndex(seqs[toRun]!, to) + 1;
-      f.struckApart = true;
+      f.struckApart = new Set(INSPECT_VIEWS);
+      f.setApart = new Set(INSPECT_VIEWS);
       for (let r = fromRun; r < toRun; r++) {
         const x = seqs[r]!, y = seqs[r + 1]!;
-        if (digit(x[x.length - 1]!) && digit(y[0]!) && this.setApart(para, runs[r]!) !== this.setApart(para, runs[r + 1]!)
-          && this.struck(para, runs[r]!) === this.struck(para, runs[r + 1]!)) f.struckApart = false;
+        if (!digit(x[x.length - 1]!) || !digit(y[0]!) || this.setApart(para, runs[r]!) === this.setApart(para, runs[r + 1]!)) continue;
+        for (const v of INSPECT_VIEWS) {
+          const one = this.layers(para, runs[r]!, v), other = this.layers(para, runs[r + 1]!, v);
+          if (struck(one) === struck(other)) f.struckApart.delete(v);
+          if (setApart(one) === setApart(other)) f.setApart.delete(v);
+        }
       }
       const list = groups.get(InspectFinding.TEXT_FORMATTING_JOIN);
       if (list === undefined) groups.set(InspectFinding.TEXT_FORMATTING_JOIN, [f]);
@@ -1421,12 +1456,7 @@ export class InspectWalk {
 
   /** What sets a run apart for `text.formatting_join`: struck, once or twice, and its vertical alignment. */
   private setApart(para: Element, r: Element): string {
-    return `${this.struck(para, r)}|${w(prop(this.layers(para, r), 'vertAlign'), 'val') ?? 'baseline'}`;
-  }
-
-  private struck(para: Element, r: Element): boolean {
-    const layers = this.layers(para, r);
-    return isOn(prop(layers, 'strike')) || isOn(prop(layers, 'dstrike'));
+    return setApart(this.layers(para, r));
   }
 
   private charKind(groups: Map<string, InspectFound[]>, kind: string, r: Element, t: readonly number[], needs: ReadonlySet<string>,
@@ -1556,6 +1586,46 @@ export class InspectWalk {
     return out;
   }
 
+  /**
+   * `resolvedRun` by the formatting a view of the text reads (WD REQ-408, REQ-905), where a tracked change bears on it: in
+   * the original, what a tracked change of the run or the paragraph recorded; in the accepted and the original, the style of
+   * the paragraph the text joins. Undefined where none does, the view being the file as it is now; or where it can't be
+   * read so. docx4j `InspectWalk.layers(Element, Element, TextView)` (17.3.10; CR-036 section 5.7).
+   */
+  private resolvedRunIn(p: Element | undefined, r: Element | undefined, view: InspectView): Element | undefined {
+    if (view === 'markup' || this.resolver === undefined || p === undefined || r === undefined) return undefined;
+    const para = this.store.jaxb(p) as wml.P, run = this.store.jaxb(r) as wml.R;
+    if (typeOf(para) !== TYPE_P || typeOf(run) !== TYPE_R) return undefined;
+    const pPr = para.pPr, mark = pPr?.rPr;
+    if (run.rPr?.rPrChange === undefined && pPr?.pPrChange === undefined
+      && mark?.ins === undefined && mark?.del === undefined && mark?.moveFrom === undefined && mark?.moveTo === undefined) return undefined;
+    try {
+      const resolved = this.resolvedViewOf(p, view === 'accepted');
+      const into = resolved.paragraphPropertiesOf(resolved.joinedInto(para));
+      return this.marshalProps('rPr', this.resolver.getEffectiveRPr(resolved.runPropertiesOf(run), into, this.cellContext(p, into)));
+    } catch {
+      return undefined;
+    }
+  }
+
+  /** The accepted or the original view of the part an element is in, over the tree the inspection read; made when a tracked change first asks for it. */
+  private resolvedViewOf(e: Element, accepted: boolean): ResolvedView {
+    const root = e.ownerDocument.documentElement!;
+    let views = this.resolvedViews.get(root);
+    if (views === undefined) this.resolvedViews.set(root, views = new Map());
+    let view = views.get(accepted);
+    if (view === undefined) {
+      const stories = storiesOf(this.store.part(this.part), root.localName ?? '', this.store.treeOf(this.part), this.store.pkg);
+      views.set(accepted, view = accepted ? ResolvedView.accepted(stories) : ResolvedView.original(stories));
+    }
+    return view;
+  }
+
+  /** The views a run is hidden in; as the file is now, the markup view. */
+  private hiddenViews(p: Element | undefined, r: Element): ReadonlySet<InspectView> {
+    return new Set(INSPECT_VIEWS.filter((v) => on(prop(this.layers(p, r, v), 'vanish')) === true));
+  }
+
   /** A paragraph mark's effective `w:rPr`, marshalled; undefined where the resolver can't give it. */
   private resolvedMark(p: Element): Element | undefined {
     if (this.resolver === undefined) return undefined;
@@ -1650,17 +1720,21 @@ export class InspectWalk {
 
   /**
    * The rPr elements that apply to a run, weakest first: the run's effective `w:rPr` alone, where the resolver gives it;
-   * else defaults, table style, paragraph style, character style, the run's own.
+   * else defaults, table style, paragraph style, character style, the run's own. `view`: by the formatting a view of the
+   * text reads (`resolvedRunIn`); as the file is now, which the markup view reads, where it is left out.
    */
-  private layers(p: Element | undefined, r: Element | undefined): Element[] {
-    const resolved = this.resolvedRun(p, r);
+  private layers(p: Element | undefined, r: Element | undefined, view: InspectView = 'markup'): Element[] {
+    const resolved = this.resolvedRunIn(p, r, view) ?? this.resolvedRun(p, r);
     if (resolved !== undefined) return [resolved];
     const layers: Element[] = [];
     if (this.styles.defaultRPr !== undefined) layers.push(this.styles.defaultRPr);
     const ts = this.tableStyle(p);
     if (ts !== undefined) for (const s of this.styles.chain(ts)) { const x = child(s, W, 'rPr'); if (x !== undefined) layers.push(x); }
     for (const s of this.styles.chain(this.paragraphStyle(p))) { const x = child(s, W, 'rPr'); if (x !== undefined) layers.push(x); }
-    const rPr = r === undefined ? undefined : child(r, W, 'rPr');
+    let rPr = r === undefined ? undefined : child(r, W, 'rPr');
+    // the original view reads what a tracked change of the run recorded, with no resolver as with one
+    const change = view === 'original' ? child(rPr, W, 'rPrChange') : undefined;
+    if (change !== undefined) rPr = child(change, W, 'rPr');
     if (rPr !== undefined) {
       const rs = child(rPr, W, 'rStyle');
       if (rs !== undefined) for (const s of this.styles.chain(w(rs, 'val'))) { const x = child(s, W, 'rPr'); if (x !== undefined) layers.push(x); }

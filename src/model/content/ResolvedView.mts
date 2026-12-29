@@ -167,6 +167,20 @@ export class ResolvedView {
     return this.ownPropertiesOf(p);
   }
 
+  /**
+   * The paragraph a paragraph's text ends up in: itself, or where its mark is gone the paragraph it joins, whose properties
+   * the joined one has. docx4j `joinedInto` (17.3.10).
+   */
+  joinedInto(p: wml.P): wml.P {
+    let last = p;
+    while (this.removesMark(last)) {
+      const next = this.nextBlockAfter(last);
+      if (typeNameOf(next) !== 'org_docx4j_wml.P') break;
+      last = next as wml.P;
+    }
+    return last;
+  }
+
   /** A paragraph's own properties; after Reject All, what a tracked change of them recorded (its style, its list) in their place. */
   private ownPropertiesOf(p: wml.P): wml.PPr | undefined {
     const pPr = p.pPr;
