@@ -39,7 +39,8 @@ import { enclosingCellOf } from '../properties/table.mjs';
 import { WORD_DEFAULT_CELL_MARGIN_TWIPS, type PropertyResolver } from '../properties/PropertyResolver.mjs';
 import type { CustomXmlPartLookup } from './XmlMapping.mjs';
 import { tagParamsOf, selectEntryNode, PICTURE_HANDLER } from './opendope.mjs';
-import type { BindingResult } from './bindings.mjs';
+import { unevaluated, type BindingResult } from './bindings.mjs';
+import type { CustomXmlNode } from './CustomXmlPart.mjs';
 import { showPicturePlaceholder } from './picturePlaceholder.mjs';
 
 const EMU_PER_TWIP = 635;
@@ -271,11 +272,17 @@ export function applyPictureHandlersTo(controls: ContentControl[], parts: Custom
  * control shows no picture, or when the blip's part is not an image part. Asynchronous, since a
  * part's bytes may still be in the container.
  */
-export async function updateFromPictureControl(control: ContentControl): Promise<boolean> {
+export async function updateFromPictureControl(control: ContentControl, notes?: string[]): Promise<boolean> {
   const mapping = control.xmlMapping;
   // a control showing its placeholder picture holds no picture of its node's (CR-005 section 10)
   if (!mapping.dataBinding || control.type !== 'Picture' || control.isShowingPlaceholder) return false;
-  const node = mapping.customXmlNode;
+  let node: CustomXmlNode | undefined;
+  try {
+    node = mapping.customXmlNode;
+  } catch (e) {
+    notes?.push(`${control.title || control.tag || `picture control ${control.id}`}: ${unevaluated(mapping.xpath, e)}; its picture is not written to the data`);
+    return false;
+  }
   if (!node) return false;
   const blip = firstBlipOf(control);
   const source = control.parentBody.part;
@@ -293,9 +300,11 @@ export async function updateFromPictureControl(control: ContentControl): Promise
 
 /** `updateFromContentControls`' picture pass: the mapped picture controls, counted into the result. */
 export async function updateFromPictureControls(controls: ContentControl[], result: BindingResult): Promise<void> {
+  const notes: string[] = [];
   for (const control of controls) {
     if (control.type !== 'Picture' || !control.xmlMapping.dataBinding) continue;
     result.bound++;
-    if (await updateFromPictureControl(control)) result.updated++; else result.skipped++;
+    if (await updateFromPictureControl(control, notes)) result.updated++; else result.skipped++;
   }
+  if (notes.length > 0) (result.notes ??= []).push(...notes);
 }

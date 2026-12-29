@@ -159,6 +159,18 @@ test('docx4j\'s invoice_Saxon_XPath2.docx: the conditions an XPath 1.0 engine ca
   }
 });
 
+// CR-002 section 74: an OpenDoPE position condition (`position()=last()`) is the XPath of a w:dataBinding, and selects no nodes
+test('select answers no nodes for a true or false, a number or text; an expression it can\'t evaluate still throws', async () => {
+  const { fonto, dflt } = await engines();
+  for (const engine of [fonto, dflt]) {
+    for (const expression of ['position()=last()', 'position()<last()-1', 'last()', 'true()', 'count(//*)', "'text'", 'string(/invoice/t)']) assert.deepEqual(engine.select(expression, DATA), [], expression);
+    assert.equal(engine.select('/invoice/one', DATA).length, 1);
+    assert.deepEqual(engine.select('/invoice/none', DATA), []);
+    assert.throws(() => engine.select('/invoice/one[', DATA));
+    assert.throws(() => engine.select('/nope:invoice', DATA));
+  }
+});
+
 // A defect in the optional peer `xpath` 0.0.34, recorded as an assertion of the broken behaviour
 // rather than a skip, so its fix announces itself (CR-001 section 19). In Node the default engine
 // is that package, and it matches element names **case-insensitively**: `/invoice/t` answers both

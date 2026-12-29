@@ -6,6 +6,7 @@
 // prefix mappings, as a `w:dataBinding` would. Phase B (section 3) will read the rest of the parts.
 import type { CustomXmlPartLookup } from './XmlMapping.mjs';
 import type { CustomXmlNode } from './CustomXmlPart.mjs';
+import { xpathProblem } from './xpath.mjs';
 
 export const OPENDOPE_XPATHS_NS = 'http://opendope.org/xpaths';
 export const XHTML_CONTENT_TYPE = 'application/xhtml+xml';
@@ -68,7 +69,12 @@ export function selectEntryNode(entryId: string, parts: CustomXmlPartLookup): { 
   if (!entry) return { note: `od:xpath=${entryId}: no such entry in the XPaths part` };
   const resolved = entry.storeItemID === '' ? undefined : parts.resolveStoreItem(entry.storeItemID, entry.xpath, entry.prefixMappings);
   if (!resolved) return { note: `od:xpath=${entryId}: no custom XML part ${entry.storeItemID}` };
-  const node = resolved.part.selectSingleNode(entry.xpath, entry.prefixMappings);
+  let node: CustomXmlNode | undefined;
+  try {
+    node = resolved.part.selectSingleNode(entry.xpath, entry.prefixMappings);
+  } catch (e) {
+    return { note: `od:xpath=${entryId}: ${entry.xpath} can't be evaluated (${xpathProblem(e)})` };
+  }
   if (!node) return { note: `od:xpath=${entryId}: ${entry.xpath} selects nothing` };
   if (!resolved.repaired) return { node };
   return { node, repair: `od:xpath=${entryId}: store item ${entry.storeItemID} names no custom XML part; ${resolved.part.part.partName.name} ${resolved.part.id} fits ${entry.xpath} and is used` };

@@ -10,21 +10,24 @@
 // section 73), the first paragraph's inline content for a run-level one (docx4j's
 // `BindingTraverserXSLT.convertXHTML` refuses block content there), the rest reported (REQ-076,
 // REC-009). A row-level control is left, with a note: a `w:p` can't stand among a table's rows. The control's own run properties apply where the markup states none, as a text
-// binding's do. The reverse direction leaves such a control alone, as docx4j's does.
+// binding's do. An empty value, or markup with nothing in it to show, gives the control its placeholder, as docx4j's
+// `convertXHTML` does (CR-002 section 74). The reverse direction leaves such a control alone, as docx4j's does.
 import type * as wml from '@docx4j/generated-objects-ts/modules/org_docx4j_wml';
 import { deepCopy } from '@docx4j/generated-objects-ts';
+import * as el from '@docx4j/generated-objects-ts/el/org_docx4j_wml';
 import { Namespaces } from '../../parts/Namespaces.mjs';
 import type { PropertyResolver } from '../properties/index.mjs';
 import type { Element } from '../content/tree.mjs';
 import { typeNameOf, linkParents, childrenOf, writingEveryBranch } from '../content/tree.mjs';
 import type { ContentControl } from '../content/ContentControl.mjs';
 import { contentOf } from '../content/ooxml.mjs';
+import { assignParaIds } from '../content/paraIds.mjs';
 import { wrappingCellOf, endWithParagraph } from '../content/tableRules.mjs';
 import { convertHtml, styleLookupOf, type PasteResult, type StyleNaming } from '../../html/convert.mjs';
 import { blocksToXml, needsOf, HYPERLINK_STYLE } from '../../html/elements.mjs';
 import type { CustomXmlPartLookup } from './XmlMapping.mjs';
 import { tagParamsOf, selectEntryNode, XHTML_CONTENT_TYPE } from './opendope.mjs';
-import type { BindingResult } from './bindings.mjs';
+import { runsForValue, type BindingResult } from './bindings.mjs';
 import { placeInCell } from './fragments.mjs';
 
 /** What the XHTML pass needs of the package. */
@@ -94,6 +97,31 @@ function inlineContentOf(paragraph: Element): Element[] {
 }
 
 /**
+ * The control's placeholder in place of all it held, for a node with nothing to show (docx4j's `convertXHTML` and
+ * `createPlaceholder`): one paragraph, a cell's or a block-level control's, or a run, and `w:showingPlcHdr`. The prompt is a
+ * text binding's: the entry the control names in the glossary, or Word's default (CR-002 section 63, D8).
+ */
+function showNothing(control: ContentControl, repair: string | undefined, dropped: Record<string, number>): { done: true; note?: string; dropped?: Record<string, number> } {
+  const sdt = control.sdt;
+  sdt.sdtContent ??= {};
+  const content = ((sdt.sdtContent as { content?: Element[] }).content ??= []);
+  const paragraph = el.p({ content: [] }) as Element;
+  // a control in a branch of a kept mc:AlternateContent too, as below
+  writingEveryBranch(() => {
+    if (control.form === 'Cell') placeInCell(content, [paragraph]);
+    else if (control.form === 'Block') {
+      content.length = 0;
+      content.push(paragraph);
+      linkParents(content, sdt.sdtContent as object);
+      assignParaIds(sdt.sdtContent as object, [paragraph]);
+    }
+    if (control.showsWordsFormPlaceholder) control.showPlaceholder();
+    else control.setBoundContent(runsForValue('', control.runProperties, false), true);
+  });
+  return { done: true, ...(repair ? { note: repair } : {}), ...(Object.keys(dropped).length > 0 ? { dropped } : {}) };
+}
+
+/**
  * Binds one XHTML control. Returns what was done, or a note saying why not: no entry, no part, no
  * node, no parser in this runtime. The content the markup gave that the control cannot hold is in
  * `dropped` (a run-level control's blocks after the first, and what the converter dropped).
@@ -108,11 +136,13 @@ export async function applyXhtmlBindingTo(control: ContentControl, parts: Custom
   if (control.form === 'Row') return { done: false, note: `od:xpath=${entryId}: XHTML in a row-level control is left (CR-002 section 73: block-level or in a cell)` };
   const cellless = control.form === 'Cell' && !control.content.some((e) => typeNameOf(e) === 'org_docx4j_wml.Tc');
   if (cellless) return { done: false, note: `od:xpath=${entryId}: a cell-level control holding no cell is left` };
+  if (/^[ \t\r\n\f]*$/.test(node.text)) return showNothing(control, repair, {});   // before a parser is asked for
   const parser = options.parser ?? (typeof DOMParser === 'function' ? (h: string) => new DOMParser().parseFromString(h, 'text/html') : undefined);
   if (!parser) return { done: false, note: `od:xpath=${entryId}: XHTML needs an HTML parser (applyBindings({ html: { parser } }))` };
   const converted: PasteResult = convertHtml(node.text, await lookupFor(host), { parser });
   const dropped: Record<string, number> = { ...converted.report.dropped };
   const { blocks } = converted;
+  if (blocks.length === 0) return showNothing(control, repair, dropped);   // a comment, a script: nothing to write
   // What the document must give first: the styles the markup names, a definition per list, a relationship per link.
   if (converted.report.stylesWanted.length > 0) {
     try { await host.styles.ensure(converted.report.stylesWanted); } catch { dropped['styles the defaults lack'] = (dropped['styles the defaults lack'] ?? 0) + converted.report.stylesWanted.length; }

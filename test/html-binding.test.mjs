@@ -166,6 +166,82 @@ test('a run-level control takes the first paragraph\'s inline content; the block
   assert.equal((await again.getBody()).contentControls[0].text, 'First one');
 });
 
+// CR-002 section 74. Before, an empty value made applyBindings throw, and nothing in the document was bound
+test('an empty value, or markup with nothing in it to show, gives the control its placeholder in place of all it held, as docx4j\'s does; the rest of the document is bound, and a value later takes its place', async () => {
+  const browser = (html) => parseHTML(`<!doctype html><html><head></head><body>${html}</body></html>`).document;   // the shape a browser's parser gives
+  const old = '<w:p xmlns:w="' + W + '"><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>old</w:t></w:r></w:p>';
+  for (const [name, parse] of Object.entries({ parser, browser })) {
+    for (const markup of ['', ' \n\t ', '<!-- nothing -->', '<script>x()</script>']) {
+      for (const run of [false, true]) {
+        const label = `${name}, ${JSON.stringify(markup)}, ${run ? 'a run' : 'a block'}`;
+        const { pkg, body, control } = await template(markup, { run });
+        if (!run) await control.paragraphs[0].insertOoxml(old + old, 'Before');
+        const other = body.insertParagraph('other', 'End').insertContentControl('PlainText');
+        const data = pkg.customXmlParts.items[0];
+        await pkg.customXmlParts.load();
+        assert.equal(other.xmlMapping.setMapping('/data/other', '', data), true);
+        other.paragraphs[0].p.content.length = 0;
+        const result = await pkg.customXmlParts.applyBindings({ html: { parser: parse } });
+        assert.deepEqual([result.bound, result.updated, result.skipped], [2, 2, 0], label);
+        assert.equal(other.text, 'x', label);
+        assert.deepEqual([control.isShowingPlaceholder, control.text], [true, ''], label);   // the prompt is no content
+        const xml = await pkg.getMainDocumentPart().getXml();
+        assert.match(xml, /<w:showingPlcHdr\/>.*Click or tap here to enter text\./s, label);
+        assert.doesNotMatch(xml, />old</, label);
+        if (!run) assert.deepEqual(control.paragraphs.map((p) => p.style), ['Normal'], `${label}: one paragraph of its own, not the old one's heading`);
+        const again = await WordprocessingMLPackage.load(await pkg.save());
+        const saved = (await again.getBody()).contentControls[0];
+        assert.equal(saved.isShowingPlaceholder, true, label);
+        // the prompt isn't read back into the data, and a value takes its place
+        await again.customXmlParts.load();
+        await again.customXmlParts.updateFromContentControls();
+        const node = again.customXmlParts.items.map((part) => part.selectSingleNode('/data/body')).find(Boolean);
+        assert.equal(node.text, markup, label);
+        node.text = '<p>Now</p>';
+        await again.customXmlParts.applyBindings({ html: { parser: parse } });
+        assert.deepEqual([saved.text, saved.isShowingPlaceholder], ['Now', false], label);
+        assert.doesNotMatch(await again.getMainDocumentPart().getXml(), /Click or tap|showingPlcHdr/, label);
+      }
+    }
+  }
+  // round a cell: one paragraph in it, its properties kept; round a row it is left, as any value is (section 73)
+  const { pkg, body } = await inTable('cell', '');
+  assert.deepEqual(await pkg.customXmlParts.applyBindings(), { bound: 1, updated: 1, skipped: 0 });
+  const cell = body.tables[0].getCell(1, 0);
+  assert.deepEqual([cell.body.content.map((el) => el.name.localPart), cell.shadingColor, body.contentControls[0].isShowingPlaceholder], [['p'], '#FFFF00', true]);
+  assert.equal(body.tables[0].getCell(1, 1).value, 'B');
+  const row = await inTable('row', '');
+  assert.match((await row.pkg.customXmlParts.applyBindings()).notes[0], /XHTML in a row-level control is left/);
+  // no parser is needed to see that there is nothing
+  const bare = await template('');
+  assert.deepEqual(await bare.pkg.customXmlParts.applyBindings(), { bound: 1, updated: 1, skipped: 0 });
+  assert.equal(bare.control.isShowingPlaceholder, true);
+});
+
+test("an entry whose XPath can't be evaluated leaves its control, with a note giving the reason: XHTML, a picture and a Word fragment alike; the others are bound (CR-002 section 74)", async () => {
+  for (const tag of ['od:ContentType=application/xhtml+xml', 'od:Handler=picture', 'od:progid=Word.Document']) {
+    const { pkg, body, control } = await template('<p>Bound</p>');
+    const data = pkg.customXmlParts.items[0];
+    pkg.customXmlParts.items[1].documentElement.appendChildNode(`<xpath xmlns="http://opendope.org/xpaths" id="x2"><dataBinding storeItemID="${data.id}" xpath="/data/body[" prefixMappings=""/></xpath>`);
+    const other = body.insertParagraph('kept', 'Start').insertContentControl('RichText');
+    other.tag = `od:xpath=x2&${tag}`;
+    const result = await pkg.customXmlParts.applyBindings({ html: { parser } });
+    assert.deepEqual([result.bound, result.updated, result.skipped, result.notes?.length], [2, 1, 1, 1], tag);
+    assert.match(result.notes[0], /^od:xpath=x2: \/data\/body\[ can't be evaluated \(.+\)$/, tag);
+    assert.deepEqual([other.text, control.text], ['kept', 'Bound'], tag);
+  }
+});
+
+test('text with no tag in it is one paragraph, with a parser that makes no body of its own (linkedom) as in a browser', async () => {
+  for (const run of [false, true]) {
+    const { pkg, control } = await template('Just text &amp; no tags', { run });
+    const result = await pkg.customXmlParts.applyBindings({ html: { parser } });
+    assert.deepEqual(result, { bound: 1, updated: 1, skipped: 0 });
+    assert.equal(control.text, 'Just text & no tags');
+    assert.equal(control.isShowingPlaceholder, false);
+  }
+});
+
 test('left and noted: an entry the XPaths part lacks; no parser where the runtime has no DOMParser', async () => {
   const missing = await template('<p>x</p>', { entry: 'x9' });
   const r1 = await missing.pkg.customXmlParts.applyBindings({ html: { parser } });

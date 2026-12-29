@@ -47,6 +47,7 @@ export interface XPathEngine {
   ready(context?: Node): Promise<void>;
   /** True when `select` and `selectValue` can be called synchronously. */
   readonly isReady: boolean;
+  /** The nodes the expression selects; none where its value is a true or false, a number or text. */
   select(expression: string, context: Node, namespaces?: Record<string, string>): Node[];
   selectValue(expression: string, context: Node, namespaces?: Record<string, string>): XPathValue;
   /**
@@ -161,8 +162,9 @@ export class DefaultXPathEngine implements XPathEngine {
   select(expression: string, context: Node, namespaces: Record<string, string> = {}): Node[] {
     const doc = nativeEvaluatorFor(context);
     if (doc) {
-      const result = doc.evaluate(expression, context, resolverFor(namespaces), ORDERED_NODE_SNAPSHOT_TYPE, null);
+      const result = this.snapshot(doc, expression, context, namespaces);
       const out: Node[] = [];
+      if (!result) return out;
       for (let i = 0; i < result.snapshotLength; i++) {
         const node = result.snapshotItem(i);
         if (node) out.push(node);
@@ -171,6 +173,28 @@ export class DefaultXPathEngine implements XPathEngine {
     }
     const value = this.call(expression, context, namespaces);
     return Array.isArray(value) ? (value as Node[]) : isNode(value) ? [value] : [];
+  }
+
+  /**
+   * The nodes an expression selects, by the host's `document.evaluate`; undefined where its value is no nodes but a true or
+   * false, a number or text, as an OpenDoPE position condition's is (`position()=last()`). The host throws there, where the
+   * `xpath` package gives the value and `select` no nodes: one such control stopped a whole document being bound in a
+   * browser (CR-002 section 74). An expression it can't evaluate throws, as before.
+   */
+  private snapshot(doc: Document, expression: string, context: Node, namespaces: Record<string, string>): XPathResult | undefined {
+    const resolver = resolverFor(namespaces);
+    try {
+      return doc.evaluate(expression, context, resolver, ORDERED_NODE_SNAPSHOT_TYPE, null);
+    } catch (e) {
+      let type: number | undefined;
+      try {
+        type = doc.evaluate(expression, context, resolver, ANY_TYPE, null).resultType;
+      } catch {
+        // not an expression, or a prefix it can't resolve
+      }
+      if (type === NUMBER_TYPE || type === STRING_TYPE || type === BOOLEAN_TYPE) return undefined;
+      throw e;
+    }
   }
 
   selectValue(expression: string, context: Node, namespaces: Record<string, string> = {}): XPathValue {
@@ -210,6 +234,17 @@ export class DefaultXPathEngine implements XPathEngine {
     const select = Object.keys(namespaces).length > 0 ? this.module.useNamespaces(namespaces) : this.module.select;
     return select(expression, context);
   }
+}
+
+/**
+ * Why an engine couldn't evaluate an expression, from what it threw: it is no XPath, or has a prefix nothing declares. A binding
+ * pass leaves that control with this in its note, and goes on (CR-002 section 74). This package's own errors, an engine not
+ * ready or a part not parsed, say nothing of the expression, and are thrown on.
+ */
+export function xpathProblem(e: unknown): string {
+  if (e instanceof Docx4JException) throw e;
+  const message = String((e as { message?: unknown } | undefined)?.message ?? e).replace(/\s+/g, ' ').trim();
+  return message.length > 160 ? `${message.slice(0, 157)}...` : message;
 }
 
 function isNode(value: unknown): value is Node {

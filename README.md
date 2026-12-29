@@ -586,6 +586,7 @@ text. So bind a control in each cell, or round one cell, not round a table row, 
 a cell that holds a table or other controls: such a control is left as it is by both calls, which say so in the result's
 `notes`, and `setMapping` refuses to make one round a row or cells.
 One holding several paragraphs is cut to one when it is filled, with a note of what went.
+An empty value, text or XHTML, shows the control's placeholder. A control whose XPath can't be evaluated is left, with the reason in `notes`, and the rest are filled.
 An edit that would give a bound control a second paragraph is refused (CR-002 sections 61 and 73).
 
 A node holding a whole Word document as Flat OPC (`pkg:package`) fills a control tagged

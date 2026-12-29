@@ -541,7 +541,9 @@ function rootOf(doc: Document): ParentNode {
 export function convertHtml(html: string, lookup: StyleLookup, options: { parser?: (html: string) => Document } = {}): PasteResult {
   const markup = clipboardMarkup(html);
   const parse = options.parser ?? ((h: string) => new DOMParser().parseFromString(h, 'text/html'));
-  const doc = parse(markup);
+  let doc = parse(markup);
+  // a parser that makes no `<body>` of its own (linkedom) has no document to give for text with no tag in it, or for nothing
+  if (!doc.documentElement) doc = parse(`<!DOCTYPE html><html><head></head><body>${markup}</body></html>`);
   const report: PasteReport = { paragraphs: 0, lists: 0, tables: 0, dropped: {}, stylesWanted: [] };
   const w: Walk = {
     lookup,

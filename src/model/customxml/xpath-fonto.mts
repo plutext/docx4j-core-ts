@@ -90,7 +90,20 @@ export class FontoXPathEngine implements XPathEngine {
   }
 
   select(expression: string, context: Node, namespaces: Record<string, string> = {}): Node[] {
-    return this.fonto().evaluateXPathToNodes(expression, context, null, null, this.options(namespaces));
+    try {
+      return this.fonto().evaluateXPathToNodes(expression, context, null, null, this.options(namespaces));
+    } catch (e) {
+      // a true or false, a number or text is no nodes, as the default engine has it: FontoXPath throws (CR-002 section 74)
+      let value: unknown;
+      try {
+        value = this.fonto().evaluateXPath(expression, context, null, null, ANY_TYPE, this.options(namespaces));
+      } catch {
+        throw e;   // not an expression, or a prefix it can't resolve
+      }
+      const holdsNode = (Array.isArray(value) ? value : [value]).some((v) => typeof (v as { nodeType?: unknown } | null)?.nodeType === 'number');
+      if (holdsNode) throw e;
+      return [];
+    }
   }
 
   selectValue(expression: string, context: Node, namespaces: Record<string, string> = {}): XPathValue {

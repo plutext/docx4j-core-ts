@@ -18,6 +18,8 @@ import type { ContentControl } from '../content/ContentControl.mjs';
 import { CONTAINER_KINDS, cutToValuePlace, isBlockItem, isPositionCondition, leftShapeOf, valueCellOf, type Cut, type LeftShape } from '../content/boundShapes.mjs';
 import { bindPicture } from './pictures.mjs';
 import { isPropertiesStoreItem } from './storeItems.mjs';
+import { xpathProblem } from './xpath.mjs';
+import type { CustomXmlNode } from './CustomXmlPart.mjs';
 
 /**
  * The style Word gives placeholder text, and the text docx4j's placeholder.xml carries: Word 365's since docx4j's CR-063
@@ -38,7 +40,8 @@ export interface BindingResult {
    * What the XHTML and picture passes left or dropped, one line each (CR-005 sections 8.2 and 9; REQ-076), and each
    * control whose `w:storeItemID` names no part: bound to the part its XPath fits, as Word repairs it, or left as it is
    * where none fits (CR-020 D4); each control left because it is round more than one value's place (a table row, several
-   * cells, a table, other controls), or cut to one paragraph, and what the write-back left of one (CR-002 section 73).
+   * cells, a table, other controls), or cut to one paragraph, and what the write-back left of one (CR-002 section 73); and
+   * each control whose XPath can't be evaluated (section 74).
    */
   notes?: string[];
 }
@@ -69,6 +72,12 @@ const LEFT: Readonly<Record<LeftShape, readonly [round: string, instead: string]
   controls: ['other content controls', 'bind those inside it instead'],
   typedTable: ['a table', 'only a plain-text control is bound there'],
 };
+
+/** A binding whose XPath the engine couldn't evaluate, for `notes`: one such control doesn't stop the others (section 74). */
+export function unevaluated(xpath: string | undefined, e: unknown): string {
+  const problem = xpathProblem(e);
+  return xpath ? `bound to ${xpath}, an XPath that can't be evaluated (${problem})` : 'its binding has no XPath';
+}
 
 /** Why a control was left, for `notes`: Word's repair said only for the shapes and the binding it was measured on. */
 function leftNote(control: ContentControl, left: LeftShape, xpath: string): string {
@@ -240,7 +249,7 @@ function dateAsWordShows(value: string, zone: string): Date | undefined {
 
 /**
  * Pushes the custom XML value into one control (docx4j BindingHandler's per-sdt work). Returns
- * false when nothing was written: no binding, no part, an XPath that selects nothing, a kind
+ * false when nothing was written: no binding, no part, an XPath that selects nothing or can't be evaluated, a kind
  * this phase does not handle (explicit rich text), a node holding a Flat OPC package, or a
  * picture control whose node holds no image (`notes` says which; CR-005 section 9).
  *
@@ -256,7 +265,7 @@ function dateAsWordShows(value: string, zone: string): Date | undefined {
 export function applyBindingTo(control: ContentControl, notes?: string[]): boolean {
   const mapping = control.xmlMapping;
   const binding = mapping.dataBinding;
-  if (!binding) return false;
+  if (!binding || isPositionCondition(control)) return false;   // its XPath is a condition, and says nothing about a part
   const resolved = mapping.resolution;
   const label = control.title || control.tag || `content control ${control.id}`;
   if (!resolved) {
@@ -265,9 +274,14 @@ export function applyBindingTo(control: ContentControl, notes?: string[]): boole
     }
     return false;
   }
-  const node = resolved.part.selectSingleNode(binding.xpath, binding.prefixMappings);
+  let node: CustomXmlNode | undefined;
+  try {
+    node = resolved.part.selectSingleNode(binding.xpath, binding.prefixMappings);
+  } catch (e) {
+    notes?.push(`${label}: ${unevaluated(binding.xpath, e)}; left as it is`);
+    return false;
+  }
   if (!node) return false;
-  if (isPositionCondition(control)) return false;
   const left = leftShapeOf(control);
   if (left) {
     // Word's own rich text, w15-mapped over Flat OPC, is the fragment pass's, which leaves a row and says so
@@ -382,12 +396,18 @@ export function applyBindingsTo(controls: ContentControl[]): BindingResult {
  * first paragraph's, the one the binding fills. `notes` says which, where text was left.
  */
 export function updateFromControl(control: ContentControl, notes?: string[]): boolean {
+  if (isPositionCondition(control)) return false;
   const mapping = control.xmlMapping;
   // the node in the part the binding resolves to, a stale ID's too, its ID left as it is (CR-020 D2, docx4j's UpdateXmlFromDocumentSurface)
-  const node = mapping.customXmlNode;
-  if (!node) return false;
   const label = control.title || control.tag || `content control ${control.id}`;
-  if (isPositionCondition(control)) return false;
+  let node: CustomXmlNode | undefined;
+  try {
+    node = mapping.customXmlNode;
+  } catch (e) {
+    notes?.push(`${label}: ${unevaluated(mapping.xpath, e)}; its text is not written to the data`);
+    return false;
+  }
+  if (!node) return false;
   const left = leftShapeOf(control);
   if (left) {
     if (!holdsFlatOpc(node.text)) notes?.push(`${label}: bound to ${mapping.xpath}, and round ${LEFT[left][0]}: its text is not written to the data`);

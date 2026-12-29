@@ -10,7 +10,9 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { unzipSync, zipSync, strToU8, strFromU8 } from 'fflate';
-import { WordprocessingMLPackage } from '../dist/index.mjs';
+import xpath from 'xpath';
+import { WordprocessingMLPackage, Docx4JException } from '../dist/index.mjs';
+import { FontoXPathEngine } from '../dist/model/customxml/xpath-fonto.mjs';
 import { NotSupportedError } from '../dist/office-js/index.mjs';
 import { FILES, buildFile } from './bound-cells/build-kinds.mjs';
 
@@ -262,6 +264,88 @@ test("an OpenDoPE position condition (od:RptPosCon) is no value: not filled or w
   assert.equal(control.paragraphs.length, 2);
   control.paragraphs[0].text = 'X';
   assert.equal(nodeOf(pkg).text, 'NEWVALUE');
+});
+
+/** The custom XML parts read, their documents with a browser's `document.evaluate`: the DOM's, which throws a type error where nodes are asked of a value that isn't any. */
+async function asInABrowser(pkg) {
+  await pkg.customXmlParts.load();
+  const asked = [];
+  for (const part of pkg.customXmlParts.items) {
+    part.document.evaluate = (expression, context, resolver, type, result) => { asked.push(expression); return xpath.evaluate(expression, context, resolver, type, result); };
+  }
+  return asked;
+}
+
+test("in a browser a position condition, or any XPath that gives a value and no nodes, doesn't stop the document being filled, written back or read (section 74)", async () => {
+  const two = (first) => (xml) => {
+    const [sdt] = xml.match(/<w:sdt>.*?<\/w:sdt>/s);
+    return xml.replace(sdt, first(sdt).replace(/<w:id [^>]*>/, '<w:id w:val="78"/>') + sdt);   // the condition first, then a plain control
+  };
+  const condition = (sdt) => sdt.replace('w:val="bound"', 'w:val="od:RptPosCon=x7"').replace(/w:xpath="[^"]*"/, 'w:xpath="position()=last()"');
+  const xpathOf = (x) => (sdt) => sdt.replace(/w:xpath="[^"]*"/, `w:xpath="${x}"`);
+  for (const [label, first] of [['tagged', condition], ['untagged', xpathOf('position()&lt;last()-1')], ['a number', xpathOf('count(//*)')], ['text', xpathOf("concat('a','b')")]]) {
+    const pkg = await load('w0/block-one', two(first));
+    const asked = await asInABrowser(pkg);
+    const [left, filled] = (await pkg.getBody()).contentControls;
+    const text = left.text;
+    assert.deepEqual(await pkg.customXmlParts.applyBindings(), { bound: 2, updated: 1, skipped: 1 }, label);
+    assert.deepEqual([left.text, filled.text], [text, 'NEWVALUE'], label);
+    filled.paragraphs[0].insertText('X', 'End');
+    assert.equal(nodeOf(pkg).text, 'NEWVALUEX', label);
+    assert.deepEqual(await pkg.customXmlParts.updateFromContentControls(), { bound: 2, updated: 0, skipped: 2 }, label);
+    assert.deepEqual([left.xmlMapping.isMapped, filled.xmlMapping.isMapped], [false, true], label);
+    assert.ok(asked.length > 0, `${label}: the document's own evaluator was used`);
+  }
+});
+
+test("an XPath that can't be evaluated leaves its own control alone, with a note giving the reason, by every pass and engine; the rest of the document is filled and written back (section 74)", async () => {
+  const faults = {
+    'no XPath at all': ['w:xpath="/a/b["', "bound to /a/b\\[, an XPath that can't be evaluated \\(.+\\)"],
+    'a prefix nothing declares': ['w:xpath="/nope:a[1]"', "bound to /nope:a\\[1\\], an XPath that can't be evaluated \\(.+\\)"],
+    'no w:xpath': ['', 'its binding has no XPath'],
+  };
+  const engines = {
+    'the xpath package': (pkg) => pkg.customXmlParts.load(),
+    'a browser': asInABrowser,
+    FontoXPath: (pkg) => { pkg.xpathEngine = new FontoXPathEngine(); return pkg.customXmlParts.load(); },
+  };
+  const PICTURE = '<w:picture/>';
+  for (const [fault, [attribute, reason]] of Object.entries(faults)) {
+    for (const [engine, use] of Object.entries(engines)) {
+      for (const [kind, edit] of [['text', (x) => x], ['picture', (x) => x.replace('<w:text/>', PICTURE)]]) {
+        const label = `${fault}, ${engine}, ${kind}`;
+        const pkg = await load('w0/block-one', (xml) => {
+          const [sdt] = xml.match(/<w:sdt>.*?<\/w:sdt>/s);
+          return xml.replace(sdt, edit(sdt.replace(/<w:id [^>]*>/, '<w:id w:val="78"/>').replace('w:val="bound"', 'w:val="broken"').replace(/w:xpath="[^"]*"/, attribute)) + sdt);
+        });
+        await use(pkg);
+        const [left, filled] = (await pkg.getBody()).contentControls;
+        const was = left.text;
+        const result = await pkg.customXmlParts.applyBindings();
+        assert.deepEqual([result.bound, result.updated, result.skipped, result.notes?.length], [2, 1, 1, 1], label);
+        assert.match(result.notes[0], new RegExp(`^\\S.*: ${reason}; left as it is$`), label);
+        assert.deepEqual([left.text, filled.text], [was, 'NEWVALUE'], label);
+        // an edit in either is taken, and the filled one's reaches its node
+        if (kind === 'text') left.paragraphs[0].insertText('Y', 'End');
+        filled.paragraphs[0].insertText('X', 'End');
+        assert.equal(nodeOf(pkg).text, 'NEWVALUEX', label);
+        const back = await pkg.customXmlParts.updateFromContentControls();
+        assert.deepEqual([back.bound, back.updated, back.skipped, back.notes?.length], [2, 0, 2, 1], label);
+        assert.match(back.notes[0], new RegExp(`^\\S.*: ${reason}; its (text|picture) is not written to the data$`), label);
+        await WordprocessingMLPackage.load(await pkg.save());
+      }
+    }
+  }
+  // an error of this package's own says nothing of the XPath, and isn't a note: an engine that isn't ready
+  const pkg = await load('w0/block-one');
+  pkg.xpathEngine = { ready: async () => {}, isReady: false, select: () => { throw new Docx4JException('The XPath engine is not ready yet'); }, selectValue: () => undefined };
+  await assert.rejects(pkg.customXmlParts.applyBindings(), /not ready yet/);
+});
+
+test('a position condition whose w:storeItemID names no part is left with no note either: it says nothing about a part', async () => {
+  const pkg = await load('w0/tc-one', (x) => x.replace('w:val="bound"', 'w:val="od:RptPosCon=x7"').replace(/w:xpath="[^"]*"/, 'w:xpath="position()=last()"')
+    .replace(/w:storeItemID="[^"]*"/, 'w:storeItemID="{00000000-0000-4000-8000-000000000001}"'));
+  assert.deepEqual(await pkg.customXmlParts.applyBindings(), { bound: 1, updated: 0, skipped: 1 });
 });
 
 test('updateFromContentControls with nothing edited changes no data, after a fill or before one, however often', async () => {
