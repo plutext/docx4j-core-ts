@@ -210,7 +210,15 @@ first.pageSetup.differentFirstPageHeaderFooter = true; // a first-page header or
 ```
 
 A section with no header of its own shows the one before it, so writing to it changes that one, as in Word. A header no section
-has is made when you ask for it, and saved once you write to it.
+has is made when you ask for it, and saved once you write to it. To give a section its own, which Office JS has no way to do:
+
+```js
+const [, second] = await pkg.getSections();
+if (second.isHeaderLinked('Primary')) second.unlinkHeader('Primary');  // a copy of the one it was showing, as in Word
+second.getHeader('Primary').insertText('Part two: ', 'Start');         // the first section's is left alone
+```
+
+`isFooterLinked` and `unlinkFooter` do the same for footers.
 
 A style the document lacks is spliced in from docx4j's defaults, with the styles it is based on and
 linked to: `await pkg.styles.ensure(['FootnoteText', 'FootnoteReference'])` returns the ids it

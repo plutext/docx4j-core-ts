@@ -109,7 +109,7 @@ function visit(root: unknown, fn: (value: Obj, name: string | undefined) => void
 }
 
 /** Removes, from every list under `root`, each item `drop` names (an element by its wrapper's name and value); the count removed. */
-function removeWhere(root: unknown, drop: (name: string | undefined, value: unknown) => boolean): number {
+export function removeWhere(root: unknown, drop: (name: string | undefined, value: unknown) => boolean): number {
   let removed = 0;
   const walk = (v: unknown): void => {
     if (!isPlain(v)) return;
@@ -368,11 +368,12 @@ async function copyNumbering(trees: unknown[], source: FragmentMainPart, main: F
 
 // ------------------------------------------------------------------------------------------------ ids
 
-interface UsedIds { bookmark: Set<number>; sdt: Set<number>; docPr: Set<number> }
+export interface UsedIds { bookmark: Set<number>; sdt: Set<number>; docPr: Set<number> }
 
 const DRAWINGS = new Set(['org_docx4j_dml_wordprocessingDrawing.Inline', 'org_docx4j_dml_wordprocessingDrawing.Anchor']);
 
-function idsIn(trees: unknown[], into: UsedIds): void {
+/** Adds the ids `trees` use to `into`: bookmarks', content controls' and drawings'. */
+export function idsIn(trees: unknown[], into: UsedIds): UsedIds {
   for (const tree of trees) {
     visit(tree, (value, name) => {
       if (name === 'bookmarkStart' && value.id !== undefined) into.bookmark.add(Number(value.id));
@@ -385,10 +386,11 @@ function idsIn(trees: unknown[], into: UsedIds): void {
       }
     });
   }
+  return into;
 }
 
 /** The document's ids, made fresh in the incoming trees only where they collide (a bookmark's start and end alike). */
-function freshenIds(trees: unknown[], used: UsedIds): void {
+export function freshenIds(trees: unknown[], used: UsedIds): void {
   const incoming: UsedIds = { bookmark: new Set(), sdt: new Set(), docPr: new Set() };
   idsIn(trees, incoming);
   const nextOf = (kind: keyof UsedIds): (() => number) => {

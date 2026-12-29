@@ -55,6 +55,18 @@ export function highestAnnotationId(root: object, from = 0): number {
   return highest;
 }
 
+/** New annotation ids for the markup in a copy of content the document still has, each from `next`; a range's start and end alike. */
+export function renewAnnotationIds(copy: object, next: () => number): void {
+  const renewed = new Map<number, number>();
+  walk(copy, (value) => {
+    const markup = value as { TYPE_NAME?: string; id?: unknown };
+    if (markup.TYPE_NAME === undefined || !MARKUP_TYPES.has(markup.TYPE_NAME) || typeof markup.id !== 'number') return;
+    let id = renewed.get(markup.id);
+    if (id === undefined) renewed.set(markup.id, id = next());
+    markup.id = id;
+  });
+}
+
 /** What a package offers so that its edits can be tracked; `WordprocessingMLPackage` implements it. */
 export interface TrackingHost {
   /**

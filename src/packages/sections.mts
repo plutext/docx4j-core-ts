@@ -6,9 +6,12 @@ import type { WordprocessingMLPackage } from './WordprocessingMLPackage.mjs';
 import type { DocumentSettingsPart, MainDocumentPart } from '../parts/wml/index.mjs';
 import { HeaderPart, FooterPart } from '../parts/wml/index.mjs';
 import { Docx4JException } from '../opc/exceptions.mjs';
+import { PartName } from '../opc/PartName.mjs';
 import type { Body } from '../model/content/Body.mjs';
 import { Section, type SectionHost } from '../model/content/Section.mjs';
-import { assignParaIds } from '../model/content/paraIds.mjs';
+import { assignParaIds, renewParaIds } from '../model/content/paraIds.mjs';
+import { freshenIds, idsIn, removeWhere } from '../model/content/fragments.mjs';
+import { ChangeTracker, renewAnnotationIds } from '../model/content/tracking.mjs';
 import { linkParents, paragraphOf } from '../model/content/tree.mjs';
 
 type Kind = 'header' | 'footer';
@@ -112,39 +115,106 @@ export class PackageSections implements SectionHost {
    */
   headerFooter(kind: Kind, index: number, type: wml.HdrFtrRef): Body {
     const sectPrs = this.sectPrs;
+    return (this.shownBy(sectPrs, index, kind, type) ?? this.make(kind, sectPrs[0] ?? this.lastSectPr(), type)).body;
+  }
+
+  /** The nearest part at or before a section; undefined where no section up to it has one. */
+  private shownBy(sectPrs: readonly (wml.SectPr | undefined)[], index: number, kind: Kind, type: wml.HdrFtrRef): HeaderFooterPart | undefined {
     for (let i = index; i >= 0; i--) {
       const part = this.partOf(sectPrs[i], kind, type);
       if (part === undefined) continue;
       if (this.unread.has(part) && !part.isUnmarshalled) throw this.unread.get(part);
-      return part.body;
+      return part;
     }
-    return this.make(kind, sectPrs[0] ?? this.lastSectPr(), type).body;
+    return undefined;
+  }
+
+  /**
+   * Word's `LinkToPrevious` (section 71): a section after the first with none of its own, whether or not an earlier one
+   * has any. The first section's is never linked.
+   */
+  isLinked(kind: Kind, index: number, type: wml.HdrFtrRef): boolean {
+    return index > 0 && this.partOf(this.sectPrs[index], kind, type) === undefined;
+  }
+
+  /**
+   * Word's `LinkToPrevious = False` (section 71): the section given a copy of the header it shows, which the sections after
+   * it that have none then show. Where no section has any, it is an empty one, and saved, since the section is now to show
+   * nothing whatever an earlier one is given. Nothing where the section has its own, or is the first.
+   */
+  unlink(kind: Kind, index: number, type: wml.HdrFtrRef): void {
+    if (!this.isLinked(kind, index, type)) return;
+    const sectPrs = this.sectPrs;
+    const shown = this.shownBy(sectPrs, index, kind, type);
+    const sectPr = sectPrs[index] ?? this.lastSectPr();
+    // a reference naming no part here, which is why the section shows an earlier one
+    const references = sectPr.egHdrFtrReferences ?? [];
+    const dangling = references.findIndex((r) => refersTo(r, kind, type));
+    if (dangling >= 0) references.splice(dangling, 1);
+    if (shown === undefined || this.made.has(shown)) this.pkg.requireStyles([STYLE[kind]]);
+    if (shown === undefined) this.made.delete(this.make(kind, sectPr, type));
+    else this.copy(shown, kind, sectPr, type);
   }
 
   /** The part a section's own reference of this kind and type names; undefined where it has none, or names nothing here. */
   private partOf(sectPr: wml.SectPr | undefined, kind: Kind, type: wml.HdrFtrRef): HeaderFooterPart | undefined {
-    const reference = sectPr?.egHdrFtrReferences?.find((r) => kindOf(r) === kind && (r.type ?? 'default') === type);
+    const reference = sectPr?.egHdrFtrReferences?.find((r) => refersTo(r, kind, type));
     const part = reference && this.main.relationshipsPart?.getPart(reference.id);
     return part instanceof HeaderPart || part instanceof FooterPart ? part : undefined;
   }
 
   /** A new header or footer, one empty paragraph in Word's style for it, which a `w:sectPr` then refers to. */
   private make(kind: Kind, sectPr: wml.SectPr, type: wml.HdrFtrRef): HeaderFooterPart {
-    let n = 1;
-    while (this.pkg.getPart(`/word/${kind}${n}.xml`)) n++;
     const element = paragraphOf([], f.createPPr({ pStyle: f.createPPrBasePStyle({ val: STYLE[kind] }) }));
-    let part: HeaderFooterPart;
-    let contents: wml.Hdr | wml.Ftr;
-    if (kind === 'header') (part = new HeaderPart(`/word/header${n}.xml`)).setContents(contents = f.createHdr({ content: [element] }));
-    else (part = new FooterPart(`/word/footer${n}.xml`)).setContents(contents = f.createFtr({ content: [element] }));
+    const part = this.newPart(kind);
+    const contents = kind === 'header' ? f.createHdr({ content: [element] }) : f.createFtr({ content: [element] });
+    part.setContents(contents as wml.Hdr & wml.Ftr);
     linkParents(element, contents);
     assignParaIds(this.body.container, [element]);   // an id where the document's own paragraphs have them
+    this.made.set(part, { kind, sectPr, reference: this.refer(sectPr, part, kind, type), paragraph: element.value });
+    return part;
+  }
+
+  /**
+   * A copy of a header or footer the document has, as a section's own. As Word copies it (section 71): a picture's file is
+   * shared, a bookmark stays with the original alone, and the controls, drawings, revisions and paragraphs get ids of their own.
+   */
+  private copy(source: HeaderFooterPart, kind: Kind, sectPr: wml.SectPr, type: wml.HdrFtrRef): void {
+    const used = idsIn([this.body.container, ...[...this.main.headerParts, ...this.main.footerParts].filter((p) => p.isUnmarshalled).map((p) => p.contents)],
+      { bookmark: new Set(), sdt: new Set(), docPr: new Set() });
+    const ids = new ChangeTracker(this.pkg, 'TrackAll');
+    const part = this.newPart(kind);
+    const contents = part.copyContentsOf(source as HeaderPart & FooterPart);
+    removeWhere(contents.content, (name) => name === 'bookmarkStart' || name === 'bookmarkEnd');
+    freshenIds([contents.content], used);
+    renewAnnotationIds(contents, () => ids.nextId());
+    renewParaIds(source.contents, contents);
+    this.refer(sectPr, part, kind, type);
+    const from = source.relationshipsPart;
+    if (from === undefined || from.size === 0) return;
+    const to = part.getRelationshipsPart(true)!;
+    for (const relationship of from.list) {
+      // under the same id, so that nothing in the copy has to be rewritten
+      const target = from.getPart(relationship);
+      const own = { ...relationship, ...(target === undefined ? {} : { target: PartName.relativize(part.partName, target.partName) }) };
+      to.addRelationship(own);
+      target?.sourceRelationships.push(own);
+    }
+  }
+
+  private newPart(kind: Kind): HeaderFooterPart {
+    let n = 1;
+    while (this.pkg.getPart(`/word/${kind}${n}.xml`)) n++;
+    return kind === 'header' ? new HeaderPart(`/word/header${n}.xml`) : new FooterPart(`/word/footer${n}.xml`);
+  }
+
+  /** Adds a part to the package and a section's reference to it. */
+  private refer(sectPr: wml.SectPr, part: HeaderFooterPart, kind: Kind, type: wml.HdrFtrRef): Reference {
     const { id } = this.main.addTargetPart(part);
     const reference = kind === 'header' ? f.createHeaderReference({ type, id }) : f.createFooterReference({ type, id });
     (sectPr.egHdrFtrReferences ??= []).push(reference);
     linkParents(reference, sectPr);
-    this.made.set(part, { kind, sectPr, reference, paragraph: element.value });
-    return part;
+    return reference;
   }
 
   get oddAndEvenPages(): boolean {
@@ -199,6 +269,8 @@ export class PackageSections implements SectionHost {
 function kindOf(reference: Reference): Kind {
   return reference.TYPE_NAME === 'org_docx4j_wml.FooterReference' ? 'footer' : 'header';
 }
+
+const refersTo = (reference: Reference, kind: Kind, type: wml.HdrFtrRef): boolean => kindOf(reference) === kind && (reference.type ?? 'default') === type;
 
 function writeOddAndEven(settings: wml.CTSettings, on: boolean): void {
   if (on) settings.evenAndOddHeaders = {}; else delete settings.evenAndOddHeaders;

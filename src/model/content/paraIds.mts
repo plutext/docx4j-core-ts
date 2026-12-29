@@ -58,3 +58,11 @@ export function assignParaIds(within: object, added: Iterable<unknown>): void {
     });
   }
 }
+
+/** New ids for a copy of `source`, content the document still has, on every paragraph and row in it where `source` has them. */
+export function renewParaIds(source: object, copy: object): void {
+  walk(copy, (value) => {
+    if (holdsAnId(value)) delete value.paraId;
+  });
+  assignParaIds(source, [copy]);
+}

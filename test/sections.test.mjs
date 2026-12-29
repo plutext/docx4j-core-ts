@@ -316,3 +316,223 @@ test('a tracked write: rejected, the header made for it is the empty paragraph a
   assert.equal((await again.getSections())[0].getHeader('Primary').text, '');
   assert.ok(existsSync(set));
 });
+
+// ---- section 71: linked to the previous section, or its own. Word's answers are the script round core-ts-header-link's
+// (headers-footers/link/README.md the script's spec, headers-footers/results-link/ its results)
+
+const linkResult = (name) => readFileSync(new URL(`results-link/${name}`, here));
+let linkSet;
+/** The round's inputs, as build-link.mjs writes them. */
+function linkInput(name) {
+  if (linkSet === undefined) {
+    linkSet = mkdtempSync(join(tmpdir(), 'core-ts-header-link-'));
+    execFileSync(process.execPath, [fileURLToPath(new URL('build-link.mjs', here)), fileURLToPath(new URL('./table-shading/base/shd1-style-forms-word365.docx', import.meta.url)), linkSet]);
+  }
+  return new Uint8Array(readFileSync(join(linkSet, 'core-ts-header-link', 'hl01', name)));
+}
+after(() => { if (linkSet !== undefined) rmSync(linkSet, { recursive: true, force: true }); });
+
+/** The rows of cases.tsv, each step's readings by section and kind: `{ '2.H1': { linked, exists, text } }`. */
+const linkRows = () => linkResult('cases.tsv').toString('utf8').replace(/^\ufeff/, '').split(/\r?\n/).filter((l) => l && !l.startsWith('#')).slice(1).map((line) => {
+  const [name, file, input, step, error, before_, after_] = line.split('\t');
+  const reading = (s) => Object.fromEntries((s ?? '').split(' ; ').filter((x) => x.includes('=')).map((x) => {
+    const [key, linked, exists, text] = x.match(/^(\d\.[HF]\d)=(True|False)\|(True|False)\|(.*)$/).slice(1);
+    return [key, { linked: linked === 'True', exists: exists === 'True', text }];
+  }));
+  return { name, file, input, step, error, before: reading(before_), after: reading(after_) };
+});
+const isLinked = (section, kind, k) => (kind === 'H' ? section.isHeaderLinked(TYPES[k - 1]) : section.isFooterLinked(TYPES[k - 1]));
+const given = (section, kind, k) => (kind === 'H' ? section.getHeader(TYPES[k - 1]) : section.getFooter(TYPES[k - 1]));
+/** Takes one step of the script. False for linking again, which this API doesn't offer. */
+function takeStep(sections, step) {
+  const [, n, kind, k, what] = step.match(/^S(\d)\.(Header|Footer)s\((\d)\)\.(.*)$/);
+  const section = sections[n - 1];
+  if (what === 'LinkToPrevious = False') { section[`unlink${kind}`](TYPES[k - 1]); return true; }
+  if (what === 'Range.InsertBefore "TWO "') { given(section, kind[0], k).paragraphs[0].insertText('TWO ', 'Start'); return true; }
+  assert.equal(what, 'LinkToPrevious = True');
+  return false;
+}
+
+test('section 71\'s round: build-link.mjs writes what Word was given, and the results are as they came back', () => {
+  const manifest = JSON.parse(linkResult('manifest.json'));
+  assert.equal(Object.keys(manifest.files).length, 35);
+  for (const [name, hash] of Object.entries(manifest.files)) assert.equal(createHash('sha1').update(linkResult(name)).digest('hex'), hash, name);
+  for (const line of linkResult('core-ts-header-link.sha256').toString('utf8').trim().split('\n')) {
+    const [hash, name] = line.split('  ');
+    assert.equal(createHash('sha256').update(linkInput(name.split('/').pop())).digest('hex'), hash, name);
+  }
+  assert.equal(linkRows().filter((r) => r.error !== '').length, 0);
+});
+
+test('linked or not, and what each section then shows, is Word\'s at every step of every case that unlinks', async () => {
+  let held = 0;
+  const cases = Map.groupBy ? Map.groupBy(linkRows(), (r) => r.file) : linkRows().reduce((m, r) => m.set(r.file, [...(m.get(r.file) ?? []), r]), new Map());
+  for (const [file, rows] of cases) {
+    if (file.includes('-bare')) continue;
+    const pkg = await WordprocessingMLPackage.load(linkInput(rows[0].input));
+    const hold = (sections, reading, at) => {
+      for (const [key, word] of Object.entries(reading)) {
+        const [n, kind, k] = [key[0], key[2], key[3]];
+        assert.equal(isLinked(sections[n - 1], kind, k), word.linked, `${at} ${key}`);
+        // the rich header's reading holds Word's own characters for a picture and a cell, and its field counted again
+        if (word.exists && rows[0].input !== 'link-rich.docx') assert.equal(`${given(sections[n - 1], kind, k).text.replaceAll('\r', '¶')}¶`, word.text, `${at} ${key}`);
+        held++;
+      }
+    };
+    for (const row of rows) {
+      const sections = await pkg.getSections();
+      hold(sections, row.before, `${file} before ${row.step}`);
+      if (row.step === '') continue;
+      // the first section's is never linked, so linking it is nothing in Word too (l14); the others are left out: l10, l13 and l16
+      if (!takeStep(sections, row.step) && row.step[1] !== '1') break;
+      hold(await pkg.getSections(), row.after, `${file} after ${row.step}`);
+    }
+  }
+  assert.ok(held > 400, String(held));
+});
+
+test('every save of a case that unlinks holds the headers and footers of Word\'s, but for the empty ones Word makes in the first section', async () => {
+  const rows = linkRows();
+  for (const file of new Set(rows.map((r) => r.file))) {
+    const steps = rows.filter((r) => r.file === file && r.step !== '').map((r) => r.step);
+    if (steps.some((s) => s.endsWith('True') && s[1] !== '1')) continue;
+    const { input } = rows.find((r) => r.file === file);
+    const pkg = await WordprocessingMLPackage.load(linkInput(input));
+    for (const step of steps) takeStep(await pkg.getSections(), step);
+    const mine = headersOf(await pkg.save());
+    const word = headersOf(linkResult(file));
+    const [first] = word.sections;
+    for (const [key, paragraphs] of Object.entries(first.own)) if (isEmptyMade(key, paragraphs)) delete first.own[key];
+    if (input === 'link-rich.docx') for (const { own } of [...mine.sections, ...word.sections]) for (const list of Object.values(own)) list.forEach((p, i) => { list[i] = p.replace(/^\|/, '').replace(/\|$/, ''); });
+    assert.deepEqual(mine.sections, word.sections, file);
+  }
+});
+
+test('unlinking: from then on a write stays in the section and those after it, through a save; a Body taken before is still the shared one', async () => {
+  const pkg = await WordprocessingMLPackage.load(linkInput('link-three.docx'));
+  const [one, two, three] = await pkg.getSections();
+  const shared = two.getHeader('Primary');
+  assert.equal(shared, one.getHeader('Primary'));
+  two.unlinkHeader('Primary');
+  assert.notEqual(two.getHeader('Primary'), shared);
+  assert.equal(three.getHeader('Primary'), two.getHeader('Primary'));
+  two.getHeader('Primary').paragraphs[0].insertText('TWO ', 'Start');
+  shared.paragraphs[0].insertText('ONE ', 'Start');
+  const own = two.getHeader('Primary');
+  two.unlinkHeader();   // it has its own
+  one.unlinkHeader();   // the first never is linked
+  assert.equal(two.getHeader('Primary'), own);
+  const texts = async (p) => (await p.getSections()).map((s) => [s.getHeader('Primary').text, s.isHeaderLinked('Primary'), s.isFooterLinked('Primary')]);
+  const expected = [['ONE S1 header', false, false], ['TWO S1 header', false, true], ['TWO S1 header', true, true]];
+  assert.deepEqual(await texts(pkg), expected);
+  assert.deepEqual(await texts(await WordprocessingMLPackage.load(await pkg.save())), expected);
+  assert.throws(() => two.isHeaderLinked('Default'), (e) => e.code === 'InvalidArgument');
+  assert.throws(() => two.unlinkFooter('First'), (e) => e.code === 'InvalidArgument');
+});
+
+test('unlinked where no section has a header, it is empty and saved, so that one the first is given later isn\'t shown there', async () => {
+  for (const asked of [false, true]) {
+    const pkg = await WordprocessingMLPackage.load(linkInput('link-none.docx'));
+    const [one, two] = await pkg.getSections();
+    if (asked) two.getHeader('Primary');   // made in the first section, and never written to
+    assert.equal(two.isHeaderLinked('Primary'), true);
+    two.unlinkHeader('Primary');
+    assert.equal(two.isHeaderLinked('Primary'), false);
+    const saved = headersOf(await pkg.save());
+    assert.deepEqual(saved.sections.map((s) => s.own), [{}, { 'header default': EMPTY.header }], 'the first\'s, made on asking alone, is not saved');
+    assert.ok(saved.styles.includes('Header'));
+    one.getHeader('Primary').insertText('ONE', 'Start');
+    const [a, b] = await (await WordprocessingMLPackage.load(await pkg.save())).getSections();
+    assert.deepEqual([a.getHeader().text, b.getHeader().text], ['ONE', '']);
+  }
+});
+
+test('a copied header is Word\'s copy: its picture\'s file shared, no bookmark, its links, and ids of its own; and each is changed apart', async () => {
+  const pkg = await WordprocessingMLPackage.load(linkInput('link-rich.docx'));
+  const [one, two] = await pkg.getSections();
+  two.unlinkHeader('Primary');
+  assert.equal(two.getHeader().text, one.getHeader().text);
+  const facts = (docx) => {
+    const files = unzipSync(docx);
+    const main = parseXml(strFromU8(files['word/document.xml']));
+    const targetsOf = (rels) => new Map([...parseXml(strFromU8(files[rels])).getElementsByTagName('Relationship')].map((r) => [r.getAttribute('Id'), r.getAttribute('Target')]));
+    const targets = targetsOf('word/_rels/document.xml.rels');
+    return all(main.documentElement, 'headerReference').filter((r) => r.getAttributeNS(W, 'type') === 'default').map((ref) => {
+      const part = targets.get(ref.getAttributeNS(R, 'id'));
+      const xml = strFromU8(files[`word/${part}`]);
+      const rels = targetsOf(`word/_rels/${part}.rels`);
+      const ids = (pattern) => [...xml.matchAll(pattern)].map((m) => m[1]);
+      return {
+        image: rels.get(ids(/r:embed="([^"]+)"/g)[0]), bookmarks: ids(/<w:bookmarkStart [^>]*w:name="([^"]+)"/g), ends: ids(/<w:bookmarkEnd ([^>]*)/g).length,
+        control: ids(/<w:id w:val="([^"]+)"/g), tag: ids(/<w:tag w:val="([^"]+)"/g), drawing: ids(/<wp:docPr [^>]*?\bid="([^"]+)"/g), revision: ids(/<w:ins [^>]*?w:id="([^"]+)"/g),
+        paras: ids(/<w:(?:p|tr) [^>]*?w14:paraId="([^"]+)"/g), link: xml.includes('https://example.com/') || [...rels.values()].includes('https://example.com/'),
+      };
+    });
+  };
+  const mine = facts(await pkg.save());
+  for (const [who, [source, copy]] of [['Word', facts(linkResult('l09-bare.docx'))], ['here', mine]]) {
+    assert.equal(copy.image, source.image, `${who}: one file`);
+    assert.ok(copy.image && source.link && copy.link, who);
+    assert.deepEqual([source.bookmarks, copy.bookmarks, copy.ends], [['RichMark'], [], 0], `${who}: a bookmark's name is the document's one`);
+    assert.deepEqual(copy.tag, source.tag, who);
+    for (const id of ['control', 'drawing', 'revision', 'paras']) {
+      assert.equal(copy[id].length > 0 && source[id].length > 0, true, `${who} ${id}`);
+      assert.deepEqual(copy[id].filter((x) => source[id].includes(x)), [], `${who}: ${id} ids of its own`);
+    }
+  }
+  assert.equal(mine[1].paras.length, 7, 'every paragraph and row of the copy has one');
+  // a picture deleted from one is still the other's, and its file stays; deleted from both, the file goes
+  one.getHeader().inlinePictures[0].delete();
+  let files = unzipSync(await pkg.save());
+  assert.deepEqual(Object.keys(files).filter((n) => n.includes('media')), ['word/media/red.png']);
+  assert.equal(two.getHeader().inlinePictures.length, 1);
+  two.getHeader().inlinePictures[0].delete();
+  files = unzipSync(await pkg.save());
+  assert.deepEqual(Object.keys(files).filter((n) => n.includes('media')), []);
+});
+
+test('a header whose read dropped content: its copy lacks it too, so the save is refused as CR-025 has it, unless told otherwise', async () => {
+  const files = unzipSync(linkInput('link-three.docx'));
+  const header = Object.keys(files).find((n) => /^word\/header\d+\.xml$/.test(n));
+  const withContent = (xml) => WordprocessingMLPackage.load(zipSync({ ...files, [header]: strToU8(strFromU8(files[header]).replace('<w:p>', `${xml}<w:p>`)) }));
+  // an element in a namespace Word doesn't know, not ignorable: Word won't open a document holding one
+  let pkg = await withContent('<x:kept xmlns:x="urn:x"/>');
+  (await pkg.getSections())[1].unlinkHeader();
+  await assert.rejects(pkg.save(), (e) => {
+    assert.equal(e.code, 'save.content_lost');
+    assert.deepEqual(e.losses.map((l) => l.count), [1], 'the copy alone: the original is copied from its source');
+    assert.notEqual(e.losses[0].partName, `/${header}`);
+    return true;
+  });
+  pkg.checkLossOnSave = false;
+  const saved = unzipSync(await pkg.save());
+  assert.match(strFromU8(saved[header]), /urn:x/);
+  assert.equal(pkg.lastSave.lost.length, 1);
+});
+
+test('unlinked where the section\'s own reference names no part: the reference goes, and the copy\'s takes its place', async () => {
+  const files = unzipSync(linkInput('link-own.docx'));
+  const rels = strFromU8(files['word/_rels/document.xml.rels']);
+  const broken = rels.replace(/<Relationship Id="rIdHF2"[^>]*\/>/, '');
+  assert.notEqual(broken, rels);
+  const pkg = await WordprocessingMLPackage.load(zipSync({ ...files, 'word/_rels/document.xml.rels': strToU8(broken) }));
+  const [, two] = await pkg.getSections();
+  assert.equal(two.isHeaderLinked(), true);
+  assert.equal(two.getHeader().text, 'S1 header');
+  two.unlinkHeader();
+  assert.equal(two.sectPr.egHdrFtrReferences.length, 1);
+  assert.equal(two.isHeaderLinked(), false);
+});
+
+test('in Word.run too, though Office JS has neither: a script written for both has to do without them', async () => {
+  const pkg = await WordprocessingMLPackage.load(linkInput('link-three.docx'));
+  await Word.run(pkg, async (context) => {
+    const { sections } = context.document;
+    sections.load('items');
+    await context.sync();
+    sections.items[1].unlinkHeader('Primary');
+    sections.items[1].getHeader('Primary').insertText(' own', 'End');
+    await context.sync();
+  });
+  assert.deepEqual((await pkg.getSections()).map((s) => s.getHeader().text), ['S1 header', 'S1 header own', 'S1 header own']);
+});

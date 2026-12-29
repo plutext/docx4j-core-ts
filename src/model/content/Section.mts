@@ -25,6 +25,10 @@ export interface SectionHost {
   lastSectPr(): wml.SectPr;
   /** The header or footer a section shows: its own, else the nearest earlier section's, else one made in the first. */
   headerFooter(kind: 'header' | 'footer', index: number, type: wml.HdrFtrRef): Body;
+  /** Whether a section after the first has no header or footer of its own. */
+  isLinked(kind: 'header' | 'footer', index: number, type: wml.HdrFtrRef): boolean;
+  /** Gives a linked section a copy of the header or footer it shows. */
+  unlink(kind: 'header' | 'footer', index: number, type: wml.HdrFtrRef): void;
   /** `w:evenAndOddHeaders` in the settings part. */
   oddAndEvenPages: boolean;
 }
@@ -66,7 +70,8 @@ export class Section {
    * The section's header, as a `Body` to read and write. `type` is `Primary` (every page), `FirstPage` or `EvenPages`.
    *
    * A section with none of its own shows the one before it, so that is what this gives, and **a write to it changes the
-   * header of every section showing it**, as in Word. Where no section up to this one has any, one is made in the
+   * header of every section showing it**, as in Word. {@link isHeaderLinked} says whether it is that, and
+   * {@link unlinkHeader} gives the section its own first. Where no section up to this one has any, one is made in the
    * document's first section, holding an empty paragraph in Word's `Header` style, and it is what every later section
    * then shows. One made and never written to isn't saved: asking for a header leaves the document as it was (Word
    * saves it, and the first section's five others with it).
@@ -81,6 +86,36 @@ export class Section {
   /** The section's footer, as {@link getHeader} gives its header; one made is in Word's `Footer` style. */
   getFooter(type?: HeaderFooterType): Body {
     return this.host.headerFooter('footer', this.index, referenceType(type));
+  }
+
+  /**
+   * Whether the section's header is linked to the section before: it has none of its own, so {@link getHeader} gives an
+   * earlier section's, and a write there changes that one. True also where no section has any yet; never of the first section.
+   * Word's `LinkToPrevious`, which Office JS has no counterpart of (extension).
+   */
+  isHeaderLinked(type?: HeaderFooterType): boolean {
+    return this.host.isLinked('header', this.index, referenceType(type));
+  }
+
+  /** {@link isHeaderLinked}, of the section's footer. */
+  isFooterLinked(type?: HeaderFooterType): boolean {
+    return this.host.isLinked('footer', this.index, referenceType(type));
+  }
+
+  /**
+   * Gives the section a header of its own, as turning off Word's Link to Previous does: it starts as a copy of the one it
+   * was showing, or empty where there was none, and a write to it changes no earlier section. A later section that has none
+   * then shows this one. Nothing changes where the section has its own already, or is the first. Not a tracked change, as in
+   * Word. Take the header after this, not before: a `Body` from {@link getHeader} earlier is still the shared one
+   * (extension).
+   */
+  unlinkHeader(type?: HeaderFooterType): void {
+    this.host.unlink('header', this.index, referenceType(type));
+  }
+
+  /** {@link unlinkHeader}, for the section's footer. */
+  unlinkFooter(type?: HeaderFooterType): void {
+    this.host.unlink('footer', this.index, referenceType(type));
   }
 
   /**

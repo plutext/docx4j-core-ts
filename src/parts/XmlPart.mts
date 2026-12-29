@@ -1,6 +1,6 @@
 import { hasDoctype } from '../xml/doctype.mjs';
 import { doctypeWarning } from '../opc/doctypeParts.mjs';
-import { unmarshalNode, marshalNode, NAMESPACE_PREFIXES, type Jsonix, type MarshalOptions, type WordReading, type OutOfRange, type MisplacedChild } from '@docx4j/generated-objects-ts';
+import { deepCopy, unmarshalNode, marshalNode, NAMESPACE_PREFIXES, type Jsonix, type MarshalOptions, type WordReading, type OutOfRange, type MisplacedChild } from '@docx4j/generated-objects-ts';
 import { Part, type PartBytesOptions } from './Part.mjs';
 import { PartName } from '../opc/PartName.mjs';
 import { Docx4JException, PartUnmarshalException, DoctypeException, type DoctypeWarning } from '../opc/exceptions.mjs';
@@ -329,6 +329,18 @@ export class XmlPart<T = unknown> extends Part {
     this.bytes = undefined;
     this.parsedBytes = undefined;
     this.parseWarnings = [];
+  }
+
+  /**
+   * Takes a copy of another part's contents as its own (docx4j's parts have no counterpart; CR-002 section 71). What that part's
+   * read dropped is missing from the copy too, so the copy is held to CR-025's rule for it as a part that has changed: a
+   * save writes it without what Word's own save drops, and is refused for the rest unless `checkLossOnSave` is off.
+   */
+  copyContentsOf(source: XmlPart<T>): T {
+    const contents = deepCopy(source.contents);
+    this.setContents(contents, source.typedElement?.name);
+    this.parseWarnings = source.skippedByRead.map((w) => ({ ...w, partName: this.partName.name }));
+    return contents;
   }
 
   /** Replaces the contents with raw XML bytes; they are unmarshalled on the next getContents(). */
