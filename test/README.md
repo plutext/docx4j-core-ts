@@ -211,6 +211,17 @@ docx4j's `text-labels-and-struck.docx`, copied unedited at docx4j `0a0b8e703` wi
 kind of bullet, a numbered heading whose level is followed by a space, and text struck by hand, by a style and in revisions.
 `labels-and-struck.test.mjs` holds its text and Markdown to docx4j's, and builds its other documents in memory from it.
 
+## Word's list labels (`deleted-list-labels/` and `clause-numbers/`, CR-012 section 34)
+
+`deleted-list-labels/` is the Word round `core-ts-delcount-labels`: docx4j-ce's four documents of numbered paragraphs, some
+tracked as deleted, moved or inserted; the script each job ran, `check-script.js`; and Word's reports in `results/`, with a
+SHA-1 manifest. `deleted-list-labels.test.mjs` runs that script on them through the Word shim and holds every paragraph's
+`listItem` to Word's.
+
+`cn-1-labels.docx` of docx4j's clause-numbers probe (its CR-074 phase 0), with its README and Word 365's log, copied unedited at
+docx4j `c76369b03` with a SHA-1 manifest. The log has Word's `ListFormat.ListString` for each of the 79 list paragraphs, one of
+them tracked as deleted. The same test holds `Body.listLabels()` to all 79.
+
 ## Word's defaults (`word-defaults/`, CR-039)
 
 - **`docx4j/`:** docx4j CR-085's 59 probes, copied unedited with a SHA-1 manifest: packages stating none of Word's document

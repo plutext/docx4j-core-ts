@@ -500,7 +500,8 @@ export class WmlToMarkdown {
   /**
    * A cell's paragraphs, a nested table's included, `<br>` apart (GFM cells are single-line); its empty
    * paragraphs left out, as plain text leaves them out (Word ends every cell with a paragraph, so a nested
-   * table or a block-level control comes with an empty one after it).
+   * table or a block-level control comes with an empty one after it). GFM has no list in a cell, so a numbered or
+   * bulleted paragraph has its label at its start (REQ-510), and one with no text of its own is its label alone.
    *
    * A cell's alignment is its first paragraph's effective `w:jc`, empty or not; GFM aligns a column, from
    * its header cell's (the delimiter row), so a body cell's is not seen.
@@ -510,9 +511,10 @@ export class WmlToMarkdown {
     const paragraphs = paragraphsOf(textCell);
     if (cell.alignment === undefined && paragraphs.length > 0) cell.alignment = cellAlignment(paragraphs[0]!);
     for (const b of paragraphs) {
-      if (isEmpty(b)) continue;
+      if (isEmpty(b) && !hasListLabel(b)) continue;
       if (!first) sink.node(new MdHtmlInline('<br>'));
       first = false;
+      writeListLabel(b, sink);
       this.runs(b, sink);
     }
   }
@@ -553,10 +555,8 @@ export class WmlToMarkdown {
   private inlines(block: TextBlock, parent: MdNode, withListLabel: boolean): void {
     const sink = new InlineSink(parent);
     // the label the numbering model computes leads a paragraph that isn't written as a list item (a numbered heading's
-    // "1.2"), unless list_labels: false
-    if (withListLabel && block.listLabel !== undefined && block.listLabel.trim() !== '') {
-      sink.text(block.listLabel.replace(/\t/g, ' '), false, false, false);
-    }
+    // "1.2", a table cell's), unless list_labels: false
+    if (withListLabel) writeListLabel(block, sink);
     this.runs(block, sink);
     sink.flush();
   }
@@ -865,11 +865,20 @@ function isEmpty(block: TextBlock): boolean {
   return true;
 }
 
+function hasListLabel(block: TextBlock): boolean {
+  return block.listLabel !== undefined && block.listLabel.trim() !== '';
+}
+
+/** A paragraph's list label as text, where it isn't written as a list item (REQ-510). */
+function writeListLabel(block: TextBlock, sink: InlineSink): void {
+  if (hasListLabel(block)) sink.text(block.listLabel!.replace(/\t/g, ' '), false, false, false);
+}
+
 function isEmptyCell(cell: TextCell): boolean {
   for (const b of cell.blocks) {
     if (b.kind === 'TABLE') {
       for (const r of b.rows) for (const c of r.cells) if (!isEmptyCell(c)) return false;
-    } else if (b.kind === 'PARAGRAPH' && !isEmpty(b)) {
+    } else if (b.kind === 'PARAGRAPH' && (!isEmpty(b) || hasListLabel(b))) {
       return false;
     }
   }

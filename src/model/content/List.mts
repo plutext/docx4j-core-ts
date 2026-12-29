@@ -191,9 +191,16 @@ function storyPartsOf(body: Body, part: StoryPartLike): StoryPartLike[] {
   return main === undefined ? [part] : [...main.headerParts, ...main.footerParts];
 }
 
+/** Whether a paragraph's own mark is tracked as deleted, or as moved away: Word doesn't count such a one. */
+function takesNoNumber(p: wml.P): boolean {
+  const mark = p.pPr?.rPr;
+  return mark?.del !== undefined || mark?.moveFrom !== undefined;
+}
+
 /**
  * Every numbered paragraph of this body's **story**, with the label and the counters, in one
- * walk. A header or footer that has not been unmarshalled contributes nothing to the count,
+ * walk. A paragraph whose mark is tracked as deleted or moved away isn't counted, and has its level's first
+ * number wherever it stands, as Office JS has it (the Word round core-ts-delcount-labels, CR-012 section 34). A header or footer that has not been unmarshalled contributes nothing to the count,
  * since it cannot be read synchronously: `await part.getBody()` on each first where a footer's
  * numbers must continue the headers' (the story rule).
  */
@@ -206,7 +213,7 @@ export function listLabelsOf(body: Body): Map<wml.P, ListLabel> {
   for (const story of storyPartsOf(body, part)) {
     if (!story.isUnmarshalled) continue;
     walkStory(story.contents, state, (p, counters) => {
-      const result = emulator.getNumber(p.pPr, counters);
+      const result = emulator.getNumber(p.pPr, takesNoNumber(p) ? new NumberingState() : counters);
       if (result === undefined || result.numString === undefined) return;
       out.set(p, {
         listString: result.numString,
@@ -608,7 +615,8 @@ export class ListItem {
   }
 
   /**
-   * Office JS `listItem.listString`: the label Word paints in front of the paragraph.
+   * Office JS `listItem.listString`: the label Word gives the paragraph. One whose mark is tracked as deleted isn't
+   * counted, and has its level's first number.
    *
    * It is counted by walking the paragraph's **story** from its start in document order
    * (CR-001 section 15.2), so it costs one walk of the story per read; `Body.listLabels()`

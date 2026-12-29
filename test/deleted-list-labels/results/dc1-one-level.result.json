@@ -1,0 +1,58 @@
+{
+ "word": "16.0.20326.20440",
+ "printer": "FX DocuPrint C2255 PCL 6",
+ "opened": "silent",
+ "dialogs": [],
+ "outputs": [
+  {
+   "name": "check-result.json",
+   "bytes": 7706,
+   "sha256": "db25aaae4648b8cec7865fbf7bd26f8e8f0d8435c45f9ad1e7156dbd7beee2ac"
+  }
+ ],
+ "seconds": 7.5,
+ "timedOut": false,
+ "verb": "check",
+ "input": "dc1-one-level.docx",
+ "opens": [
+  {
+   "format": null,
+   "opened": "silent",
+   "name": "dc1-one-level.docx",
+   "readOnly": false,
+   "saved": true
+  }
+ ],
+ "saves": [],
+ "options": {
+  "visible": true,
+  "automationSecurity": 3,
+  "displayAlerts": -1,
+  "displayAlertsAtStart": 0,
+  "disableAutoMacros": true,
+  "build": "16.0.20326",
+  "kind": "options",
+  "at": 2.33
+ },
+ "killed": false,
+ "killedInStartup": false,
+ "exitSeconds": 2.5,
+ "workerExit": 0,
+ "check": {
+  "answered": true,
+  "reports": [
+   "{\"stage\":\"office-ready\",\"detail\":\"{\\\"host\\\":\\\"Word\\\",\\\"version\\\":\\\"16.0.20326.20440\\\",\\\"platform\\\":\\\"PC\\\"}\"}",
+   "{\"stage\":\"running\",\"detail\":null}",
+   "{\"stage\":\"answered\",\"detail\":null}"
+  ],
+  "refusedRequests": 0
+ },
+ "newDisabledItems": [],
+ "halted": false,
+ "problems": [],
+ "complete": true,
+ "installed": {
+  "version": "958f35f",
+  "installedAt": "2026-11-17T19:16:44"
+ }
+}

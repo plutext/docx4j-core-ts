@@ -291,7 +291,8 @@ body.listLabels();              // Map<P, { listString, level, numId, siblingInd
 
 `listItem.listString` is the label Word paints, counted by walking the paragraph's story from
 its start — Word's numbering is a running count, so that walk is the answer. Use
-`body.listLabels()` when you want every label at once.
+`body.listLabels()` when you want every label at once. A paragraph whose mark is tracked as
+deleted isn't counted, as in Word: it has its level's first number, wherever it stands.
 
 Making and changing lists:
 

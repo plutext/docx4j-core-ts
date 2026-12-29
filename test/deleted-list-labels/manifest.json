@@ -1,0 +1,20 @@
+{
+ "round": "core-ts-delcount-labels, four check jobs, 29 December 2026 (Jason: \"do the 2 fixes and run the Office JS script jobs\"; CR-012 section 34)",
+ "source": "the four documents are docx4j-ce's delcount-w1 dc1 to dc4, copied unedited, and check-script.js what each job ran",
+ "word": "Word 16.0.20326.20440, All Markup, Final, before and after; every job silent and complete, no error in a report",
+ "files": [
+  { "name": "check-script.js", "sha1": "92861d9c9d9d528d73416d16d9ab414cfb9a9529" },
+  { "name": "dc1-one-level.docx", "sha1": "3666e4290133bc305451f5ce4e30f777198b2c5e" },
+  { "name": "dc2-levels-moves.docx", "sha1": "188af9a1ac09ed48f12455db69e7869687b7f3e0" },
+  { "name": "dc3-start-override.docx", "sha1": "cf1ef87979ed8aca254095df84e005f7f6d83b6b" },
+  { "name": "dc4-headings.docx", "sha1": "9e92524640a71af101b435d269d94555b09baff5" },
+  { "name": "results/dc1-one-level.check-result.json", "sha1": "5ec7a125664ce6cf2771ce8701c0242a6fc3bd95" },
+  { "name": "results/dc1-one-level.result.json", "sha1": "de0103f409b2d188d6c51ab5f2d4832e5cb1fab7" },
+  { "name": "results/dc2-levels-moves.check-result.json", "sha1": "d9f88b2b91440150ec99d8a52e479687d67b709d" },
+  { "name": "results/dc2-levels-moves.result.json", "sha1": "ecc8916e785d6aa86171e70ee09779845c89f44b" },
+  { "name": "results/dc3-start-override.check-result.json", "sha1": "0101f77ca76b7f7a5d1c47456462902e49f283ac" },
+  { "name": "results/dc3-start-override.result.json", "sha1": "a8480ce0e72171ed03d4ef68acc4f4b1b465432f" },
+  { "name": "results/dc4-headings.check-result.json", "sha1": "6639f14b7cc6dd53ffa6de9eed8aa8e4aee6bcce" },
+  { "name": "results/dc4-headings.result.json", "sha1": "e2fdfcb5d6144070c800d42e2d16368668447832" }
+ ]
+}

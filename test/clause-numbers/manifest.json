@@ -1,0 +1,9 @@
+{
+ "source": "docx4j-core-tests/src/test/resources/clause-numbers/ at docx4j c76369b03 (VERSION_17_3_10, its CR-074 phase 0, af8c991ba), copied unedited: the first of its two probes, and Word's log",
+ "word": "Word 16.0.20326: each list paragraph's ListFormat.ListString, all markup shown",
+ "files": [
+  { "name": "README.md", "sha1": "531a7fc7c6cc06ab11b3270fdf1caf5431d0cd38" },
+  { "name": "clause-numbers-log.txt", "sha1": "9a0ab0f6d4099f882b2ef56a016e16c367ff52e2" },
+  { "name": "cn-1-labels.docx", "sha1": "50dd442e4a1009ca69a1e105610daa65e988ffb6" }
+ ]
+}

@@ -345,3 +345,27 @@ test('the content API: getText\'s original view has text hidden with tracking on
   assert.equal(second.getText({ view: 'original' }), 'moved into hiding');
   assert.equal(second.text, '');
 });
+
+// ---------------------------------------------------------------- section 34: a label in a table cell
+
+test('REQ-510: in Markdown a numbered or bulleted paragraph in a table cell has its label, with no text of its own too (docx4j c76369b03)', async () => {
+  const tc = (...paragraphs) => `<w:tc>${paragraphs.join('')}</w:tc>`;
+  const tr = (cells, trPr = '') => `<w:tr>${trPr}${cells.join('')}</w:tr>`;
+  const tbl = (cols, ...rows) => `<w:tbl><w:tblPr/><w:tblGrid>${'<w:gridCol w:w="900"/>'.repeat(cols)}</w:tblGrid>${rows.join('')}</w:tbl>`;
+  const plainP = (t) => p(r('', t));
+  const item = (t) => (t === '' ? `<w:p><w:pPr>${numbered(20)}</w:pPr></w:p>` : p(r('', t), numbered(20)));
+  const nums = ['<w:abstractNum w:abstractNumId="20"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="decimal"/><w:lvlText w:val="%1."/></w:lvl></w:abstractNum>',
+    '<w:num w:numId="20"><w:abstractNumId w:val="20"/></w:num>'];
+  const parts = await built(tbl(2, tr([tc(item('')), tc(plainP('Bolt'))]), tr([tc(item('')), tc(plainP('Nut'))]), tr([tc(item('two'), item('in one')), tc(plainP(''))])), { nums });
+  assert.equal(await markdown(parts), '|1. |Bolt|\n|---|---|\n|2. |Nut|\n|3. two<br>4. in one||\n');
+  assert.equal(await markdown(parts, { list_labels: false }), '||Bolt|\n|---|---|\n||Nut|\n|two<br>in one||\n');
+
+  // the list goes on across the table, with no number missing
+  const across = await built(p(r('', 'before'), numbered(20)) + tbl(1, tr([tc(item('in a cell'), p(r('', 'dot'), numbered(1)))])) + p(r('', 'after'), numbered(20)), { nums });
+  assert.equal(await markdown(across), '1. before\n\n|2. in a cell<br>\u2022 dot|\n|---|\n\n3. after\n');
+
+  // a header of two rows, one of its cells only a number
+  const header = '<w:trPr><w:tblHeader/></w:trPr>';
+  const headed = await built(tbl(1, tr([tc(plainP('Part'))], header), tr([tc(item(''))], header), tr([tc(plainP('body'))])), { nums });
+  assert.equal(await markdown(headed), '|Part / 1. |\n|---|\n|body|\n');
+});
