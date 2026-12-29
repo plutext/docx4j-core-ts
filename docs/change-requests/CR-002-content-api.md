@@ -8595,6 +8595,31 @@ The `Extractor` now asks the `Emulator`, so there is one rule. The test for the 
 the same styles added, and the same styles and numbering parts saved, but for one. That is pandoc's, whose Table Grid is now
 based on its own default table style, with no second default added.
 
-**This package's own output hasn't been opened in Word.** docx4j's, by the same rule, has.
+**This package's own output has been opened in Word** since, section 72.8.
 
 The full suite passes 2,480 of 2,480 (Node 24), the correction in section 72.5 included.
+
+### 72.8 This package's own output in Word 365
+
+Jason, 2026-12-29: "run the Word check then start CR-039". Until then only docx4j's output by this rule had been through Word. The
+bridge round `core-ts-own-styles` (Word 16.0.20326.20440) opened, saved and drew five files, which `test/style-ids/build-own.mjs` writes:
+
+| | file | what |
+|---|---|---|
+| o1, o4 | `b0-german.docx`, `german-word2019.docx` | unedited, to compare with |
+| o2, o5 | the same two | with everything here that adds a style: `ensure` of Heading2, Heading3, Quote, ListBullet and ListNumber, a paragraph in each, a hyperlink, a table, a comment, a placeholder and a header |
+| o3 | `b0-german.docx` | given a List Bullet of its own, `Aufzhlungszeichen`, and then a copy of it, with a paragraph in each and another in the first |
+
+**Word opened all five silently,** with no repair and no dialog, and so did both controls.
+
+- **The text that was there is as it was.** In Word's saves of o2, o3 and o5 it has the style, the list label, the font and the spacing it has in
+  Word's saves of the unedited files. In o3's PDF it is drawn in the same places too. The pages of o2 and o5 are drawn smaller, to
+  make room for the comment, so there only the faces and colours compare.
+- **What was added reads as it does here.** Every paragraph of the three edited files reads alike in this package's file and in Word's save of it, but
+  that Word leaves out a table cell's line spacing where it is single. Heading2, asked for by its English id, is drawn as the
+  document's own `berschrift2`.
+- **The lists are drawn:** bullets in all three files, o3's three alike, and 1 and 2. In o2 the numbers are close to their text, since "1." in 14 pt
+  Courier New is 16.8 pt wide in an 18 pt indent.
+- **Word made one style of each pair.** Its saves give no style name twice, and have one default of each type.
+
+`test/style-ids/own/` has the files, Word's saves and its PDFs, in the same SHA-1 manifest, and `style-ids.test.mjs` holds the readings to them.

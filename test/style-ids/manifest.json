@@ -4,7 +4,8 @@
   "*.docx": "docx4j's docx4j-core-tests/src/test/resources/styleIds/ at c983ea346 (VERSION_17_3_10), copied unedited; its ActivateStyleOtherIdsTest reads them",
   "german-word2019.docx": "docx4j's docx4j-core-tests/src/test/resources/numPicBullet-word2019-pict.docx (3ecb6818e), renamed, otherwise unedited: a file of German Word's, with its 37 styles",
   "word/": "docx4j's round styleids-w2, run in Word 365 on 2026-12-29: docx4j's output for b0-german.docx (f2: Table Grid added; f3: Heading2 asked for by its English id; f4: heading 3 and List Bullet added) and q4-id-taken.docx (f5), and Word's save of each (.word.docx), copied unedited; Word opened all of them silently",
-  "word/g2-*": "docx4j's round styleids-w3, run in Word 365 on 2026-12-29: docx4j's output for b0-german.docx given a List Bullet of its own, Aufzhlungszeichen, and then a copy of it as ListBullet, with a paragraph in each and another in the first; and Word's save of it, copied unedited; Word opened it silently and bullets all three"
+  "word/g2-*": "docx4j's round styleids-w3, run in Word 365 on 2026-12-29: docx4j's output for b0-german.docx given a List Bullet of its own, Aufzhlungszeichen, and then a copy of it as ListBullet, with a paragraph in each and another in the first; and Word's save of it, copied unedited; Word opened it silently and bullets all three",
+  "own/": "the round core-ts-own-styles, run in Word 365 (16.0.20326.20440) on 2026-12-29: this package's own output, as build-own.mjs wrote it (o2 and o5: b0-german.docx and german-word2019.docx with everything that adds a style; o3: b0-german.docx with a List Bullet of its own and a copy of it), and Word's save (.word.docx) and PDF of each, and of the two documents unedited (o1, o4), copied unedited; Word opened all five silently"
  },
  "files": [
   {
@@ -70,6 +71,58 @@
   {
    "name": "word/g2-list-copied.word.docx",
    "sha1": "7b828338bdb0ae7a86e5492791d14b9846493f3e"
+  },
+  {
+   "name": "own/o1-b0-before.pdf",
+   "sha1": "b49418531c2cda3439a39088c0dae97e9b389e90"
+  },
+  {
+   "name": "own/o1-b0-before.word.docx",
+   "sha1": "9779b082ed350d45b72327e0a8571600b90b3d9a"
+  },
+  {
+   "name": "own/o2-b0-edited.docx",
+   "sha1": "093851e11ca2557ea65afd66409017824cd0ed99"
+  },
+  {
+   "name": "own/o2-b0-edited.pdf",
+   "sha1": "e941aee772df9838f5a1cabefef2e54af6ab679c"
+  },
+  {
+   "name": "own/o2-b0-edited.word.docx",
+   "sha1": "5cae47b35338bc7c2e9a5c5c134cce87462cdf57"
+  },
+  {
+   "name": "own/o3-b0-own-list.docx",
+   "sha1": "d6c0536623fe07de19b9d8c558fb985d4e05f74f"
+  },
+  {
+   "name": "own/o3-b0-own-list.pdf",
+   "sha1": "05b00119634f1f62c3500834e4d65bdc088dd126"
+  },
+  {
+   "name": "own/o3-b0-own-list.word.docx",
+   "sha1": "62fb68be724492cffbfc646da757dbd031c54442"
+  },
+  {
+   "name": "own/o4-word-before.pdf",
+   "sha1": "30ec45f2bf92c8aab74b1db135d93e0f913cbded"
+  },
+  {
+   "name": "own/o4-word-before.word.docx",
+   "sha1": "51864f35ece00aaf2cd7d1b25b8a72226a8cde74"
+  },
+  {
+   "name": "own/o5-word-edited.docx",
+   "sha1": "160b3b339e8b1e59c0b0e51e0e16f8b384a82faf"
+  },
+  {
+   "name": "own/o5-word-edited.pdf",
+   "sha1": "25ce2959a1a5a155783cd812666d3cead890f5d8"
+  },
+  {
+   "name": "own/o5-word-edited.word.docx",
+   "sha1": "0d76a8e4c07846bbc61bb7b863e224ba705dd7c5"
   }
  ]
 }

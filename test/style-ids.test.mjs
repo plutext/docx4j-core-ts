@@ -46,9 +46,9 @@ function assertSound(styles, before, label) {
   }
 }
 
-test('the documents are docx4j\'s and Word\'s', async () => {
+test('the documents are docx4j\'s, this package\'s and Word\'s', async () => {
   const { files } = JSON.parse(await readFile(new URL('manifest.json', dir), 'utf8'));
-  assert.equal(files.length, 16);
+  assert.equal(files.length, 29);
   for (const { name, sha1 } of files) assert.equal(createHash('sha1').update(await read(name)).digest('hex'), sha1, name);
 });
 
@@ -356,6 +356,53 @@ test('a copied list style is numbered as the original, as Word 365 has it (docx4
   entries['word/styles.xml'] = strToU8(strFromU8(entries['word/styles.xml']).replaceAll('Courier New', 'Arial'));
   const markdown = await MarkdownExporter.export(await WordprocessingMLPackage.load(zipSync(entries)));
   assert.deepEqual(markdown.match(/^- .*$/gm), ['- A bullet by the document\'s id.', '- A bullet by the English id.', '- Another by the document\'s id.']);
+});
+
+/** What a body's paragraphs read as: the text, the style's name, the list label, and the formatting. */
+async function reading(pkg) {
+  const body = await pkg.getBody();
+  await pkg.getMainDocumentPart().getRunFontSelector();
+  const styles = await stylesOf(pkg);
+  const labels = new Map((await Texts.of(pkg, { list_labels: true })).blocks.map((b) => [b.text, b.listLabel]));
+  return body.paragraphs.map((p) => ({
+    text: p.text, label: labels.get(p.text),
+    // Word leaves out the w:pStyle of the default style
+    style: styles.find((s) => (p.p.pPr?.pStyle === undefined ? s.type === 'paragraph' && s._default : s.styleId === p.p.pPr.pStyle.val)).name.val.toLowerCase(),
+    font: [p.font.name, p.font.size, p.font.bold, p.font.italic, p.font.color],
+    // 0 where nothing states the line spacing, 12 where it is stated as single: Word's save leaves a table cell's out
+    paragraph: [p.spaceBefore, p.spaceAfter, p.lineSpacing || 12, p.leftIndent, p.firstLineIndent],
+  }));
+}
+
+test('this package\'s own output, opened and saved by Word 365: the document\'s text as it was, what was added as it reads here (round core-ts-own-styles)', async () => {
+  for (const [before, unedited, edited, added] of [
+    ['b0-german.docx', 'o1-b0-before', 'o2-b0-edited', 16],
+    ['b0-german.docx', 'o1-b0-before', 'o3-b0-own-list', 3],
+    ['german-word2019.docx', 'o4-word-before', 'o5-word-edited', 16],
+  ]) {
+    const was = await reading(await load(`own/${unedited}.word.docx`));
+    const word = await load(`own/${edited}.word.docx`);
+    const now = await reading(word);
+    assert.deepEqual(was, await reading(await load(before)), `${before}: read as Word saved it`);
+    assert.equal(now.length, was.length + added, edited);
+    assert.deepEqual(now.slice(0, was.length), was, `${edited}: the text that was there`);
+    assert.deepEqual(now, await reading(await load(`own/${edited}.docx`)), `${edited}: read here as in Word's save`);
+    // Word made one style of each pair, and kept one default of each type
+    const styles = await stylesOf(word);
+    const names = styles.map((s) => `${s.type} ${s.name.val.toLowerCase()}`);
+    assert.equal(new Set(names).size, names.length, `${edited}: a name given twice`);
+    assert.deepEqual(styles.filter((s) => s._default).map((s) => s.type).sort(), ['character', 'numbering', 'paragraph', 'table'], edited);
+  }
+  const at = async (file, text) => (await reading(await load(`own/${file}.word.docx`))).find((p) => p.text === text);
+  // Heading2, asked for by its English id, is the document's own heading 2, and the lists are numbered
+  assert.deepEqual((await at('o2-b0-edited', 'Added: Heading2, by its English id.')).font, ['Courier New', 20, false, false, '#C00000']);
+  for (const file of ['o2-b0-edited', 'o5-word-edited']) {
+    assert.deepEqual([(await at(file, 'Added: ListNumber, one.')).label, (await at(file, 'Added: ListNumber, two.')).label], ['1.\t', '2.\t'], file);
+    assert.ok((await at(file, 'Added: ListBullet, one.')).label, file);
+  }
+  const bullets = (await reading(await load('own/o3-b0-own-list.word.docx'))).slice(-3);
+  assert.ok(bullets[0].label);
+  assert.deepEqual(bullets.map((b) => ({ ...b, text: '' })), Array(3).fill({ ...bullets[0], text: '' }), 'the three alike, whichever id they name');
 });
 
 test('the ids of the lists that list styles bring can be chosen, and the rest step past them', async () => {
