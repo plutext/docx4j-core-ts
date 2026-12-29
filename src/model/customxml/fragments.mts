@@ -78,6 +78,22 @@ function nameOf(control: ContentControl): string {
   return control.tag || control.title || `control ${control.id}`;
 }
 
+/**
+ * Imported blocks into a cell-level control: its cell's content, the cell and its properties kept (docx4j's
+ * `applyImportedContent`), the cell ending with a paragraph. False, nothing changed, where the control holds no cell. The
+ * XHTML pass's too (CR-002 section 73).
+ */
+export function placeInCell(content: Element[], elements: Element[]): boolean {
+  const cell = content.find((e) => typeNameOf(e) === 'org_docx4j_wml.Tc');
+  const tc = cell ? ((cell as { value?: object }).value ?? cell) as { content?: Element[] } : undefined;
+  if (!tc) return false;
+  tc.content = [...elements];
+  linkParents(tc.content, tc);
+  endWithParagraph(tc as never);
+  assignParaIds(tc, elements);
+  return true;
+}
+
 /** The content into the control: a block-level control's content, a cell-level one's cell; undefined, or a note why not. */
 function place(control: ContentControl, elements: Element[]): string | undefined {
   const sdt = control.sdt;
@@ -86,14 +102,7 @@ function place(control: ContentControl, elements: Element[]): string | undefined
   sdt.sdtContent ??= {};
   const content = ((sdt.sdtContent as { content?: Element[] }).content ??= []);
   if (control.form === 'Cell') {
-    // docx4j's applyImportedContent: the cell's content, the cell kept
-    const cell = content.find((e) => typeNameOf(e) === 'org_docx4j_wml.Tc');
-    const tc = cell ? ((cell as { value?: object }).value ?? cell) as { content?: Element[] } : undefined;
-    if (!tc) return `${nameOf(control)}: a cell-level control holding no cell is left`;
-    tc.content = [...elements];
-    linkParents(tc.content, tc);
-    endWithParagraph(tc as never);
-    assignParaIds(tc, elements);
+    if (!placeInCell(content, elements)) return `${nameOf(control)}: a cell-level control holding no cell is left`;
   } else {
     content.length = 0;
     content.push(...elements);

@@ -24,10 +24,11 @@
 // cells spanning their former extents over it, a new cell's width a placeholder (check 27's form).
 import type * as wml from '@docx4j/generated-objects-ts/modules/org_docx4j_wml';
 import { deepCopy } from '@docx4j/generated-objects-ts';
-import { tc as cellElementOf } from '@docx4j/generated-objects-ts/builders/wml';
+import { tc as cellElementOf, sdtProperty, W15_NAMESPACE } from '@docx4j/generated-objects-ts/builders/wml';
 import { Docx4JException } from '../../opc/exceptions.mjs';
 import { type Element, type Located, rowsOf, cellsOf, cellLayoutsOf, childrenOf, linkParents, paragraphOf } from './tree.mjs';
 import { type ChangeTracker, wrapInsertedRuns } from './tracking.mjs';
+import { isCellItem } from './boundShapes.mjs';
 
 /** The default text width in twips (A4 with 2.54 cm margins), as the objects package's `tbl` builder uses. */
 export const DEFAULT_TEXT_WIDTH = 9026;
@@ -230,7 +231,8 @@ export interface ColumnInsertion {
  * Insert Right in a narrow cell beside a wide one took the wide width; Insert Right in a spanning
  * cell took the column after it), and each row's new cell takes the properties of the cell on the
  * same side, less its span and merges. A cell spanning the boundary keeps its span and the new
- * cell goes before it (check 40b1); a row's `w:gridBefore` or `w:gridAfter` covering the boundary
+ * cell goes before it (check 40b1); a cell at the edge of a content control that can hold no other
+ * (`besidePlainText`, section 73) keeps the control to itself; a row's `w:gridBefore` or `w:gridAfter` covering the boundary
  * grows instead. `values` is by row, then by new column. While changes are tracked the table
  * change is recorded as Word's Office JS records one (check 40c): the old properties, every
  * cell's properties - the new cells' as made - the grid as it is after, and the new cells' text in
@@ -305,14 +307,38 @@ function planLayout(tr: wml.Tr, cells: Located<wml.Tc>[], gridIndex: number, ski
     const tc = cell.element.value;
     const end = at + spanOf(tc);
     // at the cell's start, or inside its span (check 40b1: the span kept, the new cell before it)
-    if (gridIndex >= at && gridIndex < end) return { tr, container: cell.container, at: cell.container.indexOf(cell.element), template: tc };
+    if (gridIndex >= at && gridIndex < end) return { tr, ...besidePlainText(cell, 'before'), template: tc };
     at = end;
   }
   const skippedAfter = Number(after?.value.val ?? 0);
   if (after && gridIndex < at + skippedAfter) return { tr, skipped: after };
   const last = cells[cells.length - 1];
   if (!last) return { tr, container: (tr.content ??= []) as Element[], at: (tr.content as Element[]).length, template: undefined };
-  return { tr, container: last.container, at: last.container.indexOf(last.element) + 1, template: last.element.value };
+  return { tr, ...besidePlainText(last, 'after'), template: last.element.value };
+}
+
+/**
+ * Where a new cell goes beside this one: in its own list, but outside a content control bound to custom XML or of plain text
+ * whose edge the cell is at, which can't hold a second cell (CR-002 section 73): Word repairs a file where one does, and
+ * loses a cell's text.
+ */
+function besidePlainText(cell: Located<wml.Tc>, side: 'before' | 'after'): { container: Element[]; at: number } {
+  let list = cell.container;
+  let item: Element = cell.element;
+  let owner = (cell.element.value as { PARENT?: object }).PARENT as { PARENT?: object } | undefined;
+  for (;;) {
+    const sdt = owner?.PARENT as { TYPE_NAME?: string; sdtPr?: wml.SdtPr; PARENT?: object } | undefined;
+    const at = list.indexOf(item);
+    const beyond = side === 'before' ? list.slice(0, at) : list.slice(at + 1);
+    const holds = sdt?.TYPE_NAME === 'org_docx4j_wml.CTSdtCell' && childrenOf(owner as object) === list
+      && (sdtProperty(sdt.sdtPr, 'text') !== undefined || sdtProperty(sdt.sdtPr, 'dataBinding') !== undefined || sdtProperty(sdt.sdtPr, 'dataBinding', W15_NAMESPACE) !== undefined);
+    const outer = holds && !beyond.some(isCellItem) ? childrenOf((sdt!.PARENT ?? {}) as object) : undefined;
+    const element = outer?.find((e) => e.value === sdt);
+    if (!outer || !element) return { container: list, at: at + (side === 'after' ? 1 : 0) };
+    list = outer;
+    item = element;
+    owner = sdt!.PARENT as { PARENT?: object };
+  }
 }
 
 /** Every cell's `w:tcW` from the grid (`all`), or only the given cells', each in the form it takes, in every branch. */

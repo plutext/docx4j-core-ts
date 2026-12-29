@@ -1134,7 +1134,8 @@ Text that was hidden and no longer is has no finding of its own, as in docx4j.
 - docx4j `15ce88760`, its changed classes compiled over a scratch jar (CR-012 section 33.5), and this package inspected the same
   documents, and every finding's place, address, reveal, and group and `isIn` for each view and format were compared:
   - on 400 generated documents (hidden, struck, raised and tiny runs, tracked formatting, insertions, deletions, joins,
-    styles, tables, controls, notes), 11,347 findings, all the same before the `paragraph.hidden` rule above, which moves 25, all of that kind;
+    styles, tables, controls, notes), 11,347 findings, all the same before the `paragraph.hidden` rule above, which moves 25, all of that kind; docx4j pushed
+    both rules as `164b1f93b` later the same day, and against that commit all 11,347 are the same, and the document with no styles part;
   - on the documents of `test/fixtures` and `test/text-extraction`, the only differences are older ones: bound controls (docx4j
     CR-072), the addresses in charts and embedded packages (D7), and files one XML parser reads and the other doesn't.
 - No finding of `test/fixtures`, `test/text-extraction`, `runprops-word365`, `check52` or `s17` moved from `e73c4dd`: 4,767 the

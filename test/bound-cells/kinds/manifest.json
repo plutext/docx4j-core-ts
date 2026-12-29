@@ -1,0 +1,199 @@
+{
+ "probe": "a control bound to custom XML round two paragraphs, or a cell of two, by kind: a drop-down list, a combo box, a date, a check box, and w15:dataBinding to a node holding plain text (CR-002 section 73.6)",
+ "round": "core-ts-bound-kinds, run in Word 365 (16.0.20326.20440) on 2026-12-30, each file twice and alike",
+ "sources": {
+  "*.docx": "what Word was given, as ../build-kinds.mjs writes it",
+  "*.word.docx": "Word's save of it, copied unedited; `opened` is whether Word opened the file silently or repaired it"
+ },
+ "files": [
+  {
+   "name": "block-one-check.docx",
+   "sha1": "e1deb57dc27a63e128ecdc9e4702e38a1087cb0e"
+  },
+  {
+   "name": "block-one-check.word.docx",
+   "sha1": "49abd5b71b3a31366806433452451a2701ea3049",
+   "opened": "silent"
+  },
+  {
+   "name": "block-one-combo.docx",
+   "sha1": "5943a9121a81d1c2d11ae54247c41b3b2102a883"
+  },
+  {
+   "name": "block-one-combo.word.docx",
+   "sha1": "7d48bf34b82e78eabd5426fb69ba62963391af3e",
+   "opened": "silent"
+  },
+  {
+   "name": "block-one-date.docx",
+   "sha1": "19874e2c2d4dd5bf17f01d27dfefd5a052078398"
+  },
+  {
+   "name": "block-one-date.word.docx",
+   "sha1": "1efa26511e0e64b71961cd767edfba2e2ceab383",
+   "opened": "silent"
+  },
+  {
+   "name": "block-one-list.docx",
+   "sha1": "7ba67b61c70ec2b987ce0fb504b828fe8291c8bb"
+  },
+  {
+   "name": "block-one-list.word.docx",
+   "sha1": "1acffe89119a0ee950cc436b4ab6f4e5a005c0bc",
+   "opened": "silent"
+  },
+  {
+   "name": "block-one-w15.docx",
+   "sha1": "3fd21ab6153982692021705b8f188b2f8d96aba6"
+  },
+  {
+   "name": "block-one-w15.word.docx",
+   "sha1": "82b0e0c297ad8618ea6faff4ae98815bf7498bfa",
+   "opened": "silent"
+  },
+  {
+   "name": "block-same-list.docx",
+   "sha1": "8ef86b295c55f82211a61e1bd90c3eecb3baac45"
+  },
+  {
+   "name": "block-same-list.word.docx",
+   "sha1": "8c9120c8172764324248bcbdc029a3ce00f905fe",
+   "opened": "repaired"
+  },
+  {
+   "name": "block-same-w15.docx",
+   "sha1": "3d7b8e642770e28afead62b8be602636fdac077a"
+  },
+  {
+   "name": "block-same-w15.word.docx",
+   "sha1": "8920f11a4420b3f0bf1dac3c44ee158bf95ac252",
+   "opened": "silent"
+  },
+  {
+   "name": "block-two-check.docx",
+   "sha1": "ce67e9ad2a00905ed1178b0a4e57c6d1224033bd"
+  },
+  {
+   "name": "block-two-check.word.docx",
+   "sha1": "cc57d5c2cf4822ab17d936bae10da97a2d18ae11",
+   "opened": "repaired"
+  },
+  {
+   "name": "block-two-combo.docx",
+   "sha1": "38f4e5342e5f0db18dff4c9176f5f4f851a1ff57"
+  },
+  {
+   "name": "block-two-combo.word.docx",
+   "sha1": "d573063c905758a2c0b69e274eb40b8995f3d64d",
+   "opened": "repaired"
+  },
+  {
+   "name": "block-two-date.docx",
+   "sha1": "9958c898a8b730759bc483f17e9865de5d0b5b8b"
+  },
+  {
+   "name": "block-two-date.word.docx",
+   "sha1": "80db47567261319b09682355f0751d61f58f48bb",
+   "opened": "repaired"
+  },
+  {
+   "name": "block-two-list.docx",
+   "sha1": "d3863edd3ccf2fd3d693478dc44c5889e9120879"
+  },
+  {
+   "name": "block-two-list.word.docx",
+   "sha1": "2b009e0f87de47e47cbfc3b9188ee032be040ca8",
+   "opened": "repaired"
+  },
+  {
+   "name": "block-two-text.docx",
+   "sha1": "c2d20500f7d66f5278e43c10a4c9517ae7a53ab7"
+  },
+  {
+   "name": "block-two-text.word.docx",
+   "sha1": "b091f702c12fe8ae866ce89e1d7666c47fe1aa7a",
+   "opened": "repaired"
+  },
+  {
+   "name": "block-two-w15.docx",
+   "sha1": "fa262955c4ad1fce6e09937c625657c8514779cf"
+  },
+  {
+   "name": "block-two-w15.word.docx",
+   "sha1": "60aeb17527b459862480011de2bc7944ff08981f",
+   "opened": "silent"
+  },
+  {
+   "name": "tc-one-w15.docx",
+   "sha1": "f8f6573e92f48ff0a5569d5d0d559bef6181100d"
+  },
+  {
+   "name": "tc-one-w15.word.docx",
+   "sha1": "b0f5d1cff4e665095a2ed5875bb5e817ea78f21a",
+   "opened": "silent"
+  },
+  {
+   "name": "tc-same-list.docx",
+   "sha1": "baac5ecd6a0595a58adaa9a76c82dedd84f361fc"
+  },
+  {
+   "name": "tc-same-list.word.docx",
+   "sha1": "f531deb4354fd21605f596224ad7b1b0102c6a0c",
+   "opened": "repaired"
+  },
+  {
+   "name": "tc-same-w15.docx",
+   "sha1": "493de36130eaca936bf232d713063494577ae7a7"
+  },
+  {
+   "name": "tc-same-w15.word.docx",
+   "sha1": "6e52da3008d2e2917293c7b465da2a9e357a4b28",
+   "opened": "silent"
+  },
+  {
+   "name": "tc-two-check.docx",
+   "sha1": "cb77224e97d0dd2c1865e0b753ef8c25af434810"
+  },
+  {
+   "name": "tc-two-check.word.docx",
+   "sha1": "cf91098bcd0d019c8a08b9cd149a2bc7559f7613",
+   "opened": "repaired"
+  },
+  {
+   "name": "tc-two-combo.docx",
+   "sha1": "acfbd2f23e58400fa6eb8652ff4d22e86822c566"
+  },
+  {
+   "name": "tc-two-combo.word.docx",
+   "sha1": "90f68589a71f3a6a1b8a9b7fe36b691f64cd2963",
+   "opened": "repaired"
+  },
+  {
+   "name": "tc-two-date.docx",
+   "sha1": "d052002a25ecbdfeaf553e301fcdf501e6c267df"
+  },
+  {
+   "name": "tc-two-date.word.docx",
+   "sha1": "e9a3e527a4b8d09b7f186c57363fe3b89e3f842f",
+   "opened": "repaired"
+  },
+  {
+   "name": "tc-two-list.docx",
+   "sha1": "20583d21b5b3bd91e16a0d85752dde07b831c698"
+  },
+  {
+   "name": "tc-two-list.word.docx",
+   "sha1": "4be4f4a8621cc22f12352406ac14d151bc20e9ff",
+   "opened": "repaired"
+  },
+  {
+   "name": "tc-two-w15.docx",
+   "sha1": "9c7d7ce20e4e5bbdbe28a75c4ce07c45635d836b"
+  },
+  {
+   "name": "tc-two-w15.word.docx",
+   "sha1": "7a4a836cff5edaca0d89c9e4181b5a7a83b0df17",
+   "opened": "silent"
+  }
+ ]
+}

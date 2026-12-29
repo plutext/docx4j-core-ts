@@ -236,6 +236,7 @@ test('CR-002 section 61.6: setMapping refuses, before anything changes, to bind 
   assert.equal(untyped.paragraphs.length, 2);
   assert.equal(untyped.xmlMapping.setMapping(xpath1, prefixes), true);
   assert.ok(untyped.sdt.sdtPr.rPrOrAliasOrLock.some((e) => e.name.localPart === 'dataBinding' && /2012/.test(e.name.namespaceURI)));
-  // section 61's rule doesn't cover Word's rich-text binding: its first paragraph takes the node's value, the rest stays
-  assert.deepEqual(untyped.paragraphs.map((p) => p.text), ['start1', 'second']);
+  // the node's value takes the place of all it held, one paragraph, as Word's own mapping leaves it (check 35, 1b) and as Word
+  // shows such a control on open (CR-002 section 73.2, the round core-ts-bound-kinds); until section 73 the second stayed
+  assert.deepEqual(untyped.paragraphs.map((p) => p.text), ['start1']);
 });

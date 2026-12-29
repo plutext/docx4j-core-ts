@@ -11,6 +11,7 @@ import type { TableContext } from '../properties/table.mjs';
 import { lookOf } from '../properties/tableStyleConditions.mjs';
 import { tableRunOf, defaultTableStyleIdOf } from './touchingTables.mjs';
 import type { Body } from './Body.mjs';
+import { replacedInPlace } from './boundShapes.mjs';
 import { builtInOf, idOfBuiltIn, styleNameOf, styleIdOf } from './styles.mjs';
 import type { Paragraph } from './Paragraph.mjs';
 import type { Range } from './Range.mjs';
@@ -654,8 +655,11 @@ export class TableCell {
     return this.text;
   }
   set value(text: string) {
-    this.body.clearContent(false);   // its own paragraph ends the cell (CR-002 section 55)
-    this.body.insertParagraph(text, 'End');
+    const body = this.body;
+    // in a cell a bound control is round, the text goes in place of its paragraph's and into the data, which Word shows (CR-002 section 73)
+    if (body.paragraphs.length > 0 && replacedInPlace(this.tc, body)) { body.insertText(text, 'Replace'); return; }
+    body.clearContent(false);   // its own paragraph ends the cell (CR-002 section 55)
+    body.insertParagraph(text, 'End').syncBoundNodes();   // a control round the cell, the row or the table
   }
 
   insertParagraph(text: string, location: 'Start' | 'End'): Paragraph {

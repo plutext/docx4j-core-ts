@@ -25,6 +25,7 @@ import type { Body, BlockElement } from './Body.mjs';
 import { builtInOf, idOfBuiltIn, styleNameOf, styleIdOf } from './styles.mjs';
 import { cellOf, type TableCell } from './Table.mjs';
 import { ContentControl, collectRunControls, controlViewOf, plainTextLinesOf, textForRunControl, assertControlHolds, controlsOfTypes, holdsOneParagraph, showsPlaceholderWhenMade, BLOCK_CONTROL, type ContentControlType, type ContentControlOptions } from './ContentControl.mjs';
+import { boundCellControlOf, boundControlsAround, valueControlOf } from './boundShapes.mjs';
 import { breakParagraphAt, BREAKABLE, placeBlocksAt } from './spanEdits.mjs';
 import { endsCell, endsWithParagraph, wrappingCellOf } from './tableRules.mjs';
 import { dropExcluded, forWriter, linesOf, officeItems, oneParagraphRun, holdsElementCharacters, type LineBreaks } from './officeText.mjs';
@@ -155,7 +156,7 @@ export class Paragraph {
   set text(value: string) {
     this.assertWritable();
     // one paragraph, its line breaks w:br and w:cr (CR-002 section 60 E2), or as a plain-text control takes them (F3)
-    const lines = this.blockControl ? plainTextLinesOf(this.blockControl) : undefined;
+    const lines = this.heldLines;
     const mode: LineBreaks = lines === 'multi' ? 'multi-line' : lines === 'single' ? 'single-line' : 'one-paragraph';
     // in a block control showing its placeholder, the text in the placeholder's place (CR-002 section 63)
     const placeholder = this.placeholderControl;
@@ -165,6 +166,25 @@ export class Paragraph {
     this.releaseRelationships(this.p.content);
     this.p.content = [oneParagraphRun(value, rPr ? deepCopy(rPr) : undefined, mode)] as wml.P['content'];
     linkParents(this.p.content, this.p);
+    this.syncBoundNodes();
+  }
+
+  /**
+   * @internal Writes the node of each bound control holding this paragraph (CR-002 section 63, D7): what `splice` does after
+   * its edit, for a write that goes another way (section 73). Word shows the node when it opens the file, so a text that
+   * reached only the document would be lost.
+   */
+  syncBoundNodes(): void {
+    for (const control of boundControlsAround((this.p as { PARENT?: object }).PARENT, this.parentBody)) control.syncBoundNode();
+  }
+
+  /**
+   * How the control holding this paragraph directly takes lines, a block-level one or a bound one round its cell (CR-002
+   * sections 60 F3, 61 and 73); undefined where a line break is a paragraph's.
+   */
+  private get heldLines(): 'multi' | 'single' | undefined {
+    const control = this.blockControl ?? valueControlOf((this.p as { PARENT?: object }).PARENT, this.parentBody);
+    return control ? plainTextLinesOf(control) : undefined;
   }
 
   /**
@@ -438,9 +458,12 @@ export class Paragraph {
     return this.parentBody.insertElement(el, location, this) as Paragraph;
   }
 
-  /** The block-level control holding this paragraph directly while it shows its placeholder (CR-002 section 63). */
+  /**
+   * The control holding this paragraph directly while it shows its placeholder: a block-level one (CR-002 section 63), or a
+   * bound one round its cell (section 73).
+   */
   private get placeholderControl(): ContentControl | undefined {
-    const control = this.blockControl;
+    const control = this.blockControl ?? boundCellControlOf((this.p as { PARENT?: object }).PARENT, this.parentBody);
     return control?.showsPlaceholderContent ? control : undefined;
   }
 
@@ -462,6 +485,7 @@ export class Paragraph {
     const content = (this.p.content ??= []);
     if (location === 'Start') content.unshift(item as never); else content.push(item as never);
     linkParents(item, this.p);
+    this.syncBoundNodes();   // a bound control's node has the break (CR-002 section 73)
   }
 
   /**
@@ -501,7 +525,8 @@ export class Paragraph {
     if (elements.length === 0) return [];
     if (location === 'Start' || location === 'End') return placeBlocksAt(this, location === 'Start' ? 0 : this.text.length, elements);
     if (location === 'Replace') {
-      const inserted = this.parentBody.insertElement(elements, 'Before', this, 'GeneralException', this.element);
+      // tracked, this paragraph stays, marked deleted: what goes in is a second beside it (CR-002 section 73)
+      const inserted = this.parentBody.insertElement(elements, 'Before', this, 'GeneralException', this.changeTracker ? undefined : this.element);
       void inserted;
       this.delete();
     } else {
@@ -595,6 +620,11 @@ export class Paragraph {
    */
   remove(keepCellEnd: boolean): void {
     this.assertWritable();
+    this.removeSelf(keepCellEnd);
+    this.syncBoundNodes();
+  }
+
+  private removeSelf(keepCellEnd: boolean): void {
     const cellEnd = keepCellEnd && endsCell(this.p);
     const tracker = this.changeTracker;
     if (tracker) { this.trackedDelete(tracker, cellEnd); return; }
@@ -838,8 +868,9 @@ export class Paragraph {
    * holding text there.
    */
   private boundControlsAt(start: number, end: number, ancestorsOnly = false): ContentControl[] {
-    const out: ContentControl[] = [];
-    const seen = new Set<object>();
+    const out = boundControlsAround((this.p as { PARENT?: object }).PARENT, this.parentBody);
+    if (ancestorsOnly || !holdsBoundRunControl(this.p)) return out;
+    const seen = new Set<object>(out.map((control) => control.sdt));
     const add = (o: object): void => {
       const tn = (o as { TYPE_NAME?: string }).TYPE_NAME;
       if (tn === undefined || !SDT_VALUE_TYPES.has(tn) || seen.has(o)) return;
@@ -851,8 +882,6 @@ export class Paragraph {
         // not where its PARENT says: nothing to write
       }
     };
-    for (let o = (this.p as { PARENT?: object }).PARENT; o; o = (o as { PARENT?: object }).PARENT) add(o);
-    if (ancestorsOnly || !holdsBoundRunControl(this.p)) return out;
     for (const seg of this.segments({ objects: true })) {
       if (seg.end < start || seg.start > end) continue;
       for (let o = (seg.run as { PARENT?: object }).PARENT; o && o !== this.p; o = (o as { PARENT?: object }).PARENT) add(o);
@@ -880,7 +909,7 @@ export class Paragraph {
     text = dropExcluded(text);
     if (text === '') return new Range(this, length, length);
     let mode: LineBreaks = 'paragraphs';
-    const lines = this.blockControl ? plainTextLinesOf(this.blockControl) : undefined;
+    const lines = this.heldLines;
     if (lines) mode = lines === 'multi' ? 'multi-line' : 'single-line';   // section 61 item 3, F3
     text = forWriter(text, mode);
     const broken = mode === 'paragraphs' && /[\r\n]/.test(text) ? linesOf(text) : undefined;
@@ -968,7 +997,7 @@ export class Paragraph {
     if (runControl) {
       text = textForRunControl(runControl, text);   // F4 and F3
     } else if (lineBreaks === undefined) {
-      const lines = this.blockControl ? plainTextLinesOf(this.blockControl) : undefined;
+      const lines = this.heldLines;
       if (lines) mode = lines === 'multi' ? 'multi-line' : 'single-line';   // section 61 item 3, F3
     }
     text = forWriter(text, mode);
@@ -1201,13 +1230,21 @@ export class Paragraph {
 
   /**
    * Inserts run-level items (runs, hyperlinks, content controls) at a text offset, splitting the
-   * run there when the offset falls inside one. PARENT is linked on what is inserted.
+   * run there when the offset falls inside one. PARENT is linked on what is inserted. A bound control
+   * there has its node written, as every text write has it (CR-002 sections 63, D7, and 73).
    */
   insertItemsAt(offset: number, items: Element[]): void {
     this.assertWritable();
     if (items.length === 0) return;
     this.assertOutsideEmoji(offset, 'Paragraph.insertItemsAt');
     this.assertPlaceable(offset, offset, false);
+    const bound = this.boundControlsAt(offset, offset);
+    this.placeItemsAt(offset, items);
+    for (const control of bound) control.syncBoundNode();
+  }
+
+  /** `insertItemsAt`'s write. */
+  private placeItemsAt(offset: number, items: Element[]): void {
     const tracker = this.changeTracker;
     if (tracker) {
       // With tracking on, what goes in is an insertion: its runs in w:ins, in a link, a control or a

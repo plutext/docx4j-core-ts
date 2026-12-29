@@ -7,6 +7,7 @@ import * as w15el from '@docx4j/generated-objects-ts/el/org_docx4j_w15';
 import { sdtProperty } from '@docx4j/generated-objects-ts/builders/wml';
 import type { Element } from '../content/tree.mjs';
 import { holdsOneParagraph, type ContentControl } from '../content/ContentControl.mjs';
+import { CONTAINER_KINDS, holdsRowOrCells, roundRowOrCells } from '../content/boundShapes.mjs';
 import { NotSupportedError } from '../../office-js/errors.mjs';
 import type { CustomXmlPart, CustomXmlNode } from './CustomXmlPart.mjs';
 import { canonicalXPathOf } from './xpath.mjs';
@@ -124,7 +125,8 @@ export class XmlMapping {
    * "quick brown", on an empty one and on one already holding the value, and Word's XML Mapping
    * Pane mapping an existing control, each showed the node's "Ann" and left the part unchanged
    * (`test/README.md` check 34, 2026-10-03; CR-002 section 39). Before, only the binding was
-   * written and the values stayed apart until `applyBindings`.
+   * written and the values stayed apart until `applyBindings`. A rich-text control of several paragraphs, bound by
+   * `w15:dataBinding`, is left one, as the pane leaves it (check 35, 1b) and as Word shows it on open (section 73).
    */
   setMapping(xpath: string, prefixMappings?: string, part?: CustomXmlPart): boolean {
     const candidates = part ? [part] : this.candidates();
@@ -146,10 +148,15 @@ export class XmlMapping {
     return true;
   }
 
-  /** Removes the binding (`w:dataBinding` and `w15:dataBinding`); the control keeps the content it shows. */
+  /**
+   * Removes the binding (`w:dataBinding` and `w15:dataBinding`); the control keeps the content it shows. A plain-text control
+   * round a table row, several cells or a table of more than one loses its `w:text` too: Word repairs a file holding one
+   * whether or not it is bound, and opens a rich-text one (CR-002 section 73; docx4j-python's rounds cr049-w1 and cr049-w2).
+   */
   delete(): void {
     this.contentControl.removeProperty('dataBinding', W_NS);
     this.contentControl.removeProperty('dataBinding', W15_NS);
+    if (holdsRowOrCells(this.contentControl)) this.contentControl.removeProperty('text', W_NS);
   }
 
   /**
@@ -169,14 +176,24 @@ export class XmlMapping {
     const binding: wml.CTDataBinding = { TYPE_NAME: 'org_docx4j_wml.CTDataBinding', xpath, storeItemID };
     if (prefixMappings !== '') binding.prefixMappings = prefixMappings;
     const w15 = this.usesW15;
-    // w:dataBinding makes a block control plain text to Word, which holds it to one paragraph: binding one that holds
-    // more is refused before anything changes, since Word couldn't open the file (CR-002 section 61.6, check 56;
-    // docx4j-python's review). w15:dataBinding, Word's rich-text binding, may hold blocks.
+    // Word reads a control bound by w:dataBinding as plain text, which can't hold a row, several cells or a second paragraph:
+    // binding one that does is refused before anything changes, since Word couldn't open the file (CR-002 sections 61.6 and
+    // 73; check 56; docx4j-python's rounds). w15:dataBinding, Word's rich-text binding, may hold blocks, but round a row or
+    // several cells nothing here, nor in docx4j, fills or reads one, so it is refused there too.
     const control = this.contentControl;
-    if (!w15 && control.form === 'Block' && (control.type === 'PlainText' || control.type === 'RichText') && !holdsOneParagraph(control)) {
-      throw new NotSupportedError('XmlMapping', 'setMapping', 'this block content control holds more than one paragraph, and a control '
-        + "bound by w:dataBinding is plain text to Word, which can't open a file where one holds more (CR-002 section 61, check 56); "
-        + 'leave it one paragraph first');
+    if (!CONTAINER_KINDS.has(control.type)) {
+      const round = roundRowOrCells(control);
+      if (round) {
+        throw new NotSupportedError('XmlMapping', 'setMapping', `this content control is round ${round === 'row' ? 'a table row' : 'several table cells'}, and Word `
+          + "can't open a file with such a control bound without repairing it, which loses the cells' text (CR-002 section 73); "
+          + 'put a content control in each cell, or round one cell, and bind that');
+      }
+      if (!w15 && (control.form === 'Block' || control.form === 'Cell') && !holdsOneParagraph(control)) {
+        const block = control.form === 'Block';
+        throw new NotSupportedError('XmlMapping', 'setMapping', `this ${block ? 'block content control' : 'cell content control'} holds more than one paragraph, and a control `
+          + `bound by w:dataBinding is plain text to Word, which can't open a file where one holds more (CR-002 section ${block ? '61, check 56' : '73'}); `
+          + 'leave it one paragraph first');
+      }
     }
     const element = (w15 ? w15el.dataBinding(binding) : el.dataBinding(binding)) as Element;
     const items = this.contentControl.sdt.sdtPr?.rPrOrAliasOrLock as Element[] | undefined;

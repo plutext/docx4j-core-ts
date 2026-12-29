@@ -6,7 +6,7 @@ import type { Body, BlockElement } from './Body.mjs';
 import { type Element, typeNameOf, linkParents, runItemsOf, runsOf, revisionKindOf, WHOLE, type SpanEdges, type RevisionHolder, type TextSegment, type TextViewOptions } from './tree.mjs';
 import { Docx4JException } from '../../opc/exceptions.mjs';
 import { NotSupportedError } from '../../office-js/errors.mjs';
-import { ContentControl, assertControlHolds, controlsOfTypes, showsPlaceholderWhenMade, BLOCK_CONTROL, type ContentControlType, type ContentControlOptions } from './ContentControl.mjs';
+import { ContentControl, assertControlHolds, assertPlainTextHolds, controlsOfTypes, showsPlaceholderWhenMade, BLOCK_CONTROL, type ContentControlType, type ContentControlOptions } from './ContentControl.mjs';
 import { showPicturePlaceholder } from '../customxml/picturePlaceholder.mjs';
 import { sdt as sdtOf, nextSdtId, applyRunOptions, t as textElement } from '@docx4j/generated-objects-ts/builders/wml';
 import * as f from '@docx4j/generated-objects-ts/factory/org_docx4j_wml';
@@ -574,6 +574,8 @@ export class Range {
     const isP = (e: Element | undefined): boolean => e !== undefined && typeNameOf(e) === 'org_docx4j_wml.P';
     const one = elements.length === 1 && isP(elements[0]);
     if (location === 'Replace') {
+      // before the range's text goes: a bound control holds one paragraph (CR-002 sections 61 and 73)
+      assertControlHolds(body, (this.paragraph.p as { PARENT?: object }).PARENT ?? body.container, [], elements, 'GeneralException');
       if (!one && this.spansParagraphs) {
         throw new NotSupportedError('Range', 'insertOoxml', "several blocks in place of a range across paragraphs, which Word wasn't measured doing (CR-014)");
       }
@@ -1012,6 +1014,7 @@ export class Range {
     const parent = (list[first]!.value as { PARENT?: object }).PARENT ?? body.container;
     // a bound block control holds one paragraph (CR-002 section 61): checked before sdtOf, which takes the paragraphs
     assertControlHolds(body, parent, list.filter((_, i) => i < first || i > last), [BLOCK_CONTROL], undefined, ['Range', 'insertContentControl']);
+    assertPlainTextHolds(kind, list.slice(first, last + 1), ['Range', 'insertContentControl']);
     const sdt = sdtOf(list.slice(first, last + 1), { kind: sdtKindFor(kind), id: nextSdtId(controlIdScope(body)), form: 'block' }) as Element<wml.SdtBlock>;
     list.splice(first, last - first + 1, sdt as Element);
     linkParents(sdt, parent);

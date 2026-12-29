@@ -19,12 +19,11 @@ import {
   CheckboxContentControl, DatePickerContentControl, ListContentControl, PictureContentControl,
   RepeatingSectionContentControl, GroupContentControl, checkboxRun, CHECKBOX_FONT,
 } from '../customxml/kinds.mjs';
-import { updateFromControl, holdsFlatOpc, placeholderRun, PLACEHOLDER_STYLE } from '../customxml/bindings.mjs';
+import { updateFromControl, placeholderRun, PLACEHOLDER_STYLE } from '../customxml/bindings.mjs';
 import { dropExcluded, forWriter, officeItems, type LineBreaks } from './officeText.mjs';
 import { declareIgnorable, markHolderDeleted, type ChangeTracker } from './tracking.mjs';
 import { placeholderEntryOf, namePlaceholderEntry, newEntryName, entryContentOf, defaultEntryFor, DEFAULT_ENTRIES, type DefaultEntry, type GlossaryEntries } from './placeholders.mjs';
-import { relationshipIdsIn, queueRelationshipRemovals, type RelationshipRemovals } from './relationships.mjs';
-import { commentReferencesIn } from './TrackedChange.mjs';
+import { isBlockItem, isBoundAsText, isBoundCellControl, isValueControl, removeItems, roundOneCell, tableCellCount, heldControlOf, valueCellOf } from './boundShapes.mjs';
 import { wrappingCellOf, paragraphEndOf, endsWithParagraph, endWithParagraph } from './tableRules.mjs';
 import { sdtProperty, sdtKindOf, type SdtKind } from '@docx4j/generated-objects-ts/builders/wml';
 import { type Element, type BranchMode, typeNameOf, childrenOf, runItemsOf, runsOf, linkParents, runOf, SDT_TYPES, ALTERNATE_CONTENT, BLOCK_LEVEL_TYPES, selectedBranchOf, branchListsOf, inBranch, assertOutsideBranch } from './tree.mjs';
@@ -99,8 +98,8 @@ export class ContentControl {
   get type(): ContentControlType {
     const kind = sdtKindOf(this.sdt.sdtPr);
     // Word reads a block control bound by w:dataBinding, untyped or w:richText, as single-line plain text, and saves it
-    // so (checks 35 and 56; CR-002 section 61 H4); the file is left as it is
-    return kind === 'RichText' && isBoundBlockControl(this) ? 'PlainText' : kind;
+    // so (checks 35 and 56; CR-002 section 61 H4), and one round a cell alike (section 73); the file is left as it is
+    return kind === 'RichText' && isValueControl(this) ? 'PlainText' : kind;
   }
 
   /** w:tag. */
@@ -205,9 +204,23 @@ export class ContentControl {
     return placeholderEntryOf(this.sdt.sdtPr);
   }
 
-  /** @internal True for a block or run-level control showing its placeholder, which a text write replaces (section 63). */
+  /**
+   * @internal True for a control showing its placeholder which a text write replaces (section 63): a block or run-level
+   * one, or one bound by `w:dataBinding` round one cell, whose node would not take the text while the flag is on, so that
+   * Word would show the prompt again (section 73). Any other cell control's flag is left to its cell's own writes.
+   */
   get showsPlaceholderContent(): boolean {
-    return this.isShowingPlaceholder && (this.form === 'Block' || this.form === 'Run');
+    return this.isShowingPlaceholder && (this.form === 'Block' || this.form === 'Run' || (this.form === 'Cell' && this.boundCell !== undefined));
+  }
+
+  /** @internal The one cell a control bound by `w:dataBinding`, of any kind, is round, where it is a value's place (section 73). */
+  get boundCell(): wml.Tc | undefined {
+    return sdtProperty(this.sdt.sdtPr, 'dataBinding') === undefined ? undefined : valueCellOf(this);
+  }
+
+  /** What holds a value's paragraph: a bound control's one cell, else the control's `w:sdtContent`. */
+  private valueHolder(): { content?: Element[] } {
+    return (this.boundCell as { content?: Element[] } | undefined) ?? (this.sdt.sdtContent ??= {});
   }
 
   /** The package's glossary entries, where the control is in a package. */
@@ -254,14 +267,15 @@ export class ContentControl {
   /** The control's first paragraph, made where its content has none. */
   private firstParagraph(): Paragraph {
     const body = this.body();
-    const first = body.paragraphs[0];
+    const holder = this.valueHolder();
+    const own = this.boundCell ? holder.content?.find((e) => typeNameOf(e) === 'org_docx4j_wml.P') : undefined;
+    const first = own ? body.paragraphFor(own.value as wml.P) : body.paragraphs[0];
     if (first) return first;
     const p = el.p({ content: [] }) as Element;
-    const content = (this.sdt.sdtContent!.content ??= []);
-    content.push(p);
-    linkParents(p, this.sdt.sdtContent);
-    assignParaIds(this.sdt.sdtContent as object, [p]);
-    return body.paragraphs[0]!;
+    (holder.content ??= []).push(p);
+    linkParents(p, holder);
+    assignParaIds(holder, [p]);
+    return body.paragraphFor(p.value as wml.P)!;
   }
 
   /**
@@ -283,7 +297,7 @@ export class ContentControl {
       take(holder);
       return { runs, holder, owner };
     }
-    const content = this.sdt.sdtContent?.content ?? [];
+    const content = this.valueHolder().content ?? [];
     const paragraphs = content.filter((e) => typeNameOf(e) === 'org_docx4j_wml.P') as Element<wml.P>[];
     for (const p of paragraphs) take((p.value.content ??= []) as Element[]);
     for (const p of paragraphs.slice(1)) content.splice(content.indexOf(p), 1);
@@ -462,6 +476,8 @@ export class ContentControl {
 
   private insertTextInto(text: string, location: 'Start' | 'End' | 'Replace'): Range {
     const form = this.form;
+    // a control round one cell, bound as plain text, holds a value: the text goes in place of its cell's (section 73)
+    if (form === 'Cell' && location === 'Replace' && isBoundCellControl(this)) return this.parentBody.sub(this.valueHolder(), this.body().prefix).insertText(text, 'Replace');
     if ((form === 'Row' || form === 'Cell') && location === 'Replace') {
       throw new Docx4JException(`A ${form.toLowerCase()}-level content control holds ${form === 'Row' ? 'rows' : 'cells'}; replace the text of its cells instead`);
     }
@@ -705,22 +721,6 @@ export class ContentControl {
     if (this.isShowingPlaceholder || this.text === '') this.setBoundContent([placeholderRun(undefined, shown)], true);
   }
 
-  /**
-   * Blocks taken out of the control's content: the relationships only they used (a picture's image) and the comments
-   * whose references they held go when the package is saved, as a deletion's do.
-   */
-  private removeBlocks(content: Element[], blocks: Element[]): void {
-    const pkg = this.parentBody.package_ as { pendingRelationshipRemovals?: RelationshipRemovals; pendingCommentRemovals?: Set<number> } | undefined;
-    const ids = new Set<string>();
-    relationshipIdsIn(blocks, ids);
-    if (ids.size > 0) queueRelationshipRemovals(pkg?.pendingRelationshipRemovals, this.parentBody.part, ids);
-    if (pkg?.pendingCommentRemovals) commentReferencesIn(blocks, pkg.pendingCommentRemovals);
-    for (const block of blocks) {
-      const at = content.indexOf(block);
-      if (at >= 0) content.splice(at, 1);
-    }
-  }
-
   /** Office JS `appearance`: how Word draws the control (`w15:appearance`). */
   get appearance(): ContentControlAppearance {
     const val = (sdtProperty(this.sdt.sdtPr, 'appearance', W15_NS)?.value as { val?: string } | undefined)?.val;
@@ -876,10 +876,11 @@ export class ContentControl {
       content.length = 0;
       content.push(...ends, ...runs, ...starts);
       linkParents(content, sdt.sdtContent as object);
-    } else if (!isBoundBlockControl(this)) {
-      // a cell or row control, or a block control section 61's rule doesn't cover (a w15:dataBinding, Word's rich-text
-      // binding, or none): the value goes into its first paragraph, the rest as it is
-      const paragraph = this.paragraphs[0];
+    } else if (this.boundCell || !isBoundBlockControl(this)) {
+      // a cell control, a table of one cell, or a block control section 61's rule doesn't cover (a list, a date, a
+      // w15:dataBinding or none): the value goes into its first paragraph, the rest as it is, which the binding pass has cut
+      // first (`cutToValuePlace`, section 73)
+      const paragraph = this.boundCell ? this.firstParagraph() : this.paragraphs[0];
       if (paragraph) {
         paragraph.p.content = runs as wml.P['content'];
         linkParents(paragraph.p.content, paragraph.p);
@@ -906,7 +907,7 @@ export class ContentControl {
         assignParaIds(sdt.sdtContent as object, [p]);
       }
       const others = blocks.filter((e) => e !== paragraph);
-      if (others.length > 0) this.removeBlocks(content, others);
+      if (others.length > 0) removeItems(this.parentBody, content, others);
     }
     this.isShowingPlaceholder = showingPlaceholder;
     // The placeholder run names the PlaceholderText style, which a document made here lacks: the
@@ -1105,27 +1106,17 @@ export function controlViewOf(sdt: object, body: Body): ContentControl {
  * is Word's rich-text binding, and isn't this.
  */
 export function isBoundBlockControl(control: ContentControl): boolean {
-  if (control.form !== 'Block') return false;
-  const pr = control.sdt.sdtPr;
-  if (sdtProperty(pr, 'dataBinding') === undefined) return false;
-  const kind = sdtKindOf(pr);
-  if (kind !== 'RichText' && kind !== 'PlainText') return false;
-  let node: { text: string } | undefined;
-  try {
-    node = control.xmlMapping.customXmlNode;
-  } catch {
-    node = undefined;   // the parts aren't parsed: the rule applies
-  }
-  return !(node && holdsFlatOpc(node.text));
+  return control.form === 'Block' && isBoundAsText(control);
 }
 
 /**
  * How a control holds lines, as Word reads it: `multi` or `single` for a plain-text control (`w:text` and its
- * `w:multiLine`), `single` for a bound block control Word reads as plain text (section 61 H4); undefined for any other.
+ * `w:multiLine`), `single` for a bound control Word reads as plain text, at block level or round one cell (section 61 H4;
+ * section 73); undefined for any other.
  */
 export function plainTextLinesOf(control: ContentControl): 'multi' | 'single' | undefined {
   if (sdtProperty(control.sdt.sdtPr, 'text') !== undefined) return control.isMultiLine ? 'multi' : 'single';
-  return isBoundBlockControl(control) ? 'single' : undefined;
+  return isValueControl(control) ? 'single' : undefined;
 }
 
 /**
@@ -1175,24 +1166,38 @@ function ownerOf(container: Element[], body: Body): object {
 export type BlockRefusal = 'InvalidArgument' | 'GeneralException';
 
 /**
- * Refuses, before anything changes, putting blocks into a block-level control bound by `w:dataBinding` (untyped,
- * `w:text` or `w:richText`, its node not flat OPC) that would leave it holding anything but one paragraph: Word can't
- * open such a file, and its repair loses the extra blocks (CR-002 section 61, check 56). Word's own error where
- * measured (`insertTable` `InvalidArgument`, `insertOoxml` `GeneralException`), else `NotSupportedError` (H3).
+ * Refuses, before anything changes, putting blocks into a control bound by `w:dataBinding` (untyped, `w:text` or
+ * `w:richText`, its node not flat OPC; a list, a combo box, a date or a check box) that would leave it holding anything but
+ * one paragraph: Word can't open such a file without repairing it, and its repair loses the extra blocks. `holder` is what the blocks go into: a block-level control's
+ * content (CR-002 section 61, check 56), or the one cell a control is round (section 73, docx4j-python's round cr049-w0).
+ * Word's own error where measured (`insertTable` `InvalidArgument`, `insertOoxml` `GeneralException`), else
+ * `NotSupportedError` (H3).
  */
 export function assertControlHolds(body: Body, holder: object, container: Element[], elements: readonly Element[], refusal?: BlockRefusal,
   member: [string, string] = ['Body', 'insertElement']): void {
-  const owner = holder as { TYPE_NAME?: string; PARENT?: { TYPE_NAME?: string } } | undefined;
-  if (owner?.TYPE_NAME !== 'org_docx4j_wml.SdtContentBlock' || owner.PARENT?.TYPE_NAME !== 'org_docx4j_wml.SdtBlock') return;
-  const control = controlViewOf(owner.PARENT, body);
-  if (!isBoundBlockControl(control)) return;
-  const blocks = [...container, ...elements].filter((e) => BLOCK_LEVEL_TYPES.has(typeNameOf(e) ?? ''));
+  const control = heldControlOf(holder, body);
+  if (!control) return;
+  const inCell = (holder as { TYPE_NAME?: string }).TYPE_NAME === 'org_docx4j_wml.Tc';
+  const blocks = [...container, ...elements].filter(inCell ? isBlockItem : (e) => BLOCK_LEVEL_TYPES.has(typeNameOf(e) ?? ''));
   if (blocks.length === 1 && typeNameOf(blocks[0]!) === 'org_docx4j_wml.P') return;
-  const message = `this content control is bound by w:dataBinding, and Word holds a bound block control to one paragraph: it can't open `
-    + `a file where one holds more, and its repair loses them (CR-002 section 61, check 56)`;
+  const message = inCell
+    ? `the content control round this cell is bound by w:dataBinding, and Word holds a bound cell to one paragraph: it can't open a file where `
+      + `one holds more without repairing it, which loses them (CR-002 section 73); write the text into its paragraph`
+    : `this content control is bound by w:dataBinding, and Word holds a bound block control to one paragraph: it can't open `
+      + `a file where one holds more, and its repair loses them (CR-002 section 61, check 56)`;
   if (refusal === 'InvalidArgument') throw new InvalidArgument(`Table: ${message}`);
   if (refusal === 'GeneralException') throw new GeneralException(`insertOoxml: ${message}`);
   throw new NotSupportedError(member[0], member[1], message);
+}
+
+/**
+ * Refuses a new plain-text control round a table of more than one cell, before anything changes: Word repairs a file holding
+ * one, bound or not (docx4j-python's round cr049-w2, `unbound-tbl`), and opens a rich-text one (CR-002 section 73).
+ */
+export function assertPlainTextHolds(kind: ContentControlType | undefined, blocks: readonly Element[], member: [string, string]): void {
+  if (kind !== 'PlainText' || tableCellCount(blocks) < 2) return;
+  throw new NotSupportedError(member[0], member[1], "a plain-text content control can't hold a table of more than one cell: Word can't open the file "
+    + 'without repairing it (CR-002 section 73); use a rich-text control, or put a plain-text one in each cell');
 }
 
 /** Office JS `Word.ContentControlOptions`: the types `getContentControls` lists. */
@@ -1223,10 +1228,14 @@ export const BLOCK_CONTROL: Element = Object.freeze({
 }) as unknown as Element;
 
 /**
- * Whether a block-level control holds one paragraph and nothing else at block level, or nothing yet: what a bound
- * block control may hold (CR-002 section 61).
+ * Whether a block-level control, or the one cell a cell control is round, holds one paragraph and nothing else at block
+ * level, or nothing yet: what a bound control may hold (CR-002 sections 61 and 73).
  */
 export function holdsOneParagraph(control: ContentControl): boolean {
+  if (control.form === 'Cell') {
+    const held = ((roundOneCell(control) as { content?: Element[] } | undefined)?.content ?? []).filter(isBlockItem);
+    return held.length === 0 || (held.length === 1 && typeNameOf(held[0]!) === 'org_docx4j_wml.P');
+  }
   const content = (control.sdt.sdtContent as { content?: Element[] } | undefined)?.content ?? [];
   const blocks = content.filter((e) => BLOCK_LEVEL_TYPES.has(typeNameOf(e) ?? ''));
   return blocks.length === 0 || (blocks.length === 1 && typeNameOf(blocks[0]!) === 'org_docx4j_wml.P');

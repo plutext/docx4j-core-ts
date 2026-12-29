@@ -90,6 +90,47 @@ test('in a table cell, markup ending in a table leaves the cell ending with a pa
   assert.deepEqual(tc[0].value.sdtContent.content.map((el) => el.name.localPart), ['p', 'tbl']);
 });
 
+/** A table of two rows, its second row, its first cell or both its cells in a tagged control, by row- or cell-level markup. */
+async function inTable(round, markup) {
+  const pkg = await WordprocessingMLPackage.createPackage();
+  const body = await pkg.getBody();
+  const sdt = (content) => `<w:sdt><w:sdtPr><w:tag w:val="od:xpath=x1&amp;od:ContentType=application/xhtml+xml"/><w:id w:val="7"/></w:sdtPr><w:sdtContent>${content}</w:sdtContent></w:sdt>`;
+  const tc = (text) => `<w:tc><w:tcPr><w:tcW w:w="3000" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="FFFF00"/></w:tcPr><w:p><w:r><w:t>${text}</w:t></w:r></w:p></w:tc>`;
+  const row = { row: sdt(`<w:tr>${tc('A')}${tc('B')}</w:tr>`), cell: `<w:tr>${sdt(tc('A'))}${tc('B')}</w:tr>`, cells: `<w:tr>${sdt(tc('A') + tc('B'))}</w:tr>` }[round];
+  await body.insertXml(`<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="3000"/><w:gridCol w:w="3000"/></w:tblGrid><w:tr>${tc('HA')}${tc('HB')}</w:tr>${row}</w:tbl>`, 'Start');
+  const data = pkg.customXmlParts.add(`<data><body>${escape(markup)}</body></data>`);
+  pkg.customXmlParts.add(`<xpaths xmlns="http://opendope.org/xpaths"><xpath id="x1"><dataBinding storeItemID="${data.id}" xpath="/data/body" prefixMappings=""/></xpath></xpaths>`);
+  return { pkg, body };
+}
+
+test('XHTML in a control round a cell goes into the cell, its properties kept, docx4j\'s applyImportedContent; round a row it is left, with a note, nothing made for it (CR-002 section 73)', async () => {
+  const markup = '<p>One</p><ul><li>two</li></ul><table><tr><td>in</td></tr></table>';
+  for (const round of ['cell', 'cells']) {
+    const { pkg, body } = await inTable(round, markup);
+    const result = await pkg.customXmlParts.applyBindings({ html: { parser } });
+    assert.deepEqual([result.bound, result.updated], [1, 1], round);
+    const control = body.contentControls[0];
+    assert.deepEqual(control.sdt.sdtContent.content.map((el) => el.name.localPart), round === 'cell' ? ['tc'] : ['tc', 'tc']);
+    const again = await WordprocessingMLPackage.load(await pkg.save());
+    const table = (await again.getBody()).tables[0];
+    const cell = table.getCell(1, 0);
+    assert.deepEqual(cell.body.content.map((el) => el.name.localPart), ['p', 'p', 'tbl', 'p'], round);   // a cell ends with a paragraph
+    assert.deepEqual(cell.paragraphs.slice(0, 2).map((p) => p.text), ['One', 'two']);
+    assert.equal(cell.shadingColor, '#FFFF00');
+    assert.equal(table.getCell(1, 1).value, 'B');
+  }
+  const { pkg, body } = await inTable('row', markup);
+  const main = pkg.getMainDocumentPart();
+  const before = await main.getXml();
+  const lists = main.numberingDefinitionsPart;
+  const result = await pkg.customXmlParts.applyBindings({ html: { parser } });
+  assert.deepEqual({ ...result, notes: result.notes.length }, { bound: 1, updated: 0, skipped: 1, notes: 1 });
+  assert.match(result.notes[0], /XHTML in a row-level control is left/);
+  assert.equal(await main.getXml(), before);
+  assert.equal(main.numberingDefinitionsPart, lists);
+  assert.deepEqual(body.tables[0].values[1], ['A', 'B']);
+});
+
 test('markup holding two tables in a row is written with an empty paragraph between them, so Word keeps them two (CR-038)', async () => {
   const { pkg, control } = await template('<table><tr><td>a</td></tr></table><table><tr><td>b</td></tr></table>');
   const result = await pkg.customXmlParts.applyBindings({ html: { parser } });

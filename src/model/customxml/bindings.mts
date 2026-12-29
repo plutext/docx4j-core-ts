@@ -13,8 +13,9 @@ import { wallClockIn } from '../dateZone.mjs';
 import { deepCopy } from '@docx4j/generated-objects-ts';
 import * as el from '@docx4j/generated-objects-ts/el/org_docx4j_wml';
 import { sdtProperty, textOf } from '@docx4j/generated-objects-ts/builders/wml';
-import type { Element } from '../content/tree.mjs';
+import { type Element, childrenOf, typeNameOf } from '../content/tree.mjs';
 import type { ContentControl } from '../content/ContentControl.mjs';
+import { CONTAINER_KINDS, cutToValuePlace, isBlockItem, isPositionCondition, leftShapeOf, valueCellOf, type Cut, type LeftShape } from '../content/boundShapes.mjs';
 import { bindPicture } from './pictures.mjs';
 import { isPropertiesStoreItem } from './storeItems.mjs';
 
@@ -36,7 +37,8 @@ export interface BindingResult {
   /**
    * What the XHTML and picture passes left or dropped, one line each (CR-005 sections 8.2 and 9; REQ-076), and each
    * control whose `w:storeItemID` names no part: bound to the part its XPath fits, as Word repairs it, or left as it is
-   * where none fits (CR-020 D4).
+   * where none fits (CR-020 D4); each control left because it is round more than one value's place (a table row, several
+   * cells, a table, other controls), or cut to one paragraph, and what the write-back left of one (CR-002 section 73).
    */
   notes?: string[];
 }
@@ -57,28 +59,39 @@ function isTrue(value: string): boolean {
   return v === 'true' || v === '1' || v === 'on' || v === 'yes';
 }
 
-/**
- * Kinds that hold structure rather than a value. Word maps a repeating section to a node set and
- * repeats what is inside it; writing a bound value into one would flatten the repeat, so these are
- * left alone in both directions (CR-002 section 12) — as is any control that holds a table or
- * another control.
- */
-const CONTAINER_KINDS = new Set(['RepeatingSection', 'RepeatingSectionItem', 'Group', 'BuildingBlockGallery']);
+/** What a control left as it is is round, in words, and what to do instead (CR-002 section 73; the policy's rule 3). */
+const LEFT: Readonly<Record<LeftShape, readonly [round: string, instead: string]>> = {
+  row: ['a table row', 'put a control in each cell instead'],
+  cells: ['several table cells', 'put a control in each cell instead'],
+  table: ['a table of several cells', 'put a control in each cell instead'],
+  tableAndMore: ['a table and what stands beside it', 'put the control round the one that holds the value'],
+  nestedTable: ['a cell that holds a table', "put the control round the value's own paragraph instead"],
+  controls: ['other content controls', 'bind those inside it instead'],
+  typedTable: ['a table', 'only a plain-text control is bound there'],
+};
 
-function isContainer(control: ContentControl): boolean {
-  if (CONTAINER_KINDS.has(control.type)) return true;
-  if (control.contentControls.length > 0) return true;
-  return control.form === 'Block' && control.tables.length > 0;
+/** Why a control was left, for `notes`: Word's repair said only for the shapes and the binding it was measured on. */
+function leftNote(control: ContentControl, left: LeftShape, xpath: string): string {
+  const [round, instead] = LEFT[left];
+  const repaired = left !== 'typedTable' && sdtProperty(control.sdt.sdtPr, 'dataBinding') !== undefined;
+  return `bound to ${xpath}, and round ${round}: not bound, and left as it is${repaired ? ". Word can't open a file with such a control without repairing it" : ''}; ${instead}`;
 }
 
 /**
  * A control's text as its node takes it (CR-002 section 60 D4, F1, F2): `textOf`'s characters, as before CR-012 phase 4
  * moved `ContentControl.text` to Office JS's, its paragraphs and breaks a line feed each, a non-breaking hyphen `-` as
  * Word writes it (check 55b), an optional hyphen U+00AD, a note reference nothing. Office JS's U+000B and U+001E are no
- * XML characters.
+ * XML characters. Of a control round one cell, its first paragraph's, the one the binding writes and keeps (section 73).
  */
 export function boundValueOf(control: ContentControl): string {
-  return textOf((control.sdt.sdtContent ?? {}) as object).replace(/\u2011/g, '-');
+  const paragraph = cellBlocks(control)?.find((item) => typeNameOf(item) === 'org_docx4j_wml.P');
+  return textOf((paragraph?.value ?? control.sdt.sdtContent ?? {}) as object).replace(/\u2011/g, '-');
+}
+
+/** The blocks of the one cell a control is round; undefined for any other control. */
+function cellBlocks(control: ContentControl): Element[] | undefined {
+  const cell = valueCellOf(control);
+  return cell ? (childrenOf(cell) ?? []).filter(isBlockItem) : undefined;
 }
 
 /** docx4j ValueInserterPlainTextImpl: the runs for a value, with the w:sdtPr run properties. */
@@ -234,6 +247,11 @@ function dateAsWordShows(value: string, zone: string): Date | undefined {
  * The part is the one the binding resolves to (CR-020): where its `w:storeItemID` names no part,
  * the one its XPath fits, as Word repairs it on open; a control so bound gets that part's ID in
  * its binding, as Word's save writes it (D2), and a note, as does a stale ID no part fits (D4).
+ *
+ * A control round more than one value's place, a table row, several cells, a table of several, a table with something beside
+ * it, a cell holding a table, or other controls, is left as it is, with a note (CR-002 section 73; the policy's rule 3): Word
+ * can't open a file with one without repairing it, whatever is written there, and deletes the rest. One round a paragraph or
+ * one cell is left holding one paragraph, a note saying what went. An OpenDoPE position condition isn't filled.
  */
 export function applyBindingTo(control: ContentControl, notes?: string[]): boolean {
   const mapping = control.xmlMapping;
@@ -249,7 +267,14 @@ export function applyBindingTo(control: ContentControl, notes?: string[]): boole
   }
   const node = resolved.part.selectSingleNode(binding.xpath, binding.prefixMappings);
   if (!node) return false;
-  if (!bindValue(control, node.text.trim(), notes)) return false;
+  if (isPositionCondition(control)) return false;
+  const left = leftShapeOf(control);
+  if (left) {
+    // Word's own rich text, w15-mapped over Flat OPC, is the fragment pass's, which leaves a row and says so
+    if (!holdsFlatOpc(node.text)) notes?.push(`${label}: ${leftNote(control, left, binding.xpath)}`);
+    return false;
+  }
+  if (!bindValue(control, node.text.trim(), notes, label)) return false;
   if (resolved.repaired) {
     const stale = binding.storeItemID!;
     const id = resolved.part.id.toUpperCase();
@@ -262,7 +287,7 @@ export function applyBindingTo(control: ContentControl, notes?: string[]): boole
 }
 
 /** `applyBindingTo`'s write of a node's value into the control, by the control's kind. */
-function bindValue(control: ContentControl, value: string, notes: string[] | undefined): boolean {
+function bindValue(control: ContentControl, value: string, notes: string[] | undefined, label: string): boolean {
   // A picture control's node holds base64 image data: the picture's a:blip is pointed at a new
   // image part and the drawing kept, as docx4j's bind.xslt mode picture3 does (CR-005 section 9).
   if (control.type === 'Picture') {
@@ -271,11 +296,16 @@ function bindValue(control: ContentControl, value: string, notes: string[] | und
     return outcome.done;
   }
   // Explicit rich text is bound from flat OPC or XHTML in docx4j; deferred, as it is there for this route. A block
-  // control bound by w:dataBinding is plain text to Word, w:richText or not (CR-002 section 61 H4), and is bound as text.
+  // control bound by w:dataBinding is plain text to Word, w:richText or not (CR-002 section 61 H4), and is bound as text; so
+  // is one round a cell (section 73).
   if (sdtProperty(control.sdt.sdtPr, 'richText') !== undefined && control.type === 'RichText') return false;
-  if (isContainer(control)) return false;
+  // writing a value into a repeating section would flatten the repeat (section 12)
+  if (CONTAINER_KINDS.has(control.type)) return false;
   // A Flat OPC package is a rich text control's content, not text: no control is filled with it.
   if (holdsFlatOpc(value)) return false;
+  // Word holds a bound control to one paragraph: the old value's other lines go first (section 73)
+  const cut = cutToValuePlace(control);
+  if (cut) notes?.push(`${label}: ${cutNote(cut)}`);
 
   if (control.type === 'CheckBox') {
     const checkbox = control.checkboxContentControl;
@@ -316,6 +346,11 @@ function bindValue(control: ContentControl, value: string, notes: string[] | und
   return true;
 }
 
+/** What the binding took out of a control, in words. */
+function cutNote({ blocks, text }: Cut): string {
+  return `held ${blocks} other block${blocks === 1 ? '' : 's'} besides its value, removed${text ? ' with the text there' : ''}: Word holds a bound control to one paragraph, or one cell of one`;
+}
+
 /** What a bound date reads of its package: the zone rule (CR-018) and the document's default language (CR-020 D5). */
 interface DatePackage {
   boundDatesConvertedAsWord?: boolean;
@@ -341,24 +376,40 @@ export function applyBindingsTo(controls: ContentControl[]): BindingResult {
  * UpdateXmlFromDocumentSurface). A checkbox writes 'true' or 'false' and a list writes the entry's
  * value rather than its display text, which is what the data meant in the first place (docx4j
  * writes the rendered glyph; section 12).
+ *
+ * A control round more than one value's place never writes its text (CR-002 section 73; the policy's rule 3), nor does a
+ * position condition: the binding leaves it as it is, so its text is the template's, not data. One round one cell writes its
+ * first paragraph's, the one the binding fills. `notes` says which, where text was left.
  */
-export function updateFromControl(control: ContentControl): boolean {
+export function updateFromControl(control: ContentControl, notes?: string[]): boolean {
   const mapping = control.xmlMapping;
   // the node in the part the binding resolves to, a stale ID's too, its ID left as it is (CR-020 D2, docx4j's UpdateXmlFromDocumentSurface)
   const node = mapping.customXmlNode;
   if (!node) return false;
+  const label = control.title || control.tag || `content control ${control.id}`;
+  if (isPositionCondition(control)) return false;
+  const left = leftShapeOf(control);
+  if (left) {
+    if (!holdsFlatOpc(node.text)) notes?.push(`${label}: bound to ${mapping.xpath}, and round ${LEFT[left][0]}: its text is not written to the data`);
+    return false;
+  }
   // A picture control is the asynchronous pass's (updateFromPictureControl, CR-005 section 9): its
   // image's bytes go back to the node as base64, as Word 15 writes them (check 38).
   if (control.type === 'Picture') return false;
   // a block control bound by w:dataBinding is plain text to Word, w:richText or not (H4); its text goes back as text
   if (sdtProperty(control.sdt.sdtPr, 'richText') !== undefined && control.type === 'RichText') return false;
-  if (isContainer(control)) return false;
+  if (CONTAINER_KINDS.has(control.type)) return false;
   // A control showing its placeholder holds no value.
   if (control.isShowingPlaceholder) return false;
   // The node holds a rich text control's content as Flat OPC: text is not written over it.
   if (holdsFlatOpc(node.text)) return false;
 
   let value = boundValueOf(control);
+  const blocks = cellBlocks(control) ?? [];
+  const first = blocks.find((item) => typeNameOf(item) === 'org_docx4j_wml.P');
+  if (blocks.some((item) => item !== first && textOf(item.value as object).trim() !== '')) {
+    notes?.push(`${label}: round a cell of more than one paragraph: only the first is its value, and the rest is not written to the data`);
+  }
   if (control.type === 'CheckBox') {
     const checkbox = control.checkboxContentControl;
     if (!checkbox) return false;
@@ -380,12 +431,14 @@ export function updateFromControl(control: ContentControl): boolean {
 /** `updateFromContentControls` over a list of controls. */
 export function updateFromControls(controls: ContentControl[]): BindingResult {
   const result: BindingResult = { bound: 0, updated: 0, skipped: 0 };
+  const notes: string[] = [];
   for (const control of controls) {
     if (!control.xmlMapping.dataBinding) continue;
     // counted by the picture pass, which reads the image part (CR-005 section 9)
     if (control.type === 'Picture') continue;
     result.bound++;
-    if (updateFromControl(control)) result.updated++; else result.skipped++;
+    if (updateFromControl(control, notes)) result.updated++; else result.skipped++;
   }
+  if (notes.length > 0) result.notes = notes;
   return result;
 }

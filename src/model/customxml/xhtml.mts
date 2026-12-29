@@ -6,9 +6,10 @@
 // `bind.xslt` reads the XPath from the entry and leaves `w:sdtPr` as it is). The entry's XPath over
 // its data part gives the node, whose string value is XHTML markup; the `html` module converts it
 // and writes it as WordprocessingML, which replaces the control's content: the blocks for a
-// block-level control, the first paragraph's inline content for a run-level one (docx4j's
+// block-level control, or in the cell of a cell-level one (docx4j's `applyImportedContent`; CR-002
+// section 73), the first paragraph's inline content for a run-level one (docx4j's
 // `BindingTraverserXSLT.convertXHTML` refuses block content there), the rest reported (REQ-076,
-// REC-009). The control's own run properties apply where the markup states none, as a text
+// REC-009). A row-level control is left, with a note: a `w:p` can't stand among a table's rows. The control's own run properties apply where the markup states none, as a text
 // binding's do. The reverse direction leaves such a control alone, as docx4j's does.
 import type * as wml from '@docx4j/generated-objects-ts/modules/org_docx4j_wml';
 import { deepCopy } from '@docx4j/generated-objects-ts';
@@ -24,6 +25,7 @@ import { blocksToXml, needsOf, HYPERLINK_STYLE } from '../../html/elements.mjs';
 import type { CustomXmlPartLookup } from './XmlMapping.mjs';
 import { tagParamsOf, selectEntryNode, XHTML_CONTENT_TYPE } from './opendope.mjs';
 import type { BindingResult } from './bindings.mjs';
+import { placeInCell } from './fragments.mjs';
 
 /** What the XHTML pass needs of the package. */
 export interface XhtmlHost {
@@ -102,6 +104,10 @@ export async function applyXhtmlBindingTo(control: ContentControl, parts: Custom
   const selected = selectEntryNode(entryId, parts);
   if ('note' in selected) return { done: false, note: selected.note };
   const { node, repair } = selected;
+  // refused before the markup's styles, lists and links are made: blocks have nowhere to go among a table's rows
+  if (control.form === 'Row') return { done: false, note: `od:xpath=${entryId}: XHTML in a row-level control is left (CR-002 section 73: block-level or in a cell)` };
+  const cellless = control.form === 'Cell' && !control.content.some((e) => typeNameOf(e) === 'org_docx4j_wml.Tc');
+  if (cellless) return { done: false, note: `od:xpath=${entryId}: a cell-level control holding no cell is left` };
   const parser = options.parser ?? (typeof DOMParser === 'function' ? (h: string) => new DOMParser().parseFromString(h, 'text/html') : undefined);
   if (!parser) return { done: false, note: `od:xpath=${entryId}: XHTML needs an HTML parser (applyBindings({ html: { parser } }))` };
   const converted: PasteResult = convertHtml(node.text, await lookupFor(host), { parser });
@@ -139,6 +145,8 @@ export async function applyXhtmlBindingTo(control: ContentControl, parts: Custom
     content.length = 0;
     content.push(...inlines);
     linkParents(content, sdt.sdtContent as object);
+  } else if (control.form === 'Cell') {
+    placeInCell(content, elements);
   } else {
     content.length = 0;
     content.push(...elements);

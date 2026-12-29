@@ -23,7 +23,7 @@ the `PropertyResolver`, the port of docx4j CR-030: `TableContext`, `CellContext`
 taking one, 62 parity goldens; and the content API's effective reads passing `Paragraph.cellContext`)
 is implemented, released in 0.3.2. CR-002 section 41 (`styles.ensure` falling back to Word's built-ins
 from docx4j's `KnownStyles.xml`; since section 70 a list style, `ListBullet` say, brings Word's list for it from docx4j's
-`KnownNumbering.xml`, always at ids the document doesn't use, docx4j CR-103's rule, and `TOCHeading` keeps its `w:numId` 0; since section 72 a document's own built-in styles are used whatever their ids, German Word's `Standard` say, by docx4j's and docx4j-python's rule, and `styles.idFor` answers the document's id) and section 42 (columns added and removed in Word's three table layout
+`KnownNumbering.xml`, always at ids the document doesn't use, docx4j CR-103's rule, and `TOCHeading` keeps its `w:numId` 0; since section 72 a document's own built-in styles are used whatever their ids, German Word's `Standard` say, by docx4j's and docx4j-python's rule, and `styles.idFor` answers the document's id; since section 73 a bound control round more than one value's place, a table row, several cells, a table of several or other controls, is left as it is, both ways, with a note, and one round a cell is held to one paragraph, docx4j CR-106's and docx4j-python CR-049's rule and the portfolio's policy of 2026-12-30) and section 42 (columns added and removed in Word's three table layout
 modes, held to Word 365's saves, checks 39 to 41) are implemented, released in 0.4.0 (2026-10-09).
 So are CR-001 Phases C and D
 (pptx and xlsx creation, `./node`, `clone()`; font discovery over private reads), CR-004 (the Excel
@@ -172,6 +172,9 @@ src/model/content/ the content API in Office JS shapes: Section (getHeader, getF
                   tableRules.mts is docx4j's TableRules (endsWithParagraph, endWithParagraph: a cell ends with a paragraph as Word reads it), which
                   Body.insertElement, clear, Paragraph.delete, ContentControl.delete and the XHTML pass keep, as Word keeps a cell's last paragraph (CR-002 section 55);
                   textBoxes.mts numbers a paragraph's text boxes as the text model does (`textbox:N`); outline.mts is the registry the text model's outline reader joins (model/text/outline.mts; Body can't import the text model);
+                  boundShapes.mts is what a bound control is round (CR-002 section 73, the portfolio's docs/bound_controls_round_more_than_one_value.md): leftShapeOf (more than one value's place: left alone both ways, with a note), valueCellOf (the one cell that is one), isPositionCondition (`od:RptPosCon`: no value, never filled or read back), valueControlOf and isValueControl (Word holds
+                  it to one paragraph and reads it as plain text: a bound block control, or one round one cell or a table of one), heldControlOf (those, and a bound list, date or check box), replacedInPlace (what `cell.value` and a body's Replace write in place), boundControlsAround
+                  (whose nodes a write syncs, `Paragraph.syncBoundNodes`), cutToValuePlace (the fill's cut to the first paragraph, its note from the `Cut`); any new write route in a cell or a control goes through these;
                   placeholders.mts is a placeholder's form (`w:placeholder`) and the glossary's entries, `pkg.glossaryEntries`, read privately and written on save
                   (CR-002 section 63, D8 and D9); a text write into a control showing its placeholder, by any route, goes through `ContentControl.writePlaceholder`;
                   wordRange.mts holds every measurement setter to the range Word 365 stores its attribute in (`withinWord`, `WORD_STORAGE`:
@@ -569,6 +572,8 @@ both held to Word's case for case, the decided differences listed, and each sect
 shim, and its four files to open holding their shapes (`check56Bytes`, `check56OpenFiles`, `test/fixtures/check56/`); Word 365's
 run (its JSON beside the build, its saves and repairs in `test/check56/`, with a SHA-1 manifest), the shim's run held to
 Word's, and each section 61 rule,
+`bound-cells.test.mjs` CR-002 section 73's: docx4j-python's Word rounds cr049-w0, -w1 and -w2 (`test/bound-cells/`, copied unedited with their `SHA1SUMS`, `word.tsv` what Word did with each): every file filled and held
+to Word's text or left with a note, filled and written back twice with no node changed, each shape left as it is in six kinds, a position condition, 30 edits in a bound cell, a table of one cell and a block control, tracked and not, each reaching the node or refused with nothing changed, columns, mappings, `delete`, the text boxes the binding doesn't reach pinned, and this package's own round core-ts-bound-kinds (`kinds/`, `build-kinds.mjs`: a list, a combo box, a date, a check box and `w15:dataBinding` to plain text, round two paragraphs or a cell of two, each filled to the one paragraph Word keeps) (XHTML round a cell or a row is in `html-binding.test.mjs`),
 `fields-equations.test.mjs` CR-002 section 62's: check 57's file (`check57Bytes`, `test/fixtures/check57/`) and its Script Lab snippet held
 to each other; Word 365's run (its JSON beside the build, its saves in `test/check57/`, with a SHA-1 manifest), the shim's run held to
 Word's case for case, this package's save after the run and Word's, each accepted and rejected here, held to Word's saves region for

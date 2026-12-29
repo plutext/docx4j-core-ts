@@ -16,7 +16,8 @@ import { sharedStyle } from './Section.mjs';
 import { Range } from './Range.mjs';
 import { Table, type TableRow, type TableCell } from './Table.mjs';
 import { joinedTableContextOf, readerBlocks, isBookmark, apartBecause, defaultTableStyleIdOf } from './touchingTables.mjs';
-import { ContentControl, collectControls, assertControlHolds, controlsOfTypes, type BlockRefusal, type ContentControlType, type ContentControlOptions } from './ContentControl.mjs';
+import { boundControlsAround, replacedInPlace } from './boundShapes.mjs';
+import { ContentControl, collectControls, assertControlHolds, assertPlainTextHolds, BLOCK_CONTROL, controlsOfTypes, type BlockRefusal, type ContentControlType, type ContentControlOptions } from './ContentControl.mjs';
 import { sdt as sdtOf, nextSdtId } from '@docx4j/generated-objects-ts/builders/wml';
 import { controlIdScope, sdtKindFor, declareSdtExtensions } from '../customxml/insert.mjs';
 import { InlinePicture, addImage, writableWidthEmu, type InlinePictureOptions } from './InlinePicture.mjs';
@@ -437,9 +438,13 @@ export class Body {
     // a header with nothing in it to replace: the text goes in its paragraph, whose style is Word's for a header
     const lone = location === 'Replace' ? this.loneHeaderParagraph : undefined;
     if (lone) return lone.insertText(text, 'Start');
+    // a bound control Word holds to one paragraph keeps it, tracked or not, the text in place of its text (CR-002 section 73):
+    // a tracked body cleared still holds what it held, and a new paragraph would be its second
+    if (location === 'Replace' && paragraphs.length > 0 && replacedInPlace(this.container, this)) return this.getRange('Content').insertText(text, 'Replace');
     if (location === 'Replace' || paragraphs.length === 0) {
       this.clearContent(false);   // its own paragraph ends a cell, so the cell's last one goes too
       const p = this.insertParagraph(text, 'End');
+      p.syncBoundNodes();
       return p.getRange('Content');
     }
     if (location === 'Start') return paragraphs[0]!.insertText(text, 'Start');
@@ -582,14 +587,17 @@ export class Body {
     this.assertWritable();
     const elements = await insertedContentOf(ooxml, { preprocess: this.preprocessor(), target: this.part, package: this.package_ });
     if (location === 'Replace') {
-      assertControlHolds(this, this.container, [], elements, 'GeneralException');   // before the clear (CR-002 section 61)
+      // before the clear (CR-002 section 61); tracked, what the control holds stays beside what goes in, marked deleted
+      assertControlHolds(this, this.container, this.changeTracker ? this.content : [], elements, 'GeneralException');
       // In a cell, what ends with a table goes in before the cell's last paragraph, which stays, emptied, as Word
       // keeps it (check 52, case 94; CR-002 section 55.6); what ends with a paragraph replaces it, as before
       const cell = endsWithParagraph(elements) ? undefined : wrappingCellOf(this.container);
       this.clearContent(cell !== undefined);
       const end = cell ? paragraphEndOf(cell.content as Element[] | undefined) : undefined;
-      if (end && end.container === this.content) return this.insertContent(elements, 'Before', { element: end.element as Element, container: end.container }, 'GeneralException');
-      return this.insertContent(elements, 'End', undefined, 'GeneralException');
+      const placed = end && end.container === this.content ? this.insertContent(elements, 'Before', { element: end.element as Element, container: end.container }, 'GeneralException')
+        : this.insertContent(elements, 'End', undefined, 'GeneralException');
+      this.syncBoundNodes();
+      return placed;
     }
     // the body's Start and End are its first paragraph's start and its last's end, where those are paragraphs: the package goes
     // in as Word 365 puts it there (CR-005 section 11.7, insertooxml-join ij09a and ij09b), else whole, as before
@@ -671,6 +679,12 @@ export class Body {
    */
   clear(): void {
     this.clearContent(true);
+    this.syncBoundNodes();
+  }
+
+  /** @internal Writes the node of each bound control holding this body, a cell's or a control's (`Paragraph.syncBoundNodes`). */
+  syncBoundNodes(): void {
+    for (const control of boundControlsAround(this.container, this)) control.syncBoundNode();
   }
 
   /**
@@ -1146,6 +1160,9 @@ export class Body {
   insertContentControl(kind?: ContentControlType): ContentControl {
     this.assertWritable();
     const content = [...this.content];
+    // in a bound control's one cell it would be a block besides a paragraph (CR-002 section 73): checked before sdtOf takes them
+    assertControlHolds(this, this.container, [], [BLOCK_CONTROL], undefined, ['Body', 'insertContentControl']);
+    assertPlainTextHolds(kind, content, ['Body', 'insertContentControl']);
     const sdt = sdtOf(content, { kind: sdtKindFor(kind), id: nextSdtId(controlIdScope(this)), form: 'block' });
     this.content.length = 0;
     this.content.push(sdt as Element);

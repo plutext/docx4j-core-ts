@@ -578,7 +578,15 @@ await pkg.customXmlParts.updateFromContentControls(); // docx4j: controls -> XML
 ```
 
 That last pair matters: Word refreshes a bound control from the custom XML part when it opens a
-document, so an edit that only touched `w:sdtContent` would not show.
+document, so an edit that only touched `w:sdtContent` would not show. Text written into a bound control by
+any route, `cell.value` and `paragraph.text` included, goes to its node too.
+
+Word reads a bound control as plain text, one paragraph, and repairs a file where one holds more, losing
+text. So bind a control in each cell, or round one cell, not round a table row, several cells, a table of several,
+a cell that holds a table or other controls: such a control is left as it is by both calls, which say so in the result's
+`notes`, and `setMapping` refuses to make one round a row or cells.
+One holding several paragraphs is cut to one when it is filled, with a note of what went.
+An edit that would give a bound control a second paragraph is refused (CR-002 sections 61 and 73).
 
 A node holding a whole Word document as Flat OPC (`pkg:package`) fills a control tagged
 `od:progid=Word.Document` through its `od:xpath` entry, and Word's own rich text control mapped by
