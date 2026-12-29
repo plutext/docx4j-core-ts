@@ -63,6 +63,18 @@ const resolvedLabel = (resolved) => (resolved ? ' (mc:AlternateContent resolved)
 const MCE_ALTERNATE_CONTENT = 'org_docx4j_mce.AlternateContent';
 
 /**
+ * docx4j's rule since 17.3.8 that this package doesn't have (docx4j 2c7c2707f, its CR-089 phase 6, Word round
+ * cr089-ag1): a `w:tblStyle` naming no table style is read as naming none, so the table takes the default table style.
+ * Here it keeps the id it names. Each fixture with such a table differs in exactly these ways, asserted so that the rule
+ * arriving fails the test until this goes; the properties the table's paragraphs come to are the same (CR-039 section 6.1).
+ */
+const MISSING_TABLE_STYLE = [
+  ...[199, 200, 201, 202].map((i) => `main/${i} cell.tableStyleId: "Missing" != "TableNormal"`),
+  'table 12 context: tableStyleId: "Missing" != "TableNormal"',
+];
+const KNOWN_DIFFERENCES = new Map([['tables-conditions.docx', MISSING_TABLE_STYLE], ['tables-conditions-mode12.docx', MISSING_TABLE_STYLE]]);
+
+/**
  * The container each recorded element lives in.  The runtime resolves global elements only
  * (the objects package's `builders/wml` wraps fragments for the same reason), and none of
  * `w:pPr`, `w:rPr`, `w:ind`, `w:lvl`, `w:style` or `w:docDefaults` is global, so each is
@@ -529,7 +541,8 @@ for (const { name, resolved } of RUNS) {
     await compareBatch('rPr', rPrItems, report);
     await compareBatch('style', styleItems, report);
 
-    assert.deepEqual(differences, [], differences.join('\n'));
+    const known = (KNOWN_DIFFERENCES.get(golden.header.fixture) ?? []).map((message) => `${golden.header.fixture} ${message}`);
+    assert.deepEqual(differences, known, differences.join('\n'));
   });
 }
 

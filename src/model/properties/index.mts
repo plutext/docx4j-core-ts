@@ -12,8 +12,9 @@ export {
 } from './catalogue.mjs';
 export * from './styleUtil.mjs';
 export {
-  PropertyResolver, headingLevelByName, WORD_DEFAULT_CELL_MARGIN_TWIPS, type ResolverSource, type PropertyResolverCreateOptions,
+  PropertyResolver, headingLevelByName, WORD_DEFAULT_CELL_MARGIN_TWIPS, WORD_CELL_MARGIN_WITHOUT_TABLE_STYLES_TWIPS, type ResolverSource, type PropertyResolverCreateOptions,
 } from './PropertyResolver.mjs';
+export { DocumentDefaults } from './documentDefaults.mjs';
 export * as TableStyleConditions from './tableStyleConditions.mjs';
 export { type Condition, type Look } from './tableStyleConditions.mjs';
 export {

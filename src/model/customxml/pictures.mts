@@ -36,6 +36,7 @@ import { ContentTypes } from '../../opc/ContentTypes.mjs';
 import { ImagePart } from '../../parts/BinaryPart.mjs';
 import { base64Decode, base64Encode } from '../../xml/dom.mjs';
 import { enclosingCellOf } from '../properties/table.mjs';
+import { WORD_DEFAULT_CELL_MARGIN_TWIPS, type PropertyResolver } from '../properties/PropertyResolver.mjs';
 import type { CustomXmlPartLookup } from './XmlMapping.mjs';
 import { tagParamsOf, selectEntryNode, PICTURE_HANDLER } from './opendope.mjs';
 import type { BindingResult } from './bindings.mjs';
@@ -127,24 +128,27 @@ function filledByWord(control: ContentControl): boolean {
   return control.type === 'Picture' && control.xmlMapping.dataBinding !== undefined;
 }
 
+/** The package's resolver, where it has been built (`getBody()` builds it). */
+function resolverOf(control: ContentControl): PropertyResolver | undefined {
+  return (control.parentBody.part?.package as { propertyResolverOrUndefined?: PropertyResolver } | undefined)?.propertyResolverOrUndefined;
+}
+
 /** A width stated in twips (`dxa`, or no type), else undefined. */
 function twipsOf(width: wml.TblWidth | undefined): number | undefined {
   return width && typeof width.w === 'number' && width.w >= 0 && (width.type === undefined || width.type === 'dxa') ? width.w : undefined;
 }
 
 /**
- * Word's default cell margins, 108 twips left and right (the `Normal Table` style's
- * `w:tblCellMar`, which every table inherits), taken where neither the cell nor the table states
- * one; a table style stating other margins is not read.
+ * The cell's left and right margins together, in twips: `w:tcMar`, else the table's own `w:tblCellMar`, else its style's in
+ * effect (`getEffectiveTableStyle`): 108 each side for Word's Normal Table, 10 where the package has no such style
+ * (CR-039 D3). 108 where there is no resolver to ask, or the margin isn't stated in twips.
  */
-const DEFAULT_CELL_MARGIN_TWIPS = 108;
-
-/** The cell's left and right margins together, in twips: `w:tcMar`, else the table's `w:tblCellMar`, else Word's defaults. */
-function cellMarginsTwips(tc: wml.Tc, tbl: wml.Tbl): number {
+function cellMarginsTwips(tc: wml.Tc, tbl: wml.Tbl, resolver: PropertyResolver | undefined): number {
   const own = tc.tcPr?.tcMar;
   const table = tbl.tblPr?.tblCellMar;
-  const left = twipsOf(own?.left) ?? twipsOf(table?.left ?? table?.start) ?? DEFAULT_CELL_MARGIN_TWIPS;
-  const right = twipsOf(own?.right) ?? twipsOf(table?.right ?? table?.end) ?? DEFAULT_CELL_MARGIN_TWIPS;
+  const style = resolver?.getEffectiveTableStyle(tbl.tblPr).tblPr?.tblCellMar;
+  const left = twipsOf(own?.left) ?? twipsOf(table?.left ?? table?.start) ?? twipsOf(style?.left) ?? WORD_DEFAULT_CELL_MARGIN_TWIPS;
+  const right = twipsOf(own?.right) ?? twipsOf(table?.right ?? table?.end) ?? twipsOf(style?.right) ?? WORD_DEFAULT_CELL_MARGIN_TWIPS;
   return left + right;
 }
 
@@ -157,7 +161,7 @@ function cellMarginsTwips(tc: wml.Tc, tbl: wml.Tbl): number {
 function maxWidthEmu(control: ContentControl, width: PictureWidth): number | undefined {
   const cell = enclosingCellOf(control.element.value as unknown as wml.P);
   const tcW = cell ? twipsOf(cell.tc.tcPr?.tcW) : undefined;
-  const inner = cell && tcW !== undefined ? tcW - cellMarginsTwips(cell.tc, cell.tbl) : undefined;
+  const inner = cell && tcW !== undefined ? tcW - cellMarginsTwips(cell.tc, cell.tbl, resolverOf(control)) : undefined;
   const cellEmu = inner !== undefined && inner > 0 ? inner * EMU_PER_TWIP : undefined;
   const text = cellEmu ?? writableWidthEmu(control.parentBody.container);
   if (width.kind === 'twips') {

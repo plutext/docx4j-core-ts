@@ -643,6 +643,14 @@ A package with **no theme part** is read as coming from a particular version of 
 `pkg.fonts.defaultTheme` is `'2023'` (Word 365: Aptos Display / Aptos), `'2013'` (Calibri Light /
 Calibri) or `'2007'` (Cambria / Calibri). `createPackage()` gives a new package that theme's
 theme part, as Word does, so a document created here and one created by docx4j resolve alike.
+East Asian and right-to-left text takes that theme's font for the language in `w:themeFontLang`, with
+a theme part or without. Where the document names no East Asian language, Word uses its
+installation's; `pkg.fonts.defaultEastAsiaLanguage` stands in for that here (`'ja-JP'`; `''` for none).
+
+A package that states **no document defaults** is read as Word 365 reads it: the theme's minor font
+at 12 pt, 8 pt after each paragraph, lines at 278/240. That is decided per element, so a
+`w:docDefaults` with a `w:rPrDefault` and no `w:pPrDefault` gets Word's spacing alone.
+`DocumentDefaults` (`./model`) is the rule.
 
 `Mapper` answers the second question, over a `FontRegistry` the caller supplies — the names the
 consumer can actually draw with. `IdentityPlusMapper` takes the font itself where the registry

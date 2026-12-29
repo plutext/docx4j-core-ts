@@ -660,10 +660,10 @@ test('the themeless default: 2023, 2013 and 2007', async () => {
   assert.deepEqual([THEME_2007.majorLatin, THEME_2007.minorLatin], ['Cambria', 'Calibri']);
 
   const themeReferences = '<w:rFonts w:asciiTheme="minorHAnsi" w:hAnsiTheme="minorHAnsi"/><w:sz w:val="22"/>';
-  for (const [value, minor, major] of [
-    ['2023', 'Aptos', 'Aptos Display'],
-    ['2013', 'Calibri', 'Calibri Light'],
-    ['2007', 'Calibri', 'Cambria'],
+  for (const [value, minor, major, eastAsian] of [
+    ['2023', 'Aptos', 'Aptos Display', ['游明朝', '游ゴシック Light']],
+    ['2013', 'Calibri', 'Calibri Light', ['游ゴシック', '游ゴシック Light']],
+    ['2007', 'Calibri', 'Cambria', ['游ゴシック', '游ゴシック Light']],
   ]) {
     const pkg = await packageWith({
       defaultTheme: value,
@@ -673,10 +673,10 @@ test('the themeless default: 2023, 2013 and 2007', async () => {
     assert.deepEqual(await fontsOf(pkg, 0), [minor], `${value} minor`);
     assert.deepEqual(await fontsOf(pkg, 1), [major], `${value} major`);
     assert.equal((await pkg.getMainDocumentPart().getRunFontSelector()).defaultFont, minor);
-    // only the two Latin slots: the Office theme's East Asian and complex-script entries are
-    // empty, so those references resolve to nothing and an explicit attribute stands
+    // the East Asian slots by the default language, Japanese, as Word reads them (CR-039 D2); the Office
+    // themes' own complex-script entries are empty and no bidi language is named, so that slot answers nothing
     const rfs = await pkg.getMainDocumentPart().getRunFontSelector();
-    assert.equal(rfs.themeFont('minorEastAsia'), undefined);
+    assert.deepEqual([rfs.themeFont('minorEastAsia'), rfs.themeFont('majorEastAsia')], eastAsian, `${value} East Asian`);
     assert.equal(rfs.themeFont('minorBidi'), undefined);
   }
 });

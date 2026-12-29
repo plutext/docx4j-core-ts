@@ -20,7 +20,8 @@ fixtures or docx4j change, and weekly by
 ## Build docx4j
 
 The harness resolves `org.docx4j:docx4j-core:17.3.6` (`pom.xml`'s `docx4j.version`, the latest
-release, on Maven Central since 2026-11-08, which every committed golden is cut from; overridable with `-Ddocx4j.version=...`; **harness
+release when it was set, on Maven Central since 2026-11-08, which every committed golden is cut from but the 62 property goldens,
+cut from 17.3.9 since 2026-12-29 with `-Ddocx4j.version=17.3.9`, CR-039 section 6.1; **harness
 version 4 needs docx4j CR-030's table context, which 17.3.1 is the first release to have,
 `RevisionsHarness` docx4j CR-043's `org.docx4j.model.revisions`, first released in 17.3.3, and
 `TextHarness` docx4j CR-046's `org.docx4j.model.text`, first released in 17.3.4, and since its version 2

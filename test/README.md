@@ -205,6 +205,16 @@ round tests. Each probe paragraph after the first is `label: MARKER (end)`, and 
 tested. `manifest.json` gives each file's SHA-1, which `runprops-word365.test.mjs` checks. Kept outside `fixtures/` so that no
 fixture-wide test or harness counts the probes; check 60's file (`fixtures/check60/build.mjs`) is built from 25 of them.
 
+## Word's defaults (`word-defaults/`, CR-039)
+
+- **`docx4j/`:** docx4j CR-085's 59 probes, copied unedited with a SHA-1 manifest: packages stating none of Word's document
+  defaults, or some (`wdd01` to `wdd36`), the default paragraph style (`wnd01` to `wnd10`), Normal Table (`wcs01` to
+  `wcs08`) and a `w:pStyle` naming no paragraph style (`wps01` to `wps05`).
+- **`build.mjs`:** writes check 85's ten probes, byte for byte: script fonts with a theme part and without.
+- **`check85/`:** Word's saves, PDFs and texts of those ten, with a SHA-1 manifest.
+
+`word-defaults.test.mjs` holds the readers to what Word drew.
+
 ## The integer attribute probes (`integer-attributes/`, CR-017)
 
 docx4j CR-065's and CR-066's Word probes for integer attributes, copied unedited from the share (`Office 2016/__tmp/cr065/` and

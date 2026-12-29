@@ -26,7 +26,7 @@ import type * as wml from '@docx4j/generated-objects-ts/modules/org_docx4j_wml';
 import type { PropertyResolver } from '../properties/PropertyResolver.mjs';
 import type { CellContext } from '../properties/table.mjs';
 import { themeFontOf, type ThemeFontLang, type ThemeSource } from './ThemeFonts.mjs';
-import { defaultThemeSetting, type DefaultTheme } from './defaultTheme.mjs';
+import { defaultEastAsiaLanguageSetting, defaultThemeSetting, fontSchemeOf, type DefaultTheme } from './defaultTheme.mjs';
 import { coverageGroupOf } from './FontFallback.mjs';
 
 /** Word's built-in default where the document defaults name no font at all (docx4j CR-016
@@ -65,10 +65,16 @@ export interface RunFontSelectorSource {
   /** Which Office theme answers a reference where there is no theme part; the process-wide
    *  `defaultThemeSetting()` by default. */
   defaultTheme?: DefaultTheme | undefined;
+  /** The East Asian language a theme reference is read by where `themeFontLang` names none
+   *  (`pkg.fonts.defaultEastAsiaLanguage`); `defaultEastAsiaLanguageSetting()` by default, '' for none. */
+  defaultEastAsiaLanguage?: string | undefined;
   /** The face to use for an astral emoji, docx4j's `docx4j.fonts.RunFontSelector.EmojiFont`.
    *  Unset by default, as docx4j's property is, so an emoji takes the hAnsi font. */
   emojiFont?: string | undefined;
 }
+
+/** Word's face for a complex-script run whose theme reference names none. */
+const COMPLEX_SCRIPT_DEFAULT = 'Times New Roman';
 
 /** `spans()` options. */
 export interface SpansOptions {
@@ -165,25 +171,34 @@ export class RunFontSelector {
 
   /**
    * The face a theme reference names: the theme part's answer for the document's
-   * `themeFontLang`; or, where the document has **no theme part**, the Office theme's own Latin
+   * `themeFontLang`; or, where the document has **no theme part**, the Office theme's own
    * faces - Word supplies that theme to such a document, and the explicit `w:ascii` beside the
-   * reference is unused (docx4j CR-016 probe `fonts-missing-slots` (b)).
-   *
-   * Only the two Latin slots are answered in the themeless case: the Office theme's East Asian
-   * and complex-script entries are empty, so those references resolve to nothing and the
-   * explicit attribute, if any, stands.  Which Latin faces they are is
+   * reference is unused (docx4j CR-016 probe `fonts-missing-slots` (b)).  Which theme that is is
    * {@link RunFontSelector.defaultTheme}.
+   *
+   * All four slots are answered alike, with a theme part or without: Word drew the same East
+   * Asian and right-to-left faces either way, by `themeFontLang` (Word check 85; until CR-039
+   * a themeless document's Latin slots only).  Where it names no East Asian language, the
+   * package's default stands in.  With no bidi language the theme's `a:cs` is empty, and the
+   * reference resolves to nothing.
    */
   themeFont(type: wml.STTheme | undefined): string | undefined {
     if (type === undefined || type === null) return undefined;
-    if (this.source.theme !== undefined) {
-      return themeFontOf(this.source.theme, type, this.source.themeFontLang);
-    }
+    if (this.source.theme !== undefined) return themeFontOf(this.source.theme, type, this.themeFontLang);
     switch (type) {
       case 'minorAscii': case 'minorHAnsi': return this.defaultTheme.minorLatin;
       case 'majorAscii': case 'majorHAnsi': return this.defaultTheme.majorLatin;
-      default: return undefined;
+      default: return themeFontOf(fontSchemeOf(this.defaultTheme), type, this.themeFontLang);
     }
+  }
+
+  /** The source's `themeFontLang`, with the default East Asian language where it names none. */
+  private get themeFontLang(): ThemeFontLang | undefined {
+    const lang = this.source.themeFontLang ?? undefined;
+    if (lang?.eastAsia !== undefined && lang.eastAsia.trim().length > 0) return lang;
+    const eastAsia = (this.source.defaultEastAsiaLanguage ?? defaultEastAsiaLanguageSetting()).trim();
+    if (eastAsia.length === 0) return lang;
+    return { ...lang, TYPE_NAME: 'org_docx4j_wml.CTLanguage', eastAsia };
   }
 
   /**
@@ -281,13 +296,20 @@ export class RunFontSelector {
 
   /**
    * The complex-script font the run is set in as a whole, where `w:cs` or `w:rtl` is **on** and
-   * the cs slot names a font (the theme reference resolved first, else the attribute);
-   * undefined where the run is dispatched by range instead - neither is on, or the reference
-   * resolves to nothing and there is no `w:cs`.
+   * the cs slot names a font (the theme reference resolved first, else the attribute, else
+   * Times New Roman under a reference which resolves to nothing); undefined where the run is
+   * dispatched by range instead - neither is on, or the run names no cs font at all.
+   *
+   * Word set Arabic and Hebrew `w:rtl` runs in Times New Roman under `minorBidi` with no bidi
+   * language, with a theme part and without (Word check 85, 85a, 85d to 85f, 85i, 85j); that a
+   * `w:cs` run is set alike is docx4j's reading, not measured.
    */
   complexScriptFont(rPr: wml.RPr, rFonts: wml.RFonts): string | undefined {
     if (!isOn(rPr.cs) && !isOn(rPr.rtl)) return undefined;
-    if (rFonts.cstheme !== undefined) return this.themeFont(rFonts.cstheme) ?? rFonts.cs;
+    if (rFonts.cstheme !== undefined) {
+      const font = this.themeFont(rFonts.cstheme) ?? rFonts.cs;
+      return font === undefined || font.trim().length === 0 ? COMPLEX_SCRIPT_DEFAULT : font;
+    }
     return rFonts.cs; // undefined: no CS value, dispatched by range
   }
 

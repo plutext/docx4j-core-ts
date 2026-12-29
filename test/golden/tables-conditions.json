@@ -1,10 +1,10 @@
 {
   "header": {
     "harnessVersion": "4",
-    "docx4jCommit": "4afcf4be84a029a4eacb432e2ae3bb7a45d8bf7a",
-    "docx4jVersion": "docx4j-core-17.3.6.jar",
-    "docx4jCoreJarSha256": "712f549dcbf57df8",
-    "date": "2026-11-09T20:31:29Z",
+    "docx4jCommit": "788512ca3b9a88f119e0f79998524231336f6503",
+    "docx4jVersion": "docx4j-core-17.3.9.jar",
+    "docx4jCoreJarSha256": "5740fdf00e33eeb9",
+    "date": "2026-12-29T04:47:39Z",
     "fixture": "tables-conditions.docx",
     "fixtureBytes": 7076,
     "mapping": "the docx4j font jars alone (docx4j.fonts.discoverPhysicalFonts.enabled=false, docx4j.fonts.discoverJarFonts.enabled=true, the symbol, croscore, crosextra and theme2023 jars on the classpath): CR-016 phase 0c's -Dfidelity.fonts=jars environment, so the mapping does not depend on what this machine has installed",
@@ -24,7 +24,7 @@
         "type": "table",
         "basedOn": "TableNormal",
         "isDefault": false,
-        "effectivePPr": "<w:pPr xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:spacing w:after=\"40\" w:before=\"40\"/></w:pPr>",
+        "effectivePPr": "<w:pPr xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:spacing w:after=\"120\"/><w:jc w:val=\"left\"/></w:pPr>",
         "effectiveRPr": "<w:rPr xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:rFonts w:ascii=\"Liberation Serif\" w:hAnsi=\"Liberation Serif\"/><w:sz w:val=\"20\"/></w:rPr>"
       },
       "BoldPara": {
@@ -38,21 +38,21 @@
         "type": "character",
         "basedOn": null,
         "isDefault": true,
-        "effectivePPr": "<w:pPr xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:spacing w:after=\"120\"/></w:pPr>",
+        "effectivePPr": "<w:pPr xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:spacing w:after=\"120\"/><w:jc w:val=\"left\"/></w:pPr>",
         "effectiveRPr": "<w:rPr xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:rFonts w:ascii=\"Liberation Serif\" w:hAnsi=\"Liberation Serif\"/><w:sz w:val=\"24\"/></w:rPr>"
       },
       "Full": {
         "type": "table",
         "basedOn": "Base",
         "isDefault": false,
-        "effectivePPr": "<w:pPr xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:spacing w:after=\"40\" w:before=\"40\"/></w:pPr>",
+        "effectivePPr": "<w:pPr xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:spacing w:after=\"120\"/><w:jc w:val=\"left\"/></w:pPr>",
         "effectiveRPr": "<w:rPr xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:rFonts w:ascii=\"Liberation Sans\" w:hAnsi=\"Liberation Sans\"/><w:sz w:val=\"20\"/></w:rPr>"
       },
       "NoText": {
         "type": "table",
         "basedOn": null,
         "isDefault": false,
-        "effectivePPr": "<w:pPr xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:spacing w:after=\"120\"/></w:pPr>",
+        "effectivePPr": "<w:pPr xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:spacing w:after=\"120\"/><w:jc w:val=\"left\"/></w:pPr>",
         "effectiveRPr": "<w:rPr xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:rFonts w:ascii=\"Liberation Serif\" w:hAnsi=\"Liberation Serif\"/><w:sz w:val=\"24\"/></w:rPr>"
       },
       "Normal": {
@@ -66,14 +66,14 @@
         "type": "character",
         "basedOn": null,
         "isDefault": false,
-        "effectivePPr": "<w:pPr xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:spacing w:after=\"120\"/></w:pPr>",
+        "effectivePPr": "<w:pPr xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:spacing w:after=\"120\"/><w:jc w:val=\"left\"/></w:pPr>",
         "effectiveRPr": "<w:rPr xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:rFonts w:ascii=\"Liberation Serif\" w:hAnsi=\"Liberation Serif\"/><w:b/><w:color w:val=\"112233\"/><w:sz w:val=\"24\"/></w:rPr>"
       },
       "TableNormal": {
         "type": "table",
         "basedOn": null,
         "isDefault": true,
-        "effectivePPr": "<w:pPr xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:spacing w:after=\"120\"/></w:pPr>",
+        "effectivePPr": "<w:pPr xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:spacing w:after=\"120\"/><w:jc w:val=\"left\"/></w:pPr>",
         "effectiveRPr": "<w:rPr xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:rFonts w:ascii=\"Liberation Serif\" w:hAnsi=\"Liberation Serif\"/><w:sz w:val=\"24\"/></w:rPr>"
       },
       "UnboldPara": {
@@ -87,7 +87,7 @@
         "type": "table",
         "basedOn": "Full",
         "isDefault": false,
-        "effectivePPr": "<w:pPr xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:spacing w:after=\"40\" w:before=\"40\"/></w:pPr>",
+        "effectivePPr": "<w:pPr xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:spacing w:after=\"120\"/><w:jc w:val=\"left\"/></w:pPr>",
         "effectiveRPr": "<w:rPr xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:rFonts w:ascii=\"Liberation Sans\" w:hAnsi=\"Liberation Sans\"/><w:sz w:val=\"20\"/></w:rPr>"
       }
     }
@@ -7641,7 +7641,7 @@
           "effectivePPr": "<w:pPr xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:spacing w:after=\"120\"/><w:jc w:val=\"left\"/></w:pPr>",
           "paragraphMarkRPr": "<w:rPr xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:rFonts w:ascii=\"Liberation Serif\" w:hAnsi=\"Liberation Serif\"/><w:sz w:val=\"24\"/></w:rPr>",
           "cell": {
-            "tableStyleId": "Missing",
+            "tableStyleId": "TableNormal",
             "conditions": "firstCol-firstRow-nwCell",
             "textConditions": [],
             "formatsText": false,
@@ -7676,7 +7676,7 @@
           "effectivePPr": "<w:pPr xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:spacing w:after=\"120\"/><w:jc w:val=\"left\"/></w:pPr>",
           "paragraphMarkRPr": "<w:rPr xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:rFonts w:ascii=\"Liberation Serif\" w:hAnsi=\"Liberation Serif\"/><w:sz w:val=\"24\"/></w:rPr>",
           "cell": {
-            "tableStyleId": "Missing",
+            "tableStyleId": "TableNormal",
             "conditions": "firstRow",
             "textConditions": [],
             "formatsText": false,
@@ -7711,7 +7711,7 @@
           "effectivePPr": "<w:pPr xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:spacing w:after=\"120\"/><w:jc w:val=\"left\"/></w:pPr>",
           "paragraphMarkRPr": "<w:rPr xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:rFonts w:ascii=\"Liberation Serif\" w:hAnsi=\"Liberation Serif\"/><w:sz w:val=\"24\"/></w:rPr>",
           "cell": {
-            "tableStyleId": "Missing",
+            "tableStyleId": "TableNormal",
             "conditions": "firstCol",
             "textConditions": [],
             "formatsText": false,
@@ -7746,7 +7746,7 @@
           "effectivePPr": "<w:pPr xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:spacing w:after=\"120\"/><w:jc w:val=\"left\"/></w:pPr>",
           "paragraphMarkRPr": "<w:rPr xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:rFonts w:ascii=\"Liberation Serif\" w:hAnsi=\"Liberation Serif\"/><w:sz w:val=\"24\"/></w:rPr>",
           "cell": {
-            "tableStyleId": "Missing",
+            "tableStyleId": "TableNormal",
             "conditions": "",
             "textConditions": [],
             "formatsText": false,
@@ -9242,8 +9242,8 @@
       "effectiveTableStyle": "<w:style xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" w:styleId=\"TableNormal\" w:type=\"table\"><w:name w:val=\"Normal Table\"/><w:tblPr><w:tblStyle w:val=\"Missing\"/><w:tblInd w:type=\"dxa\" w:w=\"0\"/><w:tblCellMar><w:top w:type=\"dxa\" w:w=\"0\"/><w:left w:type=\"dxa\" w:w=\"108\"/><w:bottom w:type=\"dxa\" w:w=\"0\"/><w:right w:type=\"dxa\" w:w=\"108\"/></w:tblCellMar><w:tblLook w:val=\"04A0\"/></w:tblPr></w:style>",
       "reachesDefaultTableStyle": true,
       "context": {
-        "tableStyleId": "Missing",
-        "namesStyle": true,
+        "tableStyleId": "TableNormal",
+        "namesStyle": false,
         "look": {
           "firstRow": true,
           "lastRow": false,

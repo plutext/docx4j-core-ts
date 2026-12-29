@@ -233,6 +233,22 @@ test('(b) in a table cell, width=N fits the cell\'s width less its margins when 
   assert.deepEqual(widths, [(1000 - 216) * 635, (1000 - 300) * 635, (1000 - 100) * 635]);
 });
 
+test('(b) in a table cell, the margins neither the cell nor the table states are its style\'s, or 10 twips where the package has no Normal Table (CR-039 D3)', async () => {
+  const { pkg, body } = await document();
+  const styles = await pkg.getMainDocumentPart().styleDefinitionsPart.getContents();
+  const margins = { TYPE_NAME: 'org_docx4j_wml.CTTblCellMar', left: { TYPE_NAME: 'org_docx4j_wml.TblWidth', w: 300, type: 'dxa' }, right: { TYPE_NAME: 'org_docx4j_wml.TblWidth', w: 40, type: 'dxa' } };
+  styles.style = styles.style.filter((s) => s.type !== 'table');
+  styles.style.push({ TYPE_NAME: 'org_docx4j_wml.Style', type: 'table', styleId: 'Wide', name: { TYPE_NAME: 'org_docx4j_wml.Style.Name', val: 'Wide' }, tblPr: { TYPE_NAME: 'org_docx4j_wml.CTTblPrBase', tblCellMar: margins } });
+  pkg.refreshPropertyResolver();
+  const cell = (tblStyle) => `<w:tbl><w:tblPr>${tblStyle}<w:tblW w:w="1000" w:type="dxa"/></w:tblPr><w:tblGrid><w:gridCol w:w="1000"/></w:tblGrid><w:tr><w:tc><w:tcPr><w:tcW w:w="1000" w:type="dxa"/></w:tcPr><w:p><w:r><w:t>cell</w:t></w:r></w:p></w:tc></w:tr></w:tbl>`;
+  await body.insertXml(cell(''), 'End');
+  await body.insertXml(cell('<w:tblStyle w:val="Wide"/>'), 'End');
+  for (const range of body.search('cell')) range.insertContentControl('RichText').tag = 'od:xpath=x2&od:Handler=picture&width=4500';
+  await pkg.customXmlParts.applyBindings();
+  const widths = body.tables.flatMap((t) => t.rows).map((r) => Math.round(r.cells[0].body.paragraphs[0].inlinePictures[0].width * EMU_PER_POINT));
+  assert.deepEqual(widths, [(1000 - 20) * 635, (1000 - 340) * 635]);
+});
+
 test('an SVG value replaces a picture (the drawing kept, the part image/svg+xml) but cannot be placed as a new one', async () => {
   const { pkg, body, data } = await document();
   const p = body.insertParagraph('', 'End');

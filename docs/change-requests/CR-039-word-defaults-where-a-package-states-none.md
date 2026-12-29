@@ -1,6 +1,8 @@
 # CR-039: Word's defaults where a package states none (docx4j CR-085)
 
-**Status:** Proposed 2026-12-13, docs only. Jason answered "yes to all 4" to a list whose first two items were "CR for
+**Status:** Phase 1 built 2026-12-29 (Jason: "run the Word check then start CR-039"), as section 6.1 records.
+Every decision is made: D1, D3 and D4 are (a) as recommended and built (Jason, 2026-12-29: "yes", to "Do you confirm D1, D3
+and D4 as built"). Proposed 2026-12-13. Jason answered "yes to all 4" to a list whose first two items were "CR for
 Word's defaults: should I draft a CR to port docx4j CR-085? I recommend it." and "East Asian and right-to-left probe: do
 you want it in that CR's first phase?".
 - **Phase 0 is done** (sections 4 and 4.1): Word check 85, the bridge round `core-ts-word-defaults-scripts`, ran on
@@ -8,12 +10,10 @@ you want it in that CR's first phase?".
   the 2023 theme's per-script fonts, by `w:themeFontLang`, as with the theme.
 - **D2 is decided (a)** (Jason: "decisions as recommended", 15 December 2026): this package follows check 85 as
   docx4j does. docx4j has already made the change, `7acd34e4f` on `VERSION_17_3_9`, pushed (docx4j-76, 15 December
-  2026), so nothing waits on docx4j; section 3.1 is what phase 1 ports. D1, D3 and D4 are open, each with a
-  recommendation (section 5).
-- **Nothing in `src/` is built.** Phase 1 waits on Jason's word.
+  2026), so nothing waited on docx4j; section 3.1 is what phase 1 ports.
 
 **Counterparts:**
-- docx4j CR-085: accepted, phases 0 and 1 done 2026-12-13, on `VERSION_17_3_9`, unpushed. The rule is `ab4ea1dfa`, the
+- docx4j CR-085: accepted, phases 0 and 1 done 2026-12-13, released in 17.3.9 (2026-12-17). The rule is `ab4ea1dfa`, the
   cell margins `bcd226ab7`, a style activated through the resolver `9a4eba48d`, a paragraph with no style `77d96dad5`,
   and the phase's close `605cf60dd`. The East Asian note is `c8bd76ba8`. Phase 1b's three style rules are `34b1c918b`
   (section 1.1).
@@ -93,7 +93,7 @@ and wps01 to wps05 in docx4j's `word-defaults/` resources, and Word's numbers ar
 **The load survey** (docx4j CR-085 §4): 75,604 of 3,242,806 Common Crawl documents change under the rule, most of them
 PHPWord's, which states a `w:rPrDefault` but no `w:pPrDefault`.
 
-## 2. What this package does today
+## 2. What this package did before phase 1
 
 Checked in the code, 13 December 2026:
 
@@ -115,8 +115,9 @@ Checked in the code, 13 December 2026:
   `InspectWalk.Styles` does. CR-085 left docx4j's inspector alone, so this stays.
 
 **The parity goldens.** None of the 62 property-golden fixtures lacks `w:rPrDefault` or `w:pPrDefault`, and every one
-holding a table has a table style. So goldens recut from a docx4j release with CR-085 shouldn't move on this. 28 of them
-have no theme part and already agree. The text goldens and the suite are unchecked.
+holding a table has a table style. 28 of them have no theme part and already agree. From that this section concluded that
+goldens recut from a docx4j release with CR-085 shouldn't move. **That was wrong:** 55 of the 62 do. The harness also asks
+for each style's properties by its id, as if a `w:pStyle` named it, which is where rule C shows (section 6.1).
 
 ## 3. The change
 
@@ -270,10 +271,10 @@ ja-JP, for `85f`'s case; section 3.1.)
 
 | # | Question | Options | Status |
 |---|---|---|---|
-| D1 | Whose defaults | (a) Word 365's, as docx4j CR-085 D1 (a) | Recommended (a): docx4j is the oracle, and parity with it is the rule here |
+| D1 | Whose defaults | (a) Word 365's, as docx4j CR-085 D1 (a) | **Decided (a)** (Jason, 29 December 2026, as built), recommended since docx4j is the oracle, and parity with it is the rule here |
 | D2 | The themeless East Asian and complex-script faces | (a) as check 85 shows: the bundled default theme's per-script fonts by `w:themeFontLang`, as a theme part answers; (b) as now, nothing | **Decided (a)** (Jason: "decisions as recommended", 15 December 2026), recommended since check 85 (section 4.1); as docx4j's `7acd34e4f`, already made (section 3.1) |
-| D3 | The picture binding's cell margin (`pictures.mts`) | (a) the resolver's effective `w:tblCellMar` (10 with no table style, else the style's); (b) 108, as now | Recommended (a): one answer for both |
-| D4 | The language of the defaults | (a) unstated, as docx4j's D4 (a) | Recommended (a) |
+| D3 | The picture binding's cell margin (`pictures.mts`) | (a) the resolver's effective `w:tblCellMar` (10 with no table style, else the style's); (b) 108, as now | **Decided (a)** (Jason, 29 December 2026, as built), recommended as one answer for both |
+| D4 | The language of the defaults | (a) unstated, as docx4j's D4 (a) | **Decided (a)** (Jason, 29 December 2026, as built) |
 
 ## 6. Tests and phases
 
@@ -288,7 +289,62 @@ ja-JP, for `85f`'s case; section 3.1.)
     and held to Word's numbers in docx4j's `WordDefaultsPdfTest` and `StyleFallbacksPdfTest`.
   - **D2:** docx4j's `ThemelessScriptFontsTest` mirrored on check 85's ten probes (`test/word-defaults/build.mjs`),
     each script's face held to Word's in section 4.1, and the default East Asian language set, unset and empty.
-  - **Outside the tests:** the full suite, and the parity goldens unmoved.
+  - **Outside the tests:** the full suite, and the parity goldens recut (section 6.1; this said "unmoved").
+
+### 6.1 Phase 1 as built (2026-12-29)
+
+**The code** is section 3's and 3.1's:
+- **`DocumentDefaults`** and `defaultStyleIdsOf` (`src/model/properties/documentDefaults.mts`). The resolver, `fontsInUse`,
+  the fonts' style source and so every reader over them take the defaults and the default styles from there.
+- **`PropertyResolver`:** `paragraphStyleIdFor(pStyleVal)`, public as docx4j's is, answers rule C;
+  `isBuiltInNormalTable(style)` rule B; `WORD_CELL_MARGIN_WITHOUT_TABLE_STYLES_TWIPS` is the 10.
+- **`RunFontSelector.themeFont`** answers all four slots without a theme part, `pkg.fonts.defaultEastAsiaLanguage` and
+  `defaultEastAsiaLanguageSetting()` giving the language where `w:themeFontLang` names none. `clone()` carries it.
+- **The picture binding (D3):** `w:tcMar`, else the table's own margins, else its style's in effect, 10 included.
+
+**Departures from docx4j:** its two names for the default style in old OpenOffice conversions ("Default" and the id
+`style0`) aren't ported, since nobody has measured them.
+
+**What a caller sees:**
+- In a package that states no defaults, `Font.size`, `Font.name`, `Paragraph.spaceAfter` and `lineSpacing` read Word's 12 pt,
+  Aptos (or the theme's minor font), 8 pt and 278/240, where they read 10 pt Times New Roman with no spacing.
+- `fontsInUse()` lists the East Asian face of an ordinary Word document by its English name (`Yu Mincho` for `游明朝`), and
+  lists one for a document whose `w:themeFontLang` names no East Asian language, where it listed none. docx4j's does both.
+
+**Measured over this repository's documents,** the build before against the build after: 1,923 `.docx` under `test/`, 72 of
+which neither reads.
+- **Formatting, cell margins or both move in 449,** each one a package lacking a `w:rPrDefault`, a `w:pPrDefault`, a
+  marked default style or a built-in Normal Table, one whose Normal Table is custom, or one whose `w:pStyle` names no paragraph
+  style.
+- **Only the fonts in use move in 425 others,** as above.
+- **No document's text moves,** and no other reading does.
+
+**The parity goldens.** The 62 property goldens are recut from docx4j 17.3.9, the release Jason chose for the recut
+(2026-12-23), from Maven Central's jar. The XPath, revisions and text goldens stay as they were, from 17.3.6. What moved,
+in 55 of the 62:
+
+| what | places | goldens | why |
+|---|---:|---:|---|
+| a character, table or numbering style's `effectivePPr` | 157 | 50 | rule C: the harness asks for it by id, and it is the default paragraph style's |
+| the fonts in use and their mappings | 19 | 6 | D2's East Asian faces |
+| a table's `tableStyleId` and `namesStyle` | 12 | 2 | docx4j `2c7c2707f`, not CR-085's; below |
+
+This package answers all 62 alike but for the last row, in `tables-conditions` and its mode 12 copy. Since 17.3.8 docx4j
+reads a `w:tblStyle` naming no table style as naming none, so the table takes the default table style, as Word does (its
+round cr089-ag1). Here the table keeps the id it names. In these two fixtures the default is Normal Table, so the
+properties agree and only the id differs. It would show where the default table style is another. That rule is its own small port, not
+part of this CR; `parity.test.mjs` pins the difference (`KNOWN_DIFFERENCES`), so porting it fails the test until the entry goes.
+
+**Not changed, and the same in docx4j:** a paragraph whose `w:pStyle` names no paragraph style, where the default paragraph
+style is numbered, takes that style's indent but no list label. docx4j's `Emulator` reads the `w:pStyle` as written, and its
+converters apply rule C to formatting only. Word's label there isn't measured.
+
+**The tests:** `test/word-defaults.test.mjs`, 15 tests, on docx4j's 59 probes (`test/word-defaults/docx4j/`, unedited, with a
+SHA-1 manifest) and check 85's ten: docx4j's `DocumentDefaultsTest`, `StyleFallbacksTest` and `ThemelessScriptFontsTest`
+mirrored, and `Font` and `Paragraph` held to what Word drew. `picture-binding.test.mjs` has D3. On the build before, 14 of
+the 15 fail; the other checks the copied files. Of 24 mutants 23 are killed, and the survivor changes no answer (the size
+exception's case with no paragraph style, where the table's size stands either way). The full suite passed 2,496 of
+2,496 (Node 24), typecheck clean, before CR-002 section 72.8's one test was added, which passes.
 
 ## 7. Sources
 

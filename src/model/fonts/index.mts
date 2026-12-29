@@ -38,7 +38,7 @@ export { toEnglish } from './CJKToEnglish.mjs';
 export {
   type DefaultTheme, type DefaultThemeValue, type FontSettings,
   THEME_2007, THEME_2013, THEME_2023, DEFAULT_THEMES,
-  defaultThemeOf, defaultThemeSetting, newFontSettings, themeOfSettings,
+  defaultThemeOf, defaultThemeSetting, defaultEastAsiaLanguageSetting, newFontSettings, themeOfSettings,
 } from './defaultTheme.mjs';
 export { fontsInUse, walkStories, type FontsAndStyles, type StyleSource } from './fontsInUse.mjs';
 export { runFontSelectorOf } from './lookup.mjs';

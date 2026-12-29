@@ -15,6 +15,7 @@ import type * as wml from '@docx4j/generated-objects-ts/modules/org_docx4j_wml';
 import { walk } from '@docx4j/generated-objects-ts/builders/wml';
 import type { RunFontSelector } from './RunFontSelector.mjs';
 import { toEnglish } from './CJKToEnglish.mjs';
+import { DocumentDefaults } from '../properties/documentDefaults.mjs';
 
 /** The stories a walk covers, in docx4j's order: the body, then headers and footers, endnotes,
  *  footnotes and comments.  Each value is whatever holds block-level content. */
@@ -23,7 +24,7 @@ export type Stories = Iterable<unknown>;
 /** The styles part, as much of it as the walk needs. */
 export interface StyleSource {
   styles?: wml.Styles | undefined;
-  /** The `w:default="1"` paragraph, character and table style ids. */
+  /** The default paragraph, character and table style ids (`defaultStyleIdsOf`). */
   defaultParagraphStyleId?: string | undefined;
   defaultCharacterStyleId?: string | undefined;
   defaultTableStyleId?: string | undefined;
@@ -85,6 +86,18 @@ export function walkStories(stories: Stories, styleSource: StyleSource | undefin
   let defaultCharacterStyleUsed = false;
   let defaultTableStyleUsed = false;
 
+  const paragraphStyles = new Map<string, boolean>();
+  /** Whether a `w:pStyle` names a paragraph style; true where there are no styles to tell by. */
+  const isParagraphStyle = (styleId: string): boolean => {
+    if (styleSource?.styles === undefined) return true;
+    let known = paragraphStyles.get(styleId);
+    if (known === undefined) {
+      const style = styleById(styleSource.styles, styleId);
+      paragraphStyles.set(styleId, known = style !== undefined && (style.type ?? 'paragraph') === 'paragraph');
+    }
+    return known;
+  };
+
   for (const story of stories) {
     walk(story, (value) => {
       switch ((value as { TYPE_NAME?: string }).TYPE_NAME) {
@@ -93,7 +106,11 @@ export function walkStories(stories: Stories, styleSource: StyleSource | undefin
           if (collectFonts && pPr?.rPr !== undefined) add.rFonts(pPr.rPr.rFonts); // the paragraph mark's
           let customPStyle = false;
           if (pPr !== undefined) {
-            if (pPr.pStyle?.val !== undefined) { customPStyle = true; styles.add(pPr.pStyle.val); }
+            if (pPr.pStyle?.val !== undefined) {
+              // one naming no paragraph style: the paragraph is set in the default one (docx4j 7fec31c53)
+              customPStyle = isParagraphStyle(pPr.pStyle.val);
+              styles.add(pPr.pStyle.val);
+            }
             if (pPr.rPr?.rStyle?.val !== undefined) styles.add(pPr.rPr.rStyle.val);
           }
           defaultParagraphStyleUsed ||= !customPStyle;
@@ -179,9 +196,11 @@ export function fontsInUse(stories: Stories, styleSource: StyleSource | undefine
   const add = collector(selector, fonts);
   const allStyles = styleSource?.styles;
 
-  const docDefaultsRFonts = allStyles?.docDefaults?.rPrDefault?.rPr?.rFonts;
+  // the stated fonts, or Word's (the minor theme fonts) where the package has no w:rPrDefault, so that the
+  // face Word sets such a document in is offered to the mapper (CR-039)
+  const docDefaultsRFonts = DocumentDefaults.of(allStyles).rPr().rFonts;
+  add.rFonts(docDefaultsRFonts);
   if (allStyles !== undefined) {
-    add.rFonts(docDefaultsRFonts);
     // the styles in use, each with the chain it is based on
     for (const styleId of styles) {
       let style = styleById(allStyles, styleId);

@@ -182,7 +182,9 @@ export class WordprocessingMLPackage extends OpcPackage implements TrackingHost 
    * scoped to one package: `defaultTheme` says which Office theme a font reference resolves
    * against where the package has **no theme part**, and which theme part `createPackage()`
    * gives a new one. `'2023'` (Word 365's Aptos Display / Aptos) by default; `'2013'` is
-   * Calibri Light / Calibri and `'2007'` Cambria / Calibri.
+   * Calibri Light / Calibri and `'2007'` Cambria / Calibri. `defaultEastAsiaLanguage` is the
+   * language East Asian theme fonts are chosen by where the settings part's `w:themeFontLang`
+   * names none, `'ja-JP'` by default (CR-039).
    *
    * Set it before the first `getRunFontSelector()` or `createPackage()`; afterwards call
    * `mainDocumentPart.refreshFonts()`.
@@ -702,6 +704,7 @@ export class WordprocessingMLPackage extends OpcPackage implements TrackingHost 
     this.glossaryEntries.copyTo(target.glossaryEntries);
     target.trackedChangeDate = this.trackedChangeDate;
     target.fonts.defaultTheme = this.fonts.defaultTheme;
+    target.fonts.defaultEastAsiaLanguage = this.fonts.defaultEastAsiaLanguage;
     target.xpathEngine = this.xpathEngine;
   }
 

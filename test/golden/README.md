@@ -47,8 +47,8 @@ request when an answer changes.
 | `Mac_OSX_Fonts` | 1 | 8 | 0 | 62 | 62 | 4 | 0 | 5 | 56 |
 | `NumberingImplicitNumId` | 7 | 19 | 6 | 30 | 24 | 81 | 0 | 4 | 119 |
 | `NumberingIndents` | 9 | 30 | 8 | 49 | 27 | 12 | 0 | 2 | 101 |
-| `article-section-NotIsLgl` | 1 | 8 | 6 | 6 | 6 | 23 | 0 | 6 | 49 |
-| `article-section-isLgl` | 1 | 8 | 6 | 6 | 6 | 23 | 0 | 6 | 49 |
+| `article-section-NotIsLgl` | 1 | 8 | 6 | 6 | 6 | 23 | 0 | 8 | 49 |
+| `article-section-isLgl` | 1 | 8 | 6 | 6 | 6 | 23 | 0 | 8 | 49 |
 | `comments-two` | 2 | 4 | 0 | 9 | 5 | 11 | 0 | 1 | 18 |
 | `fonts-author-had` | 1 | 3 | 0 | 6 | 6 | 22 | 0 | 3 | 26 |
 | `fonts-cjk-linebox` | 1 | 36 | 0 | 36 | 40 | 22 | 0 | 9 | 109 |
@@ -57,14 +57,14 @@ request when an answer changes.
 | `fonts-hebrew-no-cs` | 1 | 6 | 0 | 12 | 12 | 22 | 0 | 3 | 35 |
 | `fonts-light-bold` | 1 | 4 | 0 | 8 | 8 | 22 | 0 | 3 | 27 |
 | `fonts-missing-slots` | 1 | 5 | 0 | 10 | 39 | 22 | 0 | 3 | 35 |
-| `fonts-modesOfApplication` | 1 | 9 | 4 | 10 | 10 | 10 | 0 | 7 | 36 |
+| `fonts-modesOfApplication` | 1 | 9 | 4 | 10 | 10 | 10 | 0 | 8 | 36 |
 | `fonts-segoe-ui` | 1 | 5 | 0 | 10 | 10 | 22 | 0 | 3 | 30 |
 | `fonts-space-cjk` | 1 | 5 | 0 | 10 | 107 | 22 | 0 | 2 | 53 |
 | `fonts-symbol-and-emoji` | 1 | 6 | 0 | 12 | 12 | 22 | 0 | 5 | 31 |
 | `fonts-theme-lang` | 1 | 2 | 0 | 4 | 4 | 22 | 0 | 1 | 24 |
 | `fonts-unresolvable` | 1 | 8 | 0 | 16 | 16 | 22 | 0 | 7 | 39 |
 | `header-no-rels` | 6 | 13 | 0 | 11 | 6 | 10 | 0 | 1 | 26 |
-| `hyperlink_dupe` | 1 | 3 | 0 | 10 | 5 | 14 | 0 | 2 | 21 |
+| `hyperlink_dupe` | 1 | 3 | 0 | 10 | 5 | 14 | 0 | 3 | 21 |
 | `invoice` | 2 | 14 | 0 | 15 | 11 | 13 | 1 | 1 | 33 |
 | `invoice2013` | 1 | 27 | 0 | 41 | 40 | 26 | 2 | 2 | 72 |
 | `loadAndSave` | 10 | 60 | 0 | 106 | 56 | 63 | 1 | 6 | 192 |
@@ -81,7 +81,7 @@ request when an answer changes.
 | `numbering-stories` | 6 | 36 | 27 | 78 | 65 | 22 | 0 | 2 | 143 |
 | `numbering_indentation` | 1 | 12 | 4 | 59 | 59 | 5 | 0 | 2 | 68 |
 | `numbering_indentation_firstline` | 1 | 13 | 5 | 71 | 71 | 7 | 0 | 3 | 93 |
-| `startOverride` | 1 | 13 | 12 | 12 | 12 | 23 | 0 | 4 | 71 |
+| `startOverride` | 1 | 13 | 12 | 12 | 12 | 23 | 0 | 5 | 71 |
 | `styles-default-pstyle` | 1 | 7 | 0 | 10 | 10 | 24 | 0 | 3 | 36 |
 | `styles-linerule` | 1 | 3 | 0 | 3 | 3 | 23 | 0 | 1 | 26 |
 | `styles-no-size-anywhere` | 1 | 4 | 0 | 4 | 4 | 22 | 0 | 1 | 26 |
@@ -295,6 +295,21 @@ the default. One text answer moved: `suite/phase0/extraction-probe-inspect`'s `b
 `mc:AlternateContent` whose Choice requires `wpi` over a Fallback's picture of the ink, now reads the
 Choice, as Word does and as this package has since CR-029, so its `PENDING` entry went. The weekly
 workflow had found the same 338 on 2026-11-09 and failed to open its pull request (CR-001 section 27).
+
+## docx4j 17.3.9, the property goldens alone (2026-12-29)
+
+The 62 goldens in this directory, and not `xpath/`, `revisions/` or `text/`, were regenerated from the docx4j 17.3.9
+release on Maven Central (`docx4j-core-17.3.9.jar`, SHA-256 `5740fdf00e33eeb9…`, tag `docx4j-17.3.9` at
+`788512ca3b9a88f119e0f79998524231336f6503`), harness version 4, with a scratch Maven repository, for CR-039, the port of
+docx4j CR-085. 55 of them moved, in three ways:
+- **a character, table or numbering style's `effectivePPr`** (157 places): the harness asks for each style by its id, and
+  a `w:pStyle` naming such a style is now read as the default paragraph style, as Word reads it;
+- **the fonts in use and their mappings** (six goldens): the East Asian faces the theme gives where the document names no
+  East Asian language, Japanese by default, and DengXian by its English name;
+- **a table naming a missing style** (`tables-conditions` and its mode 12 copy): it takes the default table style, docx4j
+  `2c7c2707f`, which this package doesn't port yet. `parity.test.mjs` pins it (`KNOWN_DIFFERENCES`).
+
+CR-039 section 6.1 has the rest.
 
 ## `text/`: the text model (CR-012 phase 6)
 

@@ -10,6 +10,12 @@ const TO_ENGLISH = new Map<string, string>([
   ['맑은 고딕', 'Malgun Gothic'],   // <a:font script="Hang" typeface="맑은 고딕"/>
   ['宋体', 'SimSun'],               // <a:font script="Hans" typeface="宋体"/>
   ['新細明體', 'PMingLiU'],
+  // the 2023 Office theme's Jpan and Hans faces (docx4j 7acd34e4f, CR-039)
+  ['游明朝', 'Yu Mincho'],
+  ['游ゴシック Light', 'Yu Gothic Light'],
+  ['游ゴシック', 'Yu Gothic'],
+  ['等线', 'DengXian'],
+  ['等线 Light', 'DengXian Light'],
 ]);
 
 /** The English name of a CJK font name, or undefined where this is not one of the names we know. */

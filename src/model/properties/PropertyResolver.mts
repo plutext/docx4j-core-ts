@@ -17,8 +17,9 @@
 //   table(ctx)                 = the table style's own pPr/rPr, then its conditional formats which
 //                                apply, in ECMA-376-1 17.7.6 order
 //
-// where `styleOf(pPr)` is the paragraph's `w:pStyle` if it names a style that exists, else the
-// `w:default="1"` paragraph style (Word writes no `w:pStyle` for it and treats a missing style
+// where `docDefaults` is what the styles part states, and Word's own defaults for an element it
+// doesn't have (`DocumentDefaults`, CR-039), `styleOf(pPr)` is the paragraph's `w:pStyle` if it names a paragraph style
+// that exists, else the default paragraph style (Word writes no `w:pStyle` for it and treats a missing style
 // as it), and `chainPPr`/`chainRPr` are a style's `w:basedOn` chain merged root-first *without*
 // the document defaults, cached per style id.  The merging itself is `styleUtil.mts`, driven by
 // the property catalogue.  Numbering level indents are folded in per layer.
@@ -55,6 +56,7 @@ import {
   applyPPr, applyPPrBase, applyRPr, applyStyle, applyStyleLevel, applyTblPr, applyToggles,
   hasDirectFormattingPPr, hasDirectFormattingRPr, isCyclic, isEmptyStyle,
 } from './styleUtil.mjs';
+import { DocumentDefaults, defaultStyleIdsOf } from './documentDefaults.mjs';
 import { CellContext, TableContext, enclosingCellOf } from './table.mjs';
 import { ThemeColors } from '../color/ThemeColors.mjs';
 import { WordColors } from '../color/WordColors.mjs';
@@ -153,6 +155,12 @@ class CompositionCache<T> {
 /** 108 twips (0.08in): the left and right cell margin of Word's built-in Normal Table. */
 export const WORD_DEFAULT_CELL_MARGIN_TWIPS = 108;
 
+/**
+ * 10 twips (0.5pt): the left and right cell margin Word gives a table which names no table style, in a package with no
+ * default table style and no built-in Normal Table, or no styles part (docx4j CR-085; CR-039).
+ */
+export const WORD_CELL_MARGIN_WITHOUT_TABLE_STYLES_TWIPS = 10;
+
 const HEADING_NAME = /^heading ([1-9])$/i;
 const HEADING_STYLE = 'Heading';
 
@@ -233,6 +241,8 @@ export class PropertyResolver {
   private readonly liveStyles = new Map<string, wml.Style>();
   /** How many styles the part held when `liveStyles` was last scanned; a miss rescans only when that has changed. */
   private scannedStyleCount = -1;
+  /** Whether a style Word reads as its built-in Normal Table was in the styles part when `liveStyles` was last scanned. */
+  private builtInNormalTableSeen = false;
 
   /** A style's `w:basedOn` chain merged root-first, WITHOUT the document defaults, per style id. */
   private readonly chainPPrCache = new Map<string, wml.PPr>();
@@ -255,9 +265,11 @@ export class PropertyResolver {
   /** See {@link appliesTableStyleSizeJcException}; read once per `refresh()`. */
   private tableStyleSizeJcException = true;
   /**
-   * Whether the document's own `w:docDefaults` state a size, rather than the 10pt the resolver
+   * Whether the document defaults state a size, rather than the 10pt the resolver
    * makes explicit where they do not: the size exception takes the document defaults' size only
-   * where they state one. Read once per `refresh()`.
+   * where they state one. Word's own 12pt, where there is no `w:rPrDefault`, counts as stated, as
+   * docx4j has it (its save writes them as the `w:docDefaults`; not measured under the exception).
+   * Read once per `refresh()`.
    */
   private docDefaultsStateSize = false;
 
@@ -268,6 +280,8 @@ export class PropertyResolver {
 
   /** Missing styles are logged once each per resolver. */
   private readonly missingLogged = new Set<string>();
+  /** So are those a `w:pStyle` names which aren't paragraph styles. */
+  private readonly notParagraphStyleLogged = new Set<string>();
 
   private numberingDefinitions: NumberingDefinitions | undefined;
 
@@ -353,18 +367,11 @@ export class PropertyResolver {
     const styles = this.source.styles;
     this.liveStyles.clear();
     this.scannedStyleCount = -1;
-    this.defaultParagraphStyleId = undefined;
-    this.defaultCharacterStyleId = undefined;
-    this.defaultTableStyleId = undefined;
-    if (styles !== undefined) {
-      this.scanStyles();
-      for (const style of styles.style ?? []) {
-        if (style._default !== true || style.styleId === undefined) continue;
-        if (style.type === 'paragraph') this.defaultParagraphStyleId ??= style.styleId;
-        else if (style.type === 'character') this.defaultCharacterStyleId ??= style.styleId;
-        else if (style.type === 'table') this.defaultTableStyleId ??= style.styleId;
-      }
-    }
+    if (styles !== undefined) this.scanStyles();
+    const defaults = defaultStyleIdsOf(styles);
+    this.defaultParagraphStyleId = defaults.paragraph;
+    this.defaultCharacterStyleId = defaults.character;
+    this.defaultTableStyleId = defaults.table;
     if (this.defaultParagraphStyleId === undefined) log.warn('No default paragraph style!!');
 
     // [MS-DOCX] overrideTableStyleFontSizeAndJustification: see appliesTableStyleSizeJcException
@@ -372,17 +379,16 @@ export class PropertyResolver {
     this.tableStyleSizeJcException = compatibilityModeOf(settings) < 15
       && !compatSettingOn(settings, 'overrideTableStyleFontSizeAndJustification');
 
-    // private copies: the resolver's defaults are its own, so nothing below writes into the
+    // what w:docDefaults states, and Word's own where an element is absent (CR-039). Private
+    // copies: the resolver's defaults are its own, so nothing below writes into the
     // styles part (until CR-015 phase 3 the w:sz 20 default went into the part, and a docx
     // saved after an export carried it)
-    const docDefaults = styles?.docDefaults;
-    this.documentDefaultPPr = docDefaults?.pPrDefault?.pPr === undefined
-      ? { TYPE_NAME: 'org_docx4j_wml.PPr' } : deepCopy(docDefaults.pPrDefault.pPr);
-    this.documentDefaultRPr = docDefaults?.rPrDefault?.rPr === undefined
-      ? { TYPE_NAME: 'org_docx4j_wml.RPr' } : deepCopy(docDefaults.rPrDefault.rPr);
+    const docDefaults = DocumentDefaults.of(styles);
+    this.documentDefaultPPr = docDefaults.pPr();
+    this.documentDefaultRPr = docDefaults.rPr();
     this.docDefaultsStateSize = this.documentDefaultRPr.sz !== undefined;
     if (this.documentDefaultRPr.sz === undefined) {
-      // Word's default made explicit: 10pt where nothing states a size (measured, CR-015 probe
+      // the standard's default made explicit: 10pt where a w:rPrDefault states no size (measured, CR-015 probe
       // styles-no-size-anywhere: identical to an explicit 10pt run)
       this.documentDefaultRPr.sz = { TYPE_NAME: 'org_docx4j_wml.HpsMeasure', val: 20 };
     }
@@ -395,7 +401,9 @@ export class PropertyResolver {
   /** (Re)read the styles part into `liveStyles`. A style with no id is skipped. */
   private scanStyles(): void {
     const list = this.source.styles?.style ?? [];
+    this.builtInNormalTableSeen = false;
     for (const style of list) {
+      if (style.type === 'table' && PropertyResolver.isBuiltInNormalTable(style)) this.builtInNormalTableSeen = true;
       if (style.styleId === undefined) continue;
       this.liveStyles.set(style.styleId, style);
     }
@@ -437,6 +445,7 @@ export class PropertyResolver {
     this.vanishCache.clear();
     this.clearTableCaches();
     this.missingLogged.clear();
+    this.notParagraphStyleLogged.clear();
     this.themeColors = undefined;
     this.source = this.provider();
     this.init();
@@ -497,7 +506,10 @@ export class PropertyResolver {
     return this.documentDefaultRPr;
   }
 
-  /** The style id of the `w:default="1"` paragraph style, or undefined when the part declares none. */
+  /**
+   * The id of the default paragraph style: the one marked `w:default="1"`, else the paragraph style named "Normal" which
+   * isn't custom (`defaultStyleIdsOf`); undefined where the styles part has neither.
+   */
   getDefaultParagraphStyleId(): string | undefined {
     return this.defaultParagraphStyleId;
   }
@@ -639,7 +651,7 @@ export class PropertyResolver {
       () => ({ TYPE_NAME: 'org_docx4j_wml.ParaRPr' }));
   }
 
-  /** The paragraph's style: its `w:pStyle` where that names a style that exists, else the default paragraph style. */
+  /** The paragraph's style: its `w:pStyle` where that names a paragraph style that exists, else the default paragraph style. */
   private paragraphStyleOf(pPr: wml.PPr | undefined): string | undefined {
     if (pPr === undefined || pPr.pStyle === undefined) return this.defaultParagraphStyleId;
     const styleId = pPr.pStyle.val;
@@ -647,11 +659,29 @@ export class PropertyResolver {
     return this.existingParagraphStyle(styleId);
   }
 
-  /** `styleId` if it names a style that exists, else the default paragraph style's id (logged once). */
+  /**
+   * The id of the paragraph style a `w:pStyle` of this value gives a paragraph: the id itself where it names a paragraph
+   * style (one with no `w:type` is); the default paragraph style's where it is undefined or empty, names no style, or
+   * names a character style (even one linked to a paragraph style) or a table style, as Word reads it (docx4j's round
+   * style-fallbacks, wps01 to wps05; CR-039 section 1.1). Undefined where the default applies and there is none.
+   */
+  paragraphStyleIdFor(pStyleVal: string | undefined): string | undefined {
+    return this.existingParagraphStyle(pStyleVal === '' ? undefined : pStyleVal);
+  }
+
+  /** `styleId` if it names a paragraph style that exists, else the default paragraph style's id (logged once): {@link paragraphStyleIdFor}. */
   private existingParagraphStyle(styleId: string | undefined): string | undefined {
     if (styleId === undefined) return this.defaultParagraphStyleId;
-    if (this.getLiveStyle(styleId) === undefined) {
+    const style = this.getLiveStyle(styleId);
+    if (style === undefined) {
       this.logMissing(styleId);
+      return this.defaultParagraphStyleId;
+    }
+    if (style.type !== undefined && style.type !== 'paragraph') {
+      if (!this.notParagraphStyleLogged.has(styleId)) {
+        this.notParagraphStyleLogged.add(styleId);
+        log.warn(`w:pStyle ${styleId} names a ${style.type} style; read as the default paragraph style, as Word reads it (logged once)`);
+      }
       return this.defaultParagraphStyleId;
     }
     return styleId;
@@ -671,7 +701,7 @@ export class PropertyResolver {
   getEffectivePPr(pPr: wml.PPr | undefined): wml.PPr;
   /**
    * The paragraph properties a style resolves to (document defaults included). A style id
-   * naming no style resolves as the default paragraph style does.
+   * naming no paragraph style resolves as the default paragraph style does.
    */
   getEffectivePPr(styleId: string | undefined): wml.PPr;
   /**
@@ -898,20 +928,23 @@ export class PropertyResolver {
    * table's own `w:tblPr` over it.
    *
    * Word goes by the style's **name** (measured, docx4j CR-030 probes T1, T2 and T7). A style
-   * named "Normal Table" is Word's built-in Normal Table (`w:tblInd` 0; cell margins 108 twips
+   * named "Normal Table" which isn't `w:customStyle` is Word's built-in Normal Table (`w:tblInd` 0; cell margins 108 twips
    * left and right, 0 top and bottom), whatever its own definition says and whether or not it is
    * the document's default: the built-in stands in for it, and the walk up the chain ends there.
    * Every other style applies as written, with nothing beneath it: a chain which reaches no style
    * so named starts from nothing, and the document's default table style, where it is named
    * otherwise, applies as written to a table naming no style. The built-in also stands in for a
-   * style which is missing, and where the document has no default table style. (Until CR-007 the
+   * style which is missing, and where the document has no default table style; but where the package has
+   * no built-in Normal Table either, or no styles part, the left and right cell margins are 10 twips and not
+   * its 108, as Word's save writes them (docx4j CR-085; CR-039). (Until CR-007 the
    * built-in was decided by the default table style's *id*, as docx4j did until 17.3.1.)
    *
    * A new `Style` each call, with a non-null `w:tblPr`.
    */
   getEffectiveTableStyle(tblPr: wml.CTTblPrBase | undefined): wml.Style {
     const styleId = this.getTableStyleIdOf(tblPr);
-    const result = this.builtInTableNormalUnderlies(styleId) ? this.builtInTableNormal() : emptyTableStyle();
+    const result = !this.builtInTableNormalUnderlies(styleId) ? emptyTableStyle()
+      : this.builtInTableNormal(this.packageHasNoBuiltInNormalTable() ? WORD_CELL_MARGIN_WITHOUT_TABLE_STYLES_TWIPS : WORD_DEFAULT_CELL_MARGIN_TWIPS);
     const chain = this.getTableStyleChain(styleId);
     if (chain !== NO_TABLE_STYLE) applyStyle(deepCopy(chain), result);
     if (tblPr !== undefined) {
@@ -924,7 +957,7 @@ export class PropertyResolver {
   /**
    * Whether Word's built-in Normal Table underlies a table - the flag
    * {@link getEffectiveTableStyle} decides by: the table's style chain (its own `w:tblStyle`,
-   * else the default table style) reaches a style *named* "Normal Table", or the style is
+   * else the default table style) reaches a style *named* "Normal Table" which isn't custom, or the style is
    * missing, or there is none. Decided by name since CR-007; the method keeps docx4j's name
    * from when it was decided by the default style's id.
    */
@@ -935,7 +968,25 @@ export class PropertyResolver {
   private builtInTableNormalUnderlies(styleId: string | undefined): boolean {
     if (styleId === undefined) return true;
     const chain = this.ancestry(styleId);
-    return chain.length === 0 || chain.some(isNamedNormalTable);
+    return chain.length === 0 || chain.some(PropertyResolver.isBuiltInNormalTable);
+  }
+
+  /**
+   * Whether Word reads this style as its built-in Normal Table, which stands in for whatever the style states: it is named
+   * "Normal Table" and isn't `w:customStyle="1"`. A custom style of that name applies as written, like any other (docx4j's
+   * round style-fallbacks, wcs01 to wcs07; its `PropertyResolver.isBuiltInNormalTable`, 17.3.9; CR-039 section 1.1).
+   */
+  static isBuiltInNormalTable(style: wml.Style | undefined): boolean {
+    // Google Docs (Nov 2014) writes table styles without a w:name
+    return style?.name?.val === 'Normal Table' && style.customStyle !== true;
+  }
+
+  /** Whether the package has no built-in Normal Table, or no styles part. A style added since the last scan is seen. */
+  private packageHasNoBuiltInNormalTable(): boolean {
+    const list = this.source.styles?.style;
+    if (list === undefined) return true;
+    if (list.length !== this.scannedStyleCount) this.scanStyles();
+    return !this.builtInNormalTableSeen;
   }
 
   // ------------------------------------------------------------------ the table context (CR-007)
@@ -964,7 +1015,7 @@ export class PropertyResolver {
   /**
    * A table style's `w:basedOn` chain merged root-first, conditional formats merged per
    * condition, as it gives the paragraphs of its tables their text formatting. Word goes by the
-   * style's *name*: a style named "Normal Table" is Word's built-in, which gives text nothing
+   * style's *name*: a style named "Normal Table" which isn't custom is Word's built-in, which gives text nothing
    * whatever its own definition says, so the walk up the chain ends below it; every other style
    * applies as written, the default table style included.
    *
@@ -978,7 +1029,7 @@ export class PropertyResolver {
     const chain = this.ancestry(styleId);
     let start = 0;
     for (let i = chain.length - 1; i >= 0; i--) {
-      if (isNamedNormalTable(chain[i]!)) {
+      if (PropertyResolver.isBuiltInNormalTable(chain[i])) {
         start = i + 1;
         break;
       }
@@ -1128,14 +1179,16 @@ export class PropertyResolver {
       if (!size && express.pPr?.jc !== undefined) return false;
     }
     if (size) {
-      const effective = styleId === undefined ? undefined : this.effectiveRPrOfStyle(styleId);
+      // no style at all (no w:pStyle, and no default paragraph style): what the paragraph resolves to is
+      // the document defaults (docx4j 77d96dad5)
+      const effective = styleId === undefined ? this.documentDefaultRPr : this.effectiveRPrOfStyle(styleId);
       return effective?.sz?.val === 24;
     }
     return this.effectivePPrOfStyle(styleId).jc?.val === 'left';
   }
 
-  /** Word's built-in Normal Table, as a style: what it applies whatever the document's own definition says. */
-  private builtInTableNormal(): wml.Style {
+  /** Word's built-in Normal Table, as a style, with these side margins: what it applies whatever the document's own definition says. */
+  private builtInTableNormal(sideMargin: number): wml.Style {
     const style = emptyTableStyle();
     style.styleId = this.defaultTableStyleId ?? 'TableNormal';
     style.name = { TYPE_NAME: 'org_docx4j_wml.Style.Name', val: 'Normal Table' };
@@ -1144,9 +1197,9 @@ export class PropertyResolver {
     tblPr.tblCellMar = {
       TYPE_NAME: 'org_docx4j_wml.CTTblCellMar',
       top: twips(0),
-      left: twips(WORD_DEFAULT_CELL_MARGIN_TWIPS),
+      left: twips(sideMargin),
       bottom: twips(0),
-      right: twips(WORD_DEFAULT_CELL_MARGIN_TWIPS),
+      right: twips(sideMargin),
     };
     return style;
   }
@@ -1216,11 +1269,6 @@ export class PropertyResolver {
 
 function twips(w: number): wml.TblWidth {
   return { TYPE_NAME: 'org_docx4j_wml.TblWidth', type: 'dxa', w };
-}
-
-/** Google Docs (Nov 2014) writes table styles without a `w:name`. */
-function isNamedNormalTable(style: wml.Style): boolean {
-  return style.name?.val === 'Normal Table';
 }
 
 function emptyTableStyle(): wml.Style {

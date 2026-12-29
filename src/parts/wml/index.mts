@@ -26,6 +26,7 @@ import { RunFontSelector } from '../../model/fonts/RunFontSelector.mjs';
 import { IdentityPlusMapper } from '../../model/fonts/IdentityPlusMapper.mjs';
 import type { Mapper } from '../../model/fonts/Mapper.mjs';
 import { themeOfSettings, type FontSettings } from '../../model/fonts/defaultTheme.mjs';
+import { defaultStyleIdsOf } from '../../model/properties/documentDefaults.mjs';
 import { fontsInUse, walkStories, type StyleSource } from '../../model/fonts/fontsInUse.mjs';
 
 const bodies = new WeakMap<object, Body>();
@@ -231,6 +232,7 @@ export class MainDocumentPart extends DocumentPart<wml.Document> {
       theme,
       themeFontLang: settings?.themeFontLang,
       defaultTheme: themeOfSettings(pkg?.fonts),
+      defaultEastAsiaLanguage: pkg?.fonts?.defaultEastAsiaLanguage,
     });
   }
 
@@ -314,18 +316,17 @@ export class MainDocumentPart extends DocumentPart<wml.Document> {
     return out;
   }
 
-  /** The styles part and its `w:default="1"` style ids, read without costing it its round trip. */
+  /** The styles part and its default styles' ids, read without costing it its round trip. */
   private async styleSource(): Promise<StyleSource> {
     const styles = this.styleDefinitionsPart === undefined
       ? undefined : await readQuietly(this.styleDefinitionsPart);
-    const source: StyleSource = { styles };
-    for (const style of styles?.style ?? []) {
-      if (style._default !== true || style.styleId === undefined) continue;
-      if (style.type === 'paragraph') source.defaultParagraphStyleId ??= style.styleId;
-      else if (style.type === 'character') source.defaultCharacterStyleId ??= style.styleId;
-      else if (style.type === 'table') source.defaultTableStyleId ??= style.styleId;
-    }
-    return source;
+    const defaults = defaultStyleIdsOf(styles);
+    return {
+      styles,
+      defaultParagraphStyleId: defaults.paragraph,
+      defaultCharacterStyleId: defaults.character,
+      defaultTableStyleId: defaults.table,
+    };
   }
 }
 
