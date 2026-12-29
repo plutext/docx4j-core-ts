@@ -216,7 +216,9 @@ kind of bullet, a numbered heading whose level is followed by a space, and text 
 `deleted-list-labels/` is the Word round `core-ts-delcount-labels`: docx4j-ce's four documents of numbered paragraphs, some
 tracked as deleted, moved or inserted; the script each job ran, `check-script.js`; and Word's reports in `results/`, with a
 SHA-1 manifest. `deleted-list-labels.test.mjs` runs that script on them through the Word shim and holds every paragraph's
-`listItem` to Word's.
+`listItem` to Word's. `printed/` is the text of Word's own print of each, all markup inline, and `on-screen.docx` a document
+whose items say the number to expect, looked at in Word: `tracked-numbers.test.mjs` holds the text model's `markup` view to
+both (section 35).
 
 `cn-1-labels.docx` of docx4j's clause-numbers probe (its CR-074 phase 0), with its README and Word 365's log, copied unedited at
 docx4j `c76369b03` with a SHA-1 manifest. The log has Word's `ListFormat.ListString` for each of the 79 list paragraphs, one of

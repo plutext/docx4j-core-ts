@@ -32,7 +32,7 @@ in a kept `mc:AlternateContent`, reading and editing, as the editor asked (Jason
 asks re Q1, Q2"), in phase 4. It also records a defect in 0.5.0 that the rule closes: edits over a
 paragraph-level element's text land outside it. Until then such an edit throws `NotSupportedError`
 (section 12.4, Jason: "yes to all 3 questions"), implemented 2026-10-20 and superseded by phase 4 before any release (0.6.0 has phase 4's form, not the refusal),
-which reads and edits the branch (section 17.3). Sections 18 and 19 (2026-10-22, from check 53) proposed, to schedule later: a control showing its placeholder reads as empty, and a deleted paragraph mark reads as nothing, in Word's default view. What each left to measure is in check 58, written and run 2026-10-23 (Jason: "one check 58 first"); both implemented the same day to its answers (section 18.1), released in 0.6.0. Phase 6 implemented 2026-10-23 (Jason: "move this repo's parity test setup to the 17.3.4 release and cut CR-012's block-model goldens from that release"), committed `2db03f3`: the parity on the docx4j 17.3.4 release with no answer moved, and `TextHarness`'s 282 goldens, four readings of every document under `test/fixtures/` and `test/text-extraction/`, at zero differences outside the content phase 5 and REQ-303 govern; one defect found and fixed, a picture's `descr` and `title` where the element has none (section 20). Section 21 (2026-10-23, docx4j CR-056's hand-off; Jason: "yes, do it before the next release; as a CR-012 section"): the Markdown writes a link whose target's scheme isn't allowed (`javascript:`) as its text, with no link, as docx4j's does since `84ee9741c`; implemented the same day. Section 21.1 (docx4j `30fb41024`, WD 0.33's REQ-703): a CriticMarkup marker's author and date are written as text, escaped, not raw with the braces; implemented the same day. Section 21.2 (2026-10-23, from docx4j-python's review): a target refused once its character references are decoded (`javascript&#58;`), in `LinkTargets.isSafe`, as docx4j fixed it the same day. Section 33 (2026-12-29, docx4j `0a0b8e703`, WD 0.111 and 0.112; Jason: "yes"): list labels in the text by default, struck text between `~~` in plain text too, and each view reading the formatting its resolved document has; the default text output changes; the text goldens cut again from that commit; implemented the same day, unreleased. Section 34 (2026-12-29; Jason: "do the 2 fixes"): `listLabels()` and `listString` don't count a paragraph tracked as deleted, as Office JS (the Word round `core-ts-delcount-labels`), and Markdown writes a list label in a table cell (docx4j `c76369b03`); implemented the same day, unreleased; the `markup` view's count waits on docx4j.
+which reads and edits the branch (section 17.3). Sections 18 and 19 (2026-10-22, from check 53) proposed, to schedule later: a control showing its placeholder reads as empty, and a deleted paragraph mark reads as nothing, in Word's default view. What each left to measure is in check 58, written and run 2026-10-23 (Jason: "one check 58 first"); both implemented the same day to its answers (section 18.1), released in 0.6.0. Phase 6 implemented 2026-10-23 (Jason: "move this repo's parity test setup to the 17.3.4 release and cut CR-012's block-model goldens from that release"), committed `2db03f3`: the parity on the docx4j 17.3.4 release with no answer moved, and `TextHarness`'s 282 goldens, four readings of every document under `test/fixtures/` and `test/text-extraction/`, at zero differences outside the content phase 5 and REQ-303 govern; one defect found and fixed, a picture's `descr` and `title` where the element has none (section 20). Section 21 (2026-10-23, docx4j CR-056's hand-off; Jason: "yes, do it before the next release; as a CR-012 section"): the Markdown writes a link whose target's scheme isn't allowed (`javascript:`) as its text, with no link, as docx4j's does since `84ee9741c`; implemented the same day. Section 21.1 (docx4j `30fb41024`, WD 0.33's REQ-703): a CriticMarkup marker's author and date are written as text, escaped, not raw with the braces; implemented the same day. Section 21.2 (2026-10-23, from docx4j-python's review): a target refused once its character references are decoded (`javascript&#58;`), in `LinkTargets.isSafe`, as docx4j fixed it the same day. Section 33 (2026-12-29, docx4j `0a0b8e703`, WD 0.111 and 0.112; Jason: "yes"): list labels in the text by default, struck text between `~~` in plain text too, and each view reading the formatting its resolved document has; the default text output changes; the text goldens cut again from that commit; implemented the same day, unreleased. Section 34 (2026-12-29; Jason: "do the 2 fixes"): `listLabels()` and `listString` don't count a paragraph tracked as deleted, as Office JS (the Word round `core-ts-delcount-labels`), and Markdown writes a list label in a table cell (docx4j `c76369b03`); implemented the same day, unreleased; the `markup` view's count is section 35. Section 35 (2026-12-29, docx4j `b07c6ff2e`, WD 0.113; Jason: "yes"): in the `markup` view a deleted or moved-away paragraph has its number in the original and any other its accepted number, as Word prints them; implemented the same day, unreleased.
 
 ## 1. Why
 
@@ -3934,8 +3934,8 @@ The other goldens are untouched.
 
 - **The count in the `markup` view.** A numbered paragraph whose mark is tracked as deleted still advances the count here
   and in docx4j. WD 0.64 says it must not: it shows the label the counter stands at, and the next takes the number the
-  accepted view gives it. This is an old finding against all three packages, but the labels now show by default. Section
-  34.3 has what Word prints.
+  accepted view gives it. This is an old finding against all three packages, but the labels now show by default. Settled
+  by section 35.
 - **The inspector's `text.hidden`** reads the current formatting, whatever the view, as docx4j's does.
 
 ## 34. List labels: a deleted paragraph takes no number, and labels in Markdown table cells (2026-12-29)
@@ -3982,7 +3982,7 @@ table read 1, then 3. Found by docx4j-python, fixed in docx4j as `c76369b03`, mi
 **Checked against docx4j `c76369b03`,** its changed classes run on 388 documents: the Markdown differs only by the gaps
 section 33.4 names and by docx4j's CR-072 (section 27 here), which moves three.
 
-### 34.3 Not changed: the `markup` view's count
+### 34.3 Not changed here: the `markup` view's count (section 35)
 
 The text model's `markup` view, plain text and Markdown, still counts a deleted paragraph with the rest. Its measure is the
 printed page, which isn't `listString`. docx4j-ce's rounds delcount-w1 and -w2 (2026-12-29) have Word keep two counts there:
@@ -3994,5 +3994,46 @@ and every number was as predicted: three deleted items in a row, an inserted one
 didn't have, a list starting at 5 (5. 6. then 7. struck and 6.) and a deleted sub-item under item 2 (2.1. 2.2. then 2.3. struck
 and 2.2.).
 
-So a live, deleted, live, deleted, deleted, live list prints 1. 2. 2. 4. 5. 3. That contradicts WD 0.64's sentence, whose new
-wording waits for Jason. docx4j has it built and not committed; this package follows its commit.
+So a live, deleted, live, deleted, deleted, live list prints 1. 2. 2. 4. 5. 3. That contradicts WD 0.64's sentence, which WD
+0.113 replaces. Section 35 is the port.
+
+## 35. The `markup` view's numbers: a deleted paragraph's in the original, any other's accepted: docx4j `b07c6ff2e` (2026-12-29)
+
+Jason, 2026-12-29: "yes", to "Shall I make this change to the markup view now?". The rule is REQ-510's as WD 0.113 has it
+(portfolio `dcc85cb`, approved by Jason), and docx4j's `Emulator.getShownNumber`, for its 17.3.10.
+
+### 35.1 The rule
+
+In the `markup` view, plain text, Markdown and the block model:
+- **a paragraph whose mark is deleted or moved away** has its number in the original;
+- **any other** has its number once the changes are accepted. Word prints its old number too, struck, where the two differ.
+  Only the new one is written, as docx4j writes it;
+- **a deleted paragraph that had no number in the original** (its numbering tracked as added) has none, unless what it was
+  given is a bullet;
+- **one both inserted and deleted** is in neither document: it moves neither count, and shows the number it would have had in
+  the original. Unmeasured, as docx4j has it.
+
+All of them were counted together, so every number after a deleted paragraph was too high. The accepted and original views, and
+the content API's labels (section 34), don't change.
+
+`Emulator.getShownNumber(pPr, state)` counts both. `NumberingState.original` is made at the first tracked change that parts the
+two counts, so a story without one costs nothing more.
+
+### 35.2 How it was checked
+
+- **Word's printed pages.** docx4j-ce's round delcount-w1 printed four documents with all markup inline, 86 numbers. 83 are as
+  Word prints them, the struck old number included. The other three are 35.3's first departure.
+- **Word's screen.** Jason's document of section 34.3, 18 numbers, is a test: each item's text says its number.
+- **docx4j `b07c6ff2e`,** its changed classes run on 388 documents and on those five: the text, the Markdown and the labels are
+  the same but for the gaps of section 33.4 and docx4j's CR-072.
+- **The text goldens.** One moves, `17-text-left`, in its `markup` reading, "3." to "1.". That one is cut again from
+  `b07c6ff2e` (section 33.5's scratch build with its changed classes, jar SHA-256 `50f905e0fee6efec`).
+
+### 35.3 Where it departs
+
+- **From Word:** deleted items directly one after another in a list with a `w:startOverride` print 1, 1, 1; here, as in docx4j,
+  they are 1, 2, 3. docx4j-ce found that following it took two real redlines further from Word's page.
+- **From REQ-510's words:** Accept All keeps some paragraphs whose mark is deleted. A table cell's last one stays, numbered, and
+  text left before a content control takes the properties of the control's first paragraph. The live count skips every deleted
+  mark, so in `17-text-left` it gives "1." where the accepted view has "3.". docx4j does the same. What Word prints there is
+  unmeasured, and docx4j-ce has it down for its next round.

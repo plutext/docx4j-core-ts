@@ -1058,12 +1058,17 @@ export class Extractor {
     return this.trees.numberingFor();
   }
 
-  /** The paragraph counted in its story's numbering state; undefined where it is not numbered. */
+  /**
+   * The paragraph counted in its story's numbering state; undefined where it is not numbered. Where the changes are shown, a
+   * deleted paragraph has its number in the original and any other the accepted one (REQ-510, CR-012 section 35).
+   */
   private count(p: wml.P, story: Story): NumberingResult | undefined {
     const emulator = this.trees.emulator;
     if (this.trees.pkg === undefined || !emulator) return undefined;
     try {
-      return emulator.getNumber(this.viewPPr(p), story.numbering());
+      const pPr = this.viewPPr(p);
+      return this.view === 'markup' && this.mode === 'view' ? emulator.getShownNumber(pPr, story.numbering())
+        : emulator.getNumber(pPr, story.numbering());
     } catch {
       return undefined;
     }

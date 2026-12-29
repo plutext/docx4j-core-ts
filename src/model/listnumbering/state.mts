@@ -61,6 +61,14 @@ export class NumberingState {
   private readonly overridesApplied = new Set<string>();
 
   /**
+   * The count of the original's paragraphs, once a tracked change has made it another than this one
+   * (`Emulator.getShownNumber`); undefined until then. docx4j `NumberingState.original`.
+   *
+   * @internal
+   */
+  original: NumberingState | undefined;
+
+  /**
    * The counter of a level of an abstract list, created at `initial` (the level's start value
    * less one) on first use.
    */
@@ -108,6 +116,7 @@ export class NumberingState {
   reset(): void {
     this.byLevel.clear();
     this.overridesApplied.clear();
+    this.original = undefined;
   }
 
   /** Nothing has been numbered in this state yet. */
@@ -120,6 +129,7 @@ export class NumberingState {
     const other = new NumberingState();
     for (const [key, counter] of this.byLevel) other.byLevel.set(key, counter.copy());
     for (const key of this.overridesApplied) other.overridesApplied.add(key);
+    if (this.original !== undefined) other.original = this.original.copy();
     return other;
   }
 

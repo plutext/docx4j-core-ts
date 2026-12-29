@@ -419,6 +419,40 @@ export class Emulator {
     };
   }
 
+  /**
+   * The number a paragraph shows where tracked changes are shown, as Word prints them (docx4j's round delcount-w1; CR-012
+   * section 35): two counts run side by side. A paragraph whose mark is tracked as deleted, or is a move's source, has its
+   * number in the original, before the changes; any other, its number once they are accepted. Word prints a live
+   * paragraph's old number too, struck, where the two differ; this gives the new one. One that had no number in the
+   * original has none, but for a bullet it was given since.
+   *
+   * Word departs from it for deleted items directly one after another in a list with a `w:startOverride`, which it prints
+   * 1, 1, 1; not followed, as docx4j's isn't. Where no numbered paragraph has a tracked change this is {@link getNumber}.
+   * docx4j `Emulator.getShownNumber` (17.3.10).
+   *
+   * @param pPr the paragraph's own properties, as the document holds them
+   */
+  getShownNumber(pPr: wml.PPr | undefined, state?: NumberingState): NumberingResult | undefined {
+    const accepted = state ?? this.state;
+    const mark = pPr?.rPr;
+    const deleted = mark?.del !== undefined || mark?.moveFrom !== undefined;
+    const inserted = mark?.ins !== undefined || mark?.moveTo !== undefined;
+    const recorded = pPr?.pPrChange?.pPr as wml.PPr | undefined;
+    if (accepted.original === undefined) {
+      if (!deleted && !inserted && recorded === undefined) return this.getNumber(pPr, accepted);   // the two counts are one so far
+      accepted.original = accepted.copy();
+    }
+    const original = accepted.original;
+    if (deleted && inserted) return this.getNumber(pPr, original.copy());   // in neither; unmeasured
+    const before = inserted ? undefined : this.getNumber(recorded ?? pPr, original);
+    if (!deleted) return this.getNumber(pPr, accepted);
+    if (before === undefined) {
+      const now = this.getNumber(pPr, original.copy());
+      if (now?.isBullet) return now;
+    }
+    return before;
+  }
+
   /** What {@link getNumber} would return, leaving the state as it was. docx4j `peek`. */
   peek(pPr: wml.PPr | undefined, state?: NumberingState): NumberingResult | undefined {
     return this.getNumber(pPr, (state ?? this.state).copy());
@@ -463,6 +497,11 @@ export class Emulator {
         directNumPr ?? (numId !== undefined && numId !== ''), state);
     }
     return emulator.getNumber(second as wml.PPr | undefined, rest[0] as NumberingState | undefined);
+  }
+
+  /** docx4j `Emulator.getShownNumber(wmlPackage, pPr, state)`: the number where tracked changes are shown. */
+  static getShownNumber(pkg: NumberedPackageLike, pPr: wml.PPr | undefined, state?: NumberingState): NumberingResult | undefined {
+    return Emulator.of(pkg)?.getShownNumber(pPr, state);
   }
 
   /** docx4j `Emulator.peek(wmlPackage, pPr, state)`: the number, without taking it. */

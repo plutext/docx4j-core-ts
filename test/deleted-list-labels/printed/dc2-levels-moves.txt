@@ -1,0 +1,32 @@
+List J
+ 1.      J1 live
+         (a)       J2 live
+ 2.      J3 deleted
+         (a)(b) J4 live
+         (b)(c) J5 live
+         (c)       J6 deleted
+         (d)       J7 live
+ 3.2.    J8 live
+         (a)       J9 live
+List K
+ 1.      K1 live
+         (a)       K2 deleted
+         (b)       K3 deleted
+         (c)(a) K4 live
+ 2.      K5 deleted
+         (a)       K6 deleted
+ 3.2.    K7 live
+List N
+ 1.      N1 live
+ 2.      N2 movesource
+ 3.2.    N3 live
+ 3.      N4 movedest
+ 4.      N5 live
+List P
+ 1.      P1 live
+ 2.      P2 textdeleted
+ 3.      P3 live
+ 4.      P4 markdeleted
+ 5.4.    P5 live
+ 6.5.    P6 live
+End

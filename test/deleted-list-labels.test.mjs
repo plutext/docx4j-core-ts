@@ -25,7 +25,7 @@ async function labelsOf(pkg) {
 }
 
 test('the probes and Word\'s answers are the files recorded', async () => {
-  for (const [dir, count] of [['clause-numbers', 3], ['deleted-list-labels', 13]]) {
+  for (const [dir, count] of [['clause-numbers', 3], ['deleted-list-labels', 18]]) {
     const { files } = JSON.parse(await readFile(join(here, dir, 'manifest.json'), 'utf8'));
     assert.equal(files.length, count, dir);
     for (const { name, sha1 } of files) assert.equal(createHash('sha1').update(await readFile(join(here, dir, name))).digest('hex'), sha1, name);
