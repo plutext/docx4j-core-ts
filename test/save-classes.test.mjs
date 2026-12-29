@@ -202,3 +202,64 @@ test('CR-025 section 11: a password survives an edit to the body, and an edit to
     assert.deepEqual(pkg.lastSave.dropped, []);
   }
 });
+
+// CR-025 section 12: a w:numFmt's w:format, a custom number format, which Word numbers by and keeps (docx4j CR-088 p05). When the objects
+// package binds it (docx4j CR-088 part 3 regenerated), nothing is skipped and these fail: hold the format to the round trip instead.
+const FORMAT = '<w:numFmt w:val="custom" w:format="001, 002, 003, ..."/>';
+const WORD_FORM = `<mc:AlternateContent xmlns:mc="${MC}"><mc:Choice Requires="w14" xmlns:w14="${W14}">${FORMAT}</mc:Choice><mc:Fallback><w:numFmt w:val="decimal"/></mc:Fallback></mc:AlternateContent>`;
+
+/** A package with a list, its first level's `w:numFmt` replaced by `numFmt`. */
+async function numberedBy(numFmt, options) {
+  const created = await WordprocessingMLPackage.createPackage();
+  const body = await created.getBody();
+  await body.insertParagraph('item', 'End').startNewList();
+  const entries = unzipSync(await created.save());
+  entries['word/numbering.xml'] = strToU8(strFromU8(entries['word/numbering.xml']).replace(/<w:numFmt [^>]*\/>/, numFmt));
+  const pkg = await WordprocessingMLPackage.load(zipSync(entries), options);
+  const part = [...pkg.parts].find((p) => p.partName.name === '/word/numbering.xml');
+  return { pkg, part, source: strFromU8(entries['word/numbering.xml']) };
+}
+const levelOf = (contents) => (contents.value ?? contents).abstractNum[0].lvl[0];
+
+test('CR-025 section 12: a custom number format is lost, so a changed numbering part is refused by either load', async () => {
+  const format = ['w:format', W, 'lost', 'docx4j CR-088 p05'];
+  for (const [name, numFmt, options, expected] of [
+    ["Word's form, resolved", WORD_FORM, { mcePreprocess: true }, format],
+    ["Word's form, kept: skipped whole", WORD_FORM, {}, ['mc:AlternateContent', MC, 'lost', null]],
+    ['bare', FORMAT, {}, format],
+    ['bare, resolved', FORMAT, { mcePreprocess: true }, format],
+  ]) {
+    const { pkg, part, source } = await numberedBy(numFmt, options);
+    const contents = await part.getContents();
+    assert.deepEqual(classes(pkg), [expected], name);
+
+    // a body edit copies the numbering part
+    (await pkg.getBody()).insertParagraph('ADDED', 'End');
+    assert.equal(strFromU8(unzipSync(await pkg.save())['word/numbering.xml']), source, name);
+
+    levelOf(contents).start.val = 7;
+    await assert.rejects(pkg.save(), (e) => {
+      assert.ok(e instanceof SaveLossException, e.stack);
+      assert.deepEqual(e.losses, [{ partName: '/word/numbering.xml', kind: 'skipped', count: 1 }]);
+      return true;
+    }, name);
+    pkg.checkLossOnSave = false;
+    assert.doesNotMatch(strFromU8(unzipSync(await pkg.save())['word/numbering.xml']), /w:format/);
+    assert.deepEqual(pkg.lastSave.lost.map((w) => w.name), [expected[0]], name);
+  }
+  // the name means a number format on a w:numFmt alone
+  assert.deepEqual(classes(await packageOf('<w:p w:format="001"><w:r><w:t>a</w:t></w:r></w:p>')), [['w:format', W, 'dropped', '76j']]);
+});
+
+test('CR-025 section 12, a known gap: a w:numFmt value the model lacks, with no w:format, is still written as an empty w:numFmt', async () => {
+  // Word reads each as decimal and writes w:val="decimal" (docx4j's phase 0 findings, section 3). The value goes as one the type refuses
+  // (value.kept.invalid), which the gate doesn't weigh. This asserts the broken output: binding the values is the cure.
+  for (const val of ['custom', 'bahtText', 'dollarText']) {
+    const { pkg, part } = await numberedBy(`<w:numFmt w:val="${val}"/>`);
+    const contents = await part.getContents();
+    assert.deepEqual(classes(pkg), [], val);
+    assert.deepEqual(part.warnings.map((w) => w.code), ['value.kept.invalid'], val);
+    levelOf(contents).start.val = 7;
+    assert.match(strFromU8(unzipSync(await pkg.save())['word/numbering.xml']), /<w:numFmt\/>/, val);
+  }
+});

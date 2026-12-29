@@ -134,11 +134,13 @@ const ISO_PASSWORD: ReadonlySet<string> = new Set(['algorithmName', 'hashValue',
 
 /**
  * An attribute's class: an unknown `w:` one, or one in a namespace Word doesn't understand, ignorable or not, Word's save drops
- * (76h to 76j); a protection element's ISO password is lost (CR-025 section 11).
+ * (76h to 76j); a protection element's ISO password is lost (CR-025 section 11), and so is a `w:numFmt`'s `w:format`, a custom
+ * number format, which Word numbers by and its save keeps (docx4j CR-088 p05; section 12).
  */
 function attributeClass(ns: string | null | undefined, localName: string, owner: Element, ignorable: boolean): SaveClass {
   if (ns === W) {
     if (owner.namespaceURI === W && PROTECTION.has(owner.localName) && ISO_PASSWORD.has(localName)) return lost('docx4j CR-088 D4');
+    if (isW(owner, 'numFmt') && localName === 'format') return lost('docx4j CR-088 p05');
     return dropped('76j');
   }
   if (!ns || UNDERSTOOD_NAMESPACES.has(ns)) return lost();

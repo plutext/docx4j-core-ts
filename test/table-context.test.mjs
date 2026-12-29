@@ -4,6 +4,9 @@
 // the settings part is read without being marked, and the edges of the helpers.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import {
   WordprocessingMLPackage, PropertyResolver, ZipPartStore, TableContextTracker, TableStyleConditions,
   CellContext, enclosingCellOf, parseXml, unmarshalNode,
@@ -255,6 +258,8 @@ test('TableStyleConditions: the look, the cnfStyle bits and the key', () => {
   assert.deepEqual([...fromCnf('100000000000')], ['firstRow']);
   assert.deepEqual([...fromCnf('0000101')], ['band1Vert', 'band1Horz'], 'a short string is read as far as it goes');
   assert.equal(fromCnf(undefined).size, 0);
+  // the corners are ne, nw, se, sw (docx4j 56c8370a4): nw, ne, sw, se before it
+  assert.deepEqual([8, 9, 10, 11].map((i) => [...fromCnf(`${'0'.repeat(i)}1${'0'.repeat(11 - i)}`)].join()), ['neCell', 'nwCell', 'seCell', 'swCell']);
   assert.equal(key(new Set(['nwCell', 'firstRow', 'firstCol', 'wholeTable'])), 'firstCol-firstRow-nwCell');
   assert.equal(key(new Set()), '');
 
@@ -267,6 +272,42 @@ test('TableStyleConditions: the look, the cnfStyle bits and the key', () => {
   assert.equal(key(resolve(DEFAULT_LOOK, 1, 1, 1, 3, 1, 1, 3, { val: '010000000000' }, undefined, undefined)), '', 'lastRow is off in the look');
   assert.equal(key(rowConditions(all, 1, 2, 3, undefined)), 'lastRow');
   assert.equal(key(gate(new Set(['lastCol', 'band1Horz']), DEFAULT_LOOK)), 'band1Horz');
+});
+
+test('TableStyleConditions: a w:cnfStyle with no w:val is absent, so the position decides (docx4j cnfAttributes)', () => {
+  const { DEFAULT_LOOK, key, resolve, rowConditions } = TableStyleConditions;
+  const nothing = {};
+  assert.equal(key(resolve(DEFAULT_LOOK, 1, 1, 0, 9, 0, 1, 4, nothing, nothing, nothing)), 'firstCol-firstRow-nwCell');
+  assert.equal(key(rowConditions(DEFAULT_LOOK, 1, 0, 9, nothing)), 'firstRow');
+  // each axis on its own: the row's cache stated and the cell's not, and the other way
+  assert.equal(key(resolve(DEFAULT_LOOK, 1, 1, 3, 9, 0, 1, 4, { val: '100000000000' }, nothing, undefined)), 'firstCol-firstRow-nwCell');
+  assert.equal(key(resolve(DEFAULT_LOOK, 1, 1, 0, 9, 2, 1, 4, nothing, { val: '001000000000' }, undefined)), 'firstCol-firstRow-nwCell');
+  // a stated value naming nothing is a cache still
+  const off = { val: '000000000000' };
+  assert.equal(key(resolve(DEFAULT_LOOK, 1, 1, 0, 9, 0, 1, 4, off, off, undefined)), '');
+  assert.equal(key(rowConditions(DEFAULT_LOOK, 1, 0, 9, off)), '');
+});
+
+test("a table whose w:cnfStyle holds only ISO's attributes reads as Word draws it, by position (docx4j's attributes-only.docx)", async () => {
+  const dir = new URL('cnf-style/', import.meta.url);
+  const manifest = JSON.parse(await readFile(new URL('manifest.json', dir), 'utf8'));
+  const bytes = await readFile(new URL('attributes-only.docx', dir));
+  assert.equal(createHash('sha1').update(bytes).digest('hex'), manifest.files[0].sha1);
+  const read = async (source) => {
+    const body = await (await WordprocessingMLPackage.load(source)).getBody();
+    return body.tables.map((t) => t.rows.map((row) => row.cells.map((cell) => cell.body.paragraphs
+      .map((p) => [p.text, String(p.cellContext), p.font.bold, p.font.color, p.font.size, p.alignment]))));
+  };
+  const entries = unzipSync(new Uint8Array(bytes));
+  const xml = strFromU8(entries['word/document.xml']);
+  assert.equal(xml.match(/<w:cnfStyle /g).length, 40);
+  assert.doesNotMatch(xml, /<w:cnfStyle [^>]*w:val=/);
+  entries['word/document.xml'] = strToU8(xml.replace(/<w:cnfStyle [^>]*\/>/g, ''));
+  const tables = await read(new Uint8Array(bytes));
+  assert.deepEqual(tables, await read(zipSync(entries)), 'as with no w:cnfStyle at all');
+  // and the header row has its format, which the emptied elements used to turn off
+  assert.deepEqual(tables[0][0].map(([p]) => p.slice(1, 3)), [
+    ['CellContext[Probe firstCol-firstRow-nwCell]', true], ['CellContext[Probe firstRow]', true], ['CellContext[Probe firstRow]', true]]);
 });
 
 // ---------------------------------------------------------------- phase 2: the content API reads in context

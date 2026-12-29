@@ -129,17 +129,18 @@ export function colBandSize(tblPr: wml.CTTblPrBase | undefined): number {
   return tblPr?.tblStyleColBandSize === undefined ? 0 : atLeastOne(tblPr.tblStyleColBandSize.val);
 }
 
-/** The bit order of a `w:cnfStyle` value (ECMA-376-1 17.18.6). */
+/** The bit order of a `w:cnfStyle` value (ECMA-376-1 17.18.6; the corners from ECMA-376-4 2nd edition 9.3.9). */
 const CNF_BITS: readonly Condition[] = [
   'firstRow', 'lastRow', 'firstCol', 'lastCol',
   'band1Vert', 'band2Vert', 'band1Horz', 'band2Horz',
-  'nwCell', 'neCell', 'swCell', 'seCell',
+  'neCell', 'nwCell', 'seCell', 'swCell',
 ];
 
 /**
  * The conditions a `w:cnfStyle` bitmask names: twelve characters, firstRow, lastRow,
- * firstColumn, lastColumn, oddVBand, evenVBand, oddHBand, evenHBand, then the corners nw, ne,
- * sw, se. A short string is read as far as it goes; none is the empty set.
+ * firstColumn, lastColumn, oddVBand, evenVBand, oddHBand, evenHBand, then the corners ne, nw,
+ * se, sw (nw, ne, sw, se until docx4j 56c8370a4). A short string is read as far as it goes; none
+ * is the empty set.
  */
 export function fromCnf(cnf: wml.CTCnf | string | undefined): Set<Condition> {
   const out = new Set<Condition>();
@@ -150,6 +151,15 @@ export function fromCnf(cnf: wml.CTCnf | string | undefined): Set<Condition> {
     if (s.charAt(i) === '1') out.add(CNF_BITS[i]!);
   }
   return out;
+}
+
+/**
+ * Whether there is a cache here: an element with no `w:val` says nothing and is taken as absent, so
+ * that the position decides, as Word has it (docx4j CR-088 part 2). One holding ISO's twelve attributes
+ * alone reads as such an element until the model binds them (CR-007 section 9).
+ */
+function states(cnf: wml.CTCnf | undefined): boolean {
+  return cnf?.val !== undefined && cnf.val !== null;
 }
 
 type TrPrItem = { name?: { localPart?: string }; value?: unknown };
@@ -244,14 +254,14 @@ export function resolve(look: Look, rowBand: number, colBand: number,
   const out = new Set<Condition>();
 
   const rowBits = axis(fromCnf(rowCnfStyle), para, ROW_AXIS);
-  if (rowCnfStyle !== undefined || (paraCnf !== undefined && rowBits.size > 0)) {
+  if (states(rowCnfStyle) || (paraCnf !== undefined && rowBits.size > 0)) {
     for (const t of rowBits) out.add(t);
   } else {
     for (const t of computed) if (ROW_AXIS.has(t)) out.add(t);
   }
 
   const colBits = axis(fromCnf(cellCnf), para, COLUMN_AXIS);
-  if (cellCnf !== undefined || (paraCnf !== undefined && colBits.size > 0)) {
+  if (states(cellCnf) || (paraCnf !== undefined && colBits.size > 0)) {
     for (const t of colBits) out.add(t);
   } else {
     for (const t of computed) if (COLUMN_AXIS.has(t)) out.add(t);
@@ -268,9 +278,9 @@ export function resolve(look: Look, rowBand: number, colBand: number,
  */
 export function rowConditions(look: Look, rowBand: number, row: number, rowCount: number,
   rowCnfStyle: wml.CTCnf | undefined): Set<Condition> {
-  const from = rowCnfStyle === undefined
-    ? atPosition(look, rowBand, 1, row, rowCount, 1, 1, 3)
-    : fromCnf(rowCnfStyle);
+  const from = states(rowCnfStyle)
+    ? fromCnf(rowCnfStyle)
+    : atPosition(look, rowBand, 1, row, rowCount, 1, 1, 3);
   const out = new Set<Condition>();
   for (const t of from) if (ROW_AXIS.has(t)) out.add(t);
   return gate(out, look);

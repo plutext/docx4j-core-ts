@@ -3,7 +3,7 @@
 **Status:** Proposed 2026-11-05, at Jason's "we'd better draft those CRs please", after the portfolio session's question on the
 repair policy's P7. Measured here the same day (section 1). D1 to D8 decided 2026-11-05, all as recommended (Jason: "CR-025 decisions as
 recommended"; section 5), D1's code agreed with python the same day (its CR-033 Q9, `f96f463`); D2 is P7 for this package. D4, which waited for Word check 76 (run 2026-11-05), decided the same day as recommended (Jason: "CR-025 D4 as recommended"): what a read drops stays dropped. D9, raised afterwards, decided the same day as recommended (Jason: "CR-025 D9 as recommended"): CR-021's pass reports what it removes. Its wording decided 2026-11-06, python's narrower reading (Jason: "CR-025 D9's wording: take python's narrower version"): what goes with its content. Docs only, nothing implemented. Its sibling is docx4j-python's CR-033 (phase B, proposed), whose names this CR follows where the two packages'
-shapes allow. D7 changed 2026-11-06 at Jason's word: this CR goes in 0.7.0. Implemented 2026-11-06, phases 1 to 3 (sections 2.8 to 2.10), unreleased. CR-026 depends on this CR. Section 8, a follow-up proposed 2026-11-08 (Jason: "rn-06/rn-07: CR-025 follow-up"): a relationships part in a wrong namespace, which loses parts past this CR's report and gate. D10 to D13 decided 2026-11-08 as recommended (Jason: "yes, build it as recommended"), built (section 8.5) and committed at his "commit section 8". Section 9, a fault in the copy step after objects 0.8.0, fixed 2026-11-09 (`c65032e`). Section 10, a follow-up proposed 2026-11-09 (Jason: "commit, then read python's CR-033 then draft the CR-025 follow-up"): what Word's own save drops written without it and listed, not refused, as python's CR-033 now has it. D14 to D19 decided the same day as recommended (Jason: "section 10.6 decisions as recommended. please implement"), and implemented (section 10.7), released in 0.7.0. Section 11, a fault in section 10's classes, fixed 2026-12-29 (Jason: "yes, push, then make the password fix"), unreleased: a protection element's ISO password was written away as `dropped`.
+shapes allow. D7 changed 2026-11-06 at Jason's word: this CR goes in 0.7.0. Implemented 2026-11-06, phases 1 to 3 (sections 2.8 to 2.10), unreleased. CR-026 depends on this CR. Section 8, a follow-up proposed 2026-11-08 (Jason: "rn-06/rn-07: CR-025 follow-up"): a relationships part in a wrong namespace, which loses parts past this CR's report and gate. D10 to D13 decided 2026-11-08 as recommended (Jason: "yes, build it as recommended"), built (section 8.5) and committed at his "commit section 8". Section 9, a fault in the copy step after objects 0.8.0, fixed 2026-11-09 (`c65032e`). Section 10, a follow-up proposed 2026-11-09 (Jason: "commit, then read python's CR-033 then draft the CR-025 follow-up"): what Word's own save drops written without it and listed, not refused, as python's CR-033 now has it. D14 to D19 decided the same day as recommended (Jason: "section 10.6 decisions as recommended. please implement"), and implemented (section 10.7), released in 0.7.0. Section 11, a fault in section 10's classes, fixed 2026-12-29 (Jason: "yes, push, then make the password fix"), unreleased: a protection element's ISO password was written away as `dropped`. Section 12, the same day (Jason: "yes"): a custom number format lost, not dropped.
 
 ## 0. Summary
 
@@ -488,12 +488,10 @@ What a caller meets: a document protected in this form can be edited and saved a
 |---|---|---|---|
 | `w:cnfStyle`'s twelve | 41,958 | `dropped`, as before | Word writes them beside a `w:val` with the same bits, which the model keeps. To class them lost would refuse the save after any edit to such a document's body |
 | `w:cnfStyle`'s twelve with no `w:val` | 178 | `dropped`, as before | The element is written empty. Nothing Word draws goes with it: Word draws a table by position whatever its `w:cnfStyle` says, and its save writes both forms afresh (`cr088-w1`'s p03, p04 and p09) |
-| `w:numFmt w:format` | 1,131 (2,111 levels) | `dropped`, as before | Word writes it inside a `w:lvl`'s `mc:AlternateContent`. At the default load that element is skipped whole and is already `lost`, so a changed numbering part is refused. Under `mcePreprocess: true`, or bare in the `w:lvl`, the format does go: `w:val="custom"` with it, which leaves `<w:numFmt/>` |
+| `w:numFmt w:format` | 1,131 (2,111 levels) | `lost`, since section 12 | Word writes it inside a `w:lvl`'s `mc:AlternateContent`. At the default load that element is skipped whole and was already `lost`, so a changed numbering part is refused. Under `mcePreprocess: true`, or bare in the `w:lvl`, only `w:format` is skipped |
 | `w:tc w:id` | 0 | `dropped`, as before | |
 
-The third, where it isn't refused, is a loss under this CR's own rule, listed on `lastSave.dropped` with a class nobody measured for it (seen here 2026-12-29, in both loads). It's left for Jason's decision, since to class it lost would refuse saves that go through today.
-
-A reading fault beside the second, not this CR's and not fixed here: the read leaves such a `w:cnfStyle` empty, and `TableStyleConditions.resolve` takes an empty one as a cache saying "no conditions", so the first cell of a table loses its first-row and first-column formats where Word draws them. docx4j's CR-088 part 2 reads an element with neither form as absent, and the position decides; the port waits for its commit.
+A reading fault beside the second: the read leaves such a `w:cnfStyle` empty, and `TableStyleConditions.resolve` took an empty one as a cache saying "no conditions", so the first cell of a table lost its first-row and first-column formats where Word draws them. Fixed the same day (CR-007 section 9).
 
 The cure for all of them is the binding: docx4j CR-088's schema, regenerated in the objects package and raised to here. Then nothing is skipped, and the class has nothing to act on.
 
@@ -502,3 +500,21 @@ The cure for all of them is the binding: docx4j CR-088's schema, regenerated in 
 `test/save-classes.test.mjs`: the four on each element `lost`; an attribute Word doesn't know there, and the same names on a `w:p`, `dropped`; the older form skipping nothing; `w:cnfStyle` unchanged; a body edit saving with the settings part byte for byte; tracking switched on refused, naming the settings part and four items, and written without them with the check off. Six mutants of the rule each failed one. The tests assert that the model lacks the four, so the raise that binds them fails here and says so.
 
 `npm run typecheck` passes, and the full suite passes 2,414 of 2,414 (Node 24, 2026-12-29).
+
+## 12. A custom number format is lost, not dropped (fixed 2026-12-29)
+
+Section 11.4 left this one for Jason, who said yes the same day. docx4j's CR-088 part 3 (`6ccfaaa53`) binds it there.
+
+**The fault.** A list numbered `001, 002, 003, ...` or in Greek numerals has `w:numFmt w:val="custom"` with the format in `w:format`. The model has neither. At the default load Word's `mc:AlternateContent` around it is skipped whole and is lost, so a changed numbering part was refused already. Where the `w:numFmt` itself was read, under `mcePreprocess: true` or where a producer wrote it bare, the save went through: `<w:numFmt/>`, with no `w:val`, which the schema doesn't allow, and only `w:format` on `lastSave.dropped`.
+
+**What Word does.** It numbers by the formats it knows and its save writes them back (docx4j's CR-088 phase 0 findings, section 3: p05, and round `cr088-w2` for the alphabets). A format it doesn't know it numbers as decimal, and saves as `decimal`.
+
+**The fix.** `w:format` on a `w:numFmt` is `lost`, `measured: 'docx4j CR-088 p05'`, whatever its value: the formats Word doesn't know aren't told apart, since the class goes by shape (D15). The save of a changed part holding one is refused unless `pkg.checkLossOnSave` is off. A body edit copies the numbering part as before.
+
+**A gap left.** `custom` with no `w:format`, `bahtText` and `dollarText` skip nothing: the value is one the model's type refuses (`value.kept.invalid`), and the gate doesn't weigh those. An edited save still writes `<w:numFmt/>`, where Word writes `decimal`. The portfolio's count has one document with the first and none with the others. A test asserts it as a known gap.
+
+The labels are still decimal (`1.` where Word draws `001.`). They, and the save of an edited part, need the binding, as section 11.4 has it.
+
+**Tests** (`test/save-classes.test.mjs`): Word's form by both loads and the bare form by both, each classed, its numbering part copied through a body edit, refused once changed, and written without with the check off; the same name on a `w:p`, `dropped`; the gap. Two mutants of the rule each failed one.
+
+`npm run typecheck` passes, and the full suite passes 2,418 of 2,418 (Node 24, 2026-12-29).

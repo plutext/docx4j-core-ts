@@ -1,7 +1,7 @@
 # CR-007: Table conditions in the `PropertyResolver`
 
 **Status:** Implemented 2026-10-04 and **released as 0.3.2** the same day: phase 1 (the resolver, held by the goldens; section
-5) and phase 2 (the content API reads in context; section 6). Proposed 2026-10-04, on docx4j CR-030's
+5) and phase 2 (the content API reads in context; section 6). Section 9, docx4j 56c8370a4 followed (a `w:cnfStyle` with no `w:val` is absent), implemented 2026-12-29, unreleased. Proposed 2026-10-04, on docx4j CR-030's
 hand-off (its section 9). CR-001 Phase B left table conditional formatting out (its sections 15.1 and 19) because
 docx4j did not have it; docx4j CR-030 (VERSION_17_3_1, phases 1 to 5 done 2026-10-03 and 2026-10-04,
 commits 3577e5181, ecaa95c1d, 8c387f484, 446d65c5d, 843ac12df) now does, and this is its port.
@@ -228,3 +228,24 @@ the port (24 where Word gives 22).
 
 Also in the range: docx4j `cbe42ac9f` (probe T11) measured the columns that section 7 said were not
 probed. They follow the rows' rule, as ported. That commit changed only a comment.
+
+## 9. docx4j 56c8370a4 followed: a `w:cnfStyle` with no `w:val` is absent, and the corners' order (2026-12-29)
+
+docx4j's CR-088 part 2, handed over through the portfolio; Jason: "yes". Word reads no `w:cnfStyle`: in its round `cr088-w1`
+eleven tables, given ISO's twelve attributes alone, `w:val` alone, both or neither, right or wrong, were all drawn by position.
+docx4j keeps the caches, and this package follows it, with two corrections:
+
+- **An element that states nothing is absent**, so the position decides, on each axis and in `rowConditions` (`states`). It used
+  to say "no conditions". The model has no place for the twelve attributes, so a `w:cnfStyle` holding only those is read empty
+  (CR-025 section 11.4), and such a table lost its first row, first column and bands here. The portfolio counts 178 such
+  documents in 3,242,806, 132 of them Word for Mac 2011's. A `w:val` of twelve zeros is a cache still.
+- **The corner bits** of `w:val` are ne, nw, se, sw (ECMA-376-4 2nd edition, 9.3.9), not nw, ne, sw, se. Only
+  `TableStyleConditions.fromCnf` shows it: `resolve` and `rowConditions` take the row and column bits and derive the corners.
+
+Not here: reading the twelve attributes themselves, docx4j's rule where any is present, and `StyleUtil`'s comparison and merge of
+them. The model needs them first, from docx4j's schema through the objects package.
+
+Tests, in `test/table-context.test.mjs`: docx4j's `cnfAttributes` where it reaches (the empty element, each axis alone, a stated
+zero) and the corners; and docx4j's `attributes-only.docx` (`test/cnf-style/`, with a SHA-1 manifest), every cell read as in the
+same file with no `w:cnfStyle` at all, which differed before. Five mutants each failed a test. The parity goldens are unmoved, and
+the full suite passes 2,418 of 2,418 (Node 24).

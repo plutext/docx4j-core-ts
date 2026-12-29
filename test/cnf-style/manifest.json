@@ -1,0 +1,8 @@
+{
+ "probe": "docx4j CR-088 part 2: three tables whose w:cnfStyle holds ISO's twelve attributes and no w:val (round cr088-w1's p03), and the same tables with none",
+ "source": "docx4j-core-tests/src/test/resources/cnfStyle/attributes-only.docx at docx4j 56c8370a4 (VERSION_17_3_10), copied unedited",
+ "word": "Word 16.0.20326.20440, 29 December 2026: every table drawn by position, whatever its w:cnfStyle says (docx4j's CR-088-notes/phase0-findings.md section 2)",
+ "files": [
+  { "name": "attributes-only.docx", "sha1": "53a5dcdb58deabc9162846ac96b0baaaa526f845" }
+ ]
+}
