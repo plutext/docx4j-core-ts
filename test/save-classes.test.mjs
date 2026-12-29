@@ -146,8 +146,7 @@ test('CR-025 section 10.3: a w:document inside a w:document, which Word refuses 
   assert.deepEqual(classes(pkg), [['w:document', W, 'lost', 'nd-10']]);
 });
 
-// CR-025 section 11: ISO's password attributes, which the model lacks and Word reads (docx4j CR-088 D4). When the objects package binds
-// them (docx4j CR-088 part 1 regenerated), nothing is skipped and these assertions fail: hold the attributes to the round trip instead.
+// CR-025 sections 11 and 12: ISO's password attributes and a w:numFmt's w:format, lost until objects 0.11.0 bound them (docx4j CR-088).
 const ISO_PASSWORD = 'w:algorithmName="SHA-512" w:hashValue="AAAA" w:saltValue="BBBB" w:spinCount="100000"';
 const ISO_NAMES = ['w:algorithmName', 'w:hashValue', 'w:saltValue', 'w:spinCount'];
 
@@ -158,14 +157,13 @@ async function protectedBy(protection) {
   return { settings: entries['word/settings.xml'], pkg: await WordprocessingMLPackage.load(zipSync(entries)) };
 }
 
-test('CR-025 section 11: a protection element\'s ISO password is lost, not dropped: Word reads it', async () => {
-  const lost = ISO_NAMES.map((name) => [name, W, 'lost', 'docx4j CR-088 D4']);
+test("CR-025 section 11: a protection element's ISO password is read, and nothing is skipped", async () => {
   const rows = [
-    [`<w:documentProtection w:edit="readOnly" w:enforcement="1" ${ISO_PASSWORD}/>`, lost],
-    [`<w:writeProtection ${ISO_PASSWORD}/>`, lost],
+    [`<w:documentProtection w:edit="readOnly" w:enforcement="1" ${ISO_PASSWORD}/>`, []],
+    [`<w:writeProtection ${ISO_PASSWORD}/>`, []],
     // an attribute Word doesn't know there is still 76j's
     ['<w:documentProtection w:edit="readOnly" w:madeUp="1"/>', [['w:madeUp', W, 'dropped', '76j']]],
-    // the older form, which the model holds
+    // the older form
     ['<w:documentProtection w:edit="readOnly" w:enforcement="1" w:cryptProviderType="rsaAES" w:cryptAlgorithmClass="hash" w:cryptAlgorithmType="typeAny" w:cryptAlgorithmSid="14" w:cryptSpinCount="100000" w:hash="AAAA" w:salt="BBBB"/>', []],
   ];
   for (const [protection, expected] of rows) {
@@ -173,38 +171,37 @@ test('CR-025 section 11: a protection element\'s ISO password is lost, not dropp
     await pkg.unmarshalAll();
     assert.deepEqual(classes(pkg), expected, protection);
   }
-  // the names mean a password on those two elements alone, and a w:cnfStyle's twelve repeat its w:val, which is kept
+  // the names mean a password on those two elements alone
   assert.deepEqual(classes(await packageOf('<w:p w:hashValue="AAAA"><w:r><w:t>a</w:t></w:r></w:p>')), [['w:hashValue', W, 'dropped', '76j']]);
-  assert.deepEqual(classes(await packageOf('<w:p><w:pPr><w:cnfStyle w:val="100000000000" w:firstRow="1"/></w:pPr></w:p>')), [['w:firstRow', W, 'dropped', '76j']]);
 });
 
-test('CR-025 section 11: a password survives an edit to the body, and an edit to the settings part is refused rather than losing it', async () => {
+test('CR-025 section 11: a password survives an edit to the body, and an edit to the settings part itself', async () => {
   for (const protection of [`<w:documentProtection w:edit="readOnly" w:enforcement="1" ${ISO_PASSWORD}/>`, `<w:writeProtection ${ISO_PASSWORD}/>`]) {
     const { pkg, settings } = await protectedBy(protection);
     await pkg.unmarshalAll();
     (await pkg.getBody()).insertParagraph('ADDED', 'End');
     const entries = unzipSync(await pkg.save());
     assert.match(strFromU8(entries['word/document.xml']), /ADDED/);
-    assert.equal(strFromU8(entries['word/settings.xml']), strFromU8(settings));
-    assert.deepEqual([pkg.lastSave.dropped, pkg.lastSave.lost], [[], []]);
+    const kept = (xml) => ISO_NAMES.map((name) => xml.match(new RegExp(`<w:(?:document|write)Protection [^>]*${name}="([^"]*)"`))?.[1]);
+    assert.deepEqual(kept(strFromU8(entries['word/settings.xml'])), kept(strFromU8(settings)));
 
     pkg.changeTrackingMode = 'TrackAll'; // w:trackRevisions, in the settings part
-    await assert.rejects(pkg.save(), (e) => {
-      assert.ok(e instanceof SaveLossException, e.stack);
-      assert.deepEqual(e.losses, [{ partName: '/word/settings.xml', kind: 'skipped', count: 4 }]);
-      return true;
-    });
-    pkg.checkLossOnSave = false;
     const written = strFromU8(unzipSync(await pkg.save())['word/settings.xml']);
     assert.match(written, /trackRevisions/);
-    assert.doesNotMatch(written, /hashValue/);
-    assert.deepEqual(pkg.lastSave.lost.map((w) => w.name), ISO_NAMES);
-    assert.deepEqual(pkg.lastSave.dropped, []);
+    assert.deepEqual(kept(written), ['SHA-512', 'AAAA', 'BBBB', '100000'], protection);
+    assert.deepEqual([pkg.lastSave.dropped, pkg.lastSave.lost], [[], []]);
   }
 });
 
-// CR-025 section 12: a w:numFmt's w:format, a custom number format, which Word numbers by and keeps (docx4j CR-088 p05). When the objects
-// package binds it (docx4j CR-088 part 3 regenerated), nothing is skipped and these fail: hold the format to the round trip instead.
+test("CR-025 section 11.4: a w:cnfStyle's twelve attributes are kept through an edit", async () => {
+  const twelve = 'w:firstRow="1" w:lastRow="0" w:firstColumn="0" w:lastColumn="0" w:oddVBand="0" w:evenVBand="0" w:oddHBand="0" w:evenHBand="0" w:firstRowFirstColumn="0" w:firstRowLastColumn="0" w:lastRowFirstColumn="0" w:lastRowLastColumn="0"';
+  const pkg = await packageOf(`<w:p><w:pPr><w:cnfStyle w:val="100000000000" ${twelve}/></w:pPr></w:p>`);
+  assert.deepEqual(classes(pkg), []);
+  (await pkg.getBody()).insertParagraph('ADDED', 'End');
+  const written = strFromU8(unzipSync(await pkg.save())['word/document.xml']).match(/<w:cnfStyle [^>]*>/)[0];
+  for (const attribute of ['w:val="100000000000"', ...twelve.split(' ')]) assert.ok(written.includes(attribute), attribute);
+});
+
 const FORMAT = '<w:numFmt w:val="custom" w:format="001, 002, 003, ..."/>';
 const WORD_FORM = `<mc:AlternateContent xmlns:mc="${MC}"><mc:Choice Requires="w14" xmlns:w14="${W14}">${FORMAT}</mc:Choice><mc:Fallback><w:numFmt w:val="decimal"/></mc:Fallback></mc:AlternateContent>`;
 
@@ -221,45 +218,37 @@ async function numberedBy(numFmt, options) {
 }
 const levelOf = (contents) => (contents.value ?? contents).abstractNum[0].lvl[0];
 
-test('CR-025 section 12: a custom number format is lost, so a changed numbering part is refused by either load', async () => {
-  const format = ['w:format', W, 'lost', 'docx4j CR-088 p05'];
-  for (const [name, numFmt, options, expected] of [
-    ["Word's form, resolved", WORD_FORM, { mcePreprocess: true }, format],
-    ["Word's form, kept: skipped whole", WORD_FORM, {}, ['mc:AlternateContent', MC, 'lost', null]],
-    ['bare', FORMAT, {}, format],
-    ['bare, resolved', FORMAT, { mcePreprocess: true }, format],
+test('CR-025 section 12: a custom number format survives an edit to the numbering part, in either form and by either load', async () => {
+  for (const [name, numFmt, options, form] of [
+    ["Word's form, resolved", WORD_FORM, { mcePreprocess: true }, FORMAT],
+    ["Word's form, kept", WORD_FORM, {}, WORD_FORM],
+    ['bare', FORMAT, {}, FORMAT],
+    ['bare, resolved', FORMAT, { mcePreprocess: true }, FORMAT],
   ]) {
     const { pkg, part, source } = await numberedBy(numFmt, options);
     const contents = await part.getContents();
-    assert.deepEqual(classes(pkg), [expected], name);
+    assert.deepEqual(classes(pkg), [], name);
+    assert.deepEqual(part.warnings, [], name);
 
-    // a body edit copies the numbering part
-    (await pkg.getBody()).insertParagraph('ADDED', 'End');
-    assert.equal(strFromU8(unzipSync(await pkg.save())['word/numbering.xml']), source, name);
-
+    // the first level written, with the numbering part changed; the declarations a marshal adds left out of the comparison
     levelOf(contents).start.val = 7;
-    await assert.rejects(pkg.save(), (e) => {
-      assert.ok(e instanceof SaveLossException, e.stack);
-      assert.deepEqual(e.losses, [{ partName: '/word/numbering.xml', kind: 'skipped', count: 1 }]);
-      return true;
-    }, name);
-    pkg.checkLossOnSave = false;
-    assert.doesNotMatch(strFromU8(unzipSync(await pkg.save())['word/numbering.xml']), /w:format/);
-    assert.deepEqual(pkg.lastSave.lost.map((w) => w.name), [expected[0]], name);
+    const written = strFromU8(unzipSync(await pkg.save())['word/numbering.xml']);
+    const plain = (xml) => xml.replace(/ xmlns:\w+="[^"]*"/g, '').replace(/ w:format="([^"]*)" w:val="custom"/g, ' w:val="custom" w:format="$1"');
+    assert.ok(plain(written).includes(`<w:start w:val="7"/>${plain(form)}<w:lvlText `), `${name}: ${plain(written).slice(0, 900)}`);
+    if (form === WORD_FORM) assert.match(written, new RegExp(`xmlns:w14="${W14}"`), 'the prefix Requires names is declared');
+    assert.deepEqual([pkg.lastSave.dropped, pkg.lastSave.lost], [[], []]);
+    assert.notEqual(source, written);
   }
   // the name means a number format on a w:numFmt alone
   assert.deepEqual(classes(await packageOf('<w:p w:format="001"><w:r><w:t>a</w:t></w:r></w:p>')), [['w:format', W, 'dropped', '76j']]);
 });
 
-test('CR-025 section 12, a known gap: a w:numFmt value the model lacks, with no w:format, is still written as an empty w:numFmt', async () => {
-  // Word reads each as decimal and writes w:val="decimal" (docx4j's phase 0 findings, section 3). The value goes as one the type refuses
-  // (value.kept.invalid), which the gate doesn't weigh. This asserts the broken output: binding the values is the cure.
+test('CR-025 section 12: custom with no w:format, bahtText and dollarText are kept too', async () => {
   for (const val of ['custom', 'bahtText', 'dollarText']) {
     const { pkg, part } = await numberedBy(`<w:numFmt w:val="${val}"/>`);
     const contents = await part.getContents();
-    assert.deepEqual(classes(pkg), [], val);
-    assert.deepEqual(part.warnings.map((w) => w.code), ['value.kept.invalid'], val);
+    assert.deepEqual([classes(pkg), part.warnings], [[], []], val);
     levelOf(contents).start.val = 7;
-    assert.match(strFromU8(unzipSync(await pkg.save())['word/numbering.xml']), /<w:numFmt\/>/, val);
+    assert.ok(strFromU8(unzipSync(await pkg.save())['word/numbering.xml']).includes(`<w:start w:val="7"/><w:numFmt w:val="${val}"/>`), val);
   }
 });

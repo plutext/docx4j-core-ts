@@ -3,7 +3,7 @@
 **Status:** Proposed 2026-11-05, at Jason's "we'd better draft those CRs please", after the portfolio session's question on the
 repair policy's P7. Measured here the same day (section 1). D1 to D8 decided 2026-11-05, all as recommended (Jason: "CR-025 decisions as
 recommended"; section 5), D1's code agreed with python the same day (its CR-033 Q9, `f96f463`); D2 is P7 for this package. D4, which waited for Word check 76 (run 2026-11-05), decided the same day as recommended (Jason: "CR-025 D4 as recommended"): what a read drops stays dropped. D9, raised afterwards, decided the same day as recommended (Jason: "CR-025 D9 as recommended"): CR-021's pass reports what it removes. Its wording decided 2026-11-06, python's narrower reading (Jason: "CR-025 D9's wording: take python's narrower version"): what goes with its content. Docs only, nothing implemented. Its sibling is docx4j-python's CR-033 (phase B, proposed), whose names this CR follows where the two packages'
-shapes allow. D7 changed 2026-11-06 at Jason's word: this CR goes in 0.7.0. Implemented 2026-11-06, phases 1 to 3 (sections 2.8 to 2.10), unreleased. CR-026 depends on this CR. Section 8, a follow-up proposed 2026-11-08 (Jason: "rn-06/rn-07: CR-025 follow-up"): a relationships part in a wrong namespace, which loses parts past this CR's report and gate. D10 to D13 decided 2026-11-08 as recommended (Jason: "yes, build it as recommended"), built (section 8.5) and committed at his "commit section 8". Section 9, a fault in the copy step after objects 0.8.0, fixed 2026-11-09 (`c65032e`). Section 10, a follow-up proposed 2026-11-09 (Jason: "commit, then read python's CR-033 then draft the CR-025 follow-up"): what Word's own save drops written without it and listed, not refused, as python's CR-033 now has it. D14 to D19 decided the same day as recommended (Jason: "section 10.6 decisions as recommended. please implement"), and implemented (section 10.7), released in 0.7.0. Section 11, a fault in section 10's classes, fixed 2026-12-29 (Jason: "yes, push, then make the password fix"), unreleased: a protection element's ISO password was written away as `dropped`. Section 12, the same day (Jason: "yes"): a custom number format lost, not dropped.
+shapes allow. D7 changed 2026-11-06 at Jason's word: this CR goes in 0.7.0. Implemented 2026-11-06, phases 1 to 3 (sections 2.8 to 2.10), unreleased. CR-026 depends on this CR. Section 8, a follow-up proposed 2026-11-08 (Jason: "rn-06/rn-07: CR-025 follow-up"): a relationships part in a wrong namespace, which loses parts past this CR's report and gate. D10 to D13 decided 2026-11-08 as recommended (Jason: "yes, build it as recommended"), built (section 8.5) and committed at his "commit section 8". Section 9, a fault in the copy step after objects 0.8.0, fixed 2026-11-09 (`c65032e`). Section 10, a follow-up proposed 2026-11-09 (Jason: "commit, then read python's CR-033 then draft the CR-025 follow-up"): what Word's own save drops written without it and listed, not refused, as python's CR-033 now has it. D14 to D19 decided the same day as recommended (Jason: "section 10.6 decisions as recommended. please implement"), and implemented (section 10.7), released in 0.7.0. Section 11, a fault in section 10's classes, fixed 2026-12-29 (Jason: "yes, push, then make the password fix"), unreleased: a protection element's ISO password was written away as `dropped`. Section 12, the same day (Jason: "yes"): a custom number format lost, not dropped. Section 13, the same day: objects 0.11.0 binds both, so they are kept and the two rules are gone.
 
 ## 0. Summary
 
@@ -518,3 +518,20 @@ The labels are still decimal (`1.` where Word draws `001.`). They, and the save 
 **Tests** (`test/save-classes.test.mjs`): Word's form by both loads and the bare form by both, each classed, its numbering part copied through a body edit, refused once changed, and written without with the check off; the same name on a `w:p`, `dropped`; the gap. Two mutants of the rule each failed one.
 
 `npm run typecheck` passes, and the full suite passes 2,418 of 2,418 (Node 24, 2026-12-29).
+
+## 13. Objects 0.11.0 binds them: kept, not refused (2026-12-29)
+
+Jason: "proceed in the order suggested", the raise being the third step. Objects 0.11.0 (its CR-027) is regenerated from docx4j's CR-088, so the model now holds what sections 11 and 12 classed as lost, and section 11.4's others:
+
+| | Before | On 0.11.0 |
+|---|---|---|
+| A protection element's `w:algorithmName`, `w:hashValue`, `w:saltValue`, `w:spinCount` | A changed settings part refused | Kept through the change |
+| `w:numFmt w:val="custom"` with its `w:format`, bare or in Word's `mc:AlternateContent` in a `w:lvl` | A changed numbering part refused | Kept, the `mc:AlternateContent` with both branches, `w14` declared for its `Requires`; under `mcePreprocess: true` the Choice's |
+| `custom` with no `w:format`, `bahtText`, `dollarText` | Written back as `<w:numFmt/>`, and nothing refused | Kept |
+| `w:cnfStyle`'s twelve | Dropped, and listed on `lastSave.dropped` | Kept, and read (CR-007 section 9.1) |
+
+So the two rules in `attributeClass` could no longer fire, and are gone: an unknown `w:` attribute is `76j`'s, dropped, with no exception. The four tests that asserted the loss were turned round, and hold each to the round trip through a change to its own part.
+
+Checked before the release over this repository's documents: 31 of 38,562 parts are written differently than on 0.10.0, 28 for `w:cnfStyle` and 3 for `w:numFmt`, each now as its source has it.
+
+A custom format is still numbered in decimal here. That is the numbering port, CR-001 section 29.

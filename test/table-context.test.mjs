@@ -274,8 +274,21 @@ test('TableStyleConditions: the look, the cnfStyle bits and the key', () => {
   assert.equal(key(gate(new Set(['lastCol', 'band1Horz']), DEFAULT_LOOK)), 'band1Horz');
 });
 
-test('TableStyleConditions: a w:cnfStyle with no w:val is absent, so the position decides (docx4j cnfAttributes)', () => {
-  const { DEFAULT_LOOK, key, resolve, rowConditions } = TableStyleConditions;
+test("TableStyleConditions: a w:cnfStyle's twelve attributes, and one with neither form, which is absent (docx4j cnfAttributes)", () => {
+  const { DEFAULT_LOOK, fromCnf, key, resolve, rowConditions } = TableStyleConditions;
+  assert.deepEqual([...fromCnf({ firstRow: '1' })], ['firstRow'], "the rest absent, as Word for Mac 2011 wrote a row's");
+  assert.deepEqual([...fromCnf({ firstRow: '1', val: '010000000000' })], ['firstRow'], 'the attributes win');
+  assert.deepEqual([...fromCnf({ firstRow: 'false', val: '010000000000' })], [], 'though all are off');
+  // each attribute names its own condition, in w:val's order
+  const names = ['firstRow', 'lastRow', 'firstColumn', 'lastColumn', 'oddVBand', 'evenVBand', 'oddHBand', 'evenHBand',
+    'firstRowLastColumn', 'firstRowFirstColumn', 'lastRowLastColumn', 'lastRowFirstColumn'];
+  assert.deepEqual(names.map((name) => [...fromCnf({ [name]: 'on' })].join()),
+    ['firstRow', 'lastRow', 'firstCol', 'lastCol', 'band1Vert', 'band2Vert', 'band1Horz', 'band2Horz', 'neCell', 'nwCell', 'seCell', 'swCell']);
+  names.forEach((name, i) => assert.deepEqual([...fromCnf({ [name]: 'true' })], [...fromCnf(`${'0'.repeat(i)}1${'0'.repeat(11 - i)}`)], name));
+  // a cache in either form decides its axis, and one that is all off is a cache still
+  assert.equal(key(resolve(DEFAULT_LOOK, 1, 1, 3, 9, 0, 1, 4, { firstRow: '1' }, { firstColumn: '0' }, undefined)), 'firstRow');
+  assert.equal(key(rowConditions(DEFAULT_LOOK, 1, 0, 9, { oddHBand: '1' })), 'band1Horz');
+
   const nothing = {};
   assert.equal(key(resolve(DEFAULT_LOOK, 1, 1, 0, 9, 0, 1, 4, nothing, nothing, nothing)), 'firstCol-firstRow-nwCell');
   assert.equal(key(rowConditions(DEFAULT_LOOK, 1, 0, 9, nothing)), 'firstRow');
@@ -288,7 +301,7 @@ test('TableStyleConditions: a w:cnfStyle with no w:val is absent, so the positio
   assert.equal(key(rowConditions(DEFAULT_LOOK, 1, 0, 9, off)), '');
 });
 
-test("a table whose w:cnfStyle holds only ISO's attributes reads as Word draws it, by position (docx4j's attributes-only.docx)", async () => {
+test("a table whose w:cnfStyle holds only ISO's attributes reads as the same bits in w:val do (docx4j's attributes-only.docx)", async () => {
   const dir = new URL('cnf-style/', import.meta.url);
   const manifest = JSON.parse(await readFile(new URL('manifest.json', dir), 'utf8'));
   const bytes = await readFile(new URL('attributes-only.docx', dir));
@@ -302,10 +315,16 @@ test("a table whose w:cnfStyle holds only ISO's attributes reads as Word draws i
   const xml = strFromU8(entries['word/document.xml']);
   assert.equal(xml.match(/<w:cnfStyle /g).length, 40);
   assert.doesNotMatch(xml, /<w:cnfStyle [^>]*w:val=/);
-  entries['word/document.xml'] = strToU8(xml.replace(/<w:cnfStyle [^>]*\/>/g, ''));
+  const as = async (replacement) => read(zipSync({ ...entries, 'word/document.xml': strToU8(xml.replace(/<w:cnfStyle [^>]*\/>/g, replacement)) }));
+  const order = ['firstRow', 'lastRow', 'firstColumn', 'lastColumn', 'oddVBand', 'evenVBand', 'oddHBand', 'evenHBand',
+    'firstRowLastColumn', 'firstRowFirstColumn', 'lastRowLastColumn', 'lastRowFirstColumn'];
   const tables = await read(new Uint8Array(bytes));
-  assert.deepEqual(tables, await read(zipSync(entries)), 'as with no w:cnfStyle at all');
-  // and the header row has its format, which the emptied elements used to turn off
+  assert.deepEqual(tables, await as((el) => `<w:cnfStyle w:val="${order.map((name) => (el.includes(` w:${name}="1"`) ? 1 : 0)).join('')}"/>`));
+  // Word goes by position alone. The first table's caches agree with it, the third has none, and the second's are wrong on purpose:
+  // docx4j and this package believe a cache, in either form (CR-007 section 9)
+  const byPosition = await as('');
+  assert.deepEqual([tables[0], tables[2]], [byPosition[0], byPosition[2]]);
+  assert.notDeepEqual(tables[1], byPosition[1]);
   assert.deepEqual(tables[0][0].map(([p]) => p.slice(1, 3)), [
     ['CellContext[Probe firstCol-firstRow-nwCell]', true], ['CellContext[Probe firstRow]', true], ['CellContext[Probe firstRow]', true]]);
 });

@@ -9,6 +9,7 @@
 // a `Set` of the schema's strings.
 import type * as wml from '@docx4j/generated-objects-ts/modules/org_docx4j_wml';
 import { log } from './log.mjs';
+import { CNF_ATTRIBUTES } from './catalogue.mjs';
 import { isEmptyPPr, isEmptyRPr } from './styleUtil.mjs';
 
 export type Condition = wml.STTblStyleOverrideType;
@@ -136,14 +137,25 @@ const CNF_BITS: readonly Condition[] = [
   'neCell', 'nwCell', 'seCell', 'swCell',
 ];
 
+/** Whether a `w:cnfStyle` has any of the twelve. */
+function anyAttribute(cnf: wml.CTCnf): boolean {
+  return CNF_ATTRIBUTES.some((name) => cnf[name] !== undefined);
+}
+
 /**
- * The conditions a `w:cnfStyle` bitmask names: twelve characters, firstRow, lastRow,
+ * The conditions a `w:cnfStyle` names. ISO's twelve attributes win where any of them is present, one absent being off, as
+ * {@link lookOf} reads `w:tblLook`; otherwise `w:val`'s bitmask: twelve characters, firstRow, lastRow,
  * firstColumn, lastColumn, oddVBand, evenVBand, oddHBand, evenHBand, then the corners ne, nw,
  * se, sw (nw, ne, sw, se until docx4j 56c8370a4). A short string is read as far as it goes; none
- * is the empty set.
+ * is the empty set. Where the two forms disagree this is docx4j's choice: Word reads neither, and works the conditions out
+ * again from the position (measured, docx4j CR-088 phase 0).
  */
 export function fromCnf(cnf: wml.CTCnf | string | undefined): Set<Condition> {
   const out = new Set<Condition>();
+  if (typeof cnf === 'object' && cnf !== null && anyAttribute(cnf)) {
+    CNF_ATTRIBUTES.forEach((name, i) => { if (on(cnf[name])) out.add(CNF_BITS[i]!); });
+    return out;
+  }
   const val = typeof cnf === 'string' ? cnf : cnf?.val;
   if (val === undefined || val === null) return out;
   const s = String(val).trim();
@@ -154,12 +166,11 @@ export function fromCnf(cnf: wml.CTCnf | string | undefined): Set<Condition> {
 }
 
 /**
- * Whether there is a cache here: an element with no `w:val` says nothing and is taken as absent, so
- * that the position decides, as Word has it (docx4j CR-088 part 2). One holding ISO's twelve attributes
- * alone reads as such an element until the model binds them (CR-007 section 9).
+ * Whether there is a cache here: an element with neither form says nothing and is taken as absent, so
+ * that the position decides, as Word has it (docx4j CR-088 part 2; CR-007 section 9).
  */
 function states(cnf: wml.CTCnf | undefined): boolean {
-  return cnf?.val !== undefined && cnf.val !== null;
+  return cnf !== undefined && ((cnf.val !== undefined && cnf.val !== null) || anyAttribute(cnf));
 }
 
 type TrPrItem = { name?: { localPart?: string }; value?: unknown };

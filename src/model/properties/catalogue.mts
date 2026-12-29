@@ -311,8 +311,15 @@ function isEmptyTblPPr(value: wml.CTTblPPr | undefined): boolean {
       && value.tblpYSpec === undefined && value.tblpY === undefined);
 }
 
+/** A `w:cnfStyle`'s twelve ISO/IEC 29500 attributes, in `w:val`'s bit order. */
+export const CNF_ATTRIBUTES = [
+  'firstRow', 'lastRow', 'firstColumn', 'lastColumn',
+  'oddVBand', 'evenVBand', 'oddHBand', 'evenHBand',
+  'firstRowLastColumn', 'firstRowFirstColumn', 'lastRowLastColumn', 'lastRowFirstColumn',
+] as const satisfies ReadonlyArray<keyof wml.CTCnf>;
+
 function isEmptyCnf(value: wml.CTCnf | undefined): boolean {
-  return isEmptyStringVal(value);
+  return isEmptyStringVal(value) && CNF_ATTRIBUTES.every((name) => value?.[name] === undefined);
 }
 
 // ---------------------------------------------------------------- leaf merges
@@ -346,7 +353,16 @@ export const mergeOutlineLvl: Merge<wml.PPrBase.OutlineLvl> = mergeVal<wml.PPrBa
 export const mergeTextAlignment: Merge<wml.PPrBase.TextAlignment> = mergeVal<wml.PPrBase.TextAlignment>(isEmptyVal);
 export const mergeTextDirection: Merge<wml.TextDirection> = mergeVal<wml.TextDirection>(isEmptyVal);
 export const mergeTextboxTightWrap: Merge<wml.CTTextboxTightWrap> = mergeVal<wml.CTTextboxTightWrap>(isEmptyVal);
-export const mergeCnf: Merge<wml.CTCnf> = mergeVal<wml.CTCnf>(isEmptyCnf);
+/** The source's whole where it states anything: `w:val` and the twelve attributes are two forms of one value, so neither is merged. */
+export const mergeCnf: Merge<wml.CTCnf> = (source, destination) => {
+  if (source === undefined || isEmptyCnf(source)) return destination;
+  const out: wml.CTCnf = destination ?? {};
+  for (const name of ['val', ...CNF_ATTRIBUTES] as const) {
+    if (source[name] === undefined) delete out[name];
+    else (out as Record<string, unknown>)[name] = source[name];
+  }
+  return out;
+};
 export const mergePStyle: Merge<wml.PPrBase.PStyle> = mergeVal<wml.PPrBase.PStyle>(isEmptyStringVal);
 const mergeTblStyle: Merge<wml.CTTblPrBase.TblStyle> = mergeVal<wml.CTTblPrBase.TblStyle>(isEmptyStringVal);
 const mergeRowBandSize: Merge<wml.CTTblPrBase.TblStyleRowBandSize> = mergeVal<wml.CTTblPrBase.TblStyleRowBandSize>(isEmptyVal);

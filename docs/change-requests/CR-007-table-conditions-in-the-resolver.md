@@ -1,7 +1,7 @@
 # CR-007: Table conditions in the `PropertyResolver`
 
 **Status:** Implemented 2026-10-04 and **released as 0.3.2** the same day: phase 1 (the resolver, held by the goldens; section
-5) and phase 2 (the content API reads in context; section 6). Section 9, docx4j 56c8370a4 followed (a `w:cnfStyle` with no `w:val` is absent), implemented 2026-12-29, unreleased. Proposed 2026-10-04, on docx4j CR-030's
+5) and phase 2 (the content API reads in context; section 6). Section 9, docx4j 56c8370a4 followed (a `w:cnfStyle` with no `w:val` is absent, and since objects 0.11.0 its twelve attributes read), implemented 2026-12-29, unreleased. Proposed 2026-10-04, on docx4j CR-030's
 hand-off (its section 9). CR-001 Phase B left table conditional formatting out (its sections 15.1 and 19) because
 docx4j did not have it; docx4j CR-030 (VERSION_17_3_1, phases 1 to 5 done 2026-10-03 and 2026-10-04,
 commits 3577e5181, ecaa95c1d, 8c387f484, 446d65c5d, 843ac12df) now does, and this is its port.
@@ -249,3 +249,21 @@ Tests, in `test/table-context.test.mjs`: docx4j's `cnfAttributes` where it reach
 zero) and the corners; and docx4j's `attributes-only.docx` (`test/cnf-style/`, with a SHA-1 manifest), every cell read as in the
 same file with no `w:cnfStyle` at all, which differed before. Five mutants each failed a test. The parity goldens are unmoved, and
 the full suite passes 2,418 of 2,418 (Node 24).
+
+### 9.1 The twelve attributes read, on objects 0.11.0 (2026-12-29)
+
+The model has them now, so the rest of docx4j's rule is here:
+
+- `TableStyleConditions.fromCnf` takes ISO's twelve attributes where any of them is present, one absent being off, else `w:val`.
+  Where the two disagree, the attributes win, docx4j's choice.
+- `states`: an element with neither form is absent. One with either is a cache, though all of it is off.
+- `isEmptyCnf` counts the twelve, and `mergeCnf` takes the source's whole: the two forms are one value, never half of each
+  (docx4j's `StyleUtil.isEmpty` and `apply`; its `areEqual` isn't ported).
+
+**A difference from Word, which docx4j shares.** Word goes by position and reads no cache. This package believes one, as it always has
+`w:val`'s, so a table whose twelve attributes are wrong now reads by them, where section 9 left it to its position. The second table
+of `attributes-only.docx` is wrong on purpose and shows it: its cells read as the same bits in `w:val` make them read, not as Word draws
+them. Its first table's caches are right, and read as Word draws it. 178 documents of the portfolio's 3,242,806 have the twelve alone.
+
+Tests, in `test/table-context.test.mjs`: docx4j's `cnfAttributes`, each attribute against its bit in `w:val`, each axis from either form,
+and the probe read as the same document with `w:val`. The parity goldens are unmoved.
