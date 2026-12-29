@@ -13,6 +13,8 @@ import { SPLICEABLE_STYLES_XML } from '../../parts/wml/spliceableStyles.mjs';
 import { commentStyles } from '../../parts/wml/commentStyles.mjs';
 import { placeholderStyle } from '../../parts/wml/placeholderStyle.mjs';
 import { KNOWN_STYLES_XML } from '../../parts/wml/knownStyles.mjs';
+import { KNOWN_NUMBERING_XML } from '../../parts/wml/knownNumbering.mjs';
+import { addKnownLists } from './List.mjs';
 import { Docx4JException } from '../../opc/exceptions.mjs';
 import type { StyleDefinitionsPart, MainDocumentPart } from '../../parts/wml/index.mjs';
 
@@ -20,6 +22,8 @@ import type { StyleDefinitionsPart, MainDocumentPart } from '../../parts/wml/ind
 export interface StylePackageLike {
   getMainDocumentPart(): MainDocumentPart;
   refreshPropertyResolver(): void;
+  /** Rebuilds the resolver over the parts there are now: a list style can add the numbering part. */
+  refresh(): Promise<unknown>;
   /** Creates the styles part, with the defaults, when the document has none. */
   ensureStyleDefinitionsPart(): StyleDefinitionsPart;
 }
@@ -30,8 +34,9 @@ export interface StylePackageLike {
  * **commented out** - which is why a created document has no `FootnoteText` although the file
  * appears to contain one, and why this facade exists (CR-002 section 22.2) - with Word's two comment
  * styles and its `PlaceholderText` after them, and last Word's 164 built-ins as docx4j's
- * `KnownStyles.xml` carries them (CR-002 section 41: `Heading5`, `Quote`, `HTMLCode`, ...), the
- * list numbering some of them name dropped, since no numbering definition comes with them.
+ * `KnownStyles.xml` carries them (CR-002 section 41: `Heading5`, `Quote`, `HTMLCode`, ...). A list
+ * style (`ListBullet`, `ListNumber2`, ...) comes with its list, from docx4j's `KnownNumbering.xml`
+ * (section 70); the headings lose the list they name, which is another document's.
  */
 let sources: Promise<StyleSources> | undefined;
 
@@ -39,6 +44,8 @@ let sources: Promise<StyleSources> | undefined;
 interface StyleSources {
   defaults: wml.Style[];
   all: wml.Style[];
+  /** The list each built-in list style brings, by its styleId. */
+  lists: ReadonlyMap<string, wml.Numbering.AbstractNum>;
 }
 
 function styleSources(): Promise<StyleSources> {
@@ -48,16 +55,30 @@ function styleSources(): Promise<StyleSources> {
     const defaults = await read(DEFAULT_STYLES_XML);
     // and Word's two comment styles, which the comment parts add when they are made, for a caller
     // that makes the comment itself (CR-002 section 37), and Word's PlaceholderText, which a
-    // placeholder run names (CR-002 section 40); then the known styles (section 41), each without
-    // the w:numPr the file left on the headings and list styles: it names a w:numId of the document
-    // the file was taken from, which the document being spliced into need not have, and a heading
-    // spliced with it would join a list that is not there (the editor's copy drops it the same way)
-    const known = (await read(KNOWN_STYLES_XML)).map((style) => {
-      if (style.pPr?.numPr) delete style.pPr.numPr;
-      return style;
-    });
-    return { defaults, all: [...defaults, ...(await read(SPLICEABLE_STYLES_XML)), ...commentStyles(), placeholderStyle(), ...known] };
+    // placeholder run names (CR-002 section 40); then the known styles (section 41)
+    const lists = await knownLists();
+    const known = await read(KNOWN_STYLES_XML);
+    for (const style of known) {
+      // The headings name numId 3, a list of the document the file was taken from: a heading spliced with it
+      // would join whatever list the document has there, so it goes. A list style's is given a list of its own as
+      // it is spliced. A numId of 0 stays: it is TOC Heading's "not numbered", without which it takes the number
+      // of a numbered Heading 1. So does a level alone, Subtitle's, which names no list.
+      const numId = style.pPr?.numPr?.numId?.val;
+      if (numId !== undefined && numId !== 0 && !lists.has(style.styleId ?? '')) delete style.pPr?.numPr;
+    }
+    return { defaults, all: [...defaults, ...(await read(SPLICEABLE_STYLES_XML)), ...commentStyles(), placeholderStyle(), ...known], lists };
   })());
+}
+
+/** docx4j's `KnownNumbering.xml` by the style each definition is for: the one its level names, or that it is linked to. */
+async function knownLists(): Promise<Map<string, wml.Numbering.AbstractNum>> {
+  const numbering = (await unmarshalNode<Jsonix.TypedNamedValue<wml.Numbering>>(parseXml(KNOWN_NUMBERING_XML))).value;
+  const lists = new Map<string, wml.Numbering.AbstractNum>();
+  for (const abstract of numbering.abstractNum ?? []) {
+    const styleId = abstract.styleLink?.val ?? abstract.lvl?.find((lvl) => lvl.pStyle?.val !== undefined)?.pStyle?.val;
+    if (styleId !== undefined) lists.set(styleId, abstract);
+  }
+  return lists;
 }
 
 /**
@@ -83,6 +104,12 @@ export class StylesFacade {
    * here has, and inventing one would be worse than saying so.
    * The whole closure is worked out before anything is written, so a call that throws has changed
    * nothing (CR-002 section 31).
+   *
+   * A built-in list style - `ListBullet` to `ListBullet5`, `ListNumber` to `ListNumber5`, and the
+   * list styles `111111`, `1ai` and `ArticleSection` - brings its list too, as Word does when one
+   * is first used: Word's definition is added to the numbering part, which is made where the
+   * document has none, always at ids the document doesn't use, so the style never joins one of the
+   * document's own lists (section 70).
    *
    * A document that already has every id keeps its styles part **byte for byte**: the part is not
    * unmarshalled at all when its XML names them, the check `ensureCommentStyles` uses, and when that
@@ -112,6 +139,10 @@ export class StylesFacade {
     const present = existing === undefined ? source.defaults : ((await existing.readContents()).style ?? []);
     const plan = closureOf(wanted, present, source.all);
 
+    // the lists first: a numbering part that can't be read throws, and then nothing has changed
+    const wantedLists = plan.flatMap((style) => source.lists.get(style.styleId ?? '') ?? []);
+    const numIds = wantedLists.length === 0 ? new Map<wml.Numbering.AbstractNum, number>() : await addKnownLists(this.pkg, wantedLists);
+
     // a document with no styles part gets the defaults, whether or not anything else is needed
     const part = existing ?? this.pkg.ensureStyleDefinitionsPart();
     if (plan.length === 0) return [];
@@ -119,6 +150,9 @@ export class StylesFacade {
     const list = (styles.style ??= []);
     for (const template of plan) {
       const style = deepCopy(template);
+      const known = source.lists.get(template.styleId ?? '');
+      const named = style.pPr?.numPr?.numId;
+      if (known !== undefined && named !== undefined) named.val = numIds.get(known) as number;
       list.push(style);
       linkParents(style, styles);
     }

@@ -789,12 +789,38 @@ async function addListDefinition(part: NumberingPartLike, bullet: boolean, ids?:
   abstract.nsid = f.createCTLongHexNumber({ val: hexId() });
   delete abstract.styleLink;
   delete abstract.numStyleLink;
+  return addDefinition(numbering, abstract, numId);
+}
+
+/**
+ * Copies of Word's own list definitions for its built-in list styles, each with a `w:num` naming it, and the new
+ * `w:numId` of each (CR-002 section 70; docx4j CR-103's `PropertyResolver.addKnownList`). Both ids are always new, so a
+ * style given one never joins a list the document has, whatever number its definition had where it came from.
+ * The `w:nsid` is Word's, the same in every document Word gives the style to, unless a definition here has it.
+ */
+export async function addKnownLists(pkg: ListPackageLike, known: readonly wml.Numbering.AbstractNum[]): Promise<Map<wml.Numbering.AbstractNum, number>> {
+  const part = await ensureNumberingPartOf(pkg, pkg.getMainDocumentPart(), true);
+  const numbering = await part.getContents();
+  const numIds = new Map<wml.Numbering.AbstractNum, number>();
+  for (const template of known) {
+    const abstract = deepCopy(template);
+    abstract.abstractNumId = nextAbstractNumId(numbering);
+    const nsid = abstract.nsid?.val?.toUpperCase();
+    if (nsid === undefined || (numbering.abstractNum ?? []).some((a) => a.nsid?.val?.toUpperCase() === nsid)) {
+      abstract.nsid = f.createCTLongHexNumber({ val: hexId() });
+    }
+    numIds.set(template, addDefinition(numbering, abstract, nextNumId(numbering)));
+  }
+  return numIds;
+}
+
+/** A definition put in with a `w:num` naming it, `numId`, which is returned. */
+function addDefinition(numbering: wml.Numbering, abstract: wml.Numbering.AbstractNum, numId: number): number {
   (numbering.abstractNum ??= []).push(abstract);
   linkParents(abstract, numbering);
-
   const num = f.createNumberingNum({
     numId,
-    abstractNumId: f.createNumberingNumAbstractNumId({ val: abstractNumId }),
+    abstractNumId: f.createNumberingNumAbstractNumId({ val: abstract.abstractNumId }),
   });
   (numbering.num ??= []).push(num);
   linkParents(num, numbering);
@@ -839,8 +865,11 @@ async function ensureNumberingPart(body: Body): Promise<NumberingPartLike> {
  * The same, reached from the package rather than from a body, which is what
  * {@link NumberingFacade} uses: creating a list definition needs no paragraph and no body, and
  * making one go through either costs a caller that holds neither (CR-002 section 19).
+ *
+ * `empty` makes a new part with no definitions rather than docx4j's default ones, for a caller about to
+ * add its own ({@link addKnownLists}, as docx4j's CR-103 does).
  */
-async function ensureNumberingPartOf(pkg: ListPackageLike, main: MainPartLike): Promise<NumberingPartLike> {
+async function ensureNumberingPartOf(pkg: ListPackageLike, main: MainPartLike, empty = false): Promise<NumberingPartLike> {
   const existing = main.numberingDefinitionsPart;
   if (existing !== undefined) {
     // the resolver read the part privately; unmarshalling it gives a second tree, so the
@@ -856,7 +885,8 @@ async function ensureNumberingPartOf(pkg: ListPackageLike, main: MainPartLike): 
   const { NumberingDefinitionsPart } = await import('../../parts/wml/index.mjs');
   const created = new NumberingDefinitionsPart();
   main.addTargetPart(created);
-  await created.unmarshalDefaultNumbering();
+  if (empty) created.setContents(f.createNumbering({ abstractNum: [], num: [] }));
+  else await created.unmarshalDefaultNumbering();
   // the resolver was built before the part existed, and refreshPropertyResolver() cannot find
   // a part added since (CR-001 section 15.2 departure 6)
   await pkg.refresh();

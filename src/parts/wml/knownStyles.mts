@@ -3,9 +3,9 @@
 // (taken verbatim; docx4j VERSION_17_3_2, the file last changed at 752e200eb). docx4j's
 // PropertyResolver.activateStyle adds one of these to a document that lacks it; here
 // pkg.styles.ensure(ids) falls back to them after the defaults, the nine spliceable styles, the
-// comment styles and PlaceholderText (CR-002 section 41). The paragraph styles that carry a
-// w:numPr (a list left over from the document the file was taken from, naming a w:numId the
-// document may not have) have it dropped when they are read, not here: this is the file as it is.
+// comment styles and PlaceholderText (CR-002 section 41). This is the file as it is: the w:numPr its
+// headings carry (a list left over from the document the file was taken from) goes when they are read,
+// and its list styles are given a list from knownNumbering.mts as they are spliced (section 70).
 export const KNOWN_STYLES_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:styles xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
 	<w:docDefaults>

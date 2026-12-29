@@ -202,7 +202,8 @@ style and all. A document that lacks the `Hyperlink` definition gets it when it 
 
 A style the document lacks is spliced in from docx4j's defaults, with the styles it is based on and
 linked to: `await pkg.styles.ensure(['FootnoteText', 'FootnoteReference'])` returns the ids it
-added, and a document that already has them keeps its styles part byte for byte.
+added, and a document that already has them keeps its styles part byte for byte. A built-in list
+style (`ListBullet`, `ListNumber2`, ...) brings Word's list for it, as a list of its own.
 
 Docx4j's names are there as aliases (`addParagraphOfText`, `addStyledParagraphOfText`,
 `addObject`, `getContent`), and the tree stays reachable: `paragraph.p` is the `P`,

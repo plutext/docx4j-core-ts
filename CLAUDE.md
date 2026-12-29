@@ -22,7 +22,8 @@ implemented; CR-002 phase A is the objects package's `builders/wml`. CR-007 (tab
 the `PropertyResolver`, the port of docx4j CR-030: `TableContext`, `CellContext`, the overloads
 taking one, 62 parity goldens; and the content API's effective reads passing `Paragraph.cellContext`)
 is implemented, released in 0.3.2. CR-002 section 41 (`styles.ensure` falling back to Word's built-ins
-from docx4j's `KnownStyles.xml`) and section 42 (columns added and removed in Word's three table layout
+from docx4j's `KnownStyles.xml`; since section 70 a list style, `ListBullet` say, brings Word's list for it from docx4j's
+`KnownNumbering.xml`, always at ids the document doesn't use, docx4j CR-103's rule, and `TOCHeading` keeps its `w:numId` 0) and section 42 (columns added and removed in Word's three table layout
 modes, held to Word 365's saves, checks 39 to 41) are implemented, released in 0.4.0 (2026-10-09).
 So are CR-001 Phases C and D
 (pptx and xlsx creation, `./node`, `clone()`; font discovery over private reads), CR-004 (the Excel
