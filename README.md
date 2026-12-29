@@ -225,6 +225,16 @@ linked to: `await pkg.styles.ensure(['FootnoteText', 'FootnoteReference'])` retu
 added, and a document that already has them keeps its styles part byte for byte. A built-in list
 style (`ListBullet`, `ListNumber2`, ...) brings Word's list for it, as a list of its own.
 
+A document written by Word in another language has the built-in styles under other ids: in German, heading 2 is
+`berschrift2`. `ensure` bases what it adds on the document's own styles, and where the document has the style asked for
+under another id, adds a copy of the document's definition. To use the document's id instead:
+
+```js
+const id = (await pkg.styles.idFor('Heading2')) ?? 'Heading2';
+await pkg.styles.ensure(id);                          // adds it only where the document has no heading 2
+paragraph.styleId = id;
+```
+
 Docx4j's names are there as aliases (`addParagraphOfText`, `addStyledParagraphOfText`,
 `addObject`, `getContent`), and the tree stays reachable: `paragraph.p` is the `P`,
 `body.content` the live array.

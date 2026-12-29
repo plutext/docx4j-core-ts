@@ -77,6 +77,7 @@ interface NumberingPartLike {
   getEmulator(reset?: boolean): Emulator;
   makeLive(): wml.Numbering;
   getContents(): Promise<wml.Numbering>;
+  readContents(): Promise<wml.Numbering>;
 }
 
 /** As much of an `XmlPart` as the story walk reads. */
@@ -790,26 +791,57 @@ async function addListDefinition(part: NumberingPartLike, bullet: boolean, ids?:
   return addDefinition(numbering, abstract, numId);
 }
 
+/** One of Word's own list definitions to add, and the ids chosen for it, if any were. */
+export interface KnownList {
+  list: wml.Numbering.AbstractNum;
+  ids?: ChosenListIds | undefined;
+}
+
 /**
  * Copies of Word's own list definitions for its built-in list styles, each with a `w:num` naming it, and the new
  * `w:numId` of each (CR-002 section 70; docx4j CR-103's `PropertyResolver.addKnownList`). Both ids are always new, so a
  * style given one never joins a list the document has, whatever number its definition had where it came from.
  * The `w:nsid` is Word's, the same in every document Word gives the style to, unless a definition here has it.
+ *
+ * Ids chosen for a list (section 72.4) are checked before a numbering part is made or unmarshalled, so a clash changes nothing.
  */
-export async function addKnownLists(pkg: ListPackageLike, known: readonly wml.Numbering.AbstractNum[]): Promise<Map<wml.Numbering.AbstractNum, number>> {
-  const part = await ensureNumberingPartOf(pkg, pkg.getMainDocumentPart(), true);
+export async function addKnownLists(pkg: ListPackageLike, known: readonly KnownList[]): Promise<number[]> {
+  const main = pkg.getMainDocumentPart();
+  if (known.some(({ ids }) => ids !== undefined)) settleListIds((await main.numberingDefinitionsPart?.readContents()) ?? f.createNumbering(), known);
+  const part = await ensureNumberingPartOf(pkg, main, true);
   const numbering = await part.getContents();
-  const numIds = new Map<wml.Numbering.AbstractNum, number>();
-  for (const template of known) {
-    const abstract = deepCopy(template);
-    abstract.abstractNumId = nextAbstractNumId(numbering);
+  // again, over what the part holds as it is written to: from here on nothing is awaited
+  const settled = settleListIds(numbering, known);
+  return known.map(({ list }, i) => {
+    const abstract = deepCopy(list);
+    abstract.abstractNumId = settled[i]!.abstractNumId;
     const nsid = abstract.nsid?.val?.toUpperCase();
     if (nsid === undefined || (numbering.abstractNum ?? []).some((a) => a.nsid?.val?.toUpperCase() === nsid)) {
       abstract.nsid = f.createCTLongHexNumber({ val: hexId() });
     }
-    numIds.set(template, addDefinition(numbering, abstract, nextNumId(numbering)));
-  }
-  return numIds;
+    return addDefinition(numbering, abstract, settled[i]!.numId);
+  });
+}
+
+/** The ids each new list takes: those chosen for it, checked unused and given once, and for the rest the next free ones. */
+function settleListIds(numbering: wml.Numbering, known: readonly KnownList[]): { numId: number; abstractNumId: number }[] {
+  const settle = (kind: 'numId' | 'abstractNumId', next: number): number[] => {
+    const chosen = known.map(({ ids }) => (ids?.[kind] === undefined ? undefined : requireFreeId(numbering, kind, ids[kind])));
+    const given = new Set<number>();
+    for (const id of chosen) {
+      if (id === undefined) continue;
+      if (given.has(id)) throw new Docx4JException(`The ${kind} ${id} is chosen for two lists`);
+      given.add(id);
+    }
+    return chosen.map((id) => {
+      if (id !== undefined) return id;
+      while (given.has(next)) next++;
+      return next++;
+    });
+  };
+  const numIds = settle('numId', nextNumId(numbering));
+  const abstractNumIds = settle('abstractNumId', nextAbstractNumId(numbering));
+  return numIds.map((numId, i) => ({ numId, abstractNumId: abstractNumIds[i]! }));
 }
 
 /** A definition put in with a `w:num` naming it, `numId`, which is returned. */
@@ -915,8 +947,7 @@ export class NumberingFacade {
    */
   async newList(options?: { bullet?: boolean } & ChosenListIds): Promise<string> {
     // the form is checked before a numbering part can be created for a call that is then refused
-    if (options?.numId !== undefined) requireIdForm('numId', options.numId);
-    if (options?.abstractNumId !== undefined) requireIdForm('abstractNumId', options.abstractNumId);
+    if (options !== undefined) requireListIdForms(options);
     const main = this.pkg.getMainDocumentPart();
     const part = await ensureNumberingPartOf(this.pkg, main);
     const numId = await addListDefinition(part, options?.bullet === true, options);
@@ -1020,6 +1051,12 @@ function requireIdForm(kind: 'numId' | 'abstractNumId', chosen: string | number)
     throw new Docx4JException(`A ${kind} must be an integer from ${least}, not ${String(chosen)}`);
   }
   return id;
+}
+
+/** The ids chosen for a list, each where given, in range ({@link requireIdForm}). */
+export function requireListIdForms(ids: ChosenListIds): void {
+  if (ids.numId !== undefined) requireIdForm('numId', ids.numId);
+  if (ids.abstractNumId !== undefined) requireIdForm('abstractNumId', ids.abstractNumId);
 }
 
 /**

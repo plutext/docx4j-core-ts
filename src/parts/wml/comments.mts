@@ -21,7 +21,7 @@ import {
 import { dateOf } from '../../model/content/tracking.mjs';
 // Loaded for its side effect: the Comment views register themselves with the content API.
 import '../../model/content/Comment.mjs';
-import { commentStyles } from './commentStyles.mjs';
+import { planStyles, styleSources } from '../../model/content/builtInStyles.mjs';
 
 /** The comment parts of one document. */
 class DocumentCommentParts implements CommentParts {
@@ -185,27 +185,31 @@ async function loadExtensible(main: MainDocumentPart): Promise<CommentsExtensibl
 }
 
 /**
- * Word's `CommentText` and `CommentReference` styles, added when the styles part lacks them.
- * The part is only unmarshalled when its XML does not already name both styles, so a document
+ * Word's `CommentText` and `CommentReference` styles, added when the styles part lacks them, by the rule of
+ * `pkg.styles.ensure` (CR-002 section 72): based on the document's own Normal and Default Paragraph Font whatever
+ * their ids, and a copy of its own comment styles where it has them under others. Neither base is added where the
+ * document has none. The part is only unmarshalled when its XML does not already name both styles, so a document
  * that has them keeps its styles part byte for byte.
  */
 async function ensureCommentStyles(main: MainDocumentPart): Promise<void> {
   const part = main.styleDefinitionsPart;
   if (!part) return;
+  const wanted = [COMMENT_TEXT_STYLE, COMMENT_REFERENCE_STYLE];
   if (!part.isUnmarshalled) {
     const xml = await part.getXml();
-    if (xml.includes(`w:styleId="${COMMENT_TEXT_STYLE}"`) && xml.includes(`w:styleId="${COMMENT_REFERENCE_STYLE}"`)) return;
+    if (wanted.every((id) => xml.includes(`w:styleId="${id}"`))) return;
   }
+  const { byId } = await styleSources();
   const styles = await part.getContents();
   const list = (styles.style ??= []);
-  // the styles part is about to change: the property resolver caches resolved styles
-  const pkg = main.package as { refreshPropertyResolver?: () => void } | undefined;
-  const add = (style: wml.Style): void => {
+  const plan = planStyles(wanted, list, byId, { bases: false });
+  if (plan.length === 0) return;
+  for (const { style } of plan) {
     list.push(style);
     linkParents(style, styles);
-    pkg?.refreshPropertyResolver?.();
-  };
-  for (const style of commentStyles()) if (!list.some((s) => s.styleId === style.styleId)) add(style);
+  }
+  // the styles part has changed: the property resolver caches resolved styles
+  (main.package as { refreshPropertyResolver?: () => void } | undefined)?.refreshPropertyResolver?.();
 }
 
 setCommentPartsAccess({

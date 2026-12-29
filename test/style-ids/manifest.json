@@ -1,0 +1,66 @@
+{
+ "probe": "documents with Word's built-in styles under other ids, as German Word writes them (CR-002 section 72)",
+ "sources": {
+  "*.docx": "docx4j's docx4j-core-tests/src/test/resources/styleIds/ at c983ea346 (VERSION_17_3_10), copied unedited; its ActivateStyleOtherIdsTest reads them",
+  "german-word2019.docx": "docx4j's docx4j-core-tests/src/test/resources/numPicBullet-word2019-pict.docx (3ecb6818e), renamed, otherwise unedited: a file of German Word's, with its 37 styles",
+  "word/": "docx4j's round styleids-w2, run in Word 365 on 2026-12-29: docx4j's output for b0-german.docx (f2: Table Grid added; f3: Heading2 asked for by its English id; f4: heading 3 and List Bullet added) and q4-id-taken.docx (f5), and Word's save of each (.word.docx), copied unedited; Word opened all of them silently"
+ },
+ "files": [
+  {
+   "name": "b0-german.docx",
+   "sha1": "b5a18ac6a570fb1a7c41fd1eeb963c172427e1d1"
+  },
+  {
+   "name": "german-word2019.docx",
+   "sha1": "197bc76b63dc3681b315f701e2ef975bd7d6a144"
+  },
+  {
+   "name": "p1-case.docx",
+   "sha1": "19f6004ae8ac8a704ab296566b092ea62bc38595"
+  },
+  {
+   "name": "p3-comma-and-aliases.docx",
+   "sha1": "4e286d6e0a27d6d565d6fcc03a8d9cf9af645775"
+  },
+  {
+   "name": "p4-another-type.docx",
+   "sha1": "34536034476e95a4eac30e2395ae51488a1d02de"
+  },
+  {
+   "name": "q4-id-taken.docx",
+   "sha1": "ff293a97af65f83a9a3209012153f3d7e7ae9f74"
+  },
+  {
+   "name": "word/f2-docx4j-tablegrid.docx",
+   "sha1": "88b006068c2df166badda86141766a5e7833be71"
+  },
+  {
+   "name": "word/f2-docx4j-tablegrid.word.docx",
+   "sha1": "0a85b91970ab01cd9f0dacba024722d91fc2d1f1"
+  },
+  {
+   "name": "word/f3-english-id.docx",
+   "sha1": "aa6b0d28d085689adc486f40c3155b1a6606a73e"
+  },
+  {
+   "name": "word/f3-english-id.word.docx",
+   "sha1": "e8794070cdf6a68dad18e5952206f02ab6fc0160"
+  },
+  {
+   "name": "word/f4-new-styles.docx",
+   "sha1": "404fb89238a6e1e42971b5a08d1cfd2d42ec3300"
+  },
+  {
+   "name": "word/f4-new-styles.word.docx",
+   "sha1": "676ad0f6c9700ddcb902f11d7100a381de0af334"
+  },
+  {
+   "name": "word/f5-id-taken.docx",
+   "sha1": "b3bb627525745fdfefb0702270839a9053995645"
+  },
+  {
+   "name": "word/f5-id-taken.word.docx",
+   "sha1": "de0b07aadd073ae8a229a69e6e1c304617640120"
+  }
+ ]
+}

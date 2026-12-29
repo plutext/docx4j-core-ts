@@ -7,7 +7,7 @@ export { Comment, addCommentEntry } from './Comment.mjs';
 // lists (CR-002 phase H)
 export {
   List, ListItem, ListItemNotFoundError, NumberingFacade, listsOf, listLabelsOf, numberingEmulatorOf, levelOf,
-  type ListLevelType, type ListNumbering, type ListBullet, type StartListOptions, type ListLabel,
+  type ListLevelType, type ListNumbering, type ListBullet, type StartListOptions, type ListLabel, type ChosenListIds,
 } from './List.mjs';
 export { type Author, type CommentContent, type CommentOptions, type CommentEntry, type CommentParts, type CommentPartsAccess, type CommentsExtensible, type CommentMarker, COMMENT_TEXT_STYLE, COMMENT_REFERENCE_STYLE, markersOf, markersOfParagraph, commentIdsOf } from './comments.mjs';
 export { Font, type UnderlineType, type RPrHolder, type FontTracking } from './Font.mjs';
@@ -52,6 +52,6 @@ export {
 } from './tracking.mjs';
 // The objects package's builders, re-exported so that one import serves the content API and the tree it works on.
 export { wml, wmlOne, p, r, t, br, tab, tbl, tr, tc, sdt, sdtPr, nextSdtId, sdtProperty, sdtKindOf, inlinePicture, rPrToElements, rPrFromElements, textOf, walk, walkAll, find, linkParents, applyRunOptions, readRunOptions, UNDERLINE_TO_WML, isElement, typeNameOf, W_NS, type Element, type Wrapper, type WmlOptions, type Raw, type Interpolated, type RunOptions, type RunFormatting, type ParagraphOptions, type TableOptions, type CellOptions, type SdtKind, type SdtForm, type SdtOptions } from '@docx4j/generated-objects-ts/builders/wml';
-export { StylesFacade, type StylePackageLike } from './stylesFacade.mjs';
+export { StylesFacade, type StylePackageLike, type EnsureStylesOptions } from './stylesFacade.mjs';
 export { Section, SectionBody, PageSetup, type SectionHost, type HeaderFooterType } from './Section.mjs';
 export { bindSnapshot, boundsOf, pathOf, type Bound, type BoundSnapshot } from './binder.mjs';

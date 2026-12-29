@@ -188,6 +188,11 @@ export class Emulator {
    * uses first, whether or not it uses that style at all - and gives the other style's paragraphs
    * no label and no count.  They keep the level's indent, which the effective indent already
    * gives them.  A paragraph naming no style is the default paragraph style's in this check.
+   *
+   * Two paragraph styles of one built-in name are one style to Word (docx4j's round styleids-w1), so
+   * a level linked to either is linked to both: a document's own List Bullet, `Aufzhlungszeichen`
+   * say, and the copy of it `pkg.styles.ensure('ListBullet')` adds (CR-002 section 72.5; docx4j has
+   * no such rule).
    */
   styleLinkedElsewhere(numId: string, ilvl: string, pStyleVal: string | undefined): boolean {
     const linked = this.levelStyleId(numId, ilvl);
@@ -201,9 +206,18 @@ export class Emulator {
       seen.add(id);
       if (linked === id) return false;
       const style: wml.Style | undefined = this.resolver?.getStyle(id);
+      if (style !== undefined && this.isOneStyle(style, this.resolver?.getStyle(linked))) return false;
       id = style?.basedOn?.val;
     }
     return true;
+  }
+
+  /** Whether Word reads two styles as one: paragraph styles of one name, in any case, neither of them `w:customStyle`. */
+  private isOneStyle(a: wml.Style, b: wml.Style | undefined): boolean {
+    const nameOf = (style: wml.Style): string | undefined =>
+      style.customStyle === true || (style.type ?? 'paragraph') !== 'paragraph' ? undefined : style.name?.val?.trim().toLowerCase();
+    const name = nameOf(a);
+    return b !== undefined && name !== undefined && name !== '' && name === nameOf(b);
   }
 
   /**

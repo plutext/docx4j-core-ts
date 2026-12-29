@@ -4,17 +4,12 @@
 // The need is an editor's: inserting a footnote needs `FootnoteText` and `FootnoteReference` and
 // their linked character styles, and a document that has neither shows the note in Normal. Doing it
 // in a consumer means carrying a table of Word's definitions, which is what this replaces.
-import type * as wml from '@docx4j/generated-objects-ts/modules/org_docx4j_wml';
-import { deepCopy, unmarshalNode, type Jsonix } from '@docx4j/generated-objects-ts';
+//
+// Which definitions there are, and which of the document's own styles each one is, is
+// `builtInStyles.mts` (section 72).
 import { linkParents } from './tree.mjs';
-import { parseXml } from '../../xml/dom.mjs';
-import { DEFAULT_STYLES_XML } from '../../parts/wml/defaultStyles.mjs';
-import { SPLICEABLE_STYLES_XML } from '../../parts/wml/spliceableStyles.mjs';
-import { commentStyles } from '../../parts/wml/commentStyles.mjs';
-import { placeholderStyle } from '../../parts/wml/placeholderStyle.mjs';
-import { KNOWN_STYLES_XML } from '../../parts/wml/knownStyles.mjs';
-import { KNOWN_NUMBERING_XML } from '../../parts/wml/knownNumbering.mjs';
-import { addKnownLists } from './List.mjs';
+import { ownVersionOf, planStyles, styleSources } from './builtInStyles.mjs';
+import { addKnownLists, requireListIdForms, type ChosenListIds } from './List.mjs';
 import { Docx4JException } from '../../opc/exceptions.mjs';
 import type { StyleDefinitionsPart, MainDocumentPart } from '../../parts/wml/index.mjs';
 
@@ -28,57 +23,14 @@ export interface StylePackageLike {
   ensureStyleDefinitionsPart(): StyleDefinitionsPart;
 }
 
-/**
- * Where a definition is looked up, unmarshalled once and never handed out (a copy is spliced in):
- * the defaults `createPackage()` writes, and then the nine styles docx4j's own `styles.xml` carries
- * **commented out** - which is why a created document has no `FootnoteText` although the file
- * appears to contain one, and why this facade exists (CR-002 section 22.2) - with Word's two comment
- * styles and its `PlaceholderText` after them, and last Word's 164 built-ins as docx4j's
- * `KnownStyles.xml` carries them (CR-002 section 41: `Heading5`, `Quote`, `HTMLCode`, ...). A list
- * style (`ListBullet`, `ListNumber2`, ...) comes with its list, from docx4j's `KnownNumbering.xml`
- * (section 70); the headings lose the list they name, which is another document's.
- */
-let sources: Promise<StyleSources> | undefined;
-
-/** The defaults a created styles part holds, and those with the nine commented-out ones after them. */
-interface StyleSources {
-  defaults: wml.Style[];
-  all: wml.Style[];
-  /** The list each built-in list style brings, by its styleId. */
-  lists: ReadonlyMap<string, wml.Numbering.AbstractNum>;
-}
-
-function styleSources(): Promise<StyleSources> {
-  return (sources ??= (async () => {
-    const read = async (xml: string): Promise<wml.Style[]> =>
-      (await unmarshalNode<Jsonix.TypedNamedValue<wml.Styles>>(parseXml(xml))).value.style ?? [];
-    const defaults = await read(DEFAULT_STYLES_XML);
-    // and Word's two comment styles, which the comment parts add when they are made, for a caller
-    // that makes the comment itself (CR-002 section 37), and Word's PlaceholderText, which a
-    // placeholder run names (CR-002 section 40); then the known styles (section 41)
-    const lists = await knownLists();
-    const known = await read(KNOWN_STYLES_XML);
-    for (const style of known) {
-      // The headings name numId 3, a list of the document the file was taken from: a heading spliced with it
-      // would join whatever list the document has there, so it goes. A list style's is given a list of its own as
-      // it is spliced. A numId of 0 stays: it is TOC Heading's "not numbered", without which it takes the number
-      // of a numbered Heading 1. So does a level alone, Subtitle's, which names no list.
-      const numId = style.pPr?.numPr?.numId?.val;
-      if (numId !== undefined && numId !== 0 && !lists.has(style.styleId ?? '')) delete style.pPr?.numPr;
-    }
-    return { defaults, all: [...defaults, ...(await read(SPLICEABLE_STYLES_XML)), ...commentStyles(), placeholderStyle(), ...known], lists };
-  })());
-}
-
-/** docx4j's `KnownNumbering.xml` by the style each definition is for: the one its level names, or that it is linked to. */
-async function knownLists(): Promise<Map<string, wml.Numbering.AbstractNum>> {
-  const numbering = (await unmarshalNode<Jsonix.TypedNamedValue<wml.Numbering>>(parseXml(KNOWN_NUMBERING_XML))).value;
-  const lists = new Map<string, wml.Numbering.AbstractNum>();
-  for (const abstract of numbering.abstractNum ?? []) {
-    const styleId = abstract.styleLink?.val ?? abstract.lvl?.find((lvl) => lvl.pStyle?.val !== undefined)?.pStyle?.val;
-    if (styleId !== undefined) lists.set(styleId, abstract);
-  }
-  return lists;
+/** What {@link StylesFacade.ensure} takes beside the ids. */
+export interface EnsureStylesOptions {
+  /**
+   * The ids for the list a built-in list style brings, by the list style's id: `{ ListBullet: { numId, abstractNumId } }`.
+   * Either may be left out, and the next free one is taken (section 72.4). For documents that are edited in several places
+   * at once and merged by `w:numId` and `w:abstractNumId`, where each place has to choose ids of its own.
+   */
+  lists?: Readonly<Record<string, ChosenListIds>>;
 }
 
 /**
@@ -98,7 +50,14 @@ export class StylesFacade {
    *
    * A style already in the document is left exactly as it is - the document's own definition wins
    * over the default, always, since a consumer must not silently restyle a document it was asked to
-   * add a footnote to. An id none of the sources carry - the defaults, the nine spliceable styles,
+   * add a footnote to. That goes for a document written by Word in another language, which has the
+   * built-in styles under other ids (section 72): a style is added based on the document's own
+   * Normal, whatever its id, and where the document has the style asked for under another id
+   * (`berschrift2` for `Heading2`), a copy of **the document's own definition** is added under the id asked
+   * for, so that the id can be used. Word reads the two as one style. To use the document's id and
+   * add nothing, ask {@link idFor} first.
+   *
+   * An id none of the sources carry - the defaults, the nine spliceable styles,
    * the comment and placeholder styles, and Word's built-ins from docx4j's `KnownStyles.xml`
    * (section 41) - throws a `Docx4JException` naming it: the caller asked for a definition nothing
    * here has, and inventing one would be worse than saying so.
@@ -109,17 +68,27 @@ export class StylesFacade {
    * list styles `111111`, `1ai` and `ArticleSection` - brings its list too, as Word does when one
    * is first used: Word's definition is added to the numbering part, which is made where the
    * document has none, always at ids the document doesn't use, so the style never joins one of the
-   * document's own lists (section 70).
+   * document's own lists (section 70). `options.lists` chooses those ids (section 72.4): each must be free, and a
+   * clash, or an entry for a style that brings no list, throws. An entry for a style this call
+   * doesn't add is not used.
    *
    * A document that already has every id keeps its styles part **byte for byte**: the part is not
-   * unmarshalled at all when its XML names them, the check `ensureCommentStyles` uses, and when that
+   * unmarshalled at all when its XML names them, and when that
    * text check misses (another prefix, single quotes) it is read privately rather than unmarshalled,
    * so the part is still written back from its source unless something is added.
    */
-  async ensure(ids: string | readonly string[]): Promise<string[]> {
+  async ensure(ids: string | readonly string[], options: EnsureStylesOptions = {}): Promise<string[]> {
     const wanted = typeof ids === 'string' ? [ids] : [...ids];
     for (const id of wanted) {
       if (typeof id !== 'string' || id === '') throw new Docx4JException(`Not a styleId: ${String(id)}`);
+    }
+    const chosen = new Map(Object.entries(options.lists ?? {}));
+    if (chosen.size > 0) {
+      const { lists } = await styleSources();
+      for (const [id, listIds] of chosen) {
+        if (!lists.has(id)) throw new Docx4JException(`The style ${id} brings no list, so no ids can be chosen for one: the list styles are ${[...lists.keys()].join(', ')}`);
+        requireListIdForms(listIds);
+      }
     }
     if (wanted.length === 0) return [];
     const existing = this.pkg.getMainDocumentPart().styleDefinitionsPart;
@@ -137,50 +106,49 @@ export class StylesFacade {
     // What the document holds now, read without unmarshalling; a part created below holds the defaults.
     const source = await styleSources();
     const present = existing === undefined ? source.defaults : ((await existing.readContents()).style ?? []);
-    const plan = closureOf(wanted, present, source.all);
+    const plan = planStyles(wanted, present, source.byId);
 
-    // the lists first: a numbering part that can't be read throws, and then nothing has changed
-    const wantedLists = plan.flatMap((style) => source.lists.get(style.styleId ?? '') ?? []);
-    const numIds = wantedLists.length === 0 ? new Map<wml.Numbering.AbstractNum, number>() : await addKnownLists(this.pkg, wantedLists);
+    // the lists first: a numbering part that can't be read, or a chosen id in use, throws, and then nothing has changed
+    const listed = plan.flatMap(({ style, known }) => {
+      const list = known === undefined ? undefined : source.lists.get(known.styleId as string);
+      const numId = style.pPr?.numPr?.numId;
+      return list === undefined || numId === undefined ? [] : [{ numId, list, ids: chosen.get(known!.styleId as string) }];
+    });
+    if (listed.length > 0) (await addKnownLists(this.pkg, listed)).forEach((numId, i) => { listed[i]!.numId.val = numId; });
 
     // a document with no styles part gets the defaults, whether or not anything else is needed
     const part = existing ?? this.pkg.ensureStyleDefinitionsPart();
     if (plan.length === 0) return [];
     const styles = await part.getContents();
     const list = (styles.style ??= []);
-    for (const template of plan) {
-      const style = deepCopy(template);
-      const known = source.lists.get(template.styleId ?? '');
-      const named = style.pPr?.numPr?.numId;
-      if (known !== undefined && named !== undefined) named.val = numIds.get(known) as number;
+    for (const { style } of plan) {
       list.push(style);
       linkParents(style, styles);
     }
     this.pkg.refreshPropertyResolver();
-    return plan.map((style) => style.styleId as string);
+    return plan.map(({ style }) => style.styleId as string);
   }
-}
 
-/**
- * The definitions to splice, in the order they are written: each wanted id the document lacks,
- * after what it is `w:basedOn` and `w:link`ed to, recursively. Throws for an id nothing carries.
- */
-function closureOf(wanted: readonly string[], present: readonly wml.Style[], source: readonly wml.Style[]): wml.Style[] {
-  const plan: wml.Style[] = [];
-  const has = (id: string): boolean => present.some((s) => s.styleId === id) || plan.some((s) => s.styleId === id);
-  const add = (id: string, seen: Set<string>): void => {
-    if (has(id) || seen.has(id)) return;
-    seen.add(id);
-    const template = source.find((s) => s.styleId === id);
-    if (template === undefined) {
-      throw new Docx4JException(`No definition to splice for the style ${id}: neither docx4j's default styles, the nine it comments out, the two comment styles, PlaceholderText nor Word's built-ins in docx4j's KnownStyles.xml carry one. Define it yourself on the styles part.`);
-    }
-    // what it is based on and linked to must be there too, and before it reads better in the part
-    for (const dependency of [template.basedOn?.val, template.link?.val]) {
-      if (typeof dependency === 'string') add(dependency, seen);
-    }
-    plan.push(template);
-  };
-  for (const id of wanted) add(id, new Set());
-  return plan;
+  /**
+   * The id of the document's own version of a built-in style, for a caller to name it by: `berschrift2` for `Heading2`
+   * in a document German Word wrote, `Heading2` in an English one. Undefined where the document has no such style,
+   * which includes one where the id belongs to a style of another name. Nothing is added or changed, and the
+   * styles part is read privately (section 72.3).
+   *
+   * An id that is no built-in's is answered as it is where the document has it.
+   *
+   * ```ts
+   * const id = (await pkg.styles.idFor('Heading2')) ?? 'Heading2';
+   * await pkg.styles.ensure(id);        // adds it only where the document has no heading 2
+   * paragraph.styleId = id;
+   * ```
+   */
+  async idFor(id: string): Promise<string | undefined> {
+    const part = this.pkg.getMainDocumentPart().styleDefinitionsPart;
+    if (part === undefined) return undefined;
+    const present = (await part.readContents()).style ?? [];
+    const { byId } = await styleSources();
+    const known = byId.get(id);
+    return known === undefined ? present.find((s) => s.styleId === id)?.styleId : ownVersionOf(known, present, byId)?.styleId;
+  }
 }
