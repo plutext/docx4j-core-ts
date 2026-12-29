@@ -1,0 +1,621 @@
+{
+ "job": "h06-inherit-read",
+ "about": "three sections read: what an inheriting section gives",
+ "host": {
+  "host": "Word",
+  "version": "16.0.20326.20440",
+  "platform": "PC"
+ },
+ "track": false,
+ "sections": [
+  {
+   "body": {
+    "text": {
+     "value": "S1 first paragraph\rS1 last paragraph"
+    },
+    "type": {
+     "value": "Section"
+    },
+    "style": {
+     "value": "Normal"
+    },
+    "paragraphs": {
+     "value": [
+      {
+       "text": "S1 first paragraph",
+       "style": "Normal"
+      },
+      {
+       "text": "S1 last paragraph",
+       "style": "Normal"
+      }
+     ]
+    }
+   },
+   "pageSetup": {
+    "value": {
+     "first": false,
+     "oddAndEven": false
+    }
+   },
+   "next": {
+    "value": "a section"
+   },
+   "nextThrows": {
+    "value": "S2 first paragraph\rS2 last paragraph"
+   }
+  },
+  {
+   "body": {
+    "text": {
+     "value": "S2 first paragraph\rS2 last paragraph"
+    },
+    "type": {
+     "value": "Section"
+    },
+    "style": {
+     "value": "Normal"
+    },
+    "paragraphs": {
+     "value": [
+      {
+       "text": "S2 first paragraph",
+       "style": "Normal"
+      },
+      {
+       "text": "S2 last paragraph",
+       "style": "Normal"
+      }
+     ]
+    }
+   },
+   "pageSetup": {
+    "value": {
+     "first": false,
+     "oddAndEven": false
+    }
+   },
+   "next": {
+    "value": "a section"
+   },
+   "nextThrows": {
+    "value": "S3 first paragraph\rS3 last paragraph"
+   }
+  },
+  {
+   "body": {
+    "text": {
+     "value": "S3 first paragraph\rS3 last paragraph"
+    },
+    "type": {
+     "value": "Section"
+    },
+    "style": {
+     "value": "Normal"
+    },
+    "paragraphs": {
+     "value": [
+      {
+       "text": "S3 first paragraph",
+       "style": "Normal"
+      },
+      {
+       "text": "S3 last paragraph",
+       "style": "Normal"
+      }
+     ]
+    }
+   },
+   "pageSetup": {
+    "value": {
+     "first": false,
+     "oddAndEven": false
+    }
+   },
+   "next": {
+    "value": null
+   },
+   "nextThrows": {
+    "error": {
+     "name": "RichApi.Error",
+     "code": "ItemNotFound",
+     "message": "ItemNotFound",
+     "debugInfo": {
+      "code": "ItemNotFound",
+      "message": "ItemNotFound",
+      "errorLocation": "Section.getNext"
+     }
+    }
+   }
+  }
+ ],
+ "before": [
+  {
+   "Header": {
+    "Primary": {
+     "text": {
+      "value": "S1 header"
+     },
+     "type": {
+      "value": "Header"
+     },
+     "style": {
+      "value": "Normal"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "S1 header",
+        "style": "Normal"
+       }
+      ]
+     }
+    },
+    "FirstPage": {
+     "text": {
+      "value": ""
+     },
+     "type": {
+      "value": "Header"
+     },
+     "style": {
+      "value": "Header"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "",
+        "style": "Header"
+       }
+      ]
+     }
+    },
+    "EvenPages": {
+     "text": {
+      "value": ""
+     },
+     "type": {
+      "value": "Header"
+     },
+     "style": {
+      "value": "Header"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "",
+        "style": "Header"
+       }
+      ]
+     }
+    }
+   },
+   "Footer": {
+    "Primary": {
+     "text": {
+      "value": "S1 footer"
+     },
+     "type": {
+      "value": "Footer"
+     },
+     "style": {
+      "value": "Normal"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "S1 footer",
+        "style": "Normal"
+       }
+      ]
+     }
+    },
+    "FirstPage": {
+     "text": {
+      "value": ""
+     },
+     "type": {
+      "value": "Footer"
+     },
+     "style": {
+      "value": "Footer"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "",
+        "style": "Footer"
+       }
+      ]
+     }
+    },
+    "EvenPages": {
+     "text": {
+      "value": ""
+     },
+     "type": {
+      "value": "Footer"
+     },
+     "style": {
+      "value": "Footer"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "",
+        "style": "Footer"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "Header": {
+    "Primary": {
+     "text": {
+      "value": "S1 header"
+     },
+     "type": {
+      "value": "Header"
+     },
+     "style": {
+      "value": "Normal"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "S1 header",
+        "style": "Normal"
+       }
+      ]
+     }
+    },
+    "FirstPage": {
+     "text": {
+      "value": ""
+     },
+     "type": {
+      "value": "Header"
+     },
+     "style": {
+      "value": "Header"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "",
+        "style": "Header"
+       }
+      ]
+     }
+    },
+    "EvenPages": {
+     "text": {
+      "value": ""
+     },
+     "type": {
+      "value": "Header"
+     },
+     "style": {
+      "value": "Header"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "",
+        "style": "Header"
+       }
+      ]
+     }
+    }
+   },
+   "Footer": {
+    "Primary": {
+     "text": {
+      "value": "S1 footer"
+     },
+     "type": {
+      "value": "Footer"
+     },
+     "style": {
+      "value": "Normal"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "S1 footer",
+        "style": "Normal"
+       }
+      ]
+     }
+    },
+    "FirstPage": {
+     "text": {
+      "value": ""
+     },
+     "type": {
+      "value": "Footer"
+     },
+     "style": {
+      "value": "Footer"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "",
+        "style": "Footer"
+       }
+      ]
+     }
+    },
+    "EvenPages": {
+     "text": {
+      "value": ""
+     },
+     "type": {
+      "value": "Footer"
+     },
+     "style": {
+      "value": "Footer"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "",
+        "style": "Footer"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "Header": {
+    "Primary": {
+     "text": {
+      "value": "S3 header"
+     },
+     "type": {
+      "value": "Header"
+     },
+     "style": {
+      "value": "Normal"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "S3 header",
+        "style": "Normal"
+       }
+      ]
+     }
+    },
+    "FirstPage": {
+     "text": {
+      "value": ""
+     },
+     "type": {
+      "value": "Header"
+     },
+     "style": {
+      "value": "Header"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "",
+        "style": "Header"
+       }
+      ]
+     }
+    },
+    "EvenPages": {
+     "text": {
+      "value": ""
+     },
+     "type": {
+      "value": "Header"
+     },
+     "style": {
+      "value": "Header"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "",
+        "style": "Header"
+       }
+      ]
+     }
+    }
+   },
+   "Footer": {
+    "Primary": {
+     "text": {
+      "value": "S1 footer"
+     },
+     "type": {
+      "value": "Footer"
+     },
+     "style": {
+      "value": "Normal"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "S1 footer",
+        "style": "Normal"
+       }
+      ]
+     }
+    },
+    "FirstPage": {
+     "text": {
+      "value": ""
+     },
+     "type": {
+      "value": "Footer"
+     },
+     "style": {
+      "value": "Footer"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "",
+        "style": "Footer"
+       }
+      ]
+     }
+    },
+    "EvenPages": {
+     "text": {
+      "value": ""
+     },
+     "type": {
+      "value": "Footer"
+     },
+     "style": {
+      "value": "Footer"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "",
+        "style": "Footer"
+       }
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "names": [],
+ "steps": [],
+ "after": null,
+ "sectionsAfter": [
+  {
+   "body": {
+    "text": {
+     "value": "S1 first paragraph\rS1 last paragraph"
+    },
+    "type": {
+     "value": "Section"
+    },
+    "style": {
+     "value": "Normal"
+    },
+    "paragraphs": {
+     "value": [
+      {
+       "text": "S1 first paragraph",
+       "style": "Normal"
+      },
+      {
+       "text": "S1 last paragraph",
+       "style": "Normal"
+      }
+     ]
+    }
+   },
+   "pageSetup": {
+    "value": {
+     "first": false,
+     "oddAndEven": false
+    }
+   },
+   "next": {
+    "value": "a section"
+   },
+   "nextThrows": {
+    "value": "S2 first paragraph\rS2 last paragraph"
+   }
+  },
+  {
+   "body": {
+    "text": {
+     "value": "S2 first paragraph\rS2 last paragraph"
+    },
+    "type": {
+     "value": "Section"
+    },
+    "style": {
+     "value": "Normal"
+    },
+    "paragraphs": {
+     "value": [
+      {
+       "text": "S2 first paragraph",
+       "style": "Normal"
+      },
+      {
+       "text": "S2 last paragraph",
+       "style": "Normal"
+      }
+     ]
+    }
+   },
+   "pageSetup": {
+    "value": {
+     "first": false,
+     "oddAndEven": false
+    }
+   },
+   "next": {
+    "value": "a section"
+   },
+   "nextThrows": {
+    "value": "S3 first paragraph\rS3 last paragraph"
+   }
+  },
+  {
+   "body": {
+    "text": {
+     "value": "S3 first paragraph\rS3 last paragraph"
+    },
+    "type": {
+     "value": "Section"
+    },
+    "style": {
+     "value": "Normal"
+    },
+    "paragraphs": {
+     "value": [
+      {
+       "text": "S3 first paragraph",
+       "style": "Normal"
+      },
+      {
+       "text": "S3 last paragraph",
+       "style": "Normal"
+      }
+     ]
+    }
+   },
+   "pageSetup": {
+    "value": {
+     "first": false,
+     "oddAndEven": false
+    }
+   },
+   "next": {
+    "value": null
+   },
+   "nextThrows": {
+    "error": {
+     "name": "RichApi.Error",
+     "code": "ItemNotFound",
+     "message": "ItemNotFound",
+     "debugInfo": {
+      "code": "ItemNotFound",
+      "message": "ItemNotFound",
+      "errorLocation": "Section.getNext"
+     }
+    }
+   }
+  }
+ ],
+ "bodyText": "S1 first paragraph\rS1 last paragraph\fS2 first paragraph\rS2 last paragraph\fS3 first paragraph\rS3 last paragraph",
+ "errors": {}
+}

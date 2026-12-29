@@ -8,6 +8,8 @@ import { assignParaIds } from './paraIds.mjs';
 const P = 'org_docx4j_wml.P';
 const TBL = 'org_docx4j_wml.Tbl';
 const TC = 'org_docx4j_wml.Tc';
+const HDR = 'org_docx4j_wml.Hdr';
+const FTR = 'org_docx4j_wml.Ftr';
 
 /** What counts as a block among a cell's contents; anything else (bookmarks, comment and move ranges, permissions) is range markup. */
 const BLOCKS: ReadonlySet<string> = new Set([P, TBL, 'org_docx4j_wml.SdtBlock', 'org_docx4j_wml.CTCustomXmlBlock', ALTERNATE_CONTENT]);
@@ -52,7 +54,7 @@ export function endsWithParagraph(items: Element[] | undefined): boolean {
  * docx4j's `endWithParagraph`, Word's repair: an empty paragraph appended to the cell, after any wrapper, where its
  * last block as Word reads it isn't one. Returns the paragraph appended, undefined where the rule held.
  */
-export function endWithParagraph(tc: wml.Tc): wml.P | undefined {
+export function endWithParagraph(tc: EndsWithParagraph): wml.P | undefined {
   const content = (tc.content ??= []) as Element[];
   if (endsWithParagraph(content)) return undefined;
   const p = paragraphOf([]);
@@ -62,11 +64,20 @@ export function endWithParagraph(tc: wml.Tc): wml.P | undefined {
   return p.value;
 }
 
-/** The cell whose content holds this container (a `w:tc`, a control's content, a branch, ...): up `PARENT` past the wrappers. */
-export function wrappingCellOf(owner: object | undefined): wml.Tc | undefined {
+/**
+ * What always ends with a paragraph in Word: a cell, and a header or footer, whose last paragraph `clear()` empties and
+ * keeps (CR-002 section 69.5, h13).
+ */
+export type EndsWithParagraph = wml.Tc | wml.Hdr | wml.Ftr;
+
+/**
+ * The cell, header or footer whose content holds this container (itself, a control's content, a branch, ...): up `PARENT`
+ * past the wrappers.
+ */
+export function wrappingCellOf(owner: object | undefined): EndsWithParagraph | undefined {
   let o = owner as { TYPE_NAME?: string; PARENT?: object } | undefined;
   for (let guard = 0; o && guard < 32 && WRAPPERS.has(o.TYPE_NAME ?? ''); guard++) o = o.PARENT as typeof o;
-  return o?.TYPE_NAME === TC ? o as wml.Tc : undefined;
+  return o?.TYPE_NAME === TC || o?.TYPE_NAME === HDR || o?.TYPE_NAME === FTR ? o as EndsWithParagraph : undefined;
 }
 
 /** The cell a paragraph is in, through the wrappers, and whether it is the paragraph that cell ends with as Word reads it. */

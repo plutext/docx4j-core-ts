@@ -200,6 +200,18 @@ range a link, styled as Word styles one: its runs take the `Hyperlink` character
 character style they had, and lose their direct colour; `''` removes the links the range touches,
 style and all. A document that lacks the `Hyperlink` definition gets it when it is saved.
 
+Headers and footers are reached through the document's sections, as in Office JS:
+
+```js
+const [first] = await pkg.getSections();              // reads the header and footer parts once
+first.getHeader('Primary').insertParagraph('Confidential', 'End');
+first.getFooter('FirstPage').insertText('Draft', 'Start');
+first.pageSetup.differentFirstPageHeaderFooter = true; // a first-page header or footer is shown only with this on
+```
+
+A section with no header of its own shows the one before it, so writing to it changes that one, as in Word. A header no section
+has is made when you ask for it, and saved once you write to it.
+
 A style the document lacks is spliced in from docx4j's defaults, with the styles it is based on and
 linked to: `await pkg.styles.ensure(['FootnoteText', 'FootnoteReference'])` returns the ids it
 added, and a document that already has them keeps its styles part byte for byte. A built-in list

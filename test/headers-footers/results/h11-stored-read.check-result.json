@@ -1,0 +1,233 @@
+{
+ "job": "h11-stored-read",
+ "about": "every type read, neither switch on: is a stored first-page header given?",
+ "host": {
+  "host": "Word",
+  "version": "16.0.20326.20440",
+  "platform": "PC"
+ },
+ "track": false,
+ "sections": [
+  {
+   "body": {
+    "text": {
+     "value": "S1 first paragraph\rS1 last paragraph"
+    },
+    "type": {
+     "value": "MainDoc"
+    },
+    "style": {
+     "value": "Normal"
+    },
+    "paragraphs": {
+     "value": [
+      {
+       "text": "S1 first paragraph",
+       "style": "Normal"
+      },
+      {
+       "text": "S1 last paragraph",
+       "style": "Normal"
+      }
+     ]
+    }
+   },
+   "pageSetup": {
+    "value": {
+     "first": false,
+     "oddAndEven": false
+    }
+   },
+   "next": {
+    "value": null
+   },
+   "nextThrows": {
+    "error": {
+     "name": "RichApi.Error",
+     "code": "ItemNotFound",
+     "message": "ItemNotFound",
+     "debugInfo": {
+      "code": "ItemNotFound",
+      "message": "ItemNotFound",
+      "errorLocation": "Section.getNext"
+     }
+    }
+   }
+  }
+ ],
+ "before": [
+  {
+   "Header": {
+    "Primary": {
+     "text": {
+      "value": "S1 header default"
+     },
+     "type": {
+      "value": "Header"
+     },
+     "style": {
+      "value": "Normal"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "S1 header default",
+        "style": "Normal"
+       }
+      ]
+     }
+    },
+    "FirstPage": {
+     "text": {
+      "value": "S1 header first"
+     },
+     "type": {
+      "value": "Header"
+     },
+     "style": {
+      "value": "Normal"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "S1 header first",
+        "style": "Normal"
+       }
+      ]
+     }
+    },
+    "EvenPages": {
+     "text": {
+      "value": "S1 header even"
+     },
+     "type": {
+      "value": "Header"
+     },
+     "style": {
+      "value": "Normal"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "S1 header even",
+        "style": "Normal"
+       }
+      ]
+     }
+    }
+   },
+   "Footer": {
+    "Primary": {
+     "text": {
+      "value": "S1 footer default"
+     },
+     "type": {
+      "value": "Footer"
+     },
+     "style": {
+      "value": "Normal"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "S1 footer default",
+        "style": "Normal"
+       }
+      ]
+     }
+    },
+    "FirstPage": {
+     "text": {
+      "value": "S1 footer first"
+     },
+     "type": {
+      "value": "Footer"
+     },
+     "style": {
+      "value": "Normal"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "S1 footer first",
+        "style": "Normal"
+       }
+      ]
+     }
+    },
+    "EvenPages": {
+     "text": {
+      "value": "S1 footer even"
+     },
+     "type": {
+      "value": "Footer"
+     },
+     "style": {
+      "value": "Normal"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "S1 footer even",
+        "style": "Normal"
+       }
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "names": [],
+ "steps": [],
+ "after": null,
+ "sectionsAfter": [
+  {
+   "body": {
+    "text": {
+     "value": "S1 first paragraph\rS1 last paragraph"
+    },
+    "type": {
+     "value": "MainDoc"
+    },
+    "style": {
+     "value": "Normal"
+    },
+    "paragraphs": {
+     "value": [
+      {
+       "text": "S1 first paragraph",
+       "style": "Normal"
+      },
+      {
+       "text": "S1 last paragraph",
+       "style": "Normal"
+      }
+     ]
+    }
+   },
+   "pageSetup": {
+    "value": {
+     "first": false,
+     "oddAndEven": false
+    }
+   },
+   "next": {
+    "value": null
+   },
+   "nextThrows": {
+    "error": {
+     "name": "RichApi.Error",
+     "code": "ItemNotFound",
+     "message": "ItemNotFound",
+     "debugInfo": {
+      "code": "ItemNotFound",
+      "message": "ItemNotFound",
+      "errorLocation": "Section.getNext"
+     }
+    }
+   }
+  }
+ ],
+ "bodyText": "S1 first paragraph\rS1 last paragraph",
+ "errors": {}
+}

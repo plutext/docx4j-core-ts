@@ -107,6 +107,9 @@ namespace OfficeSubset {
     readonly lists: ArrayLike<List>;
     // CR-014 phase 1
     getRange(location?: 'Whole' | 'Start' | 'End' | 'Content'): Range;
+    // CR-002 section 69
+    readonly type: string;
+    readonly style: string;
   }
 
   // CR-002 phase H: Word.List and Word.ListItem.
@@ -322,10 +325,32 @@ namespace OfficeSubset {
     add(xml: string): CustomXmlPart;
   }
 
+  // CR-002 section 69: Word.Section; pageSetup is WordApiDesktop 1.3. A document of several sections gives `body` to read.
+  export type HeaderFooterType = 'Primary' | 'FirstPage' | 'EvenPages';
+  export interface PageSetup {
+    differentFirstPageHeaderFooter: boolean;
+    oddAndEvenPagesHeaderFooter: boolean;
+  }
+  export interface SectionBody {
+    readonly paragraphs: ArrayLike<Paragraph>;
+    readonly text: string;
+    readonly type: string;
+    readonly style: string;
+  }
+  export interface Section {
+    readonly body: SectionBody;
+    readonly pageSetup: PageSetup;
+    getHeader(type: HeaderFooterType): Body;
+    getFooter(type: HeaderFooterType): Body;
+    getNext(): Section;
+    getNextOrNullObject(): Section;
+  }
+
   /** Word.Document: the members the shim offers on `context.document` (CR-002 phases F and I). */
   export interface Document {
     changeTrackingMode: ChangeTrackingMode;
     readonly body: Body;
+    readonly sections: ArrayLike<Section>;
     getTrackedChanges(): ArrayLike<TrackedChange>;
   }
 }
@@ -336,6 +361,7 @@ const paragraph: OfficeSubset.Paragraph = body.insertParagraph('x', 'End');
 const range: OfficeSubset.Range = paragraph.insertText('y', 'End');
 const font: OfficeSubset.Font = range.font;
 const document_: OfficeSubset.Document = pkg;
+const header: OfficeSubset.Body = document_.sections[0]!.getHeader('Primary');
 const change: OfficeSubset.TrackedChange | undefined = Array.from(body.getTrackedChanges())[0];
 
 const table: OfficeSubset.Table = body.insertTable(2, 2, 'End', [['a', 'b'], ['c', 'd']]);

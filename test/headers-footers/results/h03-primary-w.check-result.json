@@ -1,0 +1,139 @@
+{
+ "job": "h03-primary-w",
+ "about": "a Primary header and footer written where there is none (the write alone, nothing read after)",
+ "host": {
+  "host": "Word",
+  "version": "16.0.20326.20440",
+  "platform": "PC"
+ },
+ "track": false,
+ "sections": [
+  {
+   "body": {
+    "text": {
+     "value": "S1 first paragraph\rS1 last paragraph"
+    },
+    "type": {
+     "value": "MainDoc"
+    },
+    "style": {
+     "value": "Normal"
+    },
+    "paragraphs": {
+     "value": [
+      {
+       "text": "S1 first paragraph",
+       "style": "Normal"
+      },
+      {
+       "text": "S1 last paragraph",
+       "style": "Normal"
+      }
+     ]
+    }
+   },
+   "pageSetup": {
+    "value": {
+     "first": false,
+     "oddAndEven": false
+    }
+   },
+   "next": {
+    "value": null
+   },
+   "nextThrows": {
+    "error": {
+     "name": "RichApi.Error",
+     "code": "ItemNotFound",
+     "message": "ItemNotFound",
+     "debugInfo": {
+      "code": "ItemNotFound",
+      "message": "ItemNotFound",
+      "errorLocation": "Section.getNext"
+     }
+    }
+   }
+  }
+ ],
+ "before": null,
+ "names": [],
+ "steps": [
+  {
+   "step": {
+    "section": 0,
+    "part": "Header",
+    "type": "Primary",
+    "call": [
+     "insertParagraph",
+     "NEW header",
+     "End"
+    ]
+   },
+   "done": true
+  },
+  {
+   "step": {
+    "section": 0,
+    "part": "Footer",
+    "type": "Primary",
+    "call": [
+     "insertText",
+     "NEW footer",
+     "Start"
+    ]
+   },
+   "done": true
+  }
+ ],
+ "after": null,
+ "sectionsAfter": [
+  {
+   "body": {
+    "text": {
+     "value": "S1 first paragraph\rS1 last paragraph"
+    },
+    "type": {
+     "value": "MainDoc"
+    },
+    "style": {
+     "value": "Normal"
+    },
+    "paragraphs": {
+     "value": [
+      {
+       "text": "S1 first paragraph",
+       "style": "Normal"
+      },
+      {
+       "text": "S1 last paragraph",
+       "style": "Normal"
+      }
+     ]
+    }
+   },
+   "pageSetup": {
+    "value": {
+     "first": false,
+     "oddAndEven": false
+    }
+   },
+   "next": {
+    "value": null
+   },
+   "nextThrows": {
+    "error": {
+     "name": "RichApi.Error",
+     "code": "ItemNotFound",
+     "message": "ItemNotFound",
+     "debugInfo": {
+      "code": "ItemNotFound",
+      "message": "ItemNotFound",
+      "errorLocation": "Section.getNext"
+     }
+    }
+   }
+  }
+ ],
+ "bodyText": "S1 first paragraph\rS1 last paragraph",
+ "errors": {}
+}

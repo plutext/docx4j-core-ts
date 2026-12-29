@@ -12,6 +12,7 @@ import { runOf, paragraphOf, runsOf } from './tree.mjs';
 import { textBoxesOf } from './textBoxes.mjs';
 import { outlineReader } from './outline.mjs';
 import { Paragraph } from './Paragraph.mjs';
+import { sharedStyle } from './Section.mjs';
 import { Range } from './Range.mjs';
 import { Table, type TableRow, type TableCell } from './Table.mjs';
 import { joinedTableContextOf, readerBlocks, isBookmark, apartBecause, defaultTableStyleIdOf } from './touchingTables.mjs';
@@ -22,7 +23,7 @@ import { InlinePicture, addImage, writableWidthEmu, type InlinePictureOptions } 
 import { contentOf } from './ooxml.mjs';
 import { insertedContentOf } from './fragments.mjs';
 import { relationshipIdsIn, queueRelationshipRemovals, type RelationshipRemovals } from './relationships.mjs';
-import { type CellEnd, wrappingCellOf, paragraphEndOf, endsWithParagraph, endWithParagraph, endCellsWithParagraphs } from './tableRules.mjs';
+import { type CellEnd, type EndsWithParagraph, wrappingCellOf, paragraphEndOf, endsWithParagraph, endWithParagraph, endCellsWithParagraphs } from './tableRules.mjs';
 import { keepCellMarkLast, placeBlocksAt } from './spanEdits.mjs';
 import { expandReplacement, paragraphMarkPieces, refuseMarkReplacement, refuseWildcardMarkReplacement, type SearchOptions } from './search.mjs';
 import type { Bound } from './binder.mjs';
@@ -132,6 +133,24 @@ export class Body {
       vanishedInCell: (q) => resolver.vanishedInCell(q, (tbl) => joinedTableContextOf(resolver, tbl, this.package_)),
     };
     return hiddenRunsOf(reading, p);
+  }
+
+  /**
+   * What this is the content of, as Office JS `Word.BodyType`: `Header` and `Footer`, and `MainDoc` for the document's;
+   * `Unknown` for any other, which nothing has measured (CR-002 section 69.5).
+   */
+  get type(): 'MainDoc' | 'Header' | 'Footer' | 'Unknown' {
+    switch ((this.container as { TYPE_NAME?: string }).TYPE_NAME) {
+      case 'org_docx4j_wml.Body': return 'MainDoc';
+      case 'org_docx4j_wml.Hdr': return 'Header';
+      case 'org_docx4j_wml.Ftr': return 'Footer';
+      default: return 'Unknown';
+    }
+  }
+
+  /** The style name its paragraphs share, or '' where they differ (Office JS `body.style`, read here only). */
+  get style(): string {
+    return sharedStyle(this.paragraphs);
   }
 
   /** The live content array (docx4j getContent()); block-level elements only, sectPr excluded. */
@@ -391,16 +410,33 @@ export class Body {
     assertOutsideBranch(this.container, 'Body');
   }
 
+  /**
+   * A new paragraph of the text at the start or the end. At the End of a header or footer holding one empty paragraph,
+   * it goes before that paragraph, with its properties, as Word puts it (CR-002 section 69.5, h03 to h05).
+   */
   insertParagraph(text: string, location: 'Start' | 'End'): Paragraph {
+    const lone = location === 'End' ? this.loneHeaderParagraph : undefined;
+    if (lone) return lone.insertParagraph(text, 'Before');
     const run = oneParagraphRun(text);   // CR-002 section 60 E2: one paragraph, its line breaks w:br and w:cr
     const el = paragraphOf(run.value.content?.length ? [run] : []);
     return this.insertElement(el, location) as Paragraph;
+  }
+
+  /** The one empty paragraph a header or footer holds, where that is all it holds. */
+  private get loneHeaderParagraph(): Paragraph | undefined {
+    if (this.type !== 'Header' && this.type !== 'Footer') return undefined;
+    const [only, ...others] = this.content;
+    if (only === undefined || others.length > 0 || typeNameOf(only) !== 'org_docx4j_wml.P') return undefined;
+    return (only.value as wml.P).content?.length ? undefined : new Paragraph(only as Element<wml.P>, this.content, this);
   }
 
   /** Text at the start of the first paragraph, the end of the last, or replacing everything with one paragraph. */
   insertText(text: string, location: 'Start' | 'End' | 'Replace'): Range {
     this.assertWritable();
     const paragraphs = this.paragraphs;
+    // a header with nothing in it to replace: the text goes in its paragraph, whose style is Word's for a header
+    const lone = location === 'Replace' ? this.loneHeaderParagraph : undefined;
+    if (lone) return lone.insertText(text, 'Start');
     if (location === 'Replace' || paragraphs.length === 0) {
       this.clearContent(false);   // its own paragraph ends a cell, so the cell's last one goes too
       const p = this.insertParagraph(text, 'End');
@@ -571,7 +607,7 @@ export class Body {
    * and 87, `keepCellMarkLast`): that paragraph split at its end, the cell's mark staying last after the table, the
    * first half's mark the inserted one under tracking. Anywhere else docx4j's repair, an empty paragraph after any wrapper.
    */
-  private keepCellEnd(cell: wml.Tc, end: CellEnd | undefined, container: Element[]): void {
+  private keepCellEnd(cell: EndsWithParagraph, end: CellEnd | undefined, container: Element[]): void {
     const content = (cell.content ??= []) as Element[];
     if (endsWithParagraph(content)) return;
     if (end && end.container === content && container === content) {
@@ -631,6 +667,7 @@ export class Body {
    * the relationships the content held (its pictures' images) are settled on save (CR-002 section 47).
    * In a table cell the paragraph the cell ends with stays, emptied, its properties kept, and tracked
    * only its text is deleted, as Word keeps a cell's last paragraph (check 52, cases 92 and 93; CR-002 section 55.6).
+   * So does a header's or a footer's (section 69.5, h13; under tracking, by the cell's rule).
    */
   clear(): void {
     this.clearContent(true);

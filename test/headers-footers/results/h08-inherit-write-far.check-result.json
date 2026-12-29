@@ -1,0 +1,718 @@
+{
+ "job": "h08-inherit-write-far",
+ "about": "the third section's footer, inherited through the second, and a FirstPage header no section has",
+ "host": {
+  "host": "Word",
+  "version": "16.0.20326.20440",
+  "platform": "PC"
+ },
+ "track": false,
+ "sections": [
+  {
+   "body": {
+    "text": {
+     "value": "S1 first paragraph\rS1 last paragraph"
+    },
+    "type": {
+     "value": "Section"
+    },
+    "style": {
+     "value": "Normal"
+    },
+    "paragraphs": {
+     "value": [
+      {
+       "text": "S1 first paragraph",
+       "style": "Normal"
+      },
+      {
+       "text": "S1 last paragraph",
+       "style": "Normal"
+      }
+     ]
+    }
+   },
+   "pageSetup": {
+    "value": {
+     "first": false,
+     "oddAndEven": false
+    }
+   },
+   "next": {
+    "value": "a section"
+   },
+   "nextThrows": {
+    "value": "S2 first paragraph\rS2 last paragraph"
+   }
+  },
+  {
+   "body": {
+    "text": {
+     "value": "S2 first paragraph\rS2 last paragraph"
+    },
+    "type": {
+     "value": "Section"
+    },
+    "style": {
+     "value": "Normal"
+    },
+    "paragraphs": {
+     "value": [
+      {
+       "text": "S2 first paragraph",
+       "style": "Normal"
+      },
+      {
+       "text": "S2 last paragraph",
+       "style": "Normal"
+      }
+     ]
+    }
+   },
+   "pageSetup": {
+    "value": {
+     "first": false,
+     "oddAndEven": false
+    }
+   },
+   "next": {
+    "value": "a section"
+   },
+   "nextThrows": {
+    "value": "S3 first paragraph\rS3 last paragraph"
+   }
+  },
+  {
+   "body": {
+    "text": {
+     "value": "S3 first paragraph\rS3 last paragraph"
+    },
+    "type": {
+     "value": "Section"
+    },
+    "style": {
+     "value": "Normal"
+    },
+    "paragraphs": {
+     "value": [
+      {
+       "text": "S3 first paragraph",
+       "style": "Normal"
+      },
+      {
+       "text": "S3 last paragraph",
+       "style": "Normal"
+      }
+     ]
+    }
+   },
+   "pageSetup": {
+    "value": {
+     "first": false,
+     "oddAndEven": false
+    }
+   },
+   "next": {
+    "value": null
+   },
+   "nextThrows": {
+    "error": {
+     "name": "RichApi.Error",
+     "code": "ItemNotFound",
+     "message": "ItemNotFound",
+     "debugInfo": {
+      "code": "ItemNotFound",
+      "message": "ItemNotFound",
+      "errorLocation": "Section.getNext"
+     }
+    }
+   }
+  }
+ ],
+ "before": null,
+ "names": [],
+ "steps": [
+  {
+   "step": {
+    "section": 2,
+    "part": "Footer",
+    "type": "Primary",
+    "call": [
+     "insertParagraph",
+     "WROTE S3 footer",
+     "End"
+    ]
+   },
+   "done": true,
+   "readBack": {
+    "text": {
+     "value": "S1 footer\rWROTE S3 footer"
+    },
+    "type": {
+     "value": "Footer"
+    },
+    "style": {
+     "value": "Normal"
+    },
+    "paragraphs": {
+     "value": [
+      {
+       "text": "S1 footer",
+       "style": "Normal"
+      },
+      {
+       "text": "WROTE S3 footer",
+       "style": "Normal"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": {
+    "section": 2,
+    "part": "Header",
+    "type": "FirstPage",
+    "call": [
+     "insertParagraph",
+     "WROTE S3 first",
+     "End"
+    ]
+   },
+   "done": true,
+   "readBack": {
+    "text": {
+     "value": "WROTE S3 first\r"
+    },
+    "type": {
+     "value": "Header"
+    },
+    "style": {
+     "value": "Header"
+    },
+    "paragraphs": {
+     "value": [
+      {
+       "text": "WROTE S3 first",
+       "style": "Header"
+      },
+      {
+       "text": "",
+       "style": "Header"
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "after": [
+  {
+   "Header": {
+    "Primary": {
+     "text": {
+      "value": "S1 header"
+     },
+     "type": {
+      "value": "Header"
+     },
+     "style": {
+      "value": "Normal"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "S1 header",
+        "style": "Normal"
+       }
+      ]
+     }
+    },
+    "FirstPage": {
+     "text": {
+      "value": "WROTE S3 first\r"
+     },
+     "type": {
+      "value": "Header"
+     },
+     "style": {
+      "value": "Header"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "WROTE S3 first",
+        "style": "Header"
+       },
+       {
+        "text": "",
+        "style": "Header"
+       }
+      ]
+     }
+    },
+    "EvenPages": {
+     "text": {
+      "value": ""
+     },
+     "type": {
+      "value": "Header"
+     },
+     "style": {
+      "value": "Header"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "",
+        "style": "Header"
+       }
+      ]
+     }
+    }
+   },
+   "Footer": {
+    "Primary": {
+     "text": {
+      "value": "S1 footer\rWROTE S3 footer"
+     },
+     "type": {
+      "value": "Footer"
+     },
+     "style": {
+      "value": "Normal"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "S1 footer",
+        "style": "Normal"
+       },
+       {
+        "text": "WROTE S3 footer",
+        "style": "Normal"
+       }
+      ]
+     }
+    },
+    "FirstPage": {
+     "text": {
+      "value": ""
+     },
+     "type": {
+      "value": "Footer"
+     },
+     "style": {
+      "value": "Footer"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "",
+        "style": "Footer"
+       }
+      ]
+     }
+    },
+    "EvenPages": {
+     "text": {
+      "value": ""
+     },
+     "type": {
+      "value": "Footer"
+     },
+     "style": {
+      "value": "Footer"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "",
+        "style": "Footer"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "Header": {
+    "Primary": {
+     "text": {
+      "value": "S1 header"
+     },
+     "type": {
+      "value": "Header"
+     },
+     "style": {
+      "value": "Normal"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "S1 header",
+        "style": "Normal"
+       }
+      ]
+     }
+    },
+    "FirstPage": {
+     "text": {
+      "value": "WROTE S3 first\r"
+     },
+     "type": {
+      "value": "Header"
+     },
+     "style": {
+      "value": "Header"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "WROTE S3 first",
+        "style": "Header"
+       },
+       {
+        "text": "",
+        "style": "Header"
+       }
+      ]
+     }
+    },
+    "EvenPages": {
+     "text": {
+      "value": ""
+     },
+     "type": {
+      "value": "Header"
+     },
+     "style": {
+      "value": "Header"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "",
+        "style": "Header"
+       }
+      ]
+     }
+    }
+   },
+   "Footer": {
+    "Primary": {
+     "text": {
+      "value": "S1 footer\rWROTE S3 footer"
+     },
+     "type": {
+      "value": "Footer"
+     },
+     "style": {
+      "value": "Normal"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "S1 footer",
+        "style": "Normal"
+       },
+       {
+        "text": "WROTE S3 footer",
+        "style": "Normal"
+       }
+      ]
+     }
+    },
+    "FirstPage": {
+     "text": {
+      "value": ""
+     },
+     "type": {
+      "value": "Footer"
+     },
+     "style": {
+      "value": "Footer"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "",
+        "style": "Footer"
+       }
+      ]
+     }
+    },
+    "EvenPages": {
+     "text": {
+      "value": ""
+     },
+     "type": {
+      "value": "Footer"
+     },
+     "style": {
+      "value": "Footer"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "",
+        "style": "Footer"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "Header": {
+    "Primary": {
+     "text": {
+      "value": "S3 header"
+     },
+     "type": {
+      "value": "Header"
+     },
+     "style": {
+      "value": "Normal"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "S3 header",
+        "style": "Normal"
+       }
+      ]
+     }
+    },
+    "FirstPage": {
+     "text": {
+      "value": "WROTE S3 first\r"
+     },
+     "type": {
+      "value": "Header"
+     },
+     "style": {
+      "value": "Header"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "WROTE S3 first",
+        "style": "Header"
+       },
+       {
+        "text": "",
+        "style": "Header"
+       }
+      ]
+     }
+    },
+    "EvenPages": {
+     "text": {
+      "value": ""
+     },
+     "type": {
+      "value": "Header"
+     },
+     "style": {
+      "value": "Header"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "",
+        "style": "Header"
+       }
+      ]
+     }
+    }
+   },
+   "Footer": {
+    "Primary": {
+     "text": {
+      "value": "S1 footer\rWROTE S3 footer"
+     },
+     "type": {
+      "value": "Footer"
+     },
+     "style": {
+      "value": "Normal"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "S1 footer",
+        "style": "Normal"
+       },
+       {
+        "text": "WROTE S3 footer",
+        "style": "Normal"
+       }
+      ]
+     }
+    },
+    "FirstPage": {
+     "text": {
+      "value": ""
+     },
+     "type": {
+      "value": "Footer"
+     },
+     "style": {
+      "value": "Footer"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "",
+        "style": "Footer"
+       }
+      ]
+     }
+    },
+    "EvenPages": {
+     "text": {
+      "value": ""
+     },
+     "type": {
+      "value": "Footer"
+     },
+     "style": {
+      "value": "Footer"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "",
+        "style": "Footer"
+       }
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "sectionsAfter": [
+  {
+   "body": {
+    "text": {
+     "value": "S1 first paragraph\rS1 last paragraph"
+    },
+    "type": {
+     "value": "Section"
+    },
+    "style": {
+     "value": "Normal"
+    },
+    "paragraphs": {
+     "value": [
+      {
+       "text": "S1 first paragraph",
+       "style": "Normal"
+      },
+      {
+       "text": "S1 last paragraph",
+       "style": "Normal"
+      }
+     ]
+    }
+   },
+   "pageSetup": {
+    "value": {
+     "first": false,
+     "oddAndEven": false
+    }
+   },
+   "next": {
+    "value": "a section"
+   },
+   "nextThrows": {
+    "value": "S2 first paragraph\rS2 last paragraph"
+   }
+  },
+  {
+   "body": {
+    "text": {
+     "value": "S2 first paragraph\rS2 last paragraph"
+    },
+    "type": {
+     "value": "Section"
+    },
+    "style": {
+     "value": "Normal"
+    },
+    "paragraphs": {
+     "value": [
+      {
+       "text": "S2 first paragraph",
+       "style": "Normal"
+      },
+      {
+       "text": "S2 last paragraph",
+       "style": "Normal"
+      }
+     ]
+    }
+   },
+   "pageSetup": {
+    "value": {
+     "first": false,
+     "oddAndEven": false
+    }
+   },
+   "next": {
+    "value": "a section"
+   },
+   "nextThrows": {
+    "value": "S3 first paragraph\rS3 last paragraph"
+   }
+  },
+  {
+   "body": {
+    "text": {
+     "value": "S3 first paragraph\rS3 last paragraph"
+    },
+    "type": {
+     "value": "Section"
+    },
+    "style": {
+     "value": "Normal"
+    },
+    "paragraphs": {
+     "value": [
+      {
+       "text": "S3 first paragraph",
+       "style": "Normal"
+      },
+      {
+       "text": "S3 last paragraph",
+       "style": "Normal"
+      }
+     ]
+    }
+   },
+   "pageSetup": {
+    "value": {
+     "first": false,
+     "oddAndEven": false
+    }
+   },
+   "next": {
+    "value": null
+   },
+   "nextThrows": {
+    "error": {
+     "name": "RichApi.Error",
+     "code": "ItemNotFound",
+     "message": "ItemNotFound",
+     "debugInfo": {
+      "code": "ItemNotFound",
+      "message": "ItemNotFound",
+      "errorLocation": "Section.getNext"
+     }
+    }
+   }
+  }
+ ],
+ "bodyText": "S1 first paragraph\rS1 last paragraph\fS2 first paragraph\rS2 last paragraph\fS3 first paragraph\rS3 last paragraph",
+ "errors": {}
+}

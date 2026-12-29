@@ -11,6 +11,7 @@ import type { WordprocessingMLPackage } from '../packages/WordprocessingMLPackag
 import type { Body } from '../model/content/Body.mjs';
 import type { Range } from '../model/content/Range.mjs';
 import type { TrackedChange } from '../model/content/TrackedChange.mjs';
+import type { Section } from '../model/content/Section.mjs';
 import type { ChangeTrackingModeValue } from './enums.mjs';
 import { NotSupportedError } from './errors.mjs';
 
@@ -19,9 +20,9 @@ export interface RunOptions {
   /** The range `context.document.getSelection()` returns; there is no host selection in Node. */
   selection?: Range;
   /**
-   * Unmarshal the core and extended properties and the settings parts before the callback, so
-   * that `document.properties` and `document.changeTrackingMode` read synchronously as Office JS
-   * does (default true). False leaves those parts untouched, and reads of them then report
+   * Unmarshal the core and extended properties, the settings and the header and footer parts before the
+   * callback, so that `document.properties`, `document.changeTrackingMode` and `document.sections` read
+   * synchronously as Office JS does (default true). False leaves those parts untouched, and reads of them then report
    * nothing; a write throws.
    */
   unmarshalSideParts?: boolean;
@@ -249,6 +250,11 @@ export class Document {
   /** The main document part's body; `Word.run` unmarshalled the part before the callback. */
   get body(): Body {
     return this.package_.body;
+  }
+
+  /** Office JS `document.sections`: `Word.run` read their headers and footers before the callback (CR-002 section 69). */
+  get sections(): Section[] {
+    return this.package_.sections;
   }
 
   /** The caller's selection (`Word.run(pkg, fn, { selection })`); there is none in Node. */

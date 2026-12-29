@@ -1,0 +1,18 @@
+{
+ "job": "h00-control",
+ "about": "nothing asked of the sections at all: the control for h02",
+ "host": {
+  "host": "Word",
+  "version": "16.0.20326.20440",
+  "platform": "PC"
+ },
+ "track": false,
+ "sections": null,
+ "before": null,
+ "names": [],
+ "steps": [],
+ "after": null,
+ "sectionsAfter": null,
+ "bodyText": "S1 first paragraph\rS1 last paragraph",
+ "errors": {}
+}

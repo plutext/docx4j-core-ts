@@ -117,6 +117,7 @@ const COLLECTION_ITEM_CLASS: Readonly<Record<string, string>> = {
   replies: 'Comment',
   getTrackedChanges: 'TrackedChange',
   customXmlParts: 'CustomXmlPart',
+  sections: 'Section',
 };
 
 /** Members whose promise is the caller's to await, not a ClientResult: `context.sync()`. */

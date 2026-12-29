@@ -350,6 +350,12 @@ export class XmlPart<T = unknown> extends Part {
   }
 
   /**
+   * Set where the part was unmarshalled only to be read (`pkg.getSections()`, a header; CR-002 section 69): a save then
+   * compares it with its source, and copies it where nothing has changed it, as it does a part holding skipped content.
+   */
+  openedToRead = false;
+
+  /**
    * Whether the tree is still what its source reads as (CR-025 section 2.2): the source read again and the two marshalled
    * alike. The save has no change log to ask, so this is for a part that holds skipped content, and only that: such a part,
    * read and not changed, is copied, where a marshal would lose what the read dropped. What can't be compared counts as changed.

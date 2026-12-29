@@ -231,9 +231,9 @@ function labelOf(paragraph: Paragraph): ListLabel | undefined {
  * `src/office-js/proxy.mts` has the same shape for collections; it is repeated here rather
  * than imported so that the content API does not pull the shim's proxies into a bundle.
  */
-function nullObject<T>(className: string): T {
+export function nullObject<T>(className: string, why = 'this paragraph is not a list item'): T {
   const fail = (member: string): never => {
-    throw new ItemNotFound(`Word.${className} is a null object (this paragraph is not a list item); check isNullObject before using ${member}`);
+    throw new ItemNotFound(`Word.${className} is a null object (${why}); check isNullObject before using ${member}`);
   };
   const proxy: unknown = new Proxy({ isNullObject: true } as object, {
     get(target, prop): unknown {

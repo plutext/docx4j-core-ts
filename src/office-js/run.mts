@@ -77,6 +77,9 @@ async function prepare(pkg: WordprocessingMLPackage, options: RunOptions): Promi
       }
     }
   }
+  // `document.sections`, whose `getHeader` gives its body at once (CR-002 section 69). Where the document can't be read as far
+  // as that (a styles part that won't parse, say), a script that never asks for its sections still runs, and one that does is told why.
+  await pkg.getSections().catch(() => {});
 }
 
 /**

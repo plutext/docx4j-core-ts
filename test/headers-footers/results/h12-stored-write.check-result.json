@@ -1,0 +1,314 @@
+{
+ "job": "h12-stored-write",
+ "about": "a stored FirstPage header and EvenPages footer written, neither switch on",
+ "host": {
+  "host": "Word",
+  "version": "16.0.20326.20440",
+  "platform": "PC"
+ },
+ "track": false,
+ "sections": [
+  {
+   "body": {
+    "text": {
+     "value": "S1 first paragraph\rS1 last paragraph"
+    },
+    "type": {
+     "value": "MainDoc"
+    },
+    "style": {
+     "value": "Normal"
+    },
+    "paragraphs": {
+     "value": [
+      {
+       "text": "S1 first paragraph",
+       "style": "Normal"
+      },
+      {
+       "text": "S1 last paragraph",
+       "style": "Normal"
+      }
+     ]
+    }
+   },
+   "pageSetup": {
+    "value": {
+     "first": false,
+     "oddAndEven": false
+    }
+   },
+   "next": {
+    "value": null
+   },
+   "nextThrows": {
+    "error": {
+     "name": "RichApi.Error",
+     "code": "ItemNotFound",
+     "message": "ItemNotFound",
+     "debugInfo": {
+      "code": "ItemNotFound",
+      "message": "ItemNotFound",
+      "errorLocation": "Section.getNext"
+     }
+    }
+   }
+  }
+ ],
+ "before": null,
+ "names": [],
+ "steps": [
+  {
+   "step": {
+    "section": 0,
+    "part": "Header",
+    "type": "FirstPage",
+    "call": [
+     "insertParagraph",
+     "WROTE first",
+     "End"
+    ]
+   },
+   "done": true,
+   "readBack": {
+    "text": {
+     "value": "S1 header first\rWROTE first"
+    },
+    "type": {
+     "value": "Header"
+    },
+    "style": {
+     "value": "Normal"
+    },
+    "paragraphs": {
+     "value": [
+      {
+       "text": "S1 header first",
+       "style": "Normal"
+      },
+      {
+       "text": "WROTE first",
+       "style": "Normal"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": {
+    "section": 0,
+    "part": "Footer",
+    "type": "EvenPages",
+    "call": [
+     "insertParagraph",
+     "WROTE even",
+     "End"
+    ]
+   },
+   "done": true,
+   "readBack": {
+    "text": {
+     "value": "S1 footer even\rWROTE even"
+    },
+    "type": {
+     "value": "Footer"
+    },
+    "style": {
+     "value": "Normal"
+    },
+    "paragraphs": {
+     "value": [
+      {
+       "text": "S1 footer even",
+       "style": "Normal"
+      },
+      {
+       "text": "WROTE even",
+       "style": "Normal"
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "after": [
+  {
+   "Header": {
+    "Primary": {
+     "text": {
+      "value": "S1 header default"
+     },
+     "type": {
+      "value": "Header"
+     },
+     "style": {
+      "value": "Normal"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "S1 header default",
+        "style": "Normal"
+       }
+      ]
+     }
+    },
+    "FirstPage": {
+     "text": {
+      "value": "S1 header first\rWROTE first"
+     },
+     "type": {
+      "value": "Header"
+     },
+     "style": {
+      "value": "Normal"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "S1 header first",
+        "style": "Normal"
+       },
+       {
+        "text": "WROTE first",
+        "style": "Normal"
+       }
+      ]
+     }
+    },
+    "EvenPages": {
+     "text": {
+      "value": "S1 header even"
+     },
+     "type": {
+      "value": "Header"
+     },
+     "style": {
+      "value": "Normal"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "S1 header even",
+        "style": "Normal"
+       }
+      ]
+     }
+    }
+   },
+   "Footer": {
+    "Primary": {
+     "text": {
+      "value": "S1 footer default"
+     },
+     "type": {
+      "value": "Footer"
+     },
+     "style": {
+      "value": "Normal"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "S1 footer default",
+        "style": "Normal"
+       }
+      ]
+     }
+    },
+    "FirstPage": {
+     "text": {
+      "value": "S1 footer first"
+     },
+     "type": {
+      "value": "Footer"
+     },
+     "style": {
+      "value": "Normal"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "S1 footer first",
+        "style": "Normal"
+       }
+      ]
+     }
+    },
+    "EvenPages": {
+     "text": {
+      "value": "S1 footer even\rWROTE even"
+     },
+     "type": {
+      "value": "Footer"
+     },
+     "style": {
+      "value": "Normal"
+     },
+     "paragraphs": {
+      "value": [
+       {
+        "text": "S1 footer even",
+        "style": "Normal"
+       },
+       {
+        "text": "WROTE even",
+        "style": "Normal"
+       }
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "sectionsAfter": [
+  {
+   "body": {
+    "text": {
+     "value": "S1 first paragraph\rS1 last paragraph"
+    },
+    "type": {
+     "value": "MainDoc"
+    },
+    "style": {
+     "value": "Normal"
+    },
+    "paragraphs": {
+     "value": [
+      {
+       "text": "S1 first paragraph",
+       "style": "Normal"
+      },
+      {
+       "text": "S1 last paragraph",
+       "style": "Normal"
+      }
+     ]
+    }
+   },
+   "pageSetup": {
+    "value": {
+     "first": false,
+     "oddAndEven": false
+    }
+   },
+   "next": {
+    "value": null
+   },
+   "nextThrows": {
+    "error": {
+     "name": "RichApi.Error",
+     "code": "ItemNotFound",
+     "message": "ItemNotFound",
+     "debugInfo": {
+      "code": "ItemNotFound",
+      "message": "ItemNotFound",
+      "errorLocation": "Section.getNext"
+     }
+    }
+   }
+  }
+ ],
+ "bodyText": "S1 first paragraph\rS1 last paragraph",
+ "errors": {}
+}

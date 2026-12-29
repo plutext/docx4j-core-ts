@@ -124,7 +124,7 @@ class Saver {
   readonly dropped: ContentSkippedWarning[] = [];
   readonly lost: ContentSkippedWarning[] = [];
   readonly relationshipsNotRead: RelationshipsNotReadWarning[] = [];
-  /** Parts holding skipped content, read and not changed: written from their source (CR-025 section 2.2). */
+  /** Parts holding skipped content, or opened to be read, and not changed: written from their source (CR-025 section 2.2). */
   private readonly copied = new Set<string>();
   readonly doctypes: string[] = [];
   /** Parts the package doesn't hold, left out (CR-037). */
@@ -150,7 +150,7 @@ class Saver {
         seen.add(part.partName.key);
         if (part instanceof XmlPart) {
           const skipped = part.skippedByRead;
-          if (skipped.length > 0) {
+          if (skipped.length > 0 || part.openedToRead) {
             if (!this.rewritten.has(part.partName.key) && await part.isUnchangedSinceRead()) this.copied.add(part.partName.key);
             else {
               this.dropped.push(...skipped.filter((w) => w.onSave === 'dropped'));

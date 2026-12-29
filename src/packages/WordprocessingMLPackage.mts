@@ -25,6 +25,8 @@ import { DefaultXPathEngine, type XPathEngine } from '../model/customxml/xpath.m
 import { ChangeTracker, highestAnnotationId, type ChangeTrackingMode, type TrackingHost, type TrackingScope } from '../model/content/tracking.mjs';
 import { NumberingFacade } from '../model/content/List.mjs';
 import { StylesFacade } from '../model/content/stylesFacade.mjs';
+import type { Section } from '../model/content/Section.mjs';
+import { PackageSections } from './sections.mjs';
 import { flushPendingCommentRemovals } from '../model/content/Comment.mjs';
 import { GlossaryEntries } from '../model/content/placeholders.mjs';
 import type { Bound } from '../model/content/binder.mjs';
@@ -720,11 +722,16 @@ export class WordprocessingMLPackage extends OpcPackage implements TrackingHost 
         styles: () => new StyleDefinitionsPart('/word/glossary/styles.xml'),
       });
     }
-    if (this.requiredStyles.size > 0) {
-      await this.styles.ensure([...this.requiredStyles]);
-      this.requiredStyles.clear();
+    const restore = await this.sectionsHost?.beforeSave();
+    try {
+      if (this.requiredStyles.size > 0) {
+        await this.styles.ensure([...this.requiredStyles]);
+        this.requiredStyles.clear();
+      }
+      return await super.saveTo(sink);
+    } finally {
+      restore?.();
     }
-    return super.saveTo(sink);
   }
 
   /**
@@ -804,6 +811,29 @@ export class WordprocessingMLPackage extends OpcPackage implements TrackingHost 
   }
 
   private stylesFacade: StylesFacade | undefined;
+
+  /**
+   * The document's sections, in order (Office JS `document.sections`; CR-002 section 69), each with its headers and
+   * footers: `const [first] = await pkg.getSections(); first.getHeader('Primary').insertParagraph('Draft', 'End')`.
+   *
+   * Reads the header and footer parts, so that `getHeader` can give its `Body` at once, as Office JS's does; one it
+   * reads and nothing changes is still copied from its source on save. {@link sections} is the same list afterwards.
+   */
+  async getSections(): Promise<Section[]> {
+    await this.packageSections.read();
+    return this.sections;
+  }
+
+  /** The document's sections as they are now, once `getSections()` has read them. */
+  get sections(): Section[] {
+    return this.packageSections.sections;
+  }
+
+  private get packageSections(): PackageSections {
+    return (this.sectionsHost ??= new PackageSections(this, () => this.settingsPart()));
+  }
+
+  private sectionsHost: PackageSections | undefined;
 
   /** The styles part, created with the defaults when the document has none (CR-002 section 22.2). */
   ensureStyleDefinitionsPart(): StyleDefinitionsPart {

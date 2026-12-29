@@ -1,0 +1,173 @@
+{
+ "job": "h16-types-names",
+ "about": "the type given in other spellings, and none",
+ "host": {
+  "host": "Word",
+  "version": "16.0.20326.20440",
+  "platform": "PC"
+ },
+ "track": false,
+ "sections": [
+  {
+   "body": {
+    "text": {
+     "value": "S1 first paragraph\rS1 last paragraph"
+    },
+    "type": {
+     "value": "MainDoc"
+    },
+    "style": {
+     "value": "Normal"
+    },
+    "paragraphs": {
+     "value": [
+      {
+       "text": "S1 first paragraph",
+       "style": "Normal"
+      },
+      {
+       "text": "S1 last paragraph",
+       "style": "Normal"
+      }
+     ]
+    }
+   },
+   "pageSetup": {
+    "value": {
+     "first": true,
+     "oddAndEven": true
+    }
+   },
+   "next": {
+    "value": null
+   },
+   "nextThrows": {
+    "error": {
+     "name": "RichApi.Error",
+     "code": "ItemNotFound",
+     "message": "ItemNotFound",
+     "debugInfo": {
+      "code": "ItemNotFound",
+      "message": "ItemNotFound",
+      "errorLocation": "Section.getNext"
+     }
+    }
+   }
+  }
+ ],
+ "before": null,
+ "names": [
+  {
+   "name": "primary",
+   "header": {
+    "value": "S1 header default"
+   }
+  },
+  {
+   "name": "firstPage",
+   "header": {
+    "value": "S1 header first"
+   }
+  },
+  {
+   "name": "PRIMARY",
+   "header": {
+    "value": "S1 header default"
+   }
+  },
+  {
+   "name": "First",
+   "header": {
+    "error": {
+     "name": "RichApi.Error",
+     "code": "InvalidArgument",
+     "message": "InvalidArgument",
+     "debugInfo": {
+      "code": "InvalidArgument",
+      "message": "InvalidArgument",
+      "errorLocation": ""
+     }
+    }
+   }
+  },
+  {
+   "name": "Default",
+   "header": {
+    "error": {
+     "name": "RichApi.Error",
+     "code": "InvalidArgument",
+     "message": "InvalidArgument",
+     "debugInfo": {
+      "code": "InvalidArgument",
+      "message": "InvalidArgument",
+      "errorLocation": ""
+     }
+    }
+   }
+  },
+  {
+   "name": "",
+   "header": {
+    "value": "S1 header default"
+   }
+  },
+  {
+   "name": null,
+   "header": {
+    "value": "S1 header default"
+   }
+  }
+ ],
+ "steps": [],
+ "after": null,
+ "sectionsAfter": [
+  {
+   "body": {
+    "text": {
+     "value": "S1 first paragraph\rS1 last paragraph"
+    },
+    "type": {
+     "value": "MainDoc"
+    },
+    "style": {
+     "value": "Normal"
+    },
+    "paragraphs": {
+     "value": [
+      {
+       "text": "S1 first paragraph",
+       "style": "Normal"
+      },
+      {
+       "text": "S1 last paragraph",
+       "style": "Normal"
+      }
+     ]
+    }
+   },
+   "pageSetup": {
+    "value": {
+     "first": true,
+     "oddAndEven": true
+    }
+   },
+   "next": {
+    "value": null
+   },
+   "nextThrows": {
+    "error": {
+     "name": "RichApi.Error",
+     "code": "ItemNotFound",
+     "message": "ItemNotFound",
+     "debugInfo": {
+      "code": "ItemNotFound",
+      "message": "ItemNotFound",
+      "errorLocation": "Section.getNext"
+     }
+    }
+   }
+  }
+ ],
+ "bodyText": "S1 first paragraph\rS1 last paragraph",
+ "errors": {}
+}
