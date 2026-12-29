@@ -4,8 +4,8 @@
 `portfolio/docx-platform-tests`, `48ba846`). He wants docx4j, this package and docx4j-python measured locally against
 `open-agreements/docx-platform-tests`, and adapters submitted upstream for whichever he chooses. docx4j's adapter is
 written (`058ec1d4b`, `docx4j-platform-tests-adapter/`). The protocol and the scenarios were read here from the clone at
-`~/git/untrusted/docx-platform-tests-untrusted` (head `33b4fff`), read only, nothing in it run. D1 to D5 for Jason
-(section 4).
+`~/git/untrusted/docx-platform-tests-untrusted` (head `33b4fff`), read only, nothing in it run. D3 decided 2026-12-29;
+D1, D2, D4 and D5 for Jason (section 4).
 
 ## 0. Summary
 
@@ -88,7 +88,7 @@ it fails).
 |---|---|---|---|
 | D1 | Write the adapter now | (a) yes, the local column first; (b) after docx4j's column is run by the suite's own runner | (a). It is glue over existing API, and the evaluator needs no permission. |
 | D2 | How the local column is run | (a) our own evaluator over the scenarios' assertions, as docx4j's; (b) the suite's runner, with your permission to run the clone's code; (c) both | (a) now, and (b) when you run it, or say this session may, with the command in section 2. |
-| D3 | A header or footer made where the document has none | (a) glue over the parts layer, recorded in the README as glue; (b) declined until the content API has Office JS's `sections.getFirst().getHeader('Primary')` | (a) for the local column; the README names it. A content API for headers is a CR-002 item of its own. |
+| D3 | A header or footer made where the document has none | (a) glue over the parts layer, recorded in the README as glue; (b) declined until the content API has Office JS's `sections.getFirst().getHeader('Primary')` | **Decided** 2026-12-29 (Jason: "let's make a real getHeader/getFooter"): neither. The content API gets it first (CR-002 section 69), and the adapter uses it. |
 | D4 | The merge of cells in a row | (a) declined, as docx4j declines it; (b) a merge in the content API first | (a). |
 | D5 | Upstream | (a) submit when you choose, from a released version; (b) local only | (a), your call, as F2 rules. |
 
