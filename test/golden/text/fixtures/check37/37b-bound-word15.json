@@ -1,10 +1,10 @@
 {
   "header": {
-    "harnessVersion": "2",
-    "docx4jCommit": "4afcf4be84a029a4eacb432e2ae3bb7a45d8bf7a",
-    "docx4jVersion": "docx4j-core-17.3.6.jar",
-    "docx4jCoreJarSha256": "712f549dcbf57df8",
-    "date": "2026-11-09T20:31:43Z",
+    "harnessVersion": "3",
+    "docx4jCommit": "0a0b8e703f4bc2ca8feec3acbf9843a25f4642ca",
+    "docx4jVersion": "docx4j-core-17.3.10-SNAPSHOT.jar",
+    "docx4jCoreJarSha256": "e2a27a0e4b681ae3",
+    "date": "2026-12-29T05:45:31Z",
     "fixture": "fixtures/check37/37b-bound-word15.docx",
     "fixtureBytes": 17647,
     "timeZone": "UTC",
@@ -31,7 +31,7 @@
   "readings": {
     "accepted": {
       "options": {},
-      "plainText": "Check 37: escaped XHTML bound through od:xpath entries (no w:dataBinding on the first two controls).\n1. A block-level control (should show the converted blocks after the bind):\nDelivery terms\nGoods are delivered within 14 days of the order, see the terms.\nStandard delivery is free.\nExpress delivery costs extra.\nService\tDays\nStandard\t14\nExpress\t2\n2. A run-level control (should show the first paragraph's text after the bind): [First paragraph in italics\n3. For contrast, a plain text control with a w:dataBinding to the same node (Word shows the markup as text):\n<h1>Delivery terms</h1><p>Goods are delivered <b>within 14 days</b> of the order, see <a href=\"https://example.org/terms\">the terms</a>.</p><ul><li>Standard delivery is free.</li><li>Express delivery costs extra.</li></ul><table><tr><th>Service</th><th>Days</th></tr><tr><td>Standard</td><td>14</td></tr><tr><td>Express</td><td>2</td></tr></table>\n",
+      "plainText": "Check 37: escaped XHTML bound through od:xpath entries (no w:dataBinding on the first two controls).\n1. A block-level control (should show the converted blocks after the bind):\nDelivery terms\nGoods are delivered within 14 days of the order, see the terms.\n\u2022\tStandard delivery is free.\n\u2022\tExpress delivery costs extra.\nService\tDays\nStandard\t14\nExpress\t2\n2. A run-level control (should show the first paragraph's text after the bind): [First paragraph in italics\n3. For contrast, a plain text control with a w:dataBinding to the same node (Word shows the markup as text):\n<h1>Delivery terms</h1><p>Goods are delivered <b>within 14 days</b> of the order, see <a href=\"https://example.org/terms\">the terms</a>.</p><ul><li>Standard delivery is free.</li><li>Express delivery costs extra.</li></ul><table><tr><th>Service</th><th>Days</th></tr><tr><td>Standard</td><td>14</td></tr><tr><td>Express</td><td>2</td></tr></table>\n",
       "blocks": [
         {
           "address": "body/0",
@@ -76,6 +76,7 @@
           "story": "MAIN",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "\u2022\t",
           "numbering": {
             "numId": "3",
             "level": 0,
@@ -94,6 +95,7 @@
           "story": "MAIN",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "\u2022\t",
           "numbering": {
             "numId": "3",
             "level": 0,
@@ -244,7 +246,7 @@
         "metadata": true,
         "page_markers": true
       },
-      "plainText": "[core properties: creator: jharrop; revision: 2; lastModifiedBy: Author A; created: 2026-10-08T05:15:00Z; modified: 2026-10-08T05:15:00Z]\n[application properties: Application: Microsoft Office Word; AppVersion: 15.0000; Template: Normal.dotm; TotalTime: 0; DocSecurity: 0]\nCheck 37: escaped XHTML bound through od:xpath entries (no w:dataBinding on the first two controls).\n1. A block-level control (should show the converted blocks after the bind):\nDelivery terms\nGoods are delivered within 14 days of the order, see the terms.\n\uf0b7\tStandard delivery is free.\n\uf0b7\tExpress delivery costs extra.\nService\tDays\nStandard\t14\nExpress\t2\n2. A run-level control (should show the first paragraph's text after the bind): [First paragraph in italics\n3. For contrast, a plain text control with a w:dataBinding to the same node (Word shows the markup as text):\n<h1>Delivery terms</h1><p>Goods are delivered <b>within 14 days</b> of the order, see <a href=\"https://example.org/terms\">the terms</a>.</p><ul><li>Standard delivery is free.</li><li>Express delivery costs extra.</li></ul><table><tr><th>Service</th><th>Days</th></tr><tr><td>Standard</td><td>14</td></tr><tr><td>Express</td><td>2</td></tr></table>\n",
+      "plainText": "[core properties: creator: jharrop; revision: 2; lastModifiedBy: Author A; created: 2026-10-08T05:15:00Z; modified: 2026-10-08T05:15:00Z]\n[application properties: Application: Microsoft Office Word; AppVersion: 15.0000; Template: Normal.dotm; TotalTime: 0; DocSecurity: 0]\nCheck 37: escaped XHTML bound through od:xpath entries (no w:dataBinding on the first two controls).\n1. A block-level control (should show the converted blocks after the bind):\nDelivery terms\nGoods are delivered within 14 days of the order, see the terms.\n\u2022\tStandard delivery is free.\n\u2022\tExpress delivery costs extra.\nService\tDays\nStandard\t14\nExpress\t2\n2. A run-level control (should show the first paragraph's text after the bind): [First paragraph in italics\n3. For contrast, a plain text control with a w:dataBinding to the same node (Word shows the markup as text):\n<h1>Delivery terms</h1><p>Goods are delivered <b>within 14 days</b> of the order, see <a href=\"https://example.org/terms\">the terms</a>.</p><ul><li>Standard delivery is free.</li><li>Express delivery costs extra.</li></ul><table><tr><th>Service</th><th>Days</th></tr><tr><td>Standard</td><td>14</td></tr><tr><td>Express</td><td>2</td></tr></table>\n",
       "blocks": [
         {
           "address": "body/0",
@@ -289,7 +291,7 @@
           "story": "MAIN",
           "indentLeft": 720,
           "indentHanging": 360,
-          "listLabel": "\uf0b7\t",
+          "listLabel": "\u2022\t",
           "numbering": {
             "numId": "3",
             "level": 0,
@@ -308,7 +310,7 @@
           "story": "MAIN",
           "indentLeft": 720,
           "indentHanging": 360,
-          "listLabel": "\uf0b7\t",
+          "listLabel": "\u2022\t",
           "numbering": {
             "numId": "3",
             "level": 0,

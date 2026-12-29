@@ -14,7 +14,7 @@ import { storyLayout, storyOf as storyOfParagraph } from './story.mjs';
 import type { Paragraph } from './Paragraph.mjs';
 import type { Body } from './Body.mjs';
 import { rPrFromElements } from '@docx4j/generated-objects-ts/builders/wml';
-import { revisionDateOf, toRestoredText, toDeletedText, restoreRPr, restorePPr, pruneParagraphProperties, HOLDER_TYPES, holderItemsOf } from './tracking.mjs';
+import { revisionDateOf, toRestoredText, toDeletedText, restoreRPr, restorePPr, restoredPPr, pruneParagraphProperties, HOLDER_TYPES, holderItemsOf } from './tracking.mjs';
 import { tableRecordsOf, hasTableRecords, tableChangeText, rowText as tableRowText, acceptTable, rejectTable } from './tableRevisions.mjs';
 import { deepCopy } from '@docx4j/generated-objects-ts';
 import type { Part } from '../../parts/Part.mjs';
@@ -501,8 +501,11 @@ export class TrackedChange {
       case 'paragraphProperties': {
         const paragraph = this.requireParagraph();
         restorePPr(paragraph.p, t.value.pPr);
-        dropLevelIndent(paragraph);
-        writeRecordedLevel(paragraph.p);
+        const pPr = paragraph.p.pPr;
+        if (!pPr) return;
+        dropLevelIndent(pPr, paragraph.parentBody.package_);
+        writeRecordedLevel(pPr);
+        pruneParagraphProperties(paragraph.p);
         return;
       }
       case 'row':
@@ -612,12 +615,11 @@ function applyInner(inner: TrackedChange[], what: 'accept' | 'reject'): void {
  * part must have been read (`await pkg.getBody()` or `getPropertyResolver()` reads it); when it has
  * not, the recorded indent is restored as it was.
  */
-function dropLevelIndent(paragraph: Paragraph): void {
-  const pPr = paragraph.p.pPr;
-  const numPr = pPr?.numPr;
-  const ind = pPr?.ind;
-  if (!pPr || !numPr || !ind) return;
-  const part = (paragraph.parentBody.package_ as { numberingDefinitionsPart?: { getInd(numPr: wml.PPrBase.NumPr): wml.PPrBase.Ind | undefined } } | undefined)?.numberingDefinitionsPart;
+function dropLevelIndent(pPr: wml.PPr, package_: unknown): void {
+  const numPr = pPr.numPr;
+  const ind = pPr.ind;
+  if (!numPr || !ind) return;
+  const part = (package_ as { numberingDefinitionsPart?: { getInd(numPr: wml.PPrBase.NumPr): wml.PPrBase.Ind | undefined } } | undefined)?.numberingDefinitionsPart;
   let level: wml.PPrBase.Ind | undefined;
   try {
     level = part?.getInd(numPr);
@@ -626,7 +628,6 @@ function dropLevelIndent(paragraph: Paragraph): void {
   }
   if (!level || !indentWithin(ind, level)) return;
   delete pPr.ind;
-  pruneParagraphProperties(paragraph.p);
 }
 
 /**
@@ -636,11 +637,33 @@ function dropLevelIndent(paragraph: Paragraph): void {
  * numId 1`), and wrote `w:ilvl="0"` every time the record had none (check 18's section 9, 25b, 25f;
  * CR-002 section 29).
  */
-function writeRecordedLevel(p: wml.P): void {
-  const numPr = p.pPr?.numPr;
+function writeRecordedLevel(pPr: wml.PPr): void {
+  const numPr = pPr.numPr;
   if (!numPr?.numId || Number(numPr.numId.val) === 0 || numPr.ilvl) return;
   numPr.ilvl = { TYPE_NAME: 'org_docx4j_wml.PPrBase.NumPr.Ilvl', val: 0 };
   linkParents(numPr.ilvl, numPr);
+}
+
+/**
+ * The properties a rejected `w:pPrChange` gives a paragraph, new, the paragraph and its `w:pPr` untouched, for a view of
+ * the document as Reject All leaves it (`ResolvedView`): the recorded ones by this file's rules on a list paragraph, and
+ * the mark's formatting as its own `w:rPrChange` recorded it. `pPr` itself where it records neither.
+ */
+export function rejectedPPr(pPr: wml.PPr, package_: unknown): wml.PPr {
+  const change = pPr.pPrChange;
+  const mark = pPr.rPr?.rPrChange;
+  if (!change && !mark) return pPr;
+  let restored: wml.PPr;
+  if (change) {
+    restored = restoredPPr(pPr, change.pPr);
+    dropLevelIndent(restored, package_);
+    writeRecordedLevel(restored);
+  } else {
+    restored = { ...pPr } as wml.PPr;
+    delete (restored as { PARENT?: object }).PARENT;
+  }
+  if (mark) restored.rPr = restoredMark(pPr.rPr!, mark);
+  return restored;
 }
 
 /** True when every attribute `ind` sets, `level` sets to the same value. */
@@ -2264,13 +2287,20 @@ function removeCell(tc: Element<wml.Tc>, owner: Element[], tr: wml.Tr): void {
 function restoreMarkProperties(p: wml.P, change: wml.ParaRPrChange): void {
   const rPr = p.pPr?.rPr;
   if (!rPr) return;
-  const keep = ['ins', 'del', 'moveFrom', 'moveTo'];
+  const restored = restoredMark(rPr, change) as unknown as Record<string, unknown>;
   const target = rPr as unknown as Record<string, unknown>;
-  for (const key of Object.keys(target)) if (key !== 'TYPE_NAME' && key !== 'PARENT' && !keep.includes(key)) delete target[key];
-  const original = rPrFromElements(change.rPr?.egrPrBase ?? []) as unknown as Record<string, unknown>;
-  for (const [key, value] of Object.entries(original)) if (key !== 'TYPE_NAME' && key !== 'PARENT') target[key] = value;
+  for (const key of Object.keys(target)) if (key !== 'TYPE_NAME' && key !== 'PARENT') delete target[key];
+  for (const [key, value] of Object.entries(restored)) if (key !== 'TYPE_NAME') target[key] = value;
   if (p.pPr) linkParents(rPr, p.pPr);
   pruneParagraphProperties(p);
+}
+
+/** What `restoreMarkProperties` puts in place of `current`, which it leaves as it is. docx4j `Props.restoredMark`. */
+function restoredMark(current: wml.ParaRPr, change: wml.ParaRPrChange): wml.ParaRPr {
+  const restored = { ...rPrFromElements(change.rPr?.egrPrBase ?? []), TYPE_NAME: 'org_docx4j_wml.ParaRPr' } as unknown as Record<string, unknown>;
+  delete restored['PARENT'];
+  for (const key of ['ins', 'del', 'moveFrom', 'moveTo'] as const) if (current[key] !== undefined) restored[key] = current[key];
+  return restored as unknown as wml.ParaRPr;
 }
 
 /**

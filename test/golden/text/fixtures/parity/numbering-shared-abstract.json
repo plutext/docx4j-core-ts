@@ -1,10 +1,10 @@
 {
   "header": {
-    "harnessVersion": "2",
-    "docx4jCommit": "4afcf4be84a029a4eacb432e2ae3bb7a45d8bf7a",
-    "docx4jVersion": "docx4j-core-17.3.6.jar",
-    "docx4jCoreJarSha256": "712f549dcbf57df8",
-    "date": "2026-11-09T20:31:46Z",
+    "harnessVersion": "3",
+    "docx4jCommit": "0a0b8e703f4bc2ca8feec3acbf9843a25f4642ca",
+    "docx4jVersion": "docx4j-core-17.3.10-SNAPSHOT.jar",
+    "docx4jCoreJarSha256": "e2a27a0e4b681ae3",
+    "date": "2026-12-29T05:45:33Z",
     "fixture": "fixtures/parity/numbering-shared-abstract.docx",
     "fixtureBytes": 8440,
     "timeZone": "UTC",
@@ -14,137 +14,6 @@
   "readings": {
     "accepted": {
       "options": {},
-      "plainText": "P01 w:num 10 and w:num 11 both name abstractNum 10; the items below are in the order A A B B A B.\nP02 item of list A (w:num 10)\nP03 item of list A (w:num 10)\nP04 item of list B (w:num 11)\nP05 item of list B (w:num 11)\nP06 item of list A (w:num 10)\nP07 item of list B (w:num 11)\n",
-      "blocks": [
-        {
-          "address": "body/0",
-          "kind": "PARAGRAPH",
-          "story": "MAIN",
-          "runs": [
-            {
-              "kind": "TEXT",
-              "text": "P01 w:num 10 and w:num 11 both name abstractNum 10; the items below are in the order A A B B A B."
-            }
-          ]
-        },
-        {
-          "address": "body/1",
-          "kind": "PARAGRAPH",
-          "story": "MAIN",
-          "indentLeft": 720,
-          "indentHanging": 360,
-          "numbering": {
-            "numId": "10",
-            "level": 0,
-            "format": "decimal",
-            "levelText": "%1.",
-            "start": 1,
-            "value": 1,
-            "abstractNumId": "10"
-          },
-          "runs": [{"kind": "TEXT", "text": "P02 item of list A (w:num 10)"}]
-        },
-        {
-          "address": "body/2",
-          "kind": "PARAGRAPH",
-          "story": "MAIN",
-          "indentLeft": 720,
-          "indentHanging": 360,
-          "numbering": {
-            "numId": "10",
-            "level": 0,
-            "format": "decimal",
-            "levelText": "%1.",
-            "start": 1,
-            "value": 2,
-            "abstractNumId": "10"
-          },
-          "runs": [{"kind": "TEXT", "text": "P03 item of list A (w:num 10)"}]
-        },
-        {
-          "address": "body/3",
-          "kind": "PARAGRAPH",
-          "story": "MAIN",
-          "indentLeft": 720,
-          "indentHanging": 360,
-          "numbering": {
-            "numId": "11",
-            "level": 0,
-            "format": "decimal",
-            "levelText": "%1.",
-            "start": 1,
-            "value": 3,
-            "abstractNumId": "10"
-          },
-          "runs": [{"kind": "TEXT", "text": "P04 item of list B (w:num 11)"}]
-        },
-        {
-          "address": "body/4",
-          "kind": "PARAGRAPH",
-          "story": "MAIN",
-          "indentLeft": 720,
-          "indentHanging": 360,
-          "numbering": {
-            "numId": "11",
-            "level": 0,
-            "format": "decimal",
-            "levelText": "%1.",
-            "start": 1,
-            "value": 4,
-            "abstractNumId": "10"
-          },
-          "runs": [{"kind": "TEXT", "text": "P05 item of list B (w:num 11)"}]
-        },
-        {
-          "address": "body/5",
-          "kind": "PARAGRAPH",
-          "story": "MAIN",
-          "indentLeft": 720,
-          "indentHanging": 360,
-          "numbering": {
-            "numId": "10",
-            "level": 0,
-            "format": "decimal",
-            "levelText": "%1.",
-            "start": 1,
-            "value": 5,
-            "abstractNumId": "10"
-          },
-          "runs": [{"kind": "TEXT", "text": "P06 item of list A (w:num 10)"}]
-        },
-        {
-          "address": "body/6",
-          "kind": "PARAGRAPH",
-          "story": "MAIN",
-          "indentLeft": 720,
-          "indentHanging": 360,
-          "numbering": {
-            "numId": "11",
-            "level": 0,
-            "format": "decimal",
-            "levelText": "%1.",
-            "start": 1,
-            "value": 6,
-            "abstractNumId": "10"
-          },
-          "runs": [{"kind": "TEXT", "text": "P07 item of list B (w:num 11)"}]
-        }
-      ]
-    },
-    "original": {"options": {"view": "original"}, "sameAs": "accepted"},
-    "markup": {"options": {"view": "markup", "markup_detail": "author_date"}, "sameAs": "accepted"},
-    "everything": {
-      "options": {
-        "include": ["headers", "footers", "comments", "glossary"],
-        "comments": true,
-        "hidden": true,
-        "field_codes": true,
-        "toc": true,
-        "list_labels": true,
-        "alt_text": true,
-        "metadata": true,
-        "page_markers": true
-      },
       "plainText": "P01 w:num 10 and w:num 11 both name abstractNum 10; the items below are in the order A A B B A B.\n1.\tP02 item of list A (w:num 10)\n2.\tP03 item of list A (w:num 10)\n3.\tP04 item of list B (w:num 11)\n4.\tP05 item of list B (w:num 11)\n5.\tP06 item of list A (w:num 10)\n6.\tP07 item of list B (w:num 11)\n",
       "blocks": [
         {
@@ -267,6 +136,22 @@
           "runs": [{"kind": "TEXT", "text": "P07 item of list B (w:num 11)"}]
         }
       ]
+    },
+    "original": {"options": {"view": "original"}, "sameAs": "accepted"},
+    "markup": {"options": {"view": "markup", "markup_detail": "author_date"}, "sameAs": "accepted"},
+    "everything": {
+      "options": {
+        "include": ["headers", "footers", "comments", "glossary"],
+        "comments": true,
+        "hidden": true,
+        "field_codes": true,
+        "toc": true,
+        "list_labels": true,
+        "alt_text": true,
+        "metadata": true,
+        "page_markers": true
+      },
+      "sameAs": "accepted"
     }
   }
 }

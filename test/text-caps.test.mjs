@@ -179,7 +179,7 @@ test('the language of last resort: default_language, never w:themeFontLang (WD 0
 test('default_language by name: its default, its place in WD section 10\'s order, a tag kept as given, a malformed one refused', () => {
   assert.equal(new TextOptions().defaultLanguage, 'en-US');
   assert.equal(new TextOptions().toMap().default_language, 'en-US');
-  assert.equal(TEXT_OPTION_NAMES.indexOf('small_caps') + 1, TEXT_OPTION_NAMES.indexOf('default_language'));
+  assert.equal(TEXT_OPTION_NAMES.indexOf('struck') + 1, TEXT_OPTION_NAMES.indexOf('default_language'));
   assert.equal(TEXT_OPTION_NAMES.indexOf('default_language') + 1, TEXT_OPTION_NAMES.indexOf('math'));
   assert.equal(new TextOptions().profile('word-text').defaultLanguage, 'en-US');
   assert.equal(TextOptions.of({ default_language: ' tr-TR ' }).defaultLanguage, 'tr-TR');

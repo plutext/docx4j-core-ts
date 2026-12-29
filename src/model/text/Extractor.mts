@@ -18,8 +18,10 @@ import type { PropertyResolver } from '../properties/PropertyResolver.mjs';
 import type { CellContext, TableContext } from '../properties/table.mjs';
 import type { Emulator, NumberingResult } from '../listnumbering/Emulator.mjs';
 import type { NumberingState } from '../listnumbering/state.mjs';
+import { rPrFromElements } from '@docx4j/generated-objects-ts/builders/wml';
 import { type Element, runItemsOf, selectedBranchOf, segmentsOf, hiddenRunsOf, emojiBranchOf, officeItemText, SDT_TYPES } from '../content/tree.mjs';
 import type { ResolvedView } from '../content/ResolvedView.mjs';
+import { rejectedPPr } from '../content/TrackedChange.mjs';
 import type { TextOptions, TextModelView } from './TextOptions.mjs';
 import {
   TextBlock, TextRun, TextRow, TextCell, TextField, TextNumbering, TextRevision, TextWarning, TextComment, TextImage,
@@ -311,8 +313,8 @@ class CellFrame {
 
   constructor(private readonly x: Extractor, readonly tbl: wml.Tbl) {}
 
-  /** The paragraph's cell context, or undefined (no styles, or no row or cell yet). */
-  of(p: wml.P): CellContext | undefined {
+  /** The cell context of a paragraph with these properties, or undefined (no styles, or no row or cell yet). */
+  of(pPr: wml.PPr | undefined): CellContext | undefined {
     if (this.tr === undefined || this.tc === undefined) return undefined;
     if (!this.contextRead) {
       this.contextRead = true;
@@ -323,7 +325,7 @@ class CellFrame {
       }
     }
     try {
-      return this.context?.forParagraph(this.tr, this.tc, p.pPr);
+      return this.context?.forParagraph(this.tr, this.tc, pPr);
     } catch {
       return undefined;
     }
@@ -384,8 +386,15 @@ class ParagraphState {
   /** The paragraph's table cell context, for the resolver; undefined outside a table. */
   readonly cell: CellContext | undefined;
 
-  constructor(readonly block: TextBlock, readonly p: wml.P, readonly address: string, readonly story: Story) {
-    this.cell = story.cell?.of(p);
+  constructor(
+    readonly block: TextBlock,
+    readonly p: wml.P,
+    readonly address: string,
+    readonly story: Story,
+    /** The properties its text is formatted by in the view: those of the paragraph it is, or joins (WD REQ-408). */
+    readonly pPr: wml.PPr | undefined,
+  ) {
+    this.cell = story.cell?.of(pPr);
   }
 
   /** Where an item's text is in this paragraph's `Paragraph.text`. */
@@ -749,16 +758,17 @@ export class Extractor {
     const last = chain[chain.length - 1]!;
     const block = new TextBlock('PARAGRAPH', story.kind, addresses[0]!);
     this.consult('styles');                                           // every block is resolved through the part's defaults
+    // a joined paragraph keeps the last one's properties (CR-043's join), and all its text is in that one's style (WD REQ-408);
+    // under a plan, a paragraph whose mark is gone with no paragraph next takes what Word gives it (docx4j CR-043 section 17)
+    const pPr = this.viewPPr(last);
     if (this.fieldsOnly) {
-      for (let c = 0; c < chain.length; c++) this.runs(chain[c]!.content as Element[] | undefined, new ParagraphState(block, chain[c]!, addresses[c]!, story), state);
+      for (let c = 0; c < chain.length; c++) this.runs(chain[c]!.content as Element[] | undefined, new ParagraphState(block, chain[c]!, addresses[c]!, story, pPr), state);
       return undefined;
     }
     if (chain.length > 1) block.joined = addresses.slice(1);
     block.paraId = first.paraId;
     block.source = first;
-    // a joined paragraph keeps the last one's properties (CR-043's join); under a plan, a paragraph whose mark is gone
-    // with no paragraph next takes what Word gives it (docx4j CR-043 section 17)
-    block.style = this.viewPPr(last)?.pStyle?.val;
+    block.style = pPr?.pStyle?.val;
     block.noteType = story.noteType;
     block.noteNumber = story.noteNumber;
     block.noteId = story.noteId;
@@ -767,7 +777,7 @@ export class Extractor {
     for (let c = 0; c < chain.length; c++) {
       const p = chain[c]!;
       block.revisions += markRevisions(p);
-      const para = new ParagraphState(block, p, addresses[c]!, story);
+      const para = new ParagraphState(block, p, addresses[c]!, story, pPr);
       const startsInToc = inToc(story);
       this.runs(p.content as Element[] | undefined, para, state);
       if (startsInToc || para.toc || inToc(story)) toc = true;
@@ -776,7 +786,7 @@ export class Extractor {
     for (const b of this.openBookmarks.values()) b.paragraphEnded = true;
     block.monospace = monospace === true;
     this.properties(block, last);
-    const markHidden = this.isHiddenMark(last.pPr, story.cell?.of(last));
+    const markHidden = this.isHiddenMark(pPr, story.cell?.of(pPr));
     const anyVisible = block.runs.some((r) => !r.hidden);
     const hiddenParagraph = markHidden && !anyVisible;
     if (hiddenParagraph && !this.options.hidden) {
@@ -1053,7 +1063,7 @@ export class Extractor {
     const emulator = this.trees.emulator;
     if (this.trees.pkg === undefined || !emulator) return undefined;
     try {
-      return emulator.getNumber(p.pPr, story.numbering());
+      return emulator.getNumber(this.viewPPr(p), story.numbering());
     } catch {
       return undefined;
     }
@@ -1225,17 +1235,17 @@ export class Extractor {
       for (const item of (r.content ?? []) as Element[]) if (FIELD_ITEMS.has(nameOf(item))) this.runItem(item, r, false, para, state);
       return;
     }
-    const hidden = this.isHiddenRun(r, para.p, para.cell);
+    const hidden = this.isHiddenRun(r, para.pPr, para.cell);
     const before = textLength(para.block);
     const saved = para.format;
-    para.format = this.formatOf(r, para.p, para.cell);
+    para.format = this.formatOf(r, para.pPr, para.cell);
     try {
       for (const item of (r.content ?? []) as Element[]) this.runItem(item, r, hidden, para, state);
     } finally {
       para.format = saved;
     }
     if (textLength(para.block) > before) {
-      const mono = isMonospace(this.runFont(r, para.p, para.cell));
+      const mono = isMonospace(this.runFont(r, para.pPr, para.cell));
       para.monospace = para.monospace === undefined ? mono : para.monospace && mono;
     }
   }
@@ -1922,17 +1932,32 @@ export class Extractor {
     return this.plan !== undefined && this.plan.removesMark(p);
   }
 
-  /** The paragraph's properties in the view: its own, or what the plan gives a paragraph whose mark is gone with no paragraph next. */
+  /**
+   * The paragraph's properties in the view: its own (in the original view, those a tracked change of them recorded), or what
+   * the plan gives a paragraph whose mark is gone with no paragraph next.
+   */
   private viewPPr(p: wml.P): wml.PPr | undefined {
-    return this.plan ? this.plan.paragraphPropertiesOf(p) : p.pPr;
+    if (this.plan) return this.plan.paragraphPropertiesOf(p);
+    return this.planlessOriginal && p.pPr ? rejectedPPr(p.pPr, undefined) : p.pPr;
+  }
+
+  /** The run's formatting in the view: its own, or in the original view what a tracked change of it recorded (WD REQ-408). */
+  private viewRPr(r: wml.R): wml.RPr | undefined {
+    if (this.plan) return this.plan.runPropertiesOf(r);
+    return this.planlessOriginal && r.rPr?.rPrChange ? rPrFromElements(r.rPr.rPrChange.rPr) : r.rPr;
+  }
+
+  /** The original view of content in no package, which has no plan to ask. */
+  private get planlessOriginal(): boolean {
+    return this.mode === 'planless' && this.view === 'original';
   }
 
   // --- hidden text (REQ-507) and formatting -----------------------------------------------------
 
-  private isHiddenRun(r: wml.R, p: wml.P, cell: CellContext | undefined): boolean {
-    const own = r.rPr?.vanish;
-    if (own !== undefined) return on(own);
-    return on(this.styleRPr(r.rPr?.rStyle?.val, p, cell)?.vanish);
+  private isHiddenRun(r: wml.R, pPr: wml.PPr | undefined, cell: CellContext | undefined): boolean {
+    const own = this.viewRPr(r);
+    if (own?.vanish !== undefined) return on(own.vanish);
+    return on(this.styleRPr(own?.rStyle?.val, pPr, cell)?.vanish);
   }
 
   /**
@@ -1942,17 +1967,17 @@ export class Extractor {
    * CR-012 section 24): its case, folded the same way, a run under both caps and small caps being caps
    * (WD REQ-607); its vertical alignment (REQ-710); and a cased run's language. A run carrying only that.
    */
-  private formatOf(r: wml.R, p: wml.P, cell: CellContext | undefined): TextRun {
-    const own = r.rPr;
-    const styles = this.styleRPr(own?.rStyle?.val, p, cell);
-    const paragraph = this.styleRPr(undefined, p, cell);
+  private formatOf(r: wml.R, pPr: wml.PPr | undefined, cell: CellContext | undefined): TextRun {
+    const own = this.viewRPr(r);
+    const styles = this.styleRPr(own?.rStyle?.val, pPr, cell);
+    const paragraph = this.styleRPr(undefined, pPr, cell);
     const f = new TextRun('TEXT', '', undefined);
     f.bold = onOf(own?.b, styles?.b) && !on(paragraph?.b);
     f.italic = onOf(own?.i, styles?.i) && !on(paragraph?.i);
     // struck once or twice (w:dstrike: docx4j CR-069 phase 4, CR-012 section 24.5), the paragraph style's either cancelling it
-    f.strike = (onOf(own?.strike, styles?.strike) || onOf(own?.dstrike, styles?.dstrike))
-      && !(on(paragraph?.strike) || on(paragraph?.dstrike));
-    f.monospace = isMonospace(this.runFont(r, p, cell)) && !isMonospace(asciiFont(paragraph));
+    f.struck = onOf(own?.strike, styles?.strike) || onOf(own?.dstrike, styles?.dstrike);
+    f.strike = f.struck && !(on(paragraph?.strike) || on(paragraph?.dstrike));
+    f.monospace = isMonospace(this.runFont(r, pPr, cell)) && !isMonospace(asciiFont(paragraph));
     f.caps = onOf(own?.caps, styles?.caps);
     f.smallCaps = !f.caps && onOf(own?.smallCaps, styles?.smallCaps);
     const vertAlign = own?.vertAlign ?? styles?.vertAlign;
@@ -1972,8 +1997,9 @@ export class Extractor {
   }
 
   /** The run's font for `monospace`: its own `w:rFonts/@w:ascii`, else its styles'. */
-  private runFont(r: wml.R, p: wml.P, cell: CellContext | undefined): string | undefined {
-    return asciiFont(r.rPr) ?? asciiFont(this.styleRPr(r.rPr?.rStyle?.val, p, cell));
+  private runFont(r: wml.R, pPr: wml.PPr | undefined, cell: CellContext | undefined): string | undefined {
+    const own = this.viewRPr(r);
+    return asciiFont(own) ?? asciiFont(this.styleRPr(own?.rStyle?.val, pPr, cell));
   }
 
   /**
@@ -1981,9 +2007,9 @@ export class Extractor {
    * style and its conditional formats, CR-012 section 32) where it has one; cached by the styles' ids outside a table;
    * undefined without styles.
    */
-  private styleRPr(rStyle: string | undefined, p: wml.P, cell: CellContext | undefined): wml.RPr | undefined {
+  private styleRPr(rStyle: string | undefined, pPr: wml.PPr | undefined, cell: CellContext | undefined): wml.RPr | undefined {
     if (!this.resolver) return undefined;
-    const pStyle = p.pPr?.pStyle?.val;
+    const pStyle = pPr?.pStyle?.val;
     const key = `${String(pStyle)}|${String(rStyle)}`;
     if (cell === undefined && this.styleRPrCache.has(key)) return this.styleRPrCache.get(key);
     let effective: wml.RPr | undefined;
@@ -2084,12 +2110,32 @@ function markRevisions(p: wml.P): number {
   return (rPr.ins ? 1 : 0) + (rPr.del ? 1 : 0) + (rPr.moveFrom ? 1 : 0) + (rPr.moveTo ? 1 : 0);
 }
 
+/** The fonts whose characters are pictures, whatever their code points. */
+const BULLET_FONTS: ReadonlySet<string> = new Set(['symbol', 'webdings', 'wingdings', 'wingdings 2', 'wingdings 3']);
+
+/**
+ * Whether a level's bullet is one only in its font, or a picture, and so written U+2022 (WD REQ-510): a private-use
+ * character, a character of a symbol font, the `o` in Courier New of Word's second level, a `w:lvlPicBulletId`. One that is
+ * ordinary text (a dash, a box) is written as it stands. The level is the instance's, its `w:lvlOverride` applied. docx4j
+ * `isFontBullet`.
+ */
+function isFontBullet(label: string | undefined, level: NonNullable<NumberingResult['level']>): boolean {
+  if (level.lvlPicBulletId !== undefined) return true;
+  if (!level.isBullet || label === undefined || label === '') return false;
+  if (/\p{Co}/u.test(label)) return true;
+  const fonts = level.labelRPr?.rFonts;
+  const font = (fonts?.ascii ?? fonts?.hAnsi)?.trim().toLowerCase();
+  return font !== undefined && (BULLET_FONTS.has(font) || (label === 'o' && font === 'courier new'));
+}
+
+/** A paragraph's list label and what follows it (WD REQ-510); undefined for none, and for a level with no text and no picture. */
 function listLabel(result: NumberingResult | undefined): string | undefined {
   if (!result || result.notNumbered) return undefined;
   let label = result.numString;
   if (label === undefined || label === '') label = result.bullet;
-  if (label === undefined) return undefined;
-  const suff = result.lvl?.suff?.val;
+  if (result.level && isFontBullet(label, result.level)) label = '\u2022';
+  if (label === undefined || label === '') return undefined;
+  const suff = result.level?.suff;
   const suffix = suff === 'space' ? ' ' : suff === 'nothing' ? '' : '\t';
   return label + suffix;
 }

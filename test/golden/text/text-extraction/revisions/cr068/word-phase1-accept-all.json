@@ -1,10 +1,10 @@
 {
   "header": {
-    "harnessVersion": "2",
-    "docx4jCommit": "4afcf4be84a029a4eacb432e2ae3bb7a45d8bf7a",
-    "docx4jVersion": "docx4j-core-17.3.6.jar",
-    "docx4jCoreJarSha256": "712f549dcbf57df8",
-    "date": "2026-11-09T20:31:49Z",
+    "harnessVersion": "3",
+    "docx4jCommit": "0a0b8e703f4bc2ca8feec3acbf9843a25f4642ca",
+    "docx4jVersion": "docx4j-core-17.3.10-SNAPSHOT.jar",
+    "docx4jCoreJarSha256": "e2a27a0e4b681ae3",
+    "date": "2026-12-29T05:45:36Z",
     "fixture": "text-extraction/revisions/cr068/word-phase1-accept-all.docx",
     "fixtureBytes": 22193,
     "timeZone": "UTC",
@@ -30,7 +30,7 @@
   "readings": {
     "accepted": {
       "options": {},
-      "plainText": "CR-068 phase 0 probe: the base: a manual redline, nothing tracked. Built by docx4j (ManualRedlineProbeBuilder); the text of each case starts with its tag, M01 to M17.\nM01 Rate: 1.335 per cent.\nM02 cell:\t1.335\nM03 The Supplier shall deliver the Goods within 30 days of the Order Date. Late delivery incurs a penalty of 2 per cent a week.\nM04 Item\tPrice\nWidget\t$35.00\nGadget\t$12.00\n\t\nM05 style-struck words then plain words.\nM06 style strike turned off by the run then plain.\nM07 struck inserted words after the insertion.\nM08 Quoted: Version 2 (every run of the field struck).\nM08b Quoted: simple field (a struck run in a fldSimple).\nM09 See example.com/new-terms for the terms.\nM10 A text box follows, and a footnote[1]: \nM10 text box: the price is $35.00.\nM11 after: the paragraph after the struck one.\nM12 The party shall promptly notify the other.\nM13 Fee: EUR 450 a month.\nM14 kept words, end.\nM15 Before after.\nM16 A comment is anchored on these words.\nM17 Party: Acme Holdings Pty Ltd.\nEnd of the probe.\n[1] M10 footnote: the rate is 1.335.\n",
+      "plainText": "CR-068 phase 0 probe: the base: a manual redline, nothing tracked. Built by docx4j (ManualRedlineProbeBuilder); the text of each case starts with its tag, M01 to M17.\nM01 Rate: 1.335 per cent.\nM02 cell:\t1.335\nM03 The Supplier shall deliver the Goods within 30 days of the Order Date. Late delivery incurs a penalty of 2 per cent a week.\nM04 Item\tPrice\nWidget\t$35.00\nGadget\t$12.00\n\t\nM05 ~~style-struck words~~ then plain words.\nM06 style strike turned off by the run then plain.\nM07 ~~struck inserted words~~ after the insertion.\nM08 Quoted: ~~Version 2~~ (every run of the field struck).\nM08b Quoted: ~~simple field~~ (a struck run in a fldSimple).\nM09 See example.com/new-terms for the terms.\nM10 A text box follows, and a footnote[1]: \nM10 text box: the price is $35.00.\nM11 after: the paragraph after the struck one.\nM12 The party shall promptly notify the other.\nM13 Fee: EUR 450 a month.\nM14 kept words, end.\nM15 Before after.\nM16 A comment is anchored on these words.\nM17 Party: Acme Holdings Pty Ltd.\nEnd of the probe.\n[1] M10 footnote: the rate is 1.335.\n",
       "blocks": [
         {
           "address": "body/0",
@@ -213,7 +213,7 @@
           "paraId": "39C8A80B",
           "runs": [
             {"kind": "TEXT", "text": "M05 "},
-            {"kind": "TEXT", "text": "style-struck words", "strike": true},
+            {"kind": "TEXT", "text": "style-struck words", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " then plain words."}
           ]
         },
@@ -231,7 +231,7 @@
           "paraId": "6D60F6A2",
           "runs": [
             {"kind": "TEXT", "text": "M07 "},
-            {"kind": "TEXT", "text": "struck inserted words", "strike": true},
+            {"kind": "TEXT", "text": "struck inserted words", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " after the insertion."}
           ]
         },
@@ -242,7 +242,7 @@
           "paraId": "3BE28DE7",
           "runs": [
             {"kind": "TEXT", "text": "M08 Quoted: "},
-            {"kind": "TEXT", "text": "Version 2", "strike": true},
+            {"kind": "TEXT", "text": "Version 2", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " (every run of the field struck)."}
           ],
           "fields": [{"instr": " QUOTE \"Version 2\" ", "result": "Version 2"}]
@@ -254,7 +254,7 @@
           "paraId": "7D6AA3DE",
           "runs": [
             {"kind": "TEXT", "text": "M08b Quoted: "},
-            {"kind": "TEXT", "text": "simple field", "strike": true},
+            {"kind": "TEXT", "text": "simple field", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " (a struck run in a fldSimple)."}
           ],
           "fields": [{"instr": " QUOTE \"simple field\" ", "result": "simple field"}]
@@ -363,7 +363,7 @@
     "original": {"options": {"view": "original"}, "sameAs": "accepted"},
     "markup": {
       "options": {"view": "markup", "markup_detail": "author_date"},
-      "plainText": "CR-068 phase 0 probe: the base: a manual redline, nothing tracked. Built by docx4j (ManualRedlineProbeBuilder); the text of each case starts with its tag, M01 to M17.\nM01 Rate: 1.335 per cent.\nM02 cell:\t1.335\nM03 The Supplier shall deliver the Goods within 30 days of the Order Date. Late delivery incurs a penalty of 2 per cent a week.\nM04 Item\tPrice\nWidget\t$35.00\nGadget\t$12.00\n\t\nM05 style-struck words then plain words.\nM06 style strike turned off by the run then plain.\nM07 struck inserted words after the insertion.\nM08 Quoted: Version 2 (every run of the field struck).\nM08b Quoted: simple field (a struck run in a fldSimple).\nM09 See example.com/new-terms for the terms.\nM10 A text box follows, and a footnote[1]: \nM10 text box: the price is $35.00.\nM11 after: the paragraph after the struck one.\nM12 The party shall promptly notify the other.\nM13 Fee: EUR 450 a month.\nM14 kept words, end.\nM15 Before after.\nM16 A comment is anchored on these words.{>>CR-068 base, 2026-10-30T09:00:00: M16 comment: withdrawn remark, kept remark.<<}\nM17 Party: Acme Holdings Pty Ltd.\nEnd of the probe.\n[1] M10 footnote: the rate is 1.335.\n",
+      "plainText": "CR-068 phase 0 probe: the base: a manual redline, nothing tracked. Built by docx4j (ManualRedlineProbeBuilder); the text of each case starts with its tag, M01 to M17.\nM01 Rate: 1.335 per cent.\nM02 cell:\t1.335\nM03 The Supplier shall deliver the Goods within 30 days of the Order Date. Late delivery incurs a penalty of 2 per cent a week.\nM04 Item\tPrice\nWidget\t$35.00\nGadget\t$12.00\n\t\nM05 ~~style-struck words~~ then plain words.\nM06 style strike turned off by the run then plain.\nM07 ~~struck inserted words~~ after the insertion.\nM08 Quoted: ~~Version 2~~ (every run of the field struck).\nM08b Quoted: ~~simple field~~ (a struck run in a fldSimple).\nM09 See example.com/new-terms for the terms.\nM10 A text box follows, and a footnote[1]: \nM10 text box: the price is $35.00.\nM11 after: the paragraph after the struck one.\nM12 The party shall promptly notify the other.\nM13 Fee: EUR 450 a month.\nM14 kept words, end.\nM15 Before after.\nM16 A comment is anchored on these words.{>>CR-068 base, 2026-10-30T09:00:00: M16 comment: withdrawn remark, kept remark.<<}\nM17 Party: Acme Holdings Pty Ltd.\nEnd of the probe.\n[1] M10 footnote: the rate is 1.335.\n",
       "blocks": [
         {
           "address": "body/0",
@@ -546,7 +546,7 @@
           "paraId": "39C8A80B",
           "runs": [
             {"kind": "TEXT", "text": "M05 "},
-            {"kind": "TEXT", "text": "style-struck words", "strike": true},
+            {"kind": "TEXT", "text": "style-struck words", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " then plain words."}
           ]
         },
@@ -564,7 +564,7 @@
           "paraId": "6D60F6A2",
           "runs": [
             {"kind": "TEXT", "text": "M07 "},
-            {"kind": "TEXT", "text": "struck inserted words", "strike": true},
+            {"kind": "TEXT", "text": "struck inserted words", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " after the insertion."}
           ]
         },
@@ -575,7 +575,7 @@
           "paraId": "3BE28DE7",
           "runs": [
             {"kind": "TEXT", "text": "M08 Quoted: "},
-            {"kind": "TEXT", "text": "Version 2", "strike": true},
+            {"kind": "TEXT", "text": "Version 2", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " (every run of the field struck)."}
           ],
           "fields": [{"instr": " QUOTE \"Version 2\" ", "result": "Version 2"}]
@@ -587,7 +587,7 @@
           "paraId": "7D6AA3DE",
           "runs": [
             {"kind": "TEXT", "text": "M08b Quoted: "},
-            {"kind": "TEXT", "text": "simple field", "strike": true},
+            {"kind": "TEXT", "text": "simple field", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " (a struck run in a fldSimple)."}
           ],
           "fields": [{"instr": " QUOTE \"simple field\" ", "result": "simple field"}]
@@ -710,7 +710,7 @@
               "style": "CommentText",
               "runs": [
                 {"kind": "TEXT", "text": "M16 comment: "},
-                {"kind": "TEXT", "text": "withdrawn remark, ", "strike": true},
+                {"kind": "TEXT", "text": "withdrawn remark, ", "strike": true, "struck": true},
                 {"kind": "TEXT", "text": "kept remark."}
               ]
             }
@@ -730,7 +730,7 @@
         "metadata": true,
         "page_markers": true
       },
-      "plainText": "[core properties: revision: 2; lastModifiedBy: Author A; created: 2026-10-31T04:22:00Z; modified: 2026-10-31T04:22:00Z]\n[application properties: Application: Microsoft Office Word; AppVersion: 16.0000; Template: Normal.dotm; TotalTime: 0; DocSecurity: 0]\nM10 header: Final version\nCR-068 phase 0 probe: the base: a manual redline, nothing tracked. Built by docx4j (ManualRedlineProbeBuilder); the text of each case starts with its tag, M01 to M17.\nM01 Rate: 1.335 per cent.\nM02 cell:\t1.335\nM03 The Supplier shall deliver the Goods within 30 days of the Order Date. Late delivery incurs a penalty of 2 per cent a week.\nM04 Item\tPrice\nWidget\t$35.00\nGadget\t$12.00\n\t\nM05 style-struck words then plain words.\nM06 style strike turned off by the run then plain.\nM07 struck inserted words after the insertion.\nM08 Quoted:  QUOTE \"Version 2\" Version 2 (every run of the field struck).\nM08b Quoted:  QUOTE \"simple field\" simple field (a struck run in a fldSimple).\nM09 See example.com/new-terms for the terms.\nM10 A text box follows, and a footnote[1]: \nM10 text box: the price is $35.00.\nM11 after: the paragraph after the struck one.\nM12 The party shall promptly notify the other.\nM13 Fee: EUR 450 a month.\nM14 kept words, end.\nM15 Before after.\nM16 A comment is anchored on these words.{>>M16 comment: withdrawn remark, kept remark.<<}\nM17 Party: Acme Holdings Pty Ltd.\nEnd of the probe.\n[1] M10 footnote: the rate is 1.335.\n",
+      "plainText": "[core properties: revision: 2; lastModifiedBy: Author A; created: 2026-10-31T04:22:00Z; modified: 2026-10-31T04:22:00Z]\n[application properties: Application: Microsoft Office Word; AppVersion: 16.0000; Template: Normal.dotm; TotalTime: 0; DocSecurity: 0]\nM10 header: Final version\nCR-068 phase 0 probe: the base: a manual redline, nothing tracked. Built by docx4j (ManualRedlineProbeBuilder); the text of each case starts with its tag, M01 to M17.\nM01 Rate: 1.335 per cent.\nM02 cell:\t1.335\nM03 The Supplier shall deliver the Goods within 30 days of the Order Date. Late delivery incurs a penalty of 2 per cent a week.\nM04 Item\tPrice\nWidget\t$35.00\nGadget\t$12.00\n\t\nM05 ~~style-struck words~~ then plain words.\nM06 style strike turned off by the run then plain.\nM07 ~~struck inserted words~~ after the insertion.\nM08 Quoted:  QUOTE \"Version 2\" ~~Version 2~~ (every run of the field struck).\nM08b Quoted:  QUOTE \"simple field\" ~~simple field~~ (a struck run in a fldSimple).\nM09 See example.com/new-terms for the terms.\nM10 A text box follows, and a footnote[1]: \nM10 text box: the price is $35.00.\nM11 after: the paragraph after the struck one.\nM12 The party shall promptly notify the other.\nM13 Fee: EUR 450 a month.\nM14 kept words, end.\nM15 Before after.\nM16 A comment is anchored on these words.{>>M16 comment: withdrawn remark, kept remark.<<}\nM17 Party: Acme Holdings Pty Ltd.\nEnd of the probe.\n[1] M10 footnote: the rate is 1.335.\n",
       "blocks": [
         {
           "address": "header:rId11/0",
@@ -920,7 +920,7 @@
           "paraId": "39C8A80B",
           "runs": [
             {"kind": "TEXT", "text": "M05 "},
-            {"kind": "TEXT", "text": "style-struck words", "strike": true},
+            {"kind": "TEXT", "text": "style-struck words", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " then plain words."}
           ]
         },
@@ -938,7 +938,7 @@
           "paraId": "6D60F6A2",
           "runs": [
             {"kind": "TEXT", "text": "M07 "},
-            {"kind": "TEXT", "text": "struck inserted words", "strike": true},
+            {"kind": "TEXT", "text": "struck inserted words", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " after the insertion."}
           ]
         },
@@ -950,7 +950,7 @@
           "runs": [
             {"kind": "TEXT", "text": "M08 Quoted: "},
             {"kind": "FIELD_CODE", "text": " QUOTE \"Version 2\" "},
-            {"kind": "TEXT", "text": "Version 2", "strike": true},
+            {"kind": "TEXT", "text": "Version 2", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " (every run of the field struck)."}
           ],
           "fields": [{"instr": " QUOTE \"Version 2\" ", "result": "Version 2"}]
@@ -963,7 +963,7 @@
           "runs": [
             {"kind": "TEXT", "text": "M08b Quoted: "},
             {"kind": "FIELD_CODE", "text": " QUOTE \"simple field\" "},
-            {"kind": "TEXT", "text": "simple field", "strike": true},
+            {"kind": "TEXT", "text": "simple field", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " (a struck run in a fldSimple)."}
           ],
           "fields": [{"instr": " QUOTE \"simple field\" ", "result": "simple field"}]
@@ -1086,7 +1086,7 @@
               "style": "CommentText",
               "runs": [
                 {"kind": "TEXT", "text": "M16 comment: "},
-                {"kind": "TEXT", "text": "withdrawn remark, ", "strike": true},
+                {"kind": "TEXT", "text": "withdrawn remark, ", "strike": true, "struck": true},
                 {"kind": "TEXT", "text": "kept remark."}
               ]
             }

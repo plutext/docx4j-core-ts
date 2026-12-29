@@ -7,7 +7,7 @@ import { NotSupportedError } from '../../office-js/errors.mjs';
 import { InvalidArgument } from './generalException.mjs';
 import { t as textItem, br as breakItem } from '@docx4j/generated-objects-ts/builders/wml';
 import type * as mce from '@docx4j/generated-objects-ts/modules/org_docx4j_mce';
-import { type Element, segmentsOf, emojiAround, holdsSymEx, runsOf, runItemsOf, inShowingPlaceholder, linkParents, typeNameOf, W_NS, runOf, paragraphOf, revisionKindOf, objectInSpan, WHOLE, isAlternateContent, selectedBranchOf, inBranch, assertOutsideBranch, type HiddenRuns, type AlternateLocation, type SpanEdges, type SegmentOptions, type TextSegment, type TextViewOptions, type RevisionHolder } from './tree.mjs';
+import { type Element, type TextView, segmentsOf, emojiAround, holdsSymEx, runsOf, runItemsOf, inShowingPlaceholder, linkParents, typeNameOf, W_NS, runOf, paragraphOf, revisionKindOf, objectInSpan, WHOLE, isAlternateContent, selectedBranchOf, inBranch, assertOutsideBranch, type HiddenRuns, type AlternateLocation, type SpanEdges, type SegmentOptions, type TextSegment, type TextViewOptions, type RevisionHolder } from './tree.mjs';
 import { cellContextIn } from './touchingTables.mjs';
 import { shownInDefaultView } from './story.mjs';
 import { withinWord, WORD_STORAGE } from './wordRange.mjs';
@@ -169,7 +169,8 @@ export class Paragraph {
 
   /**
    * The text in one of the two views (extension; `text` is the accepted one). `{ view: 'original' }`
-   * reads the document as it was before the tracked changes: `w:del` included, `w:ins` excluded.
+   * reads the document as it was before the tracked changes: `w:del` included, `w:ins` excluded, and text hidden by a
+   * tracked change of formatting included (WD REQ-408).
    */
   getText(options?: TextViewOptions): string {
     return options?.view === 'original' ? this.segments({ view: 'original' }).map((s) => s.text).join('') : this.text;
@@ -765,7 +766,7 @@ export class Paragraph {
    * pictures and the hidden runs' items.
    */
   segments(options?: SegmentOptions): TextSegment[] {
-    return segmentsOf(this.p, { hidden: this.hiddenRuns(), ...options });
+    return segmentsOf(this.p, { hidden: this.hiddenRuns(options?.view), ...options });
   }
 
   /**
@@ -804,8 +805,8 @@ export class Paragraph {
   }
 
   /** Which of this paragraph's runs are hidden: a run's own `w:vanish`, else its styles' (CR-012 phase 4). */
-  hiddenRuns(): HiddenRuns {
-    return this.parentBody.hiddenRuns(this.p);
+  hiddenRuns(view?: TextView): HiddenRuns {
+    return this.parentBody.hiddenRuns(this.p, view);
   }
 
   /**

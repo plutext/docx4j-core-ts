@@ -32,7 +32,7 @@ in a kept `mc:AlternateContent`, reading and editing, as the editor asked (Jason
 asks re Q1, Q2"), in phase 4. It also records a defect in 0.5.0 that the rule closes: edits over a
 paragraph-level element's text land outside it. Until then such an edit throws `NotSupportedError`
 (section 12.4, Jason: "yes to all 3 questions"), implemented 2026-10-20 and superseded by phase 4 before any release (0.6.0 has phase 4's form, not the refusal),
-which reads and edits the branch (section 17.3). Sections 18 and 19 (2026-10-22, from check 53) proposed, to schedule later: a control showing its placeholder reads as empty, and a deleted paragraph mark reads as nothing, in Word's default view. What each left to measure is in check 58, written and run 2026-10-23 (Jason: "one check 58 first"); both implemented the same day to its answers (section 18.1), released in 0.6.0. Phase 6 implemented 2026-10-23 (Jason: "move this repo's parity test setup to the 17.3.4 release and cut CR-012's block-model goldens from that release"), committed `2db03f3`: the parity on the docx4j 17.3.4 release with no answer moved, and `TextHarness`'s 282 goldens, four readings of every document under `test/fixtures/` and `test/text-extraction/`, at zero differences outside the content phase 5 and REQ-303 govern; one defect found and fixed, a picture's `descr` and `title` where the element has none (section 20). Section 21 (2026-10-23, docx4j CR-056's hand-off; Jason: "yes, do it before the next release; as a CR-012 section"): the Markdown writes a link whose target's scheme isn't allowed (`javascript:`) as its text, with no link, as docx4j's does since `84ee9741c`; implemented the same day. Section 21.1 (docx4j `30fb41024`, WD 0.33's REQ-703): a CriticMarkup marker's author and date are written as text, escaped, not raw with the braces; implemented the same day. Section 21.2 (2026-10-23, from docx4j-python's review): a target refused once its character references are decoded (`javascript&#58;`), in `LinkTargets.isSafe`, as docx4j fixed it the same day.
+which reads and edits the branch (section 17.3). Sections 18 and 19 (2026-10-22, from check 53) proposed, to schedule later: a control showing its placeholder reads as empty, and a deleted paragraph mark reads as nothing, in Word's default view. What each left to measure is in check 58, written and run 2026-10-23 (Jason: "one check 58 first"); both implemented the same day to its answers (section 18.1), released in 0.6.0. Phase 6 implemented 2026-10-23 (Jason: "move this repo's parity test setup to the 17.3.4 release and cut CR-012's block-model goldens from that release"), committed `2db03f3`: the parity on the docx4j 17.3.4 release with no answer moved, and `TextHarness`'s 282 goldens, four readings of every document under `test/fixtures/` and `test/text-extraction/`, at zero differences outside the content phase 5 and REQ-303 govern; one defect found and fixed, a picture's `descr` and `title` where the element has none (section 20). Section 21 (2026-10-23, docx4j CR-056's hand-off; Jason: "yes, do it before the next release; as a CR-012 section"): the Markdown writes a link whose target's scheme isn't allowed (`javascript:`) as its text, with no link, as docx4j's does since `84ee9741c`; implemented the same day. Section 21.1 (docx4j `30fb41024`, WD 0.33's REQ-703): a CriticMarkup marker's author and date are written as text, escaped, not raw with the braces; implemented the same day. Section 21.2 (2026-10-23, from docx4j-python's review): a target refused once its character references are decoded (`javascript&#58;`), in `LinkTargets.isSafe`, as docx4j fixed it the same day. Section 33 (2026-12-29, docx4j `0a0b8e703`, WD 0.111 and 0.112; Jason: "yes"): list labels in the text by default, struck text between `~~` in plain text too, and each view reading the formatting its resolved document has; the default text output changes; the text goldens cut again from that commit; implemented the same day, unreleased.
 
 ## 1. Why
 
@@ -3839,3 +3839,100 @@ Section 32.1's (a), decided by Jason the same day ("decisions 1 and 2 as recomme
   writes the nested table's end as `\t\t` and this package as `\r\n` (X09). It is pinned in the same test. It is the
   content API's, CR-002, and isn't measured beyond this one cell.
 - **For the editor:** in a paragraph of such a cell, `Paragraph.text` and its offsets now leave out what Word hides.
+
+## 33. List labels by default, struck text marked, and each view's own formatting: docx4j `0a0b8e703` (2026-12-29)
+
+The port of docx4j `0a0b8e703` (its CR-046 section 12, for 17.3.10), which implements WD 0.111 and 0.112 (portfolio
+`f090573`, approved by Jason). Jason ordered it here on 2026-12-29 ("yes", to "shall I start on the text output changes
+and the two tracked-changes fixes?"). docx4j-python's CR-052 is the same work.
+
+**The default text output changes**, so a release's notes must say so:
+- a list item's number or bullet starts its line, in plain text and in Markdown;
+- text struck through by hand stands between `~~` in plain text, as it did in Markdown.
+
+`{ list_labels: false, struck: 'asis' }` gives the earlier plain text. `TextBlock.text` and `TextRun.text` hold neither,
+so a caller who finds or compares text by the block model sees no change.
+
+### 33.1 List labels (REQ-510)
+
+- **`list_labels` is true by default**, under the `word-text` profile too.
+- **What follows a label** is the level's `w:suff`: a tab, a space or nothing. A level with no text and no picture has
+  no label.
+- **A font bullet is written `•`.** `isFontBullet` is docx4j's rule:
+  - a character in a private-use area, whatever its font;
+  - any character of a symbol font (`w:ascii`, else `w:hAnsi`; trimmed, in any case);
+  - the `o` in Courier New of Word's second level;
+  - a level with a `w:lvlPicBulletId`.
+
+  Any other bullet (a dash, a box) is ordinary text and stands as it is. A number's label is never a font bullet.
+- **The level is the instance's, its `w:lvlOverride` applied**, for the font, the picture and `w:suff`, as REQ-510 says.
+  docx4j `0a0b8e703` read the abstract definition's. Reported on 2026-12-29 and fixed in its working tree the same day.
+- **The content API is unchanged**: `ListItem.listString` and `body.listLabels()` give the level's own character.
+
+### 33.2 Struck text (REQ-712, REQ-703, REQ-710)
+
+- **`TextRun.struck`** is new: `w:strike` or `w:dstrike` as it takes effect, the paragraph's style included. `strike` is
+  still what a run adds to its style.
+- **The option `struck`** is `mark` (the default) or `asis`; `word-text` has `asis`. It governs plain text only.
+- **Where the marks go.** One pair stands round each stretch of struck text on a line, whatever else differs within it,
+  with the white space at its ends outside. Struck text that is all white space has none. An equation is never inside a
+  pair. In the `markup` view a pair is inside the revision's braces, and a label outside them.
+- **Markdown follows the same rules** (`InlineSink`, rewritten as docx4j's). Raised or lowered text that is the whole of a
+  struck stretch has its tag outside, `C<sub>~~x~~</sub>`, and as part of one inside, `~~C<sub>x</sub>~~`.
+- **A struck code span that is all white space** has no marks and ends the pair it stands in. docx4j `0a0b8e703` marked
+  it. Reported and fixed there with 33.1's.
+- **The inspector:** `text.formatting_join` is `info` for plain text where `~~` stands at every boundary of the join, and
+  stays `unseen` under `struck: asis`.
+
+### 33.3 Each view's own formatting (REQ-408, REQ-510, REQ-406)
+
+Two faults, both here until now:
+- **The original view read current formatting.** Text struck, hidden or capitalised with tracking on read so in the
+  original view too, and a paragraph had its current style, list and indent. It now reads what `w:rPrChange` and
+  `w:pPrChange` recorded, as Reject All leaves it: `rejectedPPr` and `restoredPPr`, the resolution's own rules, applied to
+  a copy, so a reading changes nothing in the tree.
+- **Text joined to the next paragraph kept its own style.** Where a view leaves a paragraph mark out, the text now reads
+  under the style of the paragraph it joins, as Word shows it.
+
+`Paragraph.getText({ view: 'original' })` follows the first for hidden text. `Paragraph.text` and `search` don't move:
+they read the accepted view.
+
+### 33.4 How it was checked
+
+- **The views against the resolved copies.** The agreement test now compares the Markdown and the blocks as well as the
+  plain text, with labels on, over its 256 files. One difference is left, in both scopes: table C23 of
+  `cr043-tracked.docx`, in Markdown. Reject All merges the grid columns no cell needs, as Word does, so the resolved copy
+  has two columns where the view has four. docx4j-python names the same one. Before this section the original view
+  differed on 65 files in plain text, 80 in Markdown and 82 in blocks, and the accepted view on two.
+- **Against docx4j `0a0b8e703`**, its own classes run on 450 documents (1,772 readings): the struck flags agree on all.
+  Plain text differs in 30 files and Markdown in 37, each a gap known before: equations (phase 5b), charts (5c), Word's
+  default list where the numbering part is absent or unreadable (section 28.5), misplaced content, a part name that isn't
+  ASCII, and how an SVG is serialised.
+- **On 60 random documents** of strikes, styles, lists, revisions, joins and recorded formatting (240 readings): no
+  difference, from docx4j or between a view and its resolved copy.
+- **`test/labels-and-struck.test.mjs`** mirrors docx4j's `ListLabelsAndStruckTest` and `OriginalFormattingTest` and adds
+  this package's cases. The code was broken in 35 ways, one at a time: the tests notice 34, and the last is a guard kept
+  from docx4j that no document can reach, since an equation's run is never flagged as struck.
+
+### 33.5 The text goldens, cut again
+
+`test/golden/text/` was cut from docx4j 17.3.6, whose defaults these were not. It is now cut from `0a0b8e703`, a commit on
+`VERSION_17_3_10` that no release has yet, built in a scratch folder (jar SHA-256 `e2a27a0e4b681ae3`), by `TextHarness`
+version 3, which records a run's `struck`.
+- **The same 338 documents.** The 49 that the suite's copy at 17.3.7 added have none (`NO_GOLDEN`): the suite's own tables
+  hold them, and 14 of them don't compare as they stand (a document docx4j refuses, Word's default list, a field, an
+  equation).
+- **What moved besides labels and marks:** the original view in 84 documents (33.3), the accepted view in
+  `17-text-left.docx` (a label an emptied paragraph no longer has), and the table context in the two
+  `tables-conditions` documents, which section 32 had set aside until docx4j's answers held it. That set-aside is gone.
+- **`isStruck()` is called by name**, so `test/java` still compiles against the release `pom.xml` resolves; `TextHarness`
+  itself refuses a docx4j without it.
+
+The other goldens are untouched.
+
+### 33.6 Open
+
+- **The count in the `markup` view.** A numbered paragraph whose mark is tracked as deleted still advances the count here
+  and in docx4j. WD 0.64 says it must not: it shows the label the counter stands at, and the next takes the number the
+  accepted view gives it. This is an old finding against all three packages, but the labels now show by default.
+- **The inspector's `text.hidden`** reads the current formatting, whatever the view, as docx4j's does.

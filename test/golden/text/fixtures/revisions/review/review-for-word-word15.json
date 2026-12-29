@@ -1,10 +1,10 @@
 {
   "header": {
-    "harnessVersion": "2",
-    "docx4jCommit": "4afcf4be84a029a4eacb432e2ae3bb7a45d8bf7a",
-    "docx4jVersion": "docx4j-core-17.3.6.jar",
-    "docx4jCoreJarSha256": "712f549dcbf57df8",
-    "date": "2026-11-09T20:31:48Z",
+    "harnessVersion": "3",
+    "docx4jCommit": "0a0b8e703f4bc2ca8feec3acbf9843a25f4642ca",
+    "docx4jVersion": "docx4j-core-17.3.10-SNAPSHOT.jar",
+    "docx4jCoreJarSha256": "e2a27a0e4b681ae3",
+    "date": "2026-12-29T05:45:36Z",
     "fixture": "fixtures/revisions/review/review-for-word-word15.docx",
     "fixtureBytes": 21104,
     "timeZone": "UTC",
@@ -30,7 +30,7 @@
   "readings": {
     "accepted": {
       "options": {},
-      "plainText": "Review file for Word (ED-005 section 9.2)\nMade by the docx4j editor in a room: its revisions by Author A and Author B through the editor, and by Claude through the companion's tools. Compare Word's Reviewing Pane with review-for-word.txt, save this file untouched, then Accept All and save, then Reject All and save. \n1. Text inserted and deleted by two authors\nThe quick brown fox jumps over the very lazy dog near the stone bridge.\n2. An insertion deleted by another author\nCows graze in the field beside the river.\n3. Typed over a selection\nThe notice period is 14 days from delivery.\n4. Run formatting changed\nThe word alpha becomes bold and the word bravo becomes larger.\n5. Paragraph properties changed\nCentre this paragraph.\nIndent this paragraph.\nGive this paragraph the style Heading 2.\nA Heading 2 already in the file, for comparison\n6. Paragraph marks inserted and deleted\nSplit this paragraph after the colon:\n the rest becomes a paragraph of its own.\nJoin this paragraph with the next one.This is the paragraph it joins.\n7. Table rows inserted and deleted\nRow\tAction\tNote\n1\tKeep\tstays\n2\tKeep\ta row goes below this one\nnew\tnew\tnew\nThe paragraph after the table.\n8. Inline items inserted and deleted\nLeftright: the tab between them is deleted. A tab goes after this colon:\t and a footnote at the end of this sentence[1].\nThe footnote on this sentence is deleted.\n9. A list started, and a link\nThis paragraph becomes a numbered list item.\nThe docx4j site is linked here.\n10. Replace all\nThe color of the sky and the color of the sea.\n11. The parts, changed through the parts panel (untracked)\nThe headings' color, the numbering format of the list below and the default tab stop were changed by an Apply, which Word does not track.\nThe first item of a list the engine made.\nThe second item.\n12. The agent's edits\nRent\nThe tenant pays rent monthly in advance, as the lease says.\nThe first obligation.\nThe second obligation.\nNotice must be given within 60 days.\n13. Comments\nAuthor A comments on this sentence, and Author B answers. Author B comments on this sentence alone. This sentence carries a comment that is deleted.\nA comment by Author A runs from here\nto here, over two paragraphs.\n[1] A tracked footnote.\n",
+      "plainText": "Review file for Word (ED-005 section 9.2)\nMade by the docx4j editor in a room: its revisions by Author A and Author B through the editor, and by Claude through the companion's tools. Compare Word's Reviewing Pane with review-for-word.txt, save this file untouched, then Accept All and save, then Reject All and save. \n1. Text inserted and deleted by two authors\nThe quick brown fox jumps over the very lazy dog near the stone bridge.\n2. An insertion deleted by another author\nCows graze in the field beside the river.\n3. Typed over a selection\nThe notice period is 14 days from delivery.\n4. Run formatting changed\nThe word alpha becomes bold and the word bravo becomes larger.\n5. Paragraph properties changed\nCentre this paragraph.\nIndent this paragraph.\nGive this paragraph the style Heading 2.\nA Heading 2 already in the file, for comparison\n6. Paragraph marks inserted and deleted\nSplit this paragraph after the colon:\n the rest becomes a paragraph of its own.\nJoin this paragraph with the next one.This is the paragraph it joins.\n7. Table rows inserted and deleted\nRow\tAction\tNote\n1\tKeep\tstays\n2\tKeep\ta row goes below this one\nnew\tnew\tnew\nThe paragraph after the table.\n8. Inline items inserted and deleted\nLeftright: the tab between them is deleted. A tab goes after this colon:\t and a footnote at the end of this sentence[1].\nThe footnote on this sentence is deleted.\n9. A list started, and a link\nI.\tThis paragraph becomes a numbered list item.\nThe docx4j site is linked here.\n10. Replace all\nThe color of the sky and the color of the sea.\n11. The parts, changed through the parts panel (untracked)\nThe headings' color, the numbering format of the list below and the default tab stop were changed by an Apply, which Word does not track.\nI.\tThe first item of a list the engine made.\nII.\tThe second item.\n12. The agent's edits\nRent\nThe tenant pays rent monthly in advance, as the lease says.\n\u2022\tThe first obligation.\n\u2022\tThe second obligation.\nNotice must be given within 60 days.\n13. Comments\nAuthor A comments on this sentence, and Author B answers. Author B comments on this sentence alone. This sentence carries a comment that is deleted.\nA comment by Author A runs from here\nto here, over two paragraphs.\n[1] A tracked footnote.\n",
       "blocks": [
         {
           "address": "body/0",
@@ -440,6 +440,7 @@
           "paraId": "3383E358",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "I.\t",
           "numbering": {
             "numId": "4",
             "level": 0,
@@ -509,6 +510,7 @@
           "paraId": "2671FDF3",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "I.\t",
           "numbering": {
             "numId": "3",
             "level": 0,
@@ -527,6 +529,7 @@
           "paraId": "7E2828B1",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "II.\t",
           "numbering": {
             "numId": "3",
             "level": 0,
@@ -580,6 +583,7 @@
           "revisions": 2,
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "\u2022\t",
           "numbering": {
             "numId": "5",
             "level": 0,
@@ -600,6 +604,7 @@
           "revisions": 2,
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "\u2022\t",
           "numbering": {
             "numId": "5",
             "level": 0,
@@ -673,7 +678,7 @@
     },
     "original": {
       "options": {"view": "original"},
-      "plainText": "Review file for Word (ED-005 section 9.2)\nMade by the docx4j editor in a room: its revisions by Author A and Author B through the editor, and by Claude through the companion's tools. Compare Word's Reviewing Pane with review-for-word.txt, save this file untouched, then Accept All and save, then Reject All and save.\n1. Text inserted and deleted by two authors\nThe quick brown fox jumps over the lazy dog near the old stone bridge.\n2. An insertion deleted by another author\nCows graze in the field beside the river.\n3. Typed over a selection\nThe notice period is 7 days from delivery.\n4. Run formatting changed\nThe word alpha becomes bold and the word bravo becomes larger.\n5. Paragraph properties changed\nCentre this paragraph.\nIndent this paragraph.\nGive this paragraph the style Heading 2.\nA Heading 2 already in the file, for comparison\n6. Paragraph marks inserted and deleted\nSplit this paragraph after the colon: the rest becomes a paragraph of its own.\nJoin this paragraph with the next one.\nThis is the paragraph it joins.\n7. Table rows inserted and deleted\nRow\tAction\tNote\n1\tKeep\tstays\n2\tKeep\ta row goes below this one\n3\tDelete\tthis row is deleted\nThe paragraph after the table.\n8. Inline items inserted and deleted\nLeft\tright: the tab between them is deleted. A tab goes after this colon: and a footnote at the end of this sentence.\nThe footnote on this sentence is deleted[1].\n9. A list started, and a link\nThis paragraph becomes a numbered list item.\nThe docx4j site is linked here.\n10. Replace all\nThe colour of the sky and the colour of the sea.\n11. The parts, changed through the parts panel (untracked)\nThe headings' colour, the numbering format of the list below and the default tab stop were changed by an Apply, which Word does not track.\nThe first item of a list the engine made.\nThe second item.\n12. The agent's edits\nThe tenant pays rent monthly in arrears.\nNotice must be given within 30 days.\n13. Comments\nAuthor A comments on this sentence, and Author B answers. Author B comments on this sentence alone. This sentence carries a comment that is deleted.\nA comment by Author A runs from here\nto here, over two paragraphs.\n[1] A footnote whose reference is deleted.\n",
+      "plainText": "Review file for Word (ED-005 section 9.2)\nMade by the docx4j editor in a room: its revisions by Author A and Author B through the editor, and by Claude through the companion's tools. Compare Word's Reviewing Pane with review-for-word.txt, save this file untouched, then Accept All and save, then Reject All and save.\n1. Text inserted and deleted by two authors\nThe quick brown fox jumps over the lazy dog near the old stone bridge.\n2. An insertion deleted by another author\nCows graze in the field beside the river.\n3. Typed over a selection\nThe notice period is 7 days from delivery.\n4. Run formatting changed\nThe word alpha becomes bold and the word bravo becomes larger.\n5. Paragraph properties changed\nCentre this paragraph.\nIndent this paragraph.\nGive this paragraph the style Heading 2.\nA Heading 2 already in the file, for comparison\n6. Paragraph marks inserted and deleted\nSplit this paragraph after the colon: the rest becomes a paragraph of its own.\nJoin this paragraph with the next one.\nThis is the paragraph it joins.\n7. Table rows inserted and deleted\nRow\tAction\tNote\n1\tKeep\tstays\n2\tKeep\ta row goes below this one\n3\tDelete\tthis row is deleted\nThe paragraph after the table.\n8. Inline items inserted and deleted\nLeft\tright: the tab between them is deleted. A tab goes after this colon: and a footnote at the end of this sentence.\nThe footnote on this sentence is deleted[1].\n9. A list started, and a link\nThis paragraph becomes a numbered list item.\nThe docx4j site is linked here.\n10. Replace all\nThe colour of the sky and the colour of the sea.\n11. The parts, changed through the parts panel (untracked)\nThe headings' colour, the numbering format of the list below and the default tab stop were changed by an Apply, which Word does not track.\nI.\tThe first item of a list the engine made.\nII.\tThe second item.\n12. The agent's edits\nThe tenant pays rent monthly in arrears.\nNotice must be given within 30 days.\n13. Comments\nAuthor A comments on this sentence, and Author B answers. Author B comments on this sentence alone. This sentence carries a comment that is deleted.\nA comment by Author A runs from here\nto here, over two paragraphs.\n[1] A footnote whose reference is deleted.\n",
       "blocks": [
         {
           "address": "body/0",
@@ -760,11 +765,7 @@
           "kind": "PARAGRAPH",
           "story": "MAIN",
           "paraId": "22FC9736",
-          "runs": [
-            {"kind": "TEXT", "text": "The word "},
-            {"kind": "TEXT", "text": "alpha", "bold": true},
-            {"kind": "TEXT", "text": " becomes bold and the word bravo becomes larger."}
-          ]
+          "runs": [{"kind": "TEXT", "text": "The word alpha becomes bold and the word bravo becomes larger."}]
         },
         {
           "address": "body/10",
@@ -780,7 +781,6 @@
           "kind": "PARAGRAPH",
           "story": "MAIN",
           "paraId": "29C09C84",
-          "alignment": "center",
           "runs": [{"kind": "TEXT", "text": "Centre this paragraph."}]
         },
         {
@@ -788,7 +788,6 @@
           "kind": "PARAGRAPH",
           "story": "MAIN",
           "paraId": "5D413118",
-          "indentLeft": 720,
           "runs": [{"kind": "TEXT", "text": "Indent this paragraph."}]
         },
         {
@@ -796,8 +795,6 @@
           "kind": "PARAGRAPH",
           "story": "MAIN",
           "paraId": "290547F4",
-          "style": "Heading2",
-          "outlineLevel": 1,
           "runs": [{"kind": "TEXT", "text": "Give this paragraph the style Heading 2."}]
         },
         {
@@ -1082,17 +1079,6 @@
           "kind": "PARAGRAPH",
           "story": "MAIN",
           "paraId": "3383E358",
-          "indentLeft": 720,
-          "indentHanging": 360,
-          "numbering": {
-            "numId": "4",
-            "level": 0,
-            "format": "upperRoman",
-            "levelText": "%1.",
-            "start": 1,
-            "value": 1,
-            "abstractNumId": "2"
-          },
           "runs": [{"kind": "TEXT", "text": "This paragraph becomes a numbered list item."}]
         },
         {
@@ -1153,6 +1139,7 @@
           "paraId": "2671FDF3",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "I.\t",
           "numbering": {
             "numId": "3",
             "level": 0,
@@ -1171,6 +1158,7 @@
           "paraId": "7E2828B1",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "II.\t",
           "numbering": {
             "numId": "3",
             "level": 0,
@@ -1261,7 +1249,7 @@
     },
     "markup": {
       "options": {"view": "markup", "markup_detail": "author_date"},
-      "plainText": "Review file for Word (ED-005 section 9.2)\nMade by the docx4j editor in a room: its revisions by Author A and Author B through the editor, and by Claude through the companion's tools. Compare Word's Reviewing Pane with review-for-word.txt, save this file untouched, then Accept All and save, then Reject All and save.{++Author A, 2026-09-30T18:18:00:  ++}\n1. Text inserted and deleted by two authors\nThe quick brown fox jumps over the {++Author A, 2026-09-30T13:34:00: very ++}lazy dog near the {--Author B, 2026-09-30T13:34:00: old --}stone bridge.\n2. An insertion deleted by another author\nCows graze in the {--Author B, 2026-09-30T13:34:00: green --}field beside the river.\n3. Typed over a selection\nThe notice period is {--Author A, 2026-09-30T13:34:00: 7 days--}{++Author A, 2026-09-30T13:34:00: 14 days++} from delivery.\n4. Run formatting changed\nThe word alpha becomes bold and the word bravo becomes larger.\n5. Paragraph properties changed\nCentre this paragraph.\nIndent this paragraph.\nGive this paragraph the style Heading 2.\nA Heading 2 already in the file, for comparison\n6. Paragraph marks inserted and deleted\nSplit this paragraph after the colon:\n the rest becomes a paragraph of its own.\nJoin this paragraph with the next one.\nThis is the paragraph it joins.\n7. Table rows inserted and deleted\nRow\tAction\tNote\n1\tKeep\tstays\n2\tKeep\ta row goes below this one\n{++Author A, 2026-09-30T13:34:00: new++}\t{++Author A, 2026-09-30T13:34:00: new++}\t{++Author A, 2026-09-30T13:34:00: new++}\n{--Author B, 2026-09-30T13:34:00: 3--}\t{--Author B, 2026-09-30T13:34:00: Delete--}\t{--Author B, 2026-09-30T13:34:00: this row is deleted--}\nThe paragraph after the table.\n8. Inline items inserted and deleted\nLeft{--Author A, 2026-09-30T13:34:00: \t--}right: the tab between them is deleted. A tab goes after this colon:{++Author A, 2026-09-30T13:34:00: \t++} and a footnote at the end of this sentence{++Author B, 2026-09-30T13:34:00: [1]++}.\nThe footnote on this sentence is deleted{--Author B, 2026-09-30T13:34:00: [2]--}.\n9. A list started, and a link\nThis paragraph becomes a numbered list item.\nThe docx4j site is linked here.\n10. Replace all\nThe {--Author B, 2026-09-30T13:34:00: colour--}{++Author B, 2026-09-30T13:34:00: color++} of the sky and the {--Author B, 2026-09-30T13:34:00: colour--}{++Author B, 2026-09-30T13:34:00: color++} of the sea.\n11. The parts, changed through the parts panel (untracked)\nThe headings' {--Author B, 2026-09-30T13:34:00: colour--}{++Author B, 2026-09-30T13:34:00: color++}, the numbering format of the list below and the default tab stop were changed by an Apply, which Word does not track.\nThe first item of a list the engine made.\nThe second item.\n12. The agent's edits\n{--Claude, 2026-09-30T13:34:00: The tenant pays rent monthly in arrears.--}\n{++Claude, 2026-09-30T13:34:00: Rent++}\n{++Claude, 2026-09-30T13:34:00: The tenant pays rent monthly in advance, as the ++}{>>Claude, 2026-09-30T23:34:00: Changed from arrears, as agreed.<<}{++Claude, 2026-09-30T13:34:00: lease says.++}\n{++Claude, 2026-09-30T13:34:00: The first obligation.++}\n{++Claude, 2026-09-30T13:34:00: The second obligation.++}\nNotice must be given within {--Claude, 2026-09-30T13:34:00: 30 days--}{++Claude, 2026-09-30T13:34:00: 60 days++}.\n13. Comments\nAuthor A comments on this sentence, and Author B answers.{>>Author A, 2026-09-30T13:34:00: A comment by Author A, replied to and resolved.<<}{>>Author B, 2026-09-30T13:34:00: A reply by Author B.<<} Author B comments on this sentence alone.{>>Author B, 2026-09-30T13:34:00: A comment by Author B.<<} This sentence carries a comment that is deleted.\nA comment by Author A runs from here\nto here, over two paragraphs.{>>Author A, 2026-09-30T13:34:00: A comment by Author A over two paragraphs.<<}\n[1] A tracked footnote.\n[2] A footnote whose reference is deleted.\n",
+      "plainText": "Review file for Word (ED-005 section 9.2)\nMade by the docx4j editor in a room: its revisions by Author A and Author B through the editor, and by Claude through the companion's tools. Compare Word's Reviewing Pane with review-for-word.txt, save this file untouched, then Accept All and save, then Reject All and save.{++Author A, 2026-09-30T18:18:00:  ++}\n1. Text inserted and deleted by two authors\nThe quick brown fox jumps over the {++Author A, 2026-09-30T13:34:00: very ++}lazy dog near the {--Author B, 2026-09-30T13:34:00: old --}stone bridge.\n2. An insertion deleted by another author\nCows graze in the {--Author B, 2026-09-30T13:34:00: green --}field beside the river.\n3. Typed over a selection\nThe notice period is {--Author A, 2026-09-30T13:34:00: 7 days--}{++Author A, 2026-09-30T13:34:00: 14 days++} from delivery.\n4. Run formatting changed\nThe word alpha becomes bold and the word bravo becomes larger.\n5. Paragraph properties changed\nCentre this paragraph.\nIndent this paragraph.\nGive this paragraph the style Heading 2.\nA Heading 2 already in the file, for comparison\n6. Paragraph marks inserted and deleted\nSplit this paragraph after the colon:\n the rest becomes a paragraph of its own.\nJoin this paragraph with the next one.\nThis is the paragraph it joins.\n7. Table rows inserted and deleted\nRow\tAction\tNote\n1\tKeep\tstays\n2\tKeep\ta row goes below this one\n{++Author A, 2026-09-30T13:34:00: new++}\t{++Author A, 2026-09-30T13:34:00: new++}\t{++Author A, 2026-09-30T13:34:00: new++}\n{--Author B, 2026-09-30T13:34:00: 3--}\t{--Author B, 2026-09-30T13:34:00: Delete--}\t{--Author B, 2026-09-30T13:34:00: this row is deleted--}\nThe paragraph after the table.\n8. Inline items inserted and deleted\nLeft{--Author A, 2026-09-30T13:34:00: \t--}right: the tab between them is deleted. A tab goes after this colon:{++Author A, 2026-09-30T13:34:00: \t++} and a footnote at the end of this sentence{++Author B, 2026-09-30T13:34:00: [1]++}.\nThe footnote on this sentence is deleted{--Author B, 2026-09-30T13:34:00: [2]--}.\n9. A list started, and a link\nI.\tThis paragraph becomes a numbered list item.\nThe docx4j site is linked here.\n10. Replace all\nThe {--Author B, 2026-09-30T13:34:00: colour--}{++Author B, 2026-09-30T13:34:00: color++} of the sky and the {--Author B, 2026-09-30T13:34:00: colour--}{++Author B, 2026-09-30T13:34:00: color++} of the sea.\n11. The parts, changed through the parts panel (untracked)\nThe headings' {--Author B, 2026-09-30T13:34:00: colour--}{++Author B, 2026-09-30T13:34:00: color++}, the numbering format of the list below and the default tab stop were changed by an Apply, which Word does not track.\nI.\tThe first item of a list the engine made.\nII.\tThe second item.\n12. The agent's edits\n{--Claude, 2026-09-30T13:34:00: The tenant pays rent monthly in arrears.--}\n{++Claude, 2026-09-30T13:34:00: Rent++}\n{++Claude, 2026-09-30T13:34:00: The tenant pays rent monthly in advance, as the ++}{>>Claude, 2026-09-30T23:34:00: Changed from arrears, as agreed.<<}{++Claude, 2026-09-30T13:34:00: lease says.++}\n\u2022\t{++Claude, 2026-09-30T13:34:00: The first obligation.++}\n\u2022\t{++Claude, 2026-09-30T13:34:00: The second obligation.++}\nNotice must be given within {--Claude, 2026-09-30T13:34:00: 30 days--}{++Claude, 2026-09-30T13:34:00: 60 days++}.\n13. Comments\nAuthor A comments on this sentence, and Author B answers.{>>Author A, 2026-09-30T13:34:00: A comment by Author A, replied to and resolved.<<}{>>Author B, 2026-09-30T13:34:00: A reply by Author B.<<} Author B comments on this sentence alone.{>>Author B, 2026-09-30T13:34:00: A comment by Author B.<<} This sentence carries a comment that is deleted.\nA comment by Author A runs from here\nto here, over two paragraphs.{>>Author A, 2026-09-30T13:34:00: A comment by Author A over two paragraphs.<<}\n[1] A tracked footnote.\n[2] A footnote whose reference is deleted.\n",
       "blocks": [
         {
           "address": "body/0",
@@ -1826,6 +1814,7 @@
           "paraId": "3383E358",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "I.\t",
           "numbering": {
             "numId": "4",
             "level": 0,
@@ -1930,6 +1919,7 @@
           "paraId": "2671FDF3",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "I.\t",
           "numbering": {
             "numId": "3",
             "level": 0,
@@ -1948,6 +1938,7 @@
           "paraId": "7E2828B1",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "II.\t",
           "numbering": {
             "numId": "3",
             "level": 0,
@@ -2044,6 +2035,7 @@
           "revisions": 2,
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "\u2022\t",
           "numbering": {
             "numId": "5",
             "level": 0,
@@ -2076,6 +2068,7 @@
           "revisions": 2,
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "\u2022\t",
           "numbering": {
             "numId": "5",
             "level": 0,
@@ -2281,7 +2274,7 @@
         "metadata": true,
         "page_markers": true
       },
-      "plainText": "[core properties: revision: 3; lastModifiedBy: Author A; created: 2026-09-30T08:18:00Z; modified: 2026-09-30T08:18:00Z]\n[application properties: Application: Microsoft Office Word; AppVersion: 15.0000; Template: Normal.dotm; TotalTime: 0; DocSecurity: 0]\nReview file for Word (ED-005 section 9.2)\nMade by the docx4j editor in a room: its revisions by Author A and Author B through the editor, and by Claude through the companion's tools. Compare Word's Reviewing Pane with review-for-word.txt, save this file untouched, then Accept All and save, then Reject All and save. \n1. Text inserted and deleted by two authors\nThe quick brown fox jumps over the very lazy dog near the stone bridge.\n2. An insertion deleted by another author\nCows graze in the field beside the river.\n3. Typed over a selection\nThe notice period is 14 days from delivery.\n4. Run formatting changed\nThe word alpha becomes bold and the word bravo becomes larger.\n5. Paragraph properties changed\nCentre this paragraph.\nIndent this paragraph.\nGive this paragraph the style Heading 2.\nA Heading 2 already in the file, for comparison\n6. Paragraph marks inserted and deleted\nSplit this paragraph after the colon:\n the rest becomes a paragraph of its own.\nJoin this paragraph with the next one.This is the paragraph it joins.\n[page 2]7. Table rows inserted and deleted\nRow\tAction\tNote\n1\tKeep\tstays\n2\tKeep\ta row goes below this one\nnew\tnew\tnew\nThe paragraph after the table.\n8. Inline items inserted and deleted\nLeftright: the tab between them is deleted. A tab goes after this colon:\t and a footnote at the end of this sentence[1].\nThe footnote on this sentence is deleted.\n9. A list started, and a link\nI.\tThis paragraph becomes a numbered list item.\nThe  HYPERLINK \"https://www.docx4java.org/\" docx4j site is linked here.\n10. Replace all\nThe color of the sky and the color of the sea.\n11. The parts, changed through the parts panel (untracked)\nThe headings' color, the numbering format of the list below and the default tab stop were changed by an Apply, which Word does not track.\nI.\tThe first item of a list the engine made.\nII.\tThe second item.\n12. The agent's edits\nRent\nThe tenant pays rent monthly in advance, as the {>>Changed from arrears, as agreed.<<} HYPERLINK \"https://www.docx4java.org/\" lease says.\n\uf0b7\t[page 3]The first obligation.\n\uf0b7\tThe second obligation.\nNotice must be given within 60 days.\n13. Comments\nAuthor A comments on this sentence, and Author B answers.{>>A comment by Author A, replied to and resolved.<<}{>>A reply by Author B.<<} Author B comments on this sentence alone.{>>A comment by Author B.<<} This sentence carries a comment that is deleted.\nA comment by Author A runs from here\nto here, over two paragraphs.{>>A comment by Author A over two paragraphs.<<}\n[1] A tracked footnote.\n",
+      "plainText": "[core properties: revision: 3; lastModifiedBy: Author A; created: 2026-09-30T08:18:00Z; modified: 2026-09-30T08:18:00Z]\n[application properties: Application: Microsoft Office Word; AppVersion: 15.0000; Template: Normal.dotm; TotalTime: 0; DocSecurity: 0]\nReview file for Word (ED-005 section 9.2)\nMade by the docx4j editor in a room: its revisions by Author A and Author B through the editor, and by Claude through the companion's tools. Compare Word's Reviewing Pane with review-for-word.txt, save this file untouched, then Accept All and save, then Reject All and save. \n1. Text inserted and deleted by two authors\nThe quick brown fox jumps over the very lazy dog near the stone bridge.\n2. An insertion deleted by another author\nCows graze in the field beside the river.\n3. Typed over a selection\nThe notice period is 14 days from delivery.\n4. Run formatting changed\nThe word alpha becomes bold and the word bravo becomes larger.\n5. Paragraph properties changed\nCentre this paragraph.\nIndent this paragraph.\nGive this paragraph the style Heading 2.\nA Heading 2 already in the file, for comparison\n6. Paragraph marks inserted and deleted\nSplit this paragraph after the colon:\n the rest becomes a paragraph of its own.\nJoin this paragraph with the next one.This is the paragraph it joins.\n[page 2]7. Table rows inserted and deleted\nRow\tAction\tNote\n1\tKeep\tstays\n2\tKeep\ta row goes below this one\nnew\tnew\tnew\nThe paragraph after the table.\n8. Inline items inserted and deleted\nLeftright: the tab between them is deleted. A tab goes after this colon:\t and a footnote at the end of this sentence[1].\nThe footnote on this sentence is deleted.\n9. A list started, and a link\nI.\tThis paragraph becomes a numbered list item.\nThe  HYPERLINK \"https://www.docx4java.org/\" docx4j site is linked here.\n10. Replace all\nThe color of the sky and the color of the sea.\n11. The parts, changed through the parts panel (untracked)\nThe headings' color, the numbering format of the list below and the default tab stop were changed by an Apply, which Word does not track.\nI.\tThe first item of a list the engine made.\nII.\tThe second item.\n12. The agent's edits\nRent\nThe tenant pays rent monthly in advance, as the {>>Changed from arrears, as agreed.<<} HYPERLINK \"https://www.docx4java.org/\" lease says.\n\u2022\t[page 3]The first obligation.\n\u2022\tThe second obligation.\nNotice must be given within 60 days.\n13. Comments\nAuthor A comments on this sentence, and Author B answers.{>>A comment by Author A, replied to and resolved.<<}{>>A reply by Author B.<<} Author B comments on this sentence alone.{>>A comment by Author B.<<} This sentence carries a comment that is deleted.\nA comment by Author A runs from here\nto here, over two paragraphs.{>>A comment by Author A over two paragraphs.<<}\n[1] A tracked footnote.\n",
       "blocks": [
         {
           "address": "body/0",
@@ -2837,7 +2830,7 @@
           "revisions": 2,
           "indentLeft": 720,
           "indentHanging": 360,
-          "listLabel": "\uf0b7\t",
+          "listLabel": "\u2022\t",
           "numbering": {
             "numId": "5",
             "level": 0,
@@ -2858,7 +2851,7 @@
           "revisions": 2,
           "indentLeft": 720,
           "indentHanging": 360,
-          "listLabel": "\uf0b7\t",
+          "listLabel": "\u2022\t",
           "numbering": {
             "numId": "5",
             "level": 0,

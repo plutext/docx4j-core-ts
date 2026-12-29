@@ -46,6 +46,12 @@ export type TextDropCaps = 'join' | 'asis';
  */
 export type TextSmallCaps = 'asis' | 'upper';
 /**
+ * `struck` (REQ-712): in plain text, text struck through by hand (`w:strike`, `w:dstrike`) between `~~` marks (`mark`), or
+ * with no mark (`asis`, Word's text, and this package's until 0.10.0). Markdown marks it whatever this says. CR-012
+ * section 33.
+ */
+export type TextStruck = 'mark' | 'asis';
+/**
  * `repair` (REQ-207, WD 0.102): how a package Word reads only through a repair, or won't open, is loaded: every refusal kept
  * (`refuse`), Word's repair followed where the WD states one (`word`), or that and this package's own (`all`). The load's
  * option (`LoadOptions.repair`, CR-031): a reading of a package already loaded doesn't decide again, and the load's setting
@@ -93,6 +99,7 @@ export interface TextOptionsInit {
   metadata?: Bool;
   symbols?: TextSymbols;
   small_caps?: TextSmallCaps;
+  struck?: TextStruck;
   /** A BCP 47 tag (REQ-607, WD 0.80): the language of last resort for a cased run's capitals. */
   default_language?: string;
   math?: TextMath;
@@ -124,7 +131,7 @@ export class TextOptionError extends Docx4JException {
 export const TEXT_OPTION_NAMES: readonly string[] = Object.freeze([
   'view', 'include', 'text_boxes', 'notes', 'note_references', 'comments', 'hidden', 'field_codes',
   'fields', 'toc', 'drop_caps', 'placeholders', 'bindings', 'list_labels', 'charts', 'smartart', 'embedded', 'altchunks',
-  'alt_text', 'metadata', 'symbols', 'small_caps', 'default_language', 'math', 'tables', 'markup_detail', 'page_markers', 'layout',
+  'alt_text', 'metadata', 'symbols', 'small_caps', 'struck', 'default_language', 'math', 'tables', 'markup_detail', 'page_markers', 'layout',
   'warnings', 'repair', 'profile',
 ]);
 
@@ -132,8 +139,8 @@ export const TEXT_OPTION_NAMES: readonly string[] = Object.freeze([
  * `profile: word-text`'s values by WD name, in WD order (REQ-1002; docx4j `TextOptions.WORD_TEXT_VALUES`): the accepted
  * view, hidden text in, headers and footers in, comments in through `comments` alone (WD 0.91), text boxes out, notes and their references in, list labels
  * (WD 0.75), fields cached, no field codes, the table of contents in, a drop cap apart from its word, placeholders in,
- * bound values, chunks expanded, symbols as they are, small caps in capitals, tables as tab-separated rows, no page
- * markers, no indentation, no alt text, no metadata, no charts, SmartArt or embedded packages. `default_language` keeps
+ * bound values, chunks expanded, symbols as they are, small caps in capitals, struck text unmarked, tables as
+ * tab-separated rows, no page markers, no indentation, no alt text, no metadata, no charts, SmartArt or embedded packages. `default_language` keeps
  * its default, since the saving installation's language is not in the file (WD 0.80). What it does not reproduce: the
  * notes' and comments' forms, CR LF and CR cells, folded hyphens, the one space Word writes after every list label where
  * the level's suffix is written here (WD 0.79), Word's linear math (`math: unicodemath` is refused here, as in docx4j, so
@@ -144,7 +151,7 @@ export const WORD_TEXT_PROFILE: Readonly<Record<string, unknown>> = Object.freez
   view: 'accepted', include: 'headers,footers', text_boxes: false, notes: true, note_references: true,
   comments: true, hidden: true, field_codes: false, fields: 'cached', toc: true, drop_caps: 'asis', placeholders: true,
   bindings: 'bound', list_labels: true, charts: false, smartart: false, embedded: false, altchunks: true,
-  alt_text: false, metadata: false, symbols: 'asis', small_caps: 'upper', math: 'latex', tables: 'tsv',
+  alt_text: false, metadata: false, symbols: 'asis', small_caps: 'upper', struck: 'asis', math: 'latex', tables: 'tsv',
   page_markers: false, layout: 'none',
 });
 
@@ -192,7 +199,12 @@ export class TextOptions {
   dropCaps: TextDropCaps = 'join';
   placeholders = true;
   bindings: TextBindings = 'bound';
-  listLabels = false;
+  /**
+   * `list_labels` (REQ-510): a paragraph's list number or bullet, in plain text at the start of its line, in Markdown before
+   * a numbered heading (a list item has its marker whatever this says); on by default since 0.10.0. Never in a block's
+   * `text`, only in its `listLabel`. CR-012 section 33.
+   */
+  listLabels = true;
   charts = true;
   smartart = true;
   embedded = false;
@@ -202,6 +214,8 @@ export class TextOptions {
   symbols: TextSymbols = 'asis';
   /** `small_caps` (REQ-607): `asis`, the default, or `upper`. */
   smallCaps: TextSmallCaps = 'asis';
+  /** `struck` (REQ-712): `mark`, the default, or `asis`. */
+  struck: TextStruck = 'mark';
   /**
    * `default_language` (REQ-607, WD 0.80): the language a cased run's capitals are mapped by where the run, its styles and
    * the document defaults name none. It stands in for Word's editing language, which a library cannot know;
@@ -304,6 +318,7 @@ export class TextOptions {
       case 'metadata': this.metadata = bool(n, value, 'REQ-515'); break;
       case 'symbols': this.symbols = choice(n, value, ['asis', 'unicode'], 'REQ-601'); break;
       case 'small_caps': this.smallCaps = choice(n, value, ['asis', 'upper'], 'REQ-607'); break;
+      case 'struck': this.struck = choice(n, value, ['mark', 'asis'], 'REQ-712'); break;
       case 'default_language': this.defaultLanguage = languageTag(n, value, 'REQ-607'); break;
       case 'math': this.math = choice(n, value, ['latex', 'unicodemath'], 'REQ-604'); break;
       case 'tables': this.tables = choice(n, value, ['auto', 'tsv', 'grid'], 'REQ-605'); break;
@@ -381,7 +396,7 @@ export class TextOptions {
       field_codes: this.fieldCodes, fields: this.fields, toc: this.toc, drop_caps: this.dropCaps, placeholders: this.placeholders,
       bindings: this.bindings, list_labels: this.listLabels, charts: this.charts, smartart: this.smartart,
       embedded: this.embedded, altchunks: this.altchunks, alt_text: this.altText, metadata: this.metadata,
-      symbols: this.symbols, small_caps: this.smallCaps, default_language: this.defaultLanguage, math: this.math, tables: this.tables, markup_detail: this.markupDetail,
+      symbols: this.symbols, small_caps: this.smallCaps, struck: this.struck, default_language: this.defaultLanguage, math: this.math, tables: this.tables, markup_detail: this.markupDetail,
       page_markers: this.pageMarkers, layout: this.layout, warnings: this.warnings, repair: this.repair,
       profile: this.profileName ?? null,
     };

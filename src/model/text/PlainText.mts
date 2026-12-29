@@ -2,6 +2,7 @@
 import type { TextOptions } from './TextOptions.mjs';
 import type { TextResult, TextBlock, TextRun, TextRow, TextCell, TextRevision, TextComment } from './TextResult.mjs';
 import { CaseMapping } from './CaseMapping.mjs';
+import { trimmedParts } from './normalize.mjs';
 
 /** The spaces for each 720-twip tab stop of indent under `layout: indent` (REQ-709). */
 export const INDENT_SPACES = 4;
@@ -120,6 +121,14 @@ function label(head: string | undefined, value: string): string {
   return head === undefined || head === '' ? value : `${head}: ${value}`;
 }
 
+/** Struck text between `~~` marks, a pair a line, the white space at either end outside them (REQ-712). */
+function strikeMarks(text: string): string {
+  return text.split('\n').map((line) => {
+    const [before, struck, after] = trimmedParts(line);
+    return struck === '' ? line : `${before}~~${struck}~~${after}`;
+  }).join('\n');
+}
+
 /** A cell placed on the grid. */
 interface Placed { row: number; col: number; span: number; rowSpan: number; lines: string[] }
 
@@ -199,10 +208,30 @@ class Writer {
         this.out += revision.type === 'INSERTION' ? '{++' : '{--';
         this.detail(revision.author, revision.date);
       }
-      for (let k = i; k < j; k++) this.run(runs[k]!);
+      this.runs(runs.slice(i, j));
       if (revision) this.out += revision.type === 'INSERTION' ? '++}' : '--}';
       i = j;
     }
+  }
+
+  /** Runs under one marker or none, struck text between `~~` marks (REQ-712). */
+  private runs(runs: readonly TextRun[]): void {
+    let struck = '';                                                  // adjacent struck runs share one pair
+    for (const run of runs) {
+      if (this.options.struck === 'mark' && run.kind === 'TEXT' && run.struck && !run.math) {
+        struck += CaseMapping.written(run, this.options);
+        continue;
+      }
+      const before = this.out;
+      this.out = '';
+      this.run(run);
+      const written = this.out;
+      this.out = before;
+      if (written === '') continue;                                   // a run that writes nothing parts nothing
+      this.out += strikeMarks(struck) + written;
+      struck = '';
+    }
+    this.out += strikeMarks(struck);
   }
 
   /** Runs under one marker: the same type, and the same author and date where the detail shows them. */

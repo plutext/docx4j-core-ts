@@ -1,10 +1,10 @@
 {
   "header": {
-    "harnessVersion": "2",
-    "docx4jCommit": "4afcf4be84a029a4eacb432e2ae3bb7a45d8bf7a",
-    "docx4jVersion": "docx4j-core-17.3.6.jar",
-    "docx4jCoreJarSha256": "712f549dcbf57df8",
-    "date": "2026-11-09T20:31:46Z",
+    "harnessVersion": "3",
+    "docx4jCommit": "0a0b8e703f4bc2ca8feec3acbf9843a25f4642ca",
+    "docx4jVersion": "docx4j-core-17.3.10-SNAPSHOT.jar",
+    "docx4jCoreJarSha256": "e2a27a0e4b681ae3",
+    "date": "2026-12-29T05:45:33Z",
     "fixture": "fixtures/parity/numbering_indentation_firstline.docx",
     "fixtureBytes": 20259,
     "timeZone": "UTC",
@@ -31,7 +31,7 @@
   "readings": {
     "accepted": {
       "options": {},
-      "plainText": "TestCases: Numbering with FirstLineIndent\n| Left is here\n|\t|\t|\nNone   Some content, .  Some content, .  Some content, .  Some content, .  Some content, .  Some content, .  Some content, .  Some content,\nNone   Some content, .  Some content, .  Some content, .  Some content, .  Some content, .  Some content, .  Some content, .  Some content,\nNone   Some content, .  Some content, .  Some content, .  Some content, .  Some content, .  Some content, .  Some content, .  Some content,\n\nFirst line.  Some content, .  Some content, .  Some content, .  Some content, .  Some content, .  Some content, .  Some content, .  Some content, \n\n\n0.75    Some content, .  Some content, .  Some content, .  Some content, .  Some content, .  Some content, .  Some content, .  Some content,\n\n\n",
+      "plainText": "TestCases: Numbering with FirstLineIndent\n| Left is here\n|\t|\t|\n1.\tNone   Some content, .  Some content, .  Some content, .  Some content, .  Some content, .  Some content, .  Some content, .  Some content,\n25.\tNone   Some content, .  Some content, .  Some content, .  Some content, .  Some content, .  Some content, .  Some content, .  Some content,\n266.\tNone   Some content, .  Some content, .  Some content, .  Some content, .  Some content, .  Some content, .  Some content, .  Some content,\n\n267.\tFirst line.  Some content, .  Some content, .  Some content, .  Some content, .  Some content, .  Some content, .  Some content, .  Some content, \n\n\n268.\t0.75    Some content, .  Some content, .  Some content, .  Some content, .  Some content, .  Some content, .  Some content, .  Some content,\n\n\n",
       "blocks": [
         {
           "address": "body/0",
@@ -55,6 +55,7 @@
           "style": "ListParagraph",
           "indentLeft": 360,
           "indentFirstLine": 0,
+          "listLabel": "1.\t",
           "numbering": {
             "numId": "1",
             "level": 0,
@@ -79,6 +80,7 @@
           "style": "ListParagraph",
           "indentLeft": 360,
           "indentFirstLine": 0,
+          "listLabel": "25.\t",
           "numbering": {
             "numId": "2",
             "level": 0,
@@ -103,6 +105,7 @@
           "style": "ListParagraph",
           "indentLeft": 360,
           "indentFirstLine": 0,
+          "listLabel": "266.\t",
           "numbering": {
             "numId": "3",
             "level": 0,
@@ -128,6 +131,7 @@
           "style": "ListParagraph",
           "indentLeft": 360,
           "indentFirstLine": 360,
+          "listLabel": "267.\t",
           "numbering": {
             "numId": "3",
             "level": 0,
@@ -161,6 +165,7 @@
           "style": "ListParagraph",
           "indentLeft": 360,
           "indentFirstLine": 0,
+          "listLabel": "268.\t",
           "numbering": {
             "numId": "3",
             "level": 0,

@@ -858,3 +858,25 @@ test('CR-036 D2: a host\'s view of the package is inspected with its own main pa
   assert.equal(main.isUnmarshalled, false);
   sameEntries(before, await pkg.save(), 'the package under the view');
 });
+
+test('REQ-905, REQ-712: a number the plain text would fuse is information there where ~~ stands at every boundary (docx4j FormattingJoinTest)', async () => {
+  const r = (rPr, t) => `<w:r><w:rPr>${rPr}</w:rPr><w:t xml:space="preserve">${t}</w:t></w:r>`;
+  const [STRIKE, SUP] = ['<w:strike/>', '<w:vertAlign w:val="superscript"/>'];
+  const figures = r(STRIKE, '1.316') + r('', '1.335');
+  const joinOf = async (runs) => {
+    const found = of(await Inspect.of((await Doc.create()).p(runs).done()), InspectFinding.TEXT_FORMATTING_JOIN);
+    assert.equal(found.length, 1, runs);
+    return found[0];
+  };
+  const struck = await joinOf(figures);
+  assert.equal(struck.group(new TextOptions(), 'plain'), 'info');
+  assert.equal(struck.group(undefined, 'plain'), 'info');
+  assert.equal(struck.group(TextOptions.of({ struck: 'asis' }), 'plain'), 'unseen');
+  for (const format of ['markdown', 'blocks']) assert.equal(struck.group(TextOptions.of({ struck: 'asis' }), format), 'info');
+  // nothing in plain text sets a superscript apart, one boundary of two included
+  assert.equal((await joinOf(r('', '48,210') + r(SUP, '3'))).group(new TextOptions(), 'plain'), 'unseen');
+  assert.equal((await joinOf(figures + r(SUP, '3'))).group(new TextOptions(), 'plain'), 'unseen');
+  assert.equal((await joinOf(r(STRIKE, '1') + r(`<w:dstrike/>${SUP}`, '2'))).group(new TextOptions(), 'plain'), 'unseen', 'struck both sides, one of them raised');
+  // two boundaries, each with ~~ at it
+  assert.equal((await joinOf(figures + r('<w:dstrike/>', '7'))).group(new TextOptions(), 'plain'), 'info');
+});

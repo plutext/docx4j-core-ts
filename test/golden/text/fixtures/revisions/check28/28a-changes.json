@@ -1,10 +1,10 @@
 {
   "header": {
-    "harnessVersion": "2",
-    "docx4jCommit": "4afcf4be84a029a4eacb432e2ae3bb7a45d8bf7a",
-    "docx4jVersion": "docx4j-core-17.3.6.jar",
-    "docx4jCoreJarSha256": "712f549dcbf57df8",
-    "date": "2026-11-09T20:31:47Z",
+    "harnessVersion": "3",
+    "docx4jCommit": "0a0b8e703f4bc2ca8feec3acbf9843a25f4642ca",
+    "docx4jVersion": "docx4j-core-17.3.10-SNAPSHOT.jar",
+    "docx4jCoreJarSha256": "e2a27a0e4b681ae3",
+    "date": "2026-12-29T05:45:35Z",
     "fixture": "fixtures/revisions/check28/28a-changes.docx",
     "fixtureBytes": 18232,
     "timeZone": "UTC",
@@ -244,7 +244,218 @@
         {"address": "body/7", "kind": "PARAGRAPH", "story": "MAIN", "paraId": "75C38432"}
       ]
     },
-    "original": {"options": {"view": "original"}, "sameAs": "accepted"},
+    "original": {
+      "options": {"view": "original"},
+      "plainText": "Check 28 (CR-002 section 35): Author A throughout, Track Changes on for every change.\nQuestion 1. Table 1, whose rows have properties of their own (row 1 an exact height and a repeated header row, row 2 not to break across pages): centre the table.\n1a\t1b\n2a\t2b\n3a\t3b\nQuestion 2. Table 2: give its first row a height.\nx1\ty1\nx2\ty2\nQuestion 3. Select the words alpha beta below and press Ctrl+B.\nalpha beta gamma.\n\n",
+      "blocks": [
+        {
+          "address": "body/0",
+          "kind": "PARAGRAPH",
+          "story": "MAIN",
+          "paraId": "5EC21129",
+          "runs": [
+            {
+              "kind": "TEXT",
+              "text": "Check 28 (CR-002 section 35): Author A throughout, Track Changes on for every change."
+            }
+          ]
+        },
+        {
+          "address": "body/1",
+          "kind": "PARAGRAPH",
+          "story": "MAIN",
+          "paraId": "56194D9A",
+          "runs": [
+            {
+              "kind": "TEXT",
+              "text": "Question 1. Table 1, whose rows have properties of their own (row 1 an exact height and a repeated header row, row 2 not to break across pages): centre the table."
+            }
+          ]
+        },
+        {
+          "address": "body/2",
+          "kind": "TABLE",
+          "story": "MAIN",
+          "rows": [
+            {
+              "address": "body/2/0",
+              "header": true,
+              "cells": [
+                {
+                  "address": "body/2/0/0",
+                  "blocks": [
+                    {
+                      "address": "body/2/0/0/0",
+                      "kind": "PARAGRAPH",
+                      "story": "MAIN",
+                      "paraId": "23C2EDFB",
+                      "runs": [{"kind": "TEXT", "text": "1a"}]
+                    }
+                  ]
+                },
+                {
+                  "address": "body/2/0/1",
+                  "blocks": [
+                    {
+                      "address": "body/2/0/1/0",
+                      "kind": "PARAGRAPH",
+                      "story": "MAIN",
+                      "paraId": "08307248",
+                      "runs": [{"kind": "TEXT", "text": "1b"}]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "address": "body/2/1",
+              "cells": [
+                {
+                  "address": "body/2/1/0",
+                  "blocks": [
+                    {
+                      "address": "body/2/1/0/0",
+                      "kind": "PARAGRAPH",
+                      "story": "MAIN",
+                      "paraId": "2D91D8FE",
+                      "runs": [{"kind": "TEXT", "text": "2a"}]
+                    }
+                  ]
+                },
+                {
+                  "address": "body/2/1/1",
+                  "blocks": [
+                    {
+                      "address": "body/2/1/1/0",
+                      "kind": "PARAGRAPH",
+                      "story": "MAIN",
+                      "paraId": "4F3E5B38",
+                      "runs": [{"kind": "TEXT", "text": "2b"}]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "address": "body/2/2",
+              "cells": [
+                {
+                  "address": "body/2/2/0",
+                  "blocks": [
+                    {
+                      "address": "body/2/2/0/0",
+                      "kind": "PARAGRAPH",
+                      "story": "MAIN",
+                      "paraId": "3F93F0B4",
+                      "runs": [{"kind": "TEXT", "text": "3a"}]
+                    }
+                  ]
+                },
+                {
+                  "address": "body/2/2/1",
+                  "blocks": [
+                    {
+                      "address": "body/2/2/1/0",
+                      "kind": "PARAGRAPH",
+                      "story": "MAIN",
+                      "paraId": "2985FB84",
+                      "runs": [{"kind": "TEXT", "text": "3b"}]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "address": "body/3",
+          "kind": "PARAGRAPH",
+          "story": "MAIN",
+          "paraId": "12200A76",
+          "runs": [{"kind": "TEXT", "text": "Question 2. Table 2: give its first row a height."}]
+        },
+        {
+          "address": "body/4",
+          "kind": "TABLE",
+          "story": "MAIN",
+          "rows": [
+            {
+              "address": "body/4/0",
+              "cells": [
+                {
+                  "address": "body/4/0/0",
+                  "blocks": [
+                    {
+                      "address": "body/4/0/0/0",
+                      "kind": "PARAGRAPH",
+                      "story": "MAIN",
+                      "paraId": "723E1EDD",
+                      "runs": [{"kind": "TEXT", "text": "x1"}]
+                    }
+                  ]
+                },
+                {
+                  "address": "body/4/0/1",
+                  "blocks": [
+                    {
+                      "address": "body/4/0/1/0",
+                      "kind": "PARAGRAPH",
+                      "story": "MAIN",
+                      "paraId": "543307DC",
+                      "runs": [{"kind": "TEXT", "text": "y1"}]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "address": "body/4/1",
+              "cells": [
+                {
+                  "address": "body/4/1/0",
+                  "blocks": [
+                    {
+                      "address": "body/4/1/0/0",
+                      "kind": "PARAGRAPH",
+                      "story": "MAIN",
+                      "paraId": "48D6F919",
+                      "runs": [{"kind": "TEXT", "text": "x2"}]
+                    }
+                  ]
+                },
+                {
+                  "address": "body/4/1/1",
+                  "blocks": [
+                    {
+                      "address": "body/4/1/1/0",
+                      "kind": "PARAGRAPH",
+                      "story": "MAIN",
+                      "paraId": "7A1F132A",
+                      "runs": [{"kind": "TEXT", "text": "y2"}]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "address": "body/5",
+          "kind": "PARAGRAPH",
+          "story": "MAIN",
+          "paraId": "4BD2AB84",
+          "runs": [{"kind": "TEXT", "text": "Question 3. Select the words alpha beta below and press Ctrl+B."}]
+        },
+        {
+          "address": "body/6",
+          "kind": "PARAGRAPH",
+          "story": "MAIN",
+          "paraId": "6C0ACF67",
+          "runs": [{"kind": "TEXT", "text": "alpha", "italic": true}, {"kind": "TEXT", "text": " beta gamma."}]
+        },
+        {"address": "body/7", "kind": "PARAGRAPH", "story": "MAIN", "paraId": "75C38432"}
+      ]
+    },
     "markup": {"options": {"view": "markup", "markup_detail": "author_date"}, "sameAs": "accepted"},
     "everything": {
       "options": {

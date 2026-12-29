@@ -2,7 +2,7 @@
 // builders (walk, find, linkParents, textOf and the element helpers come from there).
 import type * as wml from '@docx4j/generated-objects-ts/modules/org_docx4j_wml';
 import type * as mce from '@docx4j/generated-objects-ts/modules/org_docx4j_mce';
-import { isElement, typeNameOf, runItemsOf, mcBranchOf, type McOptions, sdtProperty, find, type Element } from '@docx4j/generated-objects-ts/builders/wml';
+import { isElement, typeNameOf, runItemsOf, mcBranchOf, type McOptions, sdtProperty, rPrFromElements, find, type Element } from '@docx4j/generated-objects-ts/builders/wml';
 import { isMath, mathTextOf } from './mathText.mjs';
 import { NotSupportedError } from '../../office-js/errors.mjs';
 import { isSymEx, symExText } from '../../opc/mce/symEx.mjs';
@@ -415,26 +415,30 @@ export function segmentsOf(container: object, options?: SegmentOptions): TextSeg
 export interface VanishResolver {
   isVanishedByStyles(paragraphStyleId: string | undefined, runStyleId: string | undefined): boolean;
   /** In a cell whose table style states `w:vanish`, which runs its styles hide; undefined elsewhere (CR-012 section 32.2). */
-  vanishedInCell?(p: wml.P): ((runStyleId: string | undefined) => boolean) | undefined;
+  vanishedInCell?(p: wml.P, pPr: wml.PPrBase | undefined): ((runStyleId: string | undefined) => boolean) | undefined;
 }
 
 /**
  * Which of a paragraph's runs are hidden, as the text model's rule has it (REQ-507) and Office JS's text
  * leaves them out (check 48b): a run's own `w:vanish`, else its styles': its paragraph style's and character
  * style's and, in a table cell, its table style's, a level beneath the paragraph style, the toggles combined
- * (Word check 82, CR-012 section 32.2). Without a resolver only a run's own counts.
+ * (Word check 82, CR-012 section 32.2). Without a resolver only a run's own counts. In the original view the run's
+ * formatting and the paragraph's are what their tracked changes recorded, so text hidden with tracking on is in it, as
+ * after Reject All (WD REQ-408; CR-012 section 33).
  */
-export function hiddenRunsOf(resolver: VanishResolver | undefined, p: wml.P): HiddenRuns {
-  const pStyle = p.pPr?.pStyle?.val;
+export function hiddenRunsOf(resolver: VanishResolver | undefined, p: wml.P, view: TextView = 'accepted'): HiddenRuns {
+  const pPr = view === 'original' && p.pPr?.pPrChange ? p.pPr.pPrChange.pPr ?? {} as wml.PPrBase : p.pPr;
+  const pStyle = pPr?.pStyle?.val;
   // the cell's reading, made at the first run that needs it: undefined outside a cell whose table style states w:vanish
   let inCell: ((runStyleId: string | undefined) => boolean) | undefined | null = null;
   return (run) => {
     if (inShowingPlaceholder(run)) return true;
-    const own = run.rPr?.vanish;
+    const rPr = view === 'original' && run.rPr?.rPrChange ? rPrFromElements(run.rPr.rPrChange.rPr) : run.rPr;
+    const own = rPr?.vanish;
     if (own !== undefined && own !== null) return own.val !== false;
-    if (inCell === null) inCell = resolver?.vanishedInCell?.(p);
-    if (inCell !== undefined) return inCell(run.rPr?.rStyle?.val);
-    return resolver?.isVanishedByStyles(pStyle, run.rPr?.rStyle?.val) ?? false;
+    if (inCell === null) inCell = resolver?.vanishedInCell?.(p, pPr);
+    if (inCell !== undefined) return inCell(rPr?.rStyle?.val);
+    return resolver?.isVanishedByStyles(pStyle, rPr?.rStyle?.val) ?? false;
   };
 }
 

@@ -51,6 +51,8 @@ export class InspectFound {
   scope: Element[] | undefined;
   /** An HTML chunk's `altchunk` finding: how it was parsed; never here (D6). */
   parsed: string | undefined;
+  /** `text.formatting_join`: whether at every boundary one side is struck and the other isn't (REQ-905). */
+  struckApart = false;
   /** What merging compares (the reported attributes, the needs, the visibility), the paragraph and the last run's index, the runs' texts. */
   attrs: string | undefined;
   para: Element | undefined;
@@ -1405,6 +1407,12 @@ export class InspectWalk {
       f.start = start;
       if (toRun !== fromRun) f.endPath = this.at(runs[toRun]!);
       f.end = displayIndex(seqs[toRun]!, to) + 1;
+      f.struckApart = true;
+      for (let r = fromRun; r < toRun; r++) {
+        const x = seqs[r]!, y = seqs[r + 1]!;
+        if (digit(x[x.length - 1]!) && digit(y[0]!) && this.setApart(para, runs[r]!) !== this.setApart(para, runs[r + 1]!)
+          && this.struck(para, runs[r]!) === this.struck(para, runs[r + 1]!)) f.struckApart = false;
+      }
       const list = groups.get(InspectFinding.TEXT_FORMATTING_JOIN);
       if (list === undefined) groups.set(InspectFinding.TEXT_FORMATTING_JOIN, [f]);
       else list.push(f);
@@ -1413,10 +1421,12 @@ export class InspectWalk {
 
   /** What sets a run apart for `text.formatting_join`: struck, once or twice, and its vertical alignment. */
   private setApart(para: Element, r: Element): string {
+    return `${this.struck(para, r)}|${w(prop(this.layers(para, r), 'vertAlign'), 'val') ?? 'baseline'}`;
+  }
+
+  private struck(para: Element, r: Element): boolean {
     const layers = this.layers(para, r);
-    const struck = isOn(prop(layers, 'strike')) || isOn(prop(layers, 'dstrike'));
-    const v = prop(layers, 'vertAlign');
-    return `${struck}|${w(v, 'val') ?? 'baseline'}`;
+    return isOn(prop(layers, 'strike')) || isOn(prop(layers, 'dstrike'));
   }
 
   private charKind(groups: Map<string, InspectFound[]>, kind: string, r: Element, t: readonly number[], needs: ReadonlySet<string>,

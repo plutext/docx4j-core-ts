@@ -1,10 +1,10 @@
 {
   "header": {
-    "harnessVersion": "2",
-    "docx4jCommit": "4afcf4be84a029a4eacb432e2ae3bb7a45d8bf7a",
-    "docx4jVersion": "docx4j-core-17.3.6.jar",
-    "docx4jCoreJarSha256": "712f549dcbf57df8",
-    "date": "2026-11-09T20:31:45Z",
+    "harnessVersion": "3",
+    "docx4jCommit": "0a0b8e703f4bc2ca8feec3acbf9843a25f4642ca",
+    "docx4jVersion": "docx4j-core-17.3.10-SNAPSHOT.jar",
+    "docx4jCoreJarSha256": "e2a27a0e4b681ae3",
+    "date": "2026-12-29T05:45:33Z",
     "fixture": "fixtures/parity/article-section-NotIsLgl.docx",
     "fixtureBytes": 14495,
     "timeZone": "UTC",
@@ -31,7 +31,7 @@
   "readings": {
     "accepted": {
       "options": {},
-      "plainText": "[expect]Article I.[/expect]Name and Purpose\n[expect]Section I.01[/expect]Name  name  name name  name  name  name  name  name  name  name  name  name  \n[expect](a)[/expect]Blagh  blagh blagh blagh blagh blagh blagh blagh blagh blagh blagh blagh blagh blagh blagh blagh blagh blagh blagh\n\n[expect]Article II.[/expect]Another article\n[expect]Section II.01[/expect]Another section\n[expect](a)[/expect]Blagh\n\n",
+      "plainText": "Article I.\t[expect]Article I.[/expect]Name and Purpose\nSection I.01\t[expect]Section I.01[/expect]Name  name  name name  name  name  name  name  name  name  name  name  name  \n(a)\t[expect](a)[/expect]Blagh  blagh blagh blagh blagh blagh blagh blagh blagh blagh blagh blagh blagh blagh blagh blagh blagh blagh blagh\n\nArticle II.\t[expect]Article II.[/expect]Another article\nSection II.01\t[expect]Section II.01[/expect]Another section\n(a)\t[expect](a)[/expect]Blagh\n\n",
       "blocks": [
         {
           "address": "body/0",
@@ -41,6 +41,7 @@
           "indentLeft": 0,
           "indentFirstLine": 0,
           "alignment": "center",
+          "listLabel": "Article I.\t",
           "outlineLevel": 0,
           "numbering": {
             "numId": "5",
@@ -60,6 +61,7 @@
           "style": "Heading2",
           "indentLeft": 0,
           "indentFirstLine": 0,
+          "listLabel": "Section I.01\t",
           "outlineLevel": 1,
           "numbering": {
             "numId": "5",
@@ -84,6 +86,7 @@
           "style": "Heading3",
           "indentLeft": 720,
           "indentHanging": 432,
+          "listLabel": "(a)\t",
           "outlineLevel": 2,
           "numbering": {
             "numId": "5",
@@ -110,6 +113,7 @@
           "indentLeft": 0,
           "indentFirstLine": 0,
           "alignment": "center",
+          "listLabel": "Article II.\t",
           "outlineLevel": 0,
           "numbering": {
             "numId": "5",
@@ -129,6 +133,7 @@
           "style": "Heading2",
           "indentLeft": 0,
           "indentFirstLine": 0,
+          "listLabel": "Section II.01\t",
           "outlineLevel": 1,
           "numbering": {
             "numId": "5",
@@ -148,6 +153,7 @@
           "style": "Heading3",
           "indentLeft": 720,
           "indentHanging": 432,
+          "listLabel": "(a)\t",
           "outlineLevel": 2,
           "numbering": {
             "numId": "5",

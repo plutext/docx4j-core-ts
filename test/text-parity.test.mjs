@@ -1,6 +1,6 @@
 // CR-012 phase 6 (D8 c): the text model against docx4j's answers. test/golden/text/ is written by test/java's
-// TextHarness (docx4j 17.3.4's org.docx4j.model.text: Texts.of and PlainText.of) for every WordprocessingML
-// document under test/fixtures/ and test/text-extraction/, in four readings: the three views, and one with every
+// TextHarness (docx4j's org.docx4j.model.text: Texts.of and PlainText.of; the header names the commit) for the WordprocessingML
+// documents under test/fixtures/ and test/text-extraction/, in four readings: the three views, and one with every
 // story and every optional item included. Each reading holds the block model (each block's address, story,
 // kind, fields, runs and rows; the comments; the warnings) and the plain text. Here the same documents are read
 // through Texts.of and PlainText.of with the same options, written by the harness's rule (a value only where it
@@ -102,6 +102,7 @@ function run(r) {
   put(m, 'bold', r.bold);
   put(m, 'italic', r.italic);
   put(m, 'strike', r.strike);
+  put(m, 'struck', r.struck);
   put(m, 'monospace', r.monospace);
   put(m, 'caps', r.caps);
   put(m, 'smallCaps', r.smallCaps);
@@ -185,7 +186,7 @@ function goldenBody(golden, name) {
 
 // ------------------------------------------------------------------ run boundaries (CR-012 section 15.5)
 
-const FORMAT = ['hidden', 'placeholder', 'bold', 'italic', 'strike', 'monospace', 'caps', 'smallCaps', 'verticalAlignment', 'language',
+const FORMAT = ['hidden', 'placeholder', 'bold', 'italic', 'strike', 'struck', 'monospace', 'caps', 'smallCaps', 'verticalAlignment', 'language',
   'link', 'math', 'displayMath'];
 
 /**
@@ -239,18 +240,11 @@ function joinedBody(b) {
  * - `nestedFields` (phase 5a, REQ-506; docx4j CR-067 D4, in 17.3.5): the blocks at these addresses, where a nested
  *   field's stored result, which Word writes as `w:instrText` after its `separate`, is the nested field's result and an
  *   operand of the outer instruction in docx4j's block model, and part of the outer instruction here (the text agrees);
- * - `cellContext` (CR-012 section 32, docx4j 99112e16c, unreleased): the tables at these addresses, whole, whose table
- *   style's conditional formats (`Base`'s lastCol `w:caps`, `Full`'s firstRow `w:smallCaps`) this package now reads in the
- *   cell's context, as docx4j does since 99112e16c, and the goldens, cut from 17.3.6, don't. docx4j's plain text at
- *   9296d18b0 is this package's, byte for byte; the block model's `smallCaps` flags, which the plain text doesn't show,
- *   weren't compared. Set aside until the goldens are recut from the 17.3.8 release (Jason, 2026-12-01: "decisions 1
- *   and 2 as recommended").
  * The plain text is compared with the equations masked, in each reading where nothing else set aside differs. Each
  * flag must still set aside something that differs, in some reading, so that a phase arriving fails here and its
  * entries are removed.
  */
 const PROBE = { math: true, charts: true, smartart: true };
-const CELL_CONTEXT = ['body/1', 'body/3', 'body/5', 'body/9', 'body/13', 'body/15', 'body/17', 'body/19'];
 const NESTED_FIELDS = ['body/61', 'body/113', 'body/114', 'body/115', 'body/116', 'body/117', 'body/122', 'body/126', 'body/127'];
 const PENDING = {
   'fixtures/charts/waterfall.json': { charts: true },
@@ -258,9 +252,6 @@ const PENDING = {
   'fixtures/fields/expr-probe-r1.json': { nestedFields: NESTED_FIELDS },
   'fixtures/fields/expr-probe-r1-word365.json': { nestedFields: NESTED_FIELDS },
   'fixtures/loadAndSave.json': { math: true, charts: true },
-  // the table style's conditional w:caps and w:smallCaps reaching the cells they apply to (CR-012 section 32)
-  'fixtures/parity/tables-conditions.json': { cellContext: CELL_CONTEXT },
-  'fixtures/parity/tables-conditions-mode12.json': { cellContext: CELL_CONTEXT },
   'fixtures/revisions/cr043/equations-accept-all.json': { math: true },
   'fixtures/revisions/cr043/equations-reject-all.json': { math: true },
   // body/12's accent: U+0305 deleted, U+203E inserted, over the same U
@@ -283,7 +274,7 @@ const PENDING = {
 
 /** The flags that set blocks aside by their address's last segment, and the flags that set them aside by address. */
 const MARKERS = { charts: '/chart:', smartart: '/smartart:', altchunks: '/altchunk:' };
-const AT = ['latexOnly', 'nestedFields', 'cellContext'];
+const AT = ['latexOnly', 'nestedFields'];
 
 /** Every block, its cells' blocks and its comments' blocks, in order. */
 function allBlocks(body) {
@@ -354,12 +345,13 @@ function setAside(body, pending) {
 
 // ------------------------------------------------------------------ the tests
 
-test('text goldens: one per document under test/fixtures/ and test/text-extraction/, from TextHarness version 2', () => {
+test('text goldens: one per document under test/fixtures/ and test/text-extraction/, from TextHarness version 3', () => {
+  // all but the 49 the suite's copy at docx4j 17.3.7 added, which its own tables hold (TextHarness NO_GOLDEN; CR-012 section 33.6)
   assert.equal(goldens.length, 338, 'the WordprocessingML documents committed under the two directories (CR-012 sections 20 and 24.7)');
   for (const name of Object.keys(PENDING)) assert.ok(goldens.includes(name), `PENDING names a golden: ${name}`);
   return Promise.all(goldens.map(async (name) => {
     const golden = JSON.parse(await readFile(join(goldenDir, name), 'utf8'));
-    assert.equal(golden.header.harnessVersion, '2', name);
+    assert.equal(golden.header.harnessVersion, '3', name);
     assert.equal(golden.header.timeZone, 'UTC', name);
     assert.equal(golden.header.fixture.replace(/\.(docx|docm|dotx)$/, '.json'), name, name);
     assert.deepEqual(Object.keys(golden.readings), ['accepted', 'original', 'markup', 'everything'], name);

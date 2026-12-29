@@ -123,16 +123,16 @@ export class Body {
   }
 
   /** Which of a paragraph's runs are hidden: a run's own `w:vanish`, else its styles' (`hiddenRunsOf`; CR-012 phase 4). */
-  hiddenRuns(p: wml.P): HiddenRuns {
+  hiddenRuns(p: wml.P, view?: TextView): HiddenRuns {
     const pkg = this.package_ as { propertyResolverOrUndefined?: PropertyResolver } | undefined;
     const resolver = pkg?.propertyResolverOrUndefined;
-    if (!resolver) return hiddenRunsOf(undefined, p);
+    if (!resolver) return hiddenRunsOf(undefined, p, view);
     // a cell's table read as Word joins it (CR-038 D7)
     const reading: VanishResolver = {
       isVanishedByStyles: (paragraphStyleId, runStyleId) => resolver.isVanishedByStyles(paragraphStyleId, runStyleId),
-      vanishedInCell: (q) => resolver.vanishedInCell(q, (tbl) => joinedTableContextOf(resolver, tbl, this.package_)),
+      vanishedInCell: (q, pPr) => resolver.vanishedInCell(q, pPr, (tbl) => joinedTableContextOf(resolver, tbl, this.package_)),
     };
-    return hiddenRunsOf(reading, p);
+    return hiddenRunsOf(reading, p, view);
   }
 
   /**

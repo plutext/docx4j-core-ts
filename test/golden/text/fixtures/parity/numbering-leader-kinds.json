@@ -1,10 +1,10 @@
 {
   "header": {
-    "harnessVersion": "2",
-    "docx4jCommit": "4afcf4be84a029a4eacb432e2ae3bb7a45d8bf7a",
-    "docx4jVersion": "docx4j-core-17.3.6.jar",
-    "docx4jCoreJarSha256": "712f549dcbf57df8",
-    "date": "2026-11-09T20:31:46Z",
+    "harnessVersion": "3",
+    "docx4jCommit": "0a0b8e703f4bc2ca8feec3acbf9843a25f4642ca",
+    "docx4jVersion": "docx4j-core-17.3.10-SNAPSHOT.jar",
+    "docx4jCoreJarSha256": "e2a27a0e4b681ae3",
+    "date": "2026-12-29T05:45:33Z",
     "fixture": "fixtures/parity/numbering-leader-kinds.docx",
     "fixtureBytes": 9108,
     "timeZone": "UTC",
@@ -14,156 +14,6 @@
   "readings": {
     "accepted": {
       "options": {},
-      "plainText": "P01 Five numbered paragraphs, one leader kind each on the level's stop at 1440 twips: dot as the control, then hyphen, underscore, heavy and middleDot. Read what is painted between the label and the text.\nP02 K1 w:leader dot: The quick brown fox jumps over the lazy dog while the farmer watches from the gate.\nP03 K2 w:leader hyphen: Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.\nP04 K3 w:leader underscore: Pagination is the process of dividing a document into discrete pages, either electronic pages or printed pages.\nP05 K4 w:leader heavy: Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.\nP06 K5 w:leader middleDot: A typesetting engine must decide where each line ends and where each page ends; small differences accumulate.\nP07 after. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.\n",
-      "blocks": [
-        {
-          "address": "body/0",
-          "kind": "PARAGRAPH",
-          "story": "MAIN",
-          "runs": [
-            {
-              "kind": "TEXT",
-              "text": "P01 Five numbered paragraphs, one leader kind each on the level's stop at 1440 twips: dot as the control, then hyphen, underscore, heavy and middleDot. Read what is painted between the label and the text."
-            }
-          ]
-        },
-        {
-          "address": "body/1",
-          "kind": "PARAGRAPH",
-          "story": "MAIN",
-          "indentLeft": 2880,
-          "indentHanging": 2520,
-          "numbering": {
-            "numId": "51",
-            "level": 0,
-            "format": "decimal",
-            "levelText": "%1.",
-            "start": 1,
-            "value": 1,
-            "abstractNumId": "51"
-          },
-          "runs": [
-            {
-              "kind": "TEXT",
-              "text": "P02 K1 w:leader dot: The quick brown fox jumps over the lazy dog while the farmer watches from the gate."
-            }
-          ]
-        },
-        {
-          "address": "body/2",
-          "kind": "PARAGRAPH",
-          "story": "MAIN",
-          "indentLeft": 2880,
-          "indentHanging": 2520,
-          "numbering": {
-            "numId": "52",
-            "level": 0,
-            "format": "decimal",
-            "levelText": "%1.",
-            "start": 1,
-            "value": 1,
-            "abstractNumId": "52"
-          },
-          "runs": [
-            {
-              "kind": "TEXT",
-              "text": "P03 K2 w:leader hyphen: Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
-            }
-          ]
-        },
-        {
-          "address": "body/3",
-          "kind": "PARAGRAPH",
-          "story": "MAIN",
-          "indentLeft": 2880,
-          "indentHanging": 2520,
-          "numbering": {
-            "numId": "53",
-            "level": 0,
-            "format": "decimal",
-            "levelText": "%1.",
-            "start": 1,
-            "value": 1,
-            "abstractNumId": "53"
-          },
-          "runs": [
-            {
-              "kind": "TEXT",
-              "text": "P04 K3 w:leader underscore: Pagination is the process of dividing a document into discrete pages, either electronic pages or printed pages."
-            }
-          ]
-        },
-        {
-          "address": "body/4",
-          "kind": "PARAGRAPH",
-          "story": "MAIN",
-          "indentLeft": 2880,
-          "indentHanging": 2520,
-          "numbering": {
-            "numId": "54",
-            "level": 0,
-            "format": "decimal",
-            "levelText": "%1.",
-            "start": 1,
-            "value": 1,
-            "abstractNumId": "54"
-          },
-          "runs": [
-            {
-              "kind": "TEXT",
-              "text": "P05 K4 w:leader heavy: Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat."
-            }
-          ]
-        },
-        {
-          "address": "body/5",
-          "kind": "PARAGRAPH",
-          "story": "MAIN",
-          "indentLeft": 2880,
-          "indentHanging": 2520,
-          "numbering": {
-            "numId": "55",
-            "level": 0,
-            "format": "decimal",
-            "levelText": "%1.",
-            "start": 1,
-            "value": 1,
-            "abstractNumId": "55"
-          },
-          "runs": [
-            {
-              "kind": "TEXT",
-              "text": "P06 K5 w:leader middleDot: A typesetting engine must decide where each line ends and where each page ends; small differences accumulate."
-            }
-          ]
-        },
-        {
-          "address": "body/6",
-          "kind": "PARAGRAPH",
-          "story": "MAIN",
-          "runs": [
-            {
-              "kind": "TEXT",
-              "text": "P07 after. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur."
-            }
-          ]
-        }
-      ]
-    },
-    "original": {"options": {"view": "original"}, "sameAs": "accepted"},
-    "markup": {"options": {"view": "markup", "markup_detail": "author_date"}, "sameAs": "accepted"},
-    "everything": {
-      "options": {
-        "include": ["headers", "footers", "comments", "glossary"],
-        "comments": true,
-        "hidden": true,
-        "field_codes": true,
-        "toc": true,
-        "list_labels": true,
-        "alt_text": true,
-        "metadata": true,
-        "page_markers": true
-      },
       "plainText": "P01 Five numbered paragraphs, one leader kind each on the level's stop at 1440 twips: dot as the control, then hyphen, underscore, heavy and middleDot. Read what is painted between the label and the text.\n1.\tP02 K1 w:leader dot: The quick brown fox jumps over the lazy dog while the farmer watches from the gate.\n1.\tP03 K2 w:leader hyphen: Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.\n1.\tP04 K3 w:leader underscore: Pagination is the process of dividing a document into discrete pages, either electronic pages or printed pages.\n1.\tP05 K4 w:leader heavy: Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.\n1.\tP06 K5 w:leader middleDot: A typesetting engine must decide where each line ends and where each page ends; small differences accumulate.\nP07 after. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.\n",
       "blocks": [
         {
@@ -304,6 +154,22 @@
           ]
         }
       ]
+    },
+    "original": {"options": {"view": "original"}, "sameAs": "accepted"},
+    "markup": {"options": {"view": "markup", "markup_detail": "author_date"}, "sameAs": "accepted"},
+    "everything": {
+      "options": {
+        "include": ["headers", "footers", "comments", "glossary"],
+        "comments": true,
+        "hidden": true,
+        "field_codes": true,
+        "toc": true,
+        "list_labels": true,
+        "alt_text": true,
+        "metadata": true,
+        "page_markers": true
+      },
+      "sameAs": "accepted"
     }
   }
 }

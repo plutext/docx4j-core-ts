@@ -21,7 +21,8 @@ fixtures or docx4j change, and weekly by
 
 The harness resolves `org.docx4j:docx4j-core:17.3.6` (`pom.xml`'s `docx4j.version`, the latest
 release when it was set, on Maven Central since 2026-11-08, which every committed golden is cut from but the 62 property goldens,
-cut from 17.3.9 since 2026-12-29 with `-Ddocx4j.version=17.3.9`, CR-039 section 6.1; **harness
+cut from 17.3.9 since 2026-12-29 with `-Ddocx4j.version=17.3.9`, CR-039 section 6.1, and the 338 text goldens, cut from docx4j
+`0a0b8e703`, CR-012 section 33.5; **harness
 version 4 needs docx4j CR-030's table context, which 17.3.1 is the first release to have,
 `RevisionsHarness` docx4j CR-043's `org.docx4j.model.revisions`, first released in 17.3.3, and
 `TextHarness` docx4j CR-046's `org.docx4j.model.text`, first released in 17.3.4, and since its version 2
@@ -288,9 +289,11 @@ About eight seconds for 96 fixtures; the same rules as above for which docx4j it
 
 A fourth main class, the oracle for the text model (CR-012 phase 6, its D8 c): docx4j's
 `org.docx4j.model.text` (its CR-046), `Texts.of` and `PlainText.of`; the committed goldens are cut from
-the 17.3.6 release (CR-001 section 27; from 17.3.5 before, CR-012 section 24.7), and since version 2 a run carries `caps`, `smallCaps`,
-`verticalAlignment` and `language` (docx4j CR-069). For every `.docx`, `.docm` and
-`.dotx` under each of the fixtures directories, at any depth, it records the result's metadata
+docx4j `0a0b8e703` on `VERSION_17_3_10` (CR-012 section 33.5; from the 17.3.6 release before, CR-001 section 27). Since version 2 a run
+carries `caps`, `smallCaps`, `verticalAlignment` and `language` (docx4j CR-069), and since version 3 `struck`, which docx4j has
+since that commit: this harness refuses an earlier docx4j, so pass `-Ddocx4j.version=17.3.10-SNAPSHOT`, built from it. For every
+`.docx`, `.docm` and `.dotx` under each of the fixtures directories, at any depth, but those the suite's own tables hold
+(`NO_GOLDEN`: `broken-part/`, `part-not-read/`, `compact/` and the opaque probe), it records the result's metadata
 once and four readings (`TextHarness.READINGS`), each its options in the specification's names and
 values (REQ-1001), which the test passes to `Texts.of` as they stand:
 
@@ -317,10 +320,10 @@ A document docx4j refuses is an answer, not a failure of the run (CR-001 section
 subclasses; REQ-801's main part that cannot be read, as in the suite's three `broken-part/` main-part files)
 is `{"options": ..., "refused": {"exception": ..., "message": ...}}`, and a package `load` refuses is
 `{"header": ..., "refused": ...}` with no readings. Any other exception still fails the run. No golden of the
-earlier shape changes, so the version stays 2.
+earlier shape changed, so the version stayed 2.
 
 ```
-mvn -q compile exec:java -Dexec.mainClass=org.docx4j.parity.TextHarness \
+mvn -q compile exec:java -Dexec.mainClass=org.docx4j.parity.TextHarness -Ddocx4j.version=17.3.10-SNAPSHOT \
   -Dfixtures=../fixtures,../text-extraction -Dout=../golden/text -Ddocx4j.commit=<hash>
 ```
 

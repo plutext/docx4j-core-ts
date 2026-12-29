@@ -39,6 +39,7 @@ export async function inspectFindings(pkg: TextPackage, run: InspectRun, store: 
         finding = new InspectFinding(f.kind, location, address, f.visible, f.excerpt, f.summary, f.subject, f.parsed, f.needs);
       }
     }
+    finding.struckApart = f.struckApart;
     out.push(finding);
   }
   return out;

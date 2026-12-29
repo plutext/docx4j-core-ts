@@ -1,10 +1,10 @@
 {
   "header": {
-    "harnessVersion": "2",
-    "docx4jCommit": "4afcf4be84a029a4eacb432e2ae3bb7a45d8bf7a",
-    "docx4jVersion": "docx4j-core-17.3.6.jar",
-    "docx4jCoreJarSha256": "712f549dcbf57df8",
-    "date": "2026-11-09T20:31:46Z",
+    "harnessVersion": "3",
+    "docx4jCommit": "0a0b8e703f4bc2ca8feec3acbf9843a25f4642ca",
+    "docx4jVersion": "docx4j-core-17.3.10-SNAPSHOT.jar",
+    "docx4jCoreJarSha256": "e2a27a0e4b681ae3",
+    "date": "2026-12-29T05:45:33Z",
     "fixture": "fixtures/parity/styles-numpr-ilvl-only.docx",
     "fixtureBytes": 8416,
     "timeZone": "UTC",
@@ -14,125 +14,6 @@
   "readings": {
     "accepted": {
       "options": {},
-      "plainText": "P01 Style L numbers with w:num 90 at level 0; L2, based on L, states w:ilvl 1 only.\n(a) L\n(b) L, direct w:numPr of w:ilvl 1 only\n(c) L, direct w:numPr of w:numId 90 only\n(d) L2\n(e) L, direct w:numPr numId 90 ilvl 1 (control)\n",
-      "blocks": [
-        {
-          "address": "body/0",
-          "kind": "PARAGRAPH",
-          "story": "MAIN",
-          "runs": [
-            {
-              "kind": "TEXT",
-              "text": "P01 Style L numbers with w:num 90 at level 0; L2, based on L, states w:ilvl 1 only."
-            }
-          ]
-        },
-        {
-          "address": "body/1",
-          "kind": "PARAGRAPH",
-          "story": "MAIN",
-          "style": "L",
-          "indentLeft": 720,
-          "indentHanging": 360,
-          "numbering": {
-            "numId": "90",
-            "level": 0,
-            "format": "decimal",
-            "levelText": "%1.",
-            "start": 1,
-            "value": 1,
-            "abstractNumId": "90"
-          },
-          "runs": [{"kind": "TEXT", "text": "(a) L"}]
-        },
-        {
-          "address": "body/2",
-          "kind": "PARAGRAPH",
-          "story": "MAIN",
-          "style": "L",
-          "indentLeft": 1440,
-          "indentHanging": 360,
-          "numbering": {
-            "numId": "90",
-            "level": 1,
-            "format": "decimal",
-            "levelText": "%1.%2.",
-            "start": 1,
-            "value": 1,
-            "abstractNumId": "90"
-          },
-          "runs": [{"kind": "TEXT", "text": "(b) L, direct w:numPr of w:ilvl 1 only"}]
-        },
-        {
-          "address": "body/3",
-          "kind": "PARAGRAPH",
-          "story": "MAIN",
-          "style": "L",
-          "indentLeft": 720,
-          "indentHanging": 360,
-          "numbering": {
-            "numId": "90",
-            "level": 0,
-            "format": "decimal",
-            "levelText": "%1.",
-            "start": 1,
-            "value": 2,
-            "abstractNumId": "90"
-          },
-          "runs": [{"kind": "TEXT", "text": "(c) L, direct w:numPr of w:numId 90 only"}]
-        },
-        {
-          "address": "body/4",
-          "kind": "PARAGRAPH",
-          "story": "MAIN",
-          "style": "L2",
-          "indentLeft": 1440,
-          "indentHanging": 360,
-          "numbering": {
-            "numId": "90",
-            "level": 1,
-            "format": "decimal",
-            "levelText": "%1.%2.",
-            "start": 1,
-            "value": 1,
-            "abstractNumId": "90"
-          },
-          "runs": [{"kind": "TEXT", "text": "(d) L2"}]
-        },
-        {
-          "address": "body/5",
-          "kind": "PARAGRAPH",
-          "story": "MAIN",
-          "style": "L",
-          "indentLeft": 1440,
-          "indentHanging": 360,
-          "numbering": {
-            "numId": "90",
-            "level": 1,
-            "format": "decimal",
-            "levelText": "%1.%2.",
-            "start": 1,
-            "value": 2,
-            "abstractNumId": "90"
-          },
-          "runs": [{"kind": "TEXT", "text": "(e) L, direct w:numPr numId 90 ilvl 1 (control)"}]
-        }
-      ]
-    },
-    "original": {"options": {"view": "original"}, "sameAs": "accepted"},
-    "markup": {"options": {"view": "markup", "markup_detail": "author_date"}, "sameAs": "accepted"},
-    "everything": {
-      "options": {
-        "include": ["headers", "footers", "comments", "glossary"],
-        "comments": true,
-        "hidden": true,
-        "field_codes": true,
-        "toc": true,
-        "list_labels": true,
-        "alt_text": true,
-        "metadata": true,
-        "page_markers": true
-      },
       "plainText": "P01 Style L numbers with w:num 90 at level 0; L2, based on L, states w:ilvl 1 only.\n1.\t(a) L\n1.1.\t(b) L, direct w:numPr of w:ilvl 1 only\n2.\t(c) L, direct w:numPr of w:numId 90 only\n2.1.\t(d) L2\n2.2.\t(e) L, direct w:numPr numId 90 ilvl 1 (control)\n",
       "blocks": [
         {
@@ -242,6 +123,22 @@
           "runs": [{"kind": "TEXT", "text": "(e) L, direct w:numPr numId 90 ilvl 1 (control)"}]
         }
       ]
+    },
+    "original": {"options": {"view": "original"}, "sameAs": "accepted"},
+    "markup": {"options": {"view": "markup", "markup_detail": "author_date"}, "sameAs": "accepted"},
+    "everything": {
+      "options": {
+        "include": ["headers", "footers", "comments", "glossary"],
+        "comments": true,
+        "hidden": true,
+        "field_codes": true,
+        "toc": true,
+        "list_labels": true,
+        "alt_text": true,
+        "metadata": true,
+        "page_markers": true
+      },
+      "sameAs": "accepted"
     }
   }
 }

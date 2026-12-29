@@ -327,9 +327,9 @@ test('REQ-508: placeholder text included and flagged; placeholders: false leaves
   assert.ok(!(await text(probe, { placeholders: false })).includes('PLC22_PLACEHOLDER'));
 });
 
-test('REQ-510: no list labels by default; the numbering model\'s under list_labels: true', async () => {
-  assert.ok((await text(probe)).includes('\nLST29_ITEM_A\n'));
-  assert.ok((await text(probe, { list_labels: true })).includes('\n1.\tLST29_ITEM_A\n2.\tLST29_ITEM_B\n3.\tLST29_ITEM_C\n'));
+test('REQ-510: the numbering model\'s list labels by default; none under list_labels: false', async () => {
+  assert.ok((await text(probe, { list_labels: false })).includes('\nLST29_ITEM_A\n'));
+  assert.ok((await text(probe)).includes('\n1.\tLST29_ITEM_A\n2.\tLST29_ITEM_B\n3.\tLST29_ITEM_C\n'));
 });
 
 test('REQ-518, REQ-519: a box\'s blocks after its anchor, addressed through it; after the table for a box in a cell', async () => {

@@ -30,6 +30,8 @@ export const IMPLEMENTED = Object.freeze([
   'REQ-521',
   // <sup> and <sub> in Markdown, the baseline in plain text, the block model's flag (CR-069 phase 3; section 24.4)
   'REQ-710',
+  // struck text between ~~ in plain text, and the views' own formatting (WD 0.111 and 0.112; section 33)
+  'REQ-408', 'REQ-712',
   // broken-part/'s labels this package answers (CR-012 section 31): a custom XML store that cannot be read left out of the
   // binding's candidates (section 28's D3 (c), as WD 0.69 has it), a relationships part read short (CR-032), and Word's
   // default list for a numbering part absent or unreadable (section 28.5, WD 0.76), which docx4j doesn't claim
@@ -232,15 +234,33 @@ export function textsAdapter() {
   };
 }
 
-/** The agreement test's engine: the walk's plain text, and the resolved copy's read with no view logic. */
+/** A block as the two sides' are compared: its address and the runs' boundaries and offsets, which a join moves, left out. */
+function comparable(b) {
+  const { address, joined, paraId, source, section, revisions, runs, rows, ...rest } = b;
+  const out = [];
+  for (const { text, officeOffset, ...format } of runs) {
+    const key = JSON.stringify(format);
+    const last = out[out.length - 1];
+    if (last && last[0] === key && format.kind === 'TEXT') last[1] += text; else out.push([key, text]);
+  }
+  return { ...rest, runs: out, rows: rows.map((r) => r.cells.map((c) => c.blocks.map(comparable))) };
+}
+
+/**
+ * The agreement test's engine: the walk's reading, and the resolved copy's with no view logic, each as its plain text, then
+ * its Markdown, then its blocks, a line each (docx4j's compares the plain text; WD REQ-406 is of what a view reads, and the
+ * Markdown and the block model hold formatting the plain text has no mark for, CR-012 section 33).
+ */
 export function agreementEngine() {
+  const reading = async (result, pkg) => [PlainText.of(result), await new MarkdownExporter().export(result, pkg),
+    ...result.blocks.map((b) => JSON.stringify(comparable(b)))].join('\n');
   const options = (view, all) => {
     const o = TextOptions.of({ view });
     if (all) { o.include('headers', 'footers'); o.comments = true; o.hidden = true; o.fieldCodes = true; }
     return o;
   };
   return {
-    walk: async (pkg, view, all) => PlainText.of(await Texts.of(pkg, options(view, all))),
-    resolved: async (copy, view, all) => PlainText.of(await Texts.ofResolved(copy, options(view, all))),
+    walk: async (pkg, view, all) => reading(await Texts.of(pkg, options(view, all)), pkg),
+    resolved: async (copy, view, all) => reading(await Texts.ofResolved(copy, options(view, all)), copy),
   };
 }

@@ -46,6 +46,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.TimeZone;
 
 import org.docx4j.Docx4jProperties;
@@ -73,9 +74,10 @@ public class TextHarness {
 
 	/**
 	 * Raise when the shape of a golden changes; the test reads it. Version 2 (core-ts CR-012 section 24, docx4j 17.3.5's
-	 * CR-069): a run's caps, smallCaps, verticalAlignment (where not BASELINE) and language.
+	 * CR-069): a run's caps, smallCaps, verticalAlignment (where not BASELINE) and language. Version 3 (core-ts CR-012
+	 * section 33, docx4j 0a0b8e703, 17.3.10): a run's struck.
 	 */
-	static final String HARNESS_VERSION = "2";
+	static final String HARNESS_VERSION = "3";
 
 	static final String TIME_ZONE = "UTC";
 
@@ -161,12 +163,32 @@ public class TextHarness {
 		if (failed > 0) System.exit(1);
 	}
 
-	/** Every WordprocessingML document under dir, at any depth. */
+	/**
+	 * TextRun.isStruck(), which docx4j has since 0a0b8e703 (17.3.10). By name, so that the project still compiles against the
+	 * release pom.xml resolves, which the other harnesses run on; this one refuses an earlier docx4j rather than leave it out.
+	 */
+	private static boolean struck(TextRun r) {
+		try {
+			return (Boolean) TextRun.class.getMethod("isStruck").invoke(r);
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException("TextHarness version " + HARNESS_VERSION + " needs docx4j 17.3.10's TextRun.isStruck()", e);
+		}
+	}
+
+	/**
+	 * What the suite's copy at docx4j 17.3.7 added (core-ts CR-036 phase 0), which the suite's own tables hold and no golden
+	 * records: files whose parts can't be read, where the two packages answer differently by decision (WD 0.76), and the
+	 * compact probe.
+	 */
+	private static final Set<String> NO_GOLDEN = Set.of("broken-part", "part-not-read", "compact", "extraction-probe-opaque.docx");
+
+	/** Every WordprocessingML document under dir, at any depth, but NO_GOLDEN's. */
 	private static void documents(File dir, List<File> into) {
 		File[] files = dir.listFiles();
 		if (files == null) return;
 		for (File f : files) {
 			String n = f.getName().toLowerCase(Locale.ROOT);
+			if (NO_GOLDEN.contains(n)) continue;
 			if (f.isDirectory()) documents(f, into);
 			else if (n.endsWith(".docx") || n.endsWith(".docm") || n.endsWith(".dotx")) into.add(f);
 		}
@@ -324,6 +346,7 @@ public class TextHarness {
 		put(m, "bold", r.isBold());
 		put(m, "italic", r.isItalic());
 		put(m, "strike", r.isStrike());
+		put(m, "struck", struck(r));
 		put(m, "monospace", r.isMonospace());
 		put(m, "caps", r.isCaps());
 		put(m, "smallCaps", r.isSmallCaps());

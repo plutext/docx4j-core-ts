@@ -11,6 +11,7 @@
 // An engine is the text model's (docx4j `PlainText.of(Texts.of(...))` and `Texts.ofResolved`):
 //   walk(pkg, view, all)      the walk's plain text, view 'accepted' or 'original'
 //   resolved(copy, view, all) the resolved copy's plain text, read with no view logic
+// This package's engine (adapter.mjs) gives the Markdown and the blocks after the plain text (CR-012 section 33).
 // `all` asks for headers and footers, comments, hidden text and field codes. With no engine (null)
 // every comparison is pending.
 //

@@ -87,7 +87,8 @@ test('CR-032 D1: docx4j\'s tables, cases 119 and 120: the tokens in the three vi
     const rows = tokens.filter((r) => r.case === CASE[name]);
     assert.equal(rows.length, { [DOC]: 19, [PKG]: 9 }[name], name);
     for (const view of ['accepted', 'original', 'markup']) {
-      const out = await engine.extract(join(dir, `${name}.docx`), view, 'default', 'txt');
+      // the tables are docx4j 17.3.6's, whose default had no list labels (CR-012 section 33)
+      const out = await engine.extract(join(dir, `${name}.docx`), view, 'list_labels: false', 'txt');
       for (const row of rows) {
         verify(out.text, row.token, row[view], `${row.case}:${row.token}:${view}`, suite);
         checked++;

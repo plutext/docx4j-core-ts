@@ -205,6 +205,12 @@ round tests. Each probe paragraph after the first is `label: MARKER (end)`, and 
 tested. `manifest.json` gives each file's SHA-1, which `runprops-word365.test.mjs` checks. Kept outside `fixtures/` so that no
 fixture-wide test or harness counts the probes; check 60's file (`fixtures/check60/build.mjs`) is built from 25 of them.
 
+## List labels and struck text (`labels-and-struck/`, CR-012 section 33)
+
+docx4j's `text-labels-and-struck.docx`, copied unedited at docx4j `0a0b8e703` with a SHA-1 manifest: a list item for each
+kind of bullet, a numbered heading whose level is followed by a space, and text struck by hand, by a style and in revisions.
+`labels-and-struck.test.mjs` holds its text and Markdown to docx4j's, and builds its other documents in memory from it.
+
 ## Word's defaults (`word-defaults/`, CR-039)
 
 - **`docx4j/`:** docx4j CR-085's 59 probes, copied unedited with a SHA-1 manifest: packages stating none of Word's document

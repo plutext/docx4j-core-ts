@@ -1,10 +1,10 @@
 {
   "header": {
-    "harnessVersion": "2",
-    "docx4jCommit": "4afcf4be84a029a4eacb432e2ae3bb7a45d8bf7a",
-    "docx4jVersion": "docx4j-core-17.3.6.jar",
-    "docx4jCoreJarSha256": "712f549dcbf57df8",
-    "date": "2026-11-09T20:31:47Z",
+    "harnessVersion": "3",
+    "docx4jCommit": "0a0b8e703f4bc2ca8feec3acbf9843a25f4642ca",
+    "docx4jVersion": "docx4j-core-17.3.10-SNAPSHOT.jar",
+    "docx4jCoreJarSha256": "e2a27a0e4b681ae3",
+    "date": "2026-12-29T05:45:35Z",
     "fixture": "fixtures/revisions/check25/25d-demote-reject.docx",
     "fixtureBytes": 16523,
     "timeZone": "UTC",
@@ -31,7 +31,7 @@
   "readings": {
     "accepted": {
       "options": {},
-      "plainText": "One.\nTwo.\nThree.\n",
+      "plainText": "\u2022\tOne.\ni.\tTwo.\n\u2022\tThree.\n",
       "blocks": [
         {
           "address": "body/0",
@@ -41,87 +41,7 @@
           "style": "ListParagraph",
           "indentLeft": 1800,
           "indentHanging": 360,
-          "numbering": {
-            "numId": "1",
-            "level": 0,
-            "format": "bullet",
-            "levelText": "\uf0b7",
-            "start": 1,
-            "value": 1,
-            "abstractNumId": "0",
-            "bullet": true
-          },
-          "contextualSpacing": true,
-          "runs": [{"kind": "TEXT", "text": "One."}]
-        },
-        {
-          "address": "body/1",
-          "kind": "PARAGRAPH",
-          "story": "MAIN",
-          "paraId": "50FEE2A9",
-          "style": "ListParagraph",
-          "indentLeft": 3240,
-          "indentHanging": 180,
-          "numbering": {
-            "numId": "1",
-            "level": 2,
-            "format": "lowerRoman",
-            "levelText": "%3.",
-            "start": 1,
-            "value": 1,
-            "abstractNumId": "0"
-          },
-          "contextualSpacing": true,
-          "runs": [{"kind": "TEXT", "text": "Two."}]
-        },
-        {
-          "address": "body/2",
-          "kind": "PARAGRAPH",
-          "story": "MAIN",
-          "paraId": "502EF478",
-          "style": "ListParagraph",
-          "indentLeft": 1800,
-          "indentHanging": 360,
-          "numbering": {
-            "numId": "1",
-            "level": 0,
-            "format": "bullet",
-            "levelText": "\uf0b7",
-            "start": 1,
-            "value": 2,
-            "abstractNumId": "0",
-            "bullet": true
-          },
-          "contextualSpacing": true,
-          "runs": [{"kind": "TEXT", "text": "Three."}]
-        }
-      ]
-    },
-    "original": {"options": {"view": "original"}, "sameAs": "accepted"},
-    "markup": {"options": {"view": "markup", "markup_detail": "author_date"}, "sameAs": "accepted"},
-    "everything": {
-      "options": {
-        "include": ["headers", "footers", "comments", "glossary"],
-        "comments": true,
-        "hidden": true,
-        "field_codes": true,
-        "toc": true,
-        "list_labels": true,
-        "alt_text": true,
-        "metadata": true,
-        "page_markers": true
-      },
-      "plainText": "[core properties: creator: Author A; revision: 2; lastModifiedBy: Author A; created: 2026-09-28T03:16:00Z; modified: 2026-09-28T07:00:00Z]\n[application properties: Application: Microsoft Office Word; AppVersion: 16.0000; Template: Normal.dotm; TotalTime: 2; DocSecurity: 0]\n\uf0b7\tOne.\ni.\tTwo.\n\uf0b7\tThree.\n",
-      "blocks": [
-        {
-          "address": "body/0",
-          "kind": "PARAGRAPH",
-          "story": "MAIN",
-          "paraId": "6C0C29B2",
-          "style": "ListParagraph",
-          "indentLeft": 1800,
-          "indentHanging": 360,
-          "listLabel": "\uf0b7\t",
+          "listLabel": "\u2022\t",
           "numbering": {
             "numId": "1",
             "level": 0,
@@ -164,7 +84,90 @@
           "style": "ListParagraph",
           "indentLeft": 1800,
           "indentHanging": 360,
-          "listLabel": "\uf0b7\t",
+          "listLabel": "\u2022\t",
+          "numbering": {
+            "numId": "1",
+            "level": 0,
+            "format": "bullet",
+            "levelText": "\uf0b7",
+            "start": 1,
+            "value": 2,
+            "abstractNumId": "0",
+            "bullet": true
+          },
+          "contextualSpacing": true,
+          "runs": [{"kind": "TEXT", "text": "Three."}]
+        }
+      ]
+    },
+    "original": {"options": {"view": "original"}, "sameAs": "accepted"},
+    "markup": {"options": {"view": "markup", "markup_detail": "author_date"}, "sameAs": "accepted"},
+    "everything": {
+      "options": {
+        "include": ["headers", "footers", "comments", "glossary"],
+        "comments": true,
+        "hidden": true,
+        "field_codes": true,
+        "toc": true,
+        "list_labels": true,
+        "alt_text": true,
+        "metadata": true,
+        "page_markers": true
+      },
+      "plainText": "[core properties: creator: Author A; revision: 2; lastModifiedBy: Author A; created: 2026-09-28T03:16:00Z; modified: 2026-09-28T07:00:00Z]\n[application properties: Application: Microsoft Office Word; AppVersion: 16.0000; Template: Normal.dotm; TotalTime: 2; DocSecurity: 0]\n\u2022\tOne.\ni.\tTwo.\n\u2022\tThree.\n",
+      "blocks": [
+        {
+          "address": "body/0",
+          "kind": "PARAGRAPH",
+          "story": "MAIN",
+          "paraId": "6C0C29B2",
+          "style": "ListParagraph",
+          "indentLeft": 1800,
+          "indentHanging": 360,
+          "listLabel": "\u2022\t",
+          "numbering": {
+            "numId": "1",
+            "level": 0,
+            "format": "bullet",
+            "levelText": "\uf0b7",
+            "start": 1,
+            "value": 1,
+            "abstractNumId": "0",
+            "bullet": true
+          },
+          "contextualSpacing": true,
+          "runs": [{"kind": "TEXT", "text": "One."}]
+        },
+        {
+          "address": "body/1",
+          "kind": "PARAGRAPH",
+          "story": "MAIN",
+          "paraId": "50FEE2A9",
+          "style": "ListParagraph",
+          "indentLeft": 3240,
+          "indentHanging": 180,
+          "listLabel": "i.\t",
+          "numbering": {
+            "numId": "1",
+            "level": 2,
+            "format": "lowerRoman",
+            "levelText": "%3.",
+            "start": 1,
+            "value": 1,
+            "abstractNumId": "0"
+          },
+          "contextualSpacing": true,
+          "runs": [{"kind": "TEXT", "text": "Two."}]
+        },
+        {
+          "address": "body/2",
+          "kind": "PARAGRAPH",
+          "story": "MAIN",
+          "paraId": "502EF478",
+          "style": "ListParagraph",
+          "indentLeft": 1800,
+          "indentHanging": 360,
+          "listLabel": "\u2022\t",
           "numbering": {
             "numId": "1",
             "level": 0,

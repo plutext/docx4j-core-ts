@@ -1,10 +1,10 @@
 {
   "header": {
-    "harnessVersion": "2",
-    "docx4jCommit": "4afcf4be84a029a4eacb432e2ae3bb7a45d8bf7a",
-    "docx4jVersion": "docx4j-core-17.3.6.jar",
-    "docx4jCoreJarSha256": "712f549dcbf57df8",
-    "date": "2026-11-09T20:31:46Z",
+    "harnessVersion": "3",
+    "docx4jCommit": "0a0b8e703f4bc2ca8feec3acbf9843a25f4642ca",
+    "docx4jVersion": "docx4j-core-17.3.10-SNAPSHOT.jar",
+    "docx4jCoreJarSha256": "e2a27a0e4b681ae3",
+    "date": "2026-12-29T05:45:33Z",
     "fixture": "fixtures/parity/numbering-stories-coretests.docx",
     "fixtureBytes": 16455,
     "timeZone": "UTC",
@@ -14,7 +14,7 @@
   "readings": {
     "accepted": {
       "options": {},
-      "plainText": "P01 Every numbered paragraph in this document uses w:num 70.\nP02 body item\nP03 body item\nP04 body item\nP11 Two footnotes[1] and[2]\nP15 An endnote[1]\nP19 A comment\nP23 A text box: \nP20 text box item\nP21 text box item\nP22 text box item\nP24 body item after the notes\nP25 body item after the notes\nP26 body item after the notes\n[1]P05 footnote one item\nP06 footnote one item\nP07 footnote one item\n[2]P08 footnote two item\nP09 footnote two item\nP10 footnote two item\n[1]P12 endnote item\nP13 endnote item\nP14 endnote item\n",
+      "plainText": "P01 Every numbered paragraph in this document uses w:num 70.\n1.\tP02 body item\n2.\tP03 body item\n3.\tP04 body item\nP11 Two footnotes[1] and[2]\nP15 An endnote[1]\nP19 A comment\nP23 A text box: \n4.\tP20 text box item\n5.\tP21 text box item\n6.\tP22 text box item\n7.\tP24 body item after the notes\n8.\tP25 body item after the notes\n9.\tP26 body item after the notes\n1.\t[1]P05 footnote one item\n2.\tP06 footnote one item\n3.\tP07 footnote one item\n4.\t[2]P08 footnote two item\n5.\tP09 footnote two item\n6.\tP10 footnote two item\n1.\t[1]P12 endnote item\n2.\tP13 endnote item\n3.\tP14 endnote item\n",
       "blocks": [
         {
           "address": "body/0",
@@ -28,6 +28,7 @@
           "story": "MAIN",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "1.\t",
           "numbering": {
             "numId": "70",
             "level": 0,
@@ -45,6 +46,7 @@
           "story": "MAIN",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "2.\t",
           "numbering": {
             "numId": "70",
             "level": 0,
@@ -62,6 +64,7 @@
           "story": "MAIN",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "3.\t",
           "numbering": {
             "numId": "70",
             "level": 0,
@@ -106,6 +109,7 @@
           "story": "TEXT_BOX",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "4.\t",
           "numbering": {
             "numId": "70",
             "level": 0,
@@ -123,6 +127,7 @@
           "story": "TEXT_BOX",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "5.\t",
           "numbering": {
             "numId": "70",
             "level": 0,
@@ -140,6 +145,7 @@
           "story": "TEXT_BOX",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "6.\t",
           "numbering": {
             "numId": "70",
             "level": 0,
@@ -157,6 +163,7 @@
           "story": "MAIN",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "7.\t",
           "numbering": {
             "numId": "70",
             "level": 0,
@@ -174,6 +181,7 @@
           "story": "MAIN",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "8.\t",
           "numbering": {
             "numId": "70",
             "level": 0,
@@ -191,6 +199,7 @@
           "story": "MAIN",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "9.\t",
           "numbering": {
             "numId": "70",
             "level": 0,
@@ -208,6 +217,7 @@
           "story": "FOOTNOTE",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "1.\t",
           "numbering": {
             "numId": "70",
             "level": 0,
@@ -231,6 +241,7 @@
           "story": "FOOTNOTE",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "2.\t",
           "numbering": {
             "numId": "70",
             "level": 0,
@@ -251,6 +262,7 @@
           "story": "FOOTNOTE",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "3.\t",
           "numbering": {
             "numId": "70",
             "level": 0,
@@ -271,6 +283,7 @@
           "story": "FOOTNOTE",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "4.\t",
           "numbering": {
             "numId": "70",
             "level": 0,
@@ -294,6 +307,7 @@
           "story": "FOOTNOTE",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "5.\t",
           "numbering": {
             "numId": "70",
             "level": 0,
@@ -314,6 +328,7 @@
           "story": "FOOTNOTE",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "6.\t",
           "numbering": {
             "numId": "70",
             "level": 0,
@@ -334,6 +349,7 @@
           "story": "ENDNOTE",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "1.\t",
           "numbering": {
             "numId": "70",
             "level": 0,
@@ -357,6 +373,7 @@
           "story": "ENDNOTE",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "2.\t",
           "numbering": {
             "numId": "70",
             "level": 0,
@@ -377,6 +394,7 @@
           "story": "ENDNOTE",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "3.\t",
           "numbering": {
             "numId": "70",
             "level": 0,
@@ -396,7 +414,7 @@
     "original": {"options": {"view": "original"}, "sameAs": "accepted"},
     "markup": {
       "options": {"view": "markup", "markup_detail": "author_date"},
-      "plainText": "P01 Every numbered paragraph in this document uses w:num 70.\nP02 body item\nP03 body item\nP04 body item\nP11 Two footnotes[1] and[2]\nP15 An endnote[1]\nP19 A comment{>>probe, 2026-09-12T00:00:00: P16 comment item\nP17 comment item\nP18 comment item<<}\nP23 A text box: \nP20 text box item\nP21 text box item\nP22 text box item\nP24 body item after the notes\nP25 body item after the notes\nP26 body item after the notes\n[1]P05 footnote one item\nP06 footnote one item\nP07 footnote one item\n[2]P08 footnote two item\nP09 footnote two item\nP10 footnote two item\n[1]P12 endnote item\nP13 endnote item\nP14 endnote item\n",
+      "plainText": "P01 Every numbered paragraph in this document uses w:num 70.\n1.\tP02 body item\n2.\tP03 body item\n3.\tP04 body item\nP11 Two footnotes[1] and[2]\nP15 An endnote[1]\nP19 A comment{>>probe, 2026-09-12T00:00:00: P16 comment item\nP17 comment item\nP18 comment item<<}\nP23 A text box: \n4.\tP20 text box item\n5.\tP21 text box item\n6.\tP22 text box item\n7.\tP24 body item after the notes\n8.\tP25 body item after the notes\n9.\tP26 body item after the notes\n1.\t[1]P05 footnote one item\n2.\tP06 footnote one item\n3.\tP07 footnote one item\n4.\t[2]P08 footnote two item\n5.\tP09 footnote two item\n6.\tP10 footnote two item\n1.\t[1]P12 endnote item\n2.\tP13 endnote item\n3.\tP14 endnote item\n",
       "blocks": [
         {
           "address": "body/0",
@@ -410,6 +428,7 @@
           "story": "MAIN",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "1.\t",
           "numbering": {
             "numId": "70",
             "level": 0,
@@ -427,6 +446,7 @@
           "story": "MAIN",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "2.\t",
           "numbering": {
             "numId": "70",
             "level": 0,
@@ -444,6 +464,7 @@
           "story": "MAIN",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "3.\t",
           "numbering": {
             "numId": "70",
             "level": 0,
@@ -493,6 +514,7 @@
           "story": "TEXT_BOX",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "4.\t",
           "numbering": {
             "numId": "70",
             "level": 0,
@@ -510,6 +532,7 @@
           "story": "TEXT_BOX",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "5.\t",
           "numbering": {
             "numId": "70",
             "level": 0,
@@ -527,6 +550,7 @@
           "story": "TEXT_BOX",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "6.\t",
           "numbering": {
             "numId": "70",
             "level": 0,
@@ -544,6 +568,7 @@
           "story": "MAIN",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "7.\t",
           "numbering": {
             "numId": "70",
             "level": 0,
@@ -561,6 +586,7 @@
           "story": "MAIN",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "8.\t",
           "numbering": {
             "numId": "70",
             "level": 0,
@@ -578,6 +604,7 @@
           "story": "MAIN",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "9.\t",
           "numbering": {
             "numId": "70",
             "level": 0,
@@ -595,6 +622,7 @@
           "story": "FOOTNOTE",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "1.\t",
           "numbering": {
             "numId": "70",
             "level": 0,
@@ -618,6 +646,7 @@
           "story": "FOOTNOTE",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "2.\t",
           "numbering": {
             "numId": "70",
             "level": 0,
@@ -638,6 +667,7 @@
           "story": "FOOTNOTE",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "3.\t",
           "numbering": {
             "numId": "70",
             "level": 0,
@@ -658,6 +688,7 @@
           "story": "FOOTNOTE",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "4.\t",
           "numbering": {
             "numId": "70",
             "level": 0,
@@ -681,6 +712,7 @@
           "story": "FOOTNOTE",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "5.\t",
           "numbering": {
             "numId": "70",
             "level": 0,
@@ -701,6 +733,7 @@
           "story": "FOOTNOTE",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "6.\t",
           "numbering": {
             "numId": "70",
             "level": 0,
@@ -721,6 +754,7 @@
           "story": "ENDNOTE",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "1.\t",
           "numbering": {
             "numId": "70",
             "level": 0,
@@ -744,6 +778,7 @@
           "story": "ENDNOTE",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "2.\t",
           "numbering": {
             "numId": "70",
             "level": 0,
@@ -764,6 +799,7 @@
           "story": "ENDNOTE",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "3.\t",
           "numbering": {
             "numId": "70",
             "level": 0,
@@ -792,6 +828,7 @@
               "story": "COMMENT",
               "indentLeft": 720,
               "indentHanging": 360,
+              "listLabel": "1.\t",
               "numbering": {
                 "numId": "70",
                 "level": 0,
@@ -809,6 +846,7 @@
               "story": "COMMENT",
               "indentLeft": 720,
               "indentHanging": 360,
+              "listLabel": "2.\t",
               "numbering": {
                 "numId": "70",
                 "level": 0,
@@ -826,6 +864,7 @@
               "story": "COMMENT",
               "indentLeft": 720,
               "indentHanging": 360,
+              "listLabel": "3.\t",
               "numbering": {
                 "numId": "70",
                 "level": 0,

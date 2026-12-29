@@ -247,6 +247,8 @@ export class InspectFinding {
   readonly summary: string;
   /** @internal What every container on its chain needs (REQ-905). */
   readonly needs: ReadonlySet<string>;
+  /** @internal `text.formatting_join`: whether at every boundary one side is struck and the other isn't, so that `~~` shows it. */
+  struckApart = false;
 
   /** @internal */
   constructor(
@@ -331,7 +333,8 @@ export class InspectFinding {
   /**
    * Its group for an output (REQ-905), in this order of precedence: active for the active kinds; info for the inventory
    * kinds; for the properties, info while in the output (labelled metadata) and omitted otherwise; for
-   * `text.formatting_join`, info in the output in Markdown and the block model, which show the parts apart (WD 9.2);
+   * `text.formatting_join`, info in the output in Markdown and the block model, which show the parts apart (WD 9.2), and in
+   * plain text where `~~` does (REQ-712);
    * unseen when in the output and not plainly seen; omitted when not in the output and it has text; else info.
    */
   group(options: TextOptions | undefined, format: InspectFormat, capabilities?: ReadonlySet<InspectCapability>): InspectGroup {
@@ -339,7 +342,8 @@ export class InspectFinding {
     if (InspectFinding.INVENTORY.has(this.kind)) return 'info';
     const inOutput = this.isIn(options, format, capabilities);
     if (this.kind === InspectFinding.PROPERTIES) return inOutput ? 'info' : 'omitted';
-    if (this.kind === InspectFinding.TEXT_FORMATTING_JOIN && inOutput && format !== 'plain') return 'info';
+    if (this.kind === InspectFinding.TEXT_FORMATTING_JOIN && inOutput
+      && (format !== 'plain' || (this.struckApart && (options === undefined || options.struck === 'mark')))) return 'info';
     if (inOutput && (this.visible === 'no' || this.visible === 'differently' || this.visible === 'indeterminate')) return 'unseen';
     if (!inOutput && this.excerptLength > 0) return 'omitted';
     return 'info';

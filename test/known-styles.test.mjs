@@ -115,7 +115,7 @@ test('each of the 13 list styles brings Word\'s own list, saved and reloaded, an
   }
 
   const lines = await labelled(again);
-  BULLETS.forEach((id, i) => assert.deepEqual(lines.slice(2 * i, 2 * i + 2), [`\uF0B7\t${id} 1`, `\uF0B7\t${id} 2`]));
+  BULLETS.forEach((id, i) => assert.deepEqual(lines.slice(2 * i, 2 * i + 2), [`\u2022\t${id} 1`, `\u2022\t${id} 2`]));
   NUMBERS.forEach((id, i) => assert.deepEqual(lines.slice(10 + 2 * i, 12 + 2 * i), [`1.\t${id} 1`, `2.\t${id} 2`], 'each numbered from 1'));
   const second = (await again.getBody()).paragraphs.find((p) => p.styleId === 'ListBullet2');
   assert.equal(second.isListItem, true);
@@ -141,7 +141,7 @@ test('a list style never joins a list the document has, though it uses the very 
   assert.deepEqual(plain(numbering.abstractNum.slice(0, 13)), before.abstractNum, 'the document\'s own lists untouched');
   assert.deepEqual(plain(numbering.num.slice(0, 13)), before.num);
   for (const [text, id] of [['a bullet', 'ListBullet'], ['a number', 'ListNumber'], ['a heading', 'Heading5']]) body.insertParagraph(text, 'End').styleId = id;
-  assert.deepEqual((await labelled(await WordprocessingMLPackage.load(await pkg.save()))).slice(-4), ['A)\tthe document\'s own list 4', '\uF0B7\ta bullet', '1.\ta number', 'a heading']);
+  assert.deepEqual((await labelled(await WordprocessingMLPackage.load(await pkg.save()))).slice(-4), ['A)\tthe document\'s own list 4', '\u2022\ta bullet', '1.\ta number', 'a heading']);
 
   assert.deepEqual(await pkg.styles.ensure(['ListBullet', 'ListNumber']), [], 'once a document');
   assert.equal(numbering.num.length, 15);
@@ -158,7 +158,7 @@ test('a definition Word left behind when its style went is not joined, and its w
   assert.match(list.nsid.val, /^[0-9A-F]{8}$/);
   assert.notEqual(list.nsid.val, 'FFFFFF89');
   (await pkg.getBody()).insertParagraph('a bullet', 'End').styleId = 'ListBullet';
-  assert.equal((await labelled(pkg)).at(-1), '\uF0B7\ta bullet', 'Word\'s bullet, not the leftover\'s');
+  assert.equal((await labelled(pkg)).at(-1), '\u2022\ta bullet', 'Word\'s bullet, not the leftover\'s');
 });
 
 test('TOC Heading keeps its numId 0, so it takes no number from a numbered Heading 1; Subtitle\'s level names no list', async () => {

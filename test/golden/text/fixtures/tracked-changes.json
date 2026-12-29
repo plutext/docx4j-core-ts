@@ -1,10 +1,10 @@
 {
   "header": {
-    "harnessVersion": "2",
-    "docx4jCommit": "4afcf4be84a029a4eacb432e2ae3bb7a45d8bf7a",
-    "docx4jVersion": "docx4j-core-17.3.6.jar",
-    "docx4jCoreJarSha256": "712f549dcbf57df8",
-    "date": "2026-11-09T20:31:48Z",
+    "harnessVersion": "3",
+    "docx4jCommit": "0a0b8e703f4bc2ca8feec3acbf9843a25f4642ca",
+    "docx4jVersion": "docx4j-core-17.3.10-SNAPSHOT.jar",
+    "docx4jCoreJarSha256": "e2a27a0e4b681ae3",
+    "date": "2026-12-29T05:45:36Z",
     "fixture": "fixtures/tracked-changes.docx",
     "fixtureBytes": 142893,
     "timeZone": "UTC",
@@ -32,7 +32,7 @@
   "readings": {
     "accepted": {
       "options": {},
-      "plainText": "Docx sample document\nThis is a document exhibiting basic docx features.  \nThis is style Heading 1\n\nSome text.\nTables\n\n[table: listed format]\nCell text: Vertical merge; Shaded grey: Shaded grey\nCell text: Vertical merge\nShaded grey: Horizontal merge\n\n(There is another document which tests tables more thoroughly)\nParagraph properties\n\nLeft indent\nCentred \nAlign Right\nJustified text\n\nIndented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented \n\nFirst line indent, Left indent, Hanging indent aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb\n\n\nNormal\nA short paragraph with 10 points spacing before, 20 points after.\nRun properties\n\nFont styles Aerial Black\nFont styles 18 point\nFont styles bold\nFont styles italic\nFont styles underline\nBullets & numbering\n\nBullets\nLevel 1\nLevel 2\n\nNumbering\nLevel 1\nLevel 2\nLevel 3\n\nImages\n\nJpeg:\n\n\n\nGif (scaled):\n\n\n\nPng (from http://davidpritchard.org/images/pacsoc-s1b.png )\n\n\n(TODO: we really should have both 2003 & 2007 pictures)\n\n\n\nThat was a page break\n\nHere is some change tracking. An insertion Followed by.\n\nThis line contains a soft return\nand here it continues\u0085\n\n",
+      "plainText": "Docx sample document\nThis is a document exhibiting basic docx features.  \nThis is style Heading 1\n\nSome text.\nTables\n\n[table: listed format]\nCell text: Vertical merge; Shaded grey: Shaded grey\nCell text: Vertical merge\nShaded grey: Horizontal merge\n\n(There is another document which tests tables more thoroughly)\nParagraph properties\n\nLeft indent\nCentred \nAlign Right\nJustified text\n\nIndented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented \n\nFirst line indent, Left indent, Hanging indent aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb\n\n\nNormal\nA short paragraph with 10 points spacing before, 20 points after.\nRun properties\n\nFont styles Aerial Black\nFont styles 18 point\nFont styles bold\nFont styles italic\nFont styles underline\nBullets & numbering\n\nBullets\n\u2022\tLevel 1\n\u2022\tLevel 2\n\nNumbering\n1)\tLevel 1\na)\tLevel 2\ni)\tLevel 3\n\nImages\n\nJpeg:\n\n\n\nGif (scaled):\n\n\n\nPng (from http://davidpritchard.org/images/pacsoc-s1b.png )\n\n\n(TODO: we really should have both 2003 & 2007 pictures)\n\n\n\nThat was a page break\n\nHere is some change tracking. An insertion Followed by.\n\nThis line contains a soft return\nand here it continues\u0085\n\n",
       "blocks": [
         {
           "address": "body/0",
@@ -363,6 +363,7 @@
           "indentLeft": 806,
           "indentHanging": 360,
           "alignment": "both",
+          "listLabel": "\u2022\t",
           "numbering": {
             "numId": "1",
             "level": 0,
@@ -384,6 +385,7 @@
           "indentLeft": 1526,
           "indentHanging": 360,
           "alignment": "both",
+          "listLabel": "\u2022\t",
           "numbering": {
             "numId": "1",
             "level": 1,
@@ -414,6 +416,7 @@
           "indentLeft": 360,
           "indentHanging": 360,
           "alignment": "both",
+          "listLabel": "1)\t",
           "numbering": {
             "numId": "2",
             "level": 0,
@@ -434,6 +437,7 @@
           "indentLeft": 720,
           "indentHanging": 360,
           "alignment": "both",
+          "listLabel": "a)\t",
           "numbering": {
             "numId": "2",
             "level": 1,
@@ -454,6 +458,7 @@
           "indentLeft": 1080,
           "indentHanging": 360,
           "alignment": "both",
+          "listLabel": "i)\t",
           "numbering": {
             "numId": "2",
             "level": 2,
@@ -612,7 +617,7 @@
     },
     "original": {
       "options": {"view": "original"},
-      "plainText": "Docx sample document\nThis is a document exhibiting basic docx features.  \nThis is style Heading 1\n\nSome text.\nTables\n\n[table: listed format]\nCell text: Vertical merge; Shaded grey: Shaded grey\nCell text: Vertical merge\nShaded grey: Horizontal merge\n\n(There is another document which tests tables more thoroughly)\nParagraph properties\n\nLeft indent\nCentred \nAlign Right\nJustified text\n\nIndented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented \n\nFirst line indent, Left indent, Hanging indent aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb\n\n\nNormal\nA short paragraph with 10 points spacing before, 20 points after.\nRun properties\n\nFont styles Aerial Black\nFont styles 18 point\nFont styles bold\nFont styles italic\nFont styles underline\nBullets & numbering\n\nBullets\nLevel 1\nLevel 2\n\nNumbering\nLevel 1\nLevel 2\nLevel 3\n\nImages\n\nJpeg:\n\n\n\nGif (scaled):\n\n\n\nPng (from http://davidpritchard.org/images/pacsoc-s1b.png )\n\n\n(TODO: we really should have both 2003 & 2007 pictures)\n\n\n\nThat was a page break\n\nHere is some change tracking.  Followed by A deletion.\n\nThis line contains a soft return\nand here it continues\u0085\n\n",
+      "plainText": "Docx sample document\nThis is a document exhibiting basic docx features.  \nThis is style Heading 1\n\nSome text.\nTables\n\n[table: listed format]\nCell text: Vertical merge; Shaded grey: Shaded grey\nCell text: Vertical merge\nShaded grey: Horizontal merge\n\n(There is another document which tests tables more thoroughly)\nParagraph properties\n\nLeft indent\nCentred \nAlign Right\nJustified text\n\nIndented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented \n\nFirst line indent, Left indent, Hanging indent aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb\n\n\nNormal\nA short paragraph with 10 points spacing before, 20 points after.\nRun properties\n\nFont styles Aerial Black\nFont styles 18 point\nFont styles bold\nFont styles italic\nFont styles underline\nBullets & numbering\n\nBullets\n\u2022\tLevel 1\n\u2022\tLevel 2\n\nNumbering\n1)\tLevel 1\na)\tLevel 2\ni)\tLevel 3\n\nImages\n\nJpeg:\n\n\n\nGif (scaled):\n\n\n\nPng (from http://davidpritchard.org/images/pacsoc-s1b.png )\n\n\n(TODO: we really should have both 2003 & 2007 pictures)\n\n\n\nThat was a page break\n\nHere is some change tracking.  Followed by A deletion.\n\nThis line contains a soft return\nand here it continues\u0085\n\n",
       "blocks": [
         {
           "address": "body/0",
@@ -943,6 +948,7 @@
           "indentLeft": 806,
           "indentHanging": 360,
           "alignment": "both",
+          "listLabel": "\u2022\t",
           "numbering": {
             "numId": "1",
             "level": 0,
@@ -964,6 +970,7 @@
           "indentLeft": 1526,
           "indentHanging": 360,
           "alignment": "both",
+          "listLabel": "\u2022\t",
           "numbering": {
             "numId": "1",
             "level": 1,
@@ -994,6 +1001,7 @@
           "indentLeft": 360,
           "indentHanging": 360,
           "alignment": "both",
+          "listLabel": "1)\t",
           "numbering": {
             "numId": "2",
             "level": 0,
@@ -1014,6 +1022,7 @@
           "indentLeft": 720,
           "indentHanging": 360,
           "alignment": "both",
+          "listLabel": "a)\t",
           "numbering": {
             "numId": "2",
             "level": 1,
@@ -1034,6 +1043,7 @@
           "indentLeft": 1080,
           "indentHanging": 360,
           "alignment": "both",
+          "listLabel": "i)\t",
           "numbering": {
             "numId": "2",
             "level": 2,
@@ -1192,7 +1202,7 @@
     },
     "markup": {
       "options": {"view": "markup", "markup_detail": "author_date"},
-      "plainText": "Docx sample document\nThis is a document exhibiting basic docx features.  \nThis is style Heading 1\n\nSome text.\nTables\n\n[table: listed format]\nCell text: Vertical merge; Shaded grey: Shaded grey\nCell text: Vertical merge\nShaded grey: Horizontal merge\n\n(There is another document which tests tables more thoroughly)\nParagraph properties\n\nLeft indent\nCentred \nAlign Right\nJustified text\n\nIndented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented \n\nFirst line indent, Left indent, Hanging indent aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb\n\n\nNormal\nA short paragraph with 10 points spacing before, 20 points after.\nRun properties\n\nFont styles Aerial Black\nFont styles 18 point\nFont styles bold\nFont styles italic\nFont styles underline\nBullets & numbering\n\nBullets\nLevel 1\nLevel 2\n\nNumbering\nLevel 1\nLevel 2\nLevel 3\n\nImages\n\nJpeg:\n\n\n\nGif (scaled):\n\n\n\nPng (from http://davidpritchard.org/images/pacsoc-s1b.png )\n\n\n(TODO: we really should have both 2003 & 2007 pictures)\n\n\n\nThat was a page break\n\nHere is some change tracking. {++Jason Harrop, 2007-12-09T10:14:00: An insertion++} Followed by{--Jason Harrop, 2007-12-09T10:14:00:  A deletion--}.\n\nThis line contains a soft return\nand here it continues\u0085\n\n",
+      "plainText": "Docx sample document\nThis is a document exhibiting basic docx features.  \nThis is style Heading 1\n\nSome text.\nTables\n\n[table: listed format]\nCell text: Vertical merge; Shaded grey: Shaded grey\nCell text: Vertical merge\nShaded grey: Horizontal merge\n\n(There is another document which tests tables more thoroughly)\nParagraph properties\n\nLeft indent\nCentred \nAlign Right\nJustified text\n\nIndented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented \n\nFirst line indent, Left indent, Hanging indent aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb\n\n\nNormal\nA short paragraph with 10 points spacing before, 20 points after.\nRun properties\n\nFont styles Aerial Black\nFont styles 18 point\nFont styles bold\nFont styles italic\nFont styles underline\nBullets & numbering\n\nBullets\n\u2022\tLevel 1\n\u2022\tLevel 2\n\nNumbering\n1)\tLevel 1\na)\tLevel 2\ni)\tLevel 3\n\nImages\n\nJpeg:\n\n\n\nGif (scaled):\n\n\n\nPng (from http://davidpritchard.org/images/pacsoc-s1b.png )\n\n\n(TODO: we really should have both 2003 & 2007 pictures)\n\n\n\nThat was a page break\n\nHere is some change tracking. {++Jason Harrop, 2007-12-09T10:14:00: An insertion++} Followed by{--Jason Harrop, 2007-12-09T10:14:00:  A deletion--}.\n\nThis line contains a soft return\nand here it continues\u0085\n\n",
       "blocks": [
         {
           "address": "body/0",
@@ -1523,6 +1533,7 @@
           "indentLeft": 806,
           "indentHanging": 360,
           "alignment": "both",
+          "listLabel": "\u2022\t",
           "numbering": {
             "numId": "1",
             "level": 0,
@@ -1544,6 +1555,7 @@
           "indentLeft": 1526,
           "indentHanging": 360,
           "alignment": "both",
+          "listLabel": "\u2022\t",
           "numbering": {
             "numId": "1",
             "level": 1,
@@ -1574,6 +1586,7 @@
           "indentLeft": 360,
           "indentHanging": 360,
           "alignment": "both",
+          "listLabel": "1)\t",
           "numbering": {
             "numId": "2",
             "level": 0,
@@ -1594,6 +1607,7 @@
           "indentLeft": 720,
           "indentHanging": 360,
           "alignment": "both",
+          "listLabel": "a)\t",
           "numbering": {
             "numId": "2",
             "level": 1,
@@ -1614,6 +1628,7 @@
           "indentLeft": 1080,
           "indentHanging": 360,
           "alignment": "both",
+          "listLabel": "i)\t",
           "numbering": {
             "numId": "2",
             "level": 2,
@@ -1796,7 +1811,7 @@
         "metadata": true,
         "page_markers": true
       },
-      "plainText": "[core properties: creator: Jason Harrop; revision: 4; lastModifiedBy: jharrop; created: 2012-04-01T06:37:00Z; modified: 2012-05-23T13:01:00Z]\n[application properties: Application: Microsoft Office Word; AppVersion: 14.0000; Company: Plutext Pty Ltd; Template: Normal.dotm; TotalTime: 2; DocSecurity: 0]\nMy header\n\nDocx sample document\nThis is a document exhibiting basic docx features.  \nThis is style Heading 1\n\nSome text.\nTables\n\n[table: listed format]\nCell text: Vertical merge; Shaded grey: Shaded grey\nCell text: Vertical merge\nShaded grey: Horizontal merge\n\n(There is another document which tests tables more thoroughly)\nParagraph properties\n\nLeft indent\nCentred \nAlign Right\nJustified text\n\nIndented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented \n\nFirst line indent, Left indent, Hanging indent aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb\n\n\nNormal\nA short paragraph with 10 points spacing before, 20 points after.\nRun properties\n\nFont styles Aerial Black\nFont styles 18 point\nFont styles bold\nFont styles italic\nFont styles underline\nBullets & numbering\n\nBullets\n?\tLevel 1\no\t[page 2]Level 2\n\nNumbering\n1)\tLevel 1\na)\tLevel 2\ni)\tLevel 3\n\nImages\n\nJpeg:\n[image: C:\\Documents and Settings\\Jason Harrop\\My Documents\\tmp-test-docs\\pangolin.jpeg]\n\n\nGif (scaled):\n[page 3][image: Escher: Liberation]\n\n\nPng (from http://davidpritchard.org/images/pacsoc-s1b.png )\n[image: http://davidpritchard.org/images/pacsoc-s1b.png]\n\n(TODO: we really should have both 2003 & 2007 pictures)\n\n\n\n[page 4]That was a page break\n\nHere is some change tracking. An insertion Followed by.\n\nThis line contains a soft return\nand here it continues\u0085\n\n",
+      "plainText": "[core properties: creator: Jason Harrop; revision: 4; lastModifiedBy: jharrop; created: 2012-04-01T06:37:00Z; modified: 2012-05-23T13:01:00Z]\n[application properties: Application: Microsoft Office Word; AppVersion: 14.0000; Company: Plutext Pty Ltd; Template: Normal.dotm; TotalTime: 2; DocSecurity: 0]\nMy header\n\nDocx sample document\nThis is a document exhibiting basic docx features.  \nThis is style Heading 1\n\nSome text.\nTables\n\n[table: listed format]\nCell text: Vertical merge; Shaded grey: Shaded grey\nCell text: Vertical merge\nShaded grey: Horizontal merge\n\n(There is another document which tests tables more thoroughly)\nParagraph properties\n\nLeft indent\nCentred \nAlign Right\nJustified text\n\nIndented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented indented \n\nFirst line indent, Left indent, Hanging indent aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb aaa bbb\n\n\nNormal\nA short paragraph with 10 points spacing before, 20 points after.\nRun properties\n\nFont styles Aerial Black\nFont styles 18 point\nFont styles bold\nFont styles italic\nFont styles underline\nBullets & numbering\n\nBullets\n\u2022\tLevel 1\n\u2022\t[page 2]Level 2\n\nNumbering\n1)\tLevel 1\na)\tLevel 2\ni)\tLevel 3\n\nImages\n\nJpeg:\n[image: C:\\Documents and Settings\\Jason Harrop\\My Documents\\tmp-test-docs\\pangolin.jpeg]\n\n\nGif (scaled):\n[page 3][image: Escher: Liberation]\n\n\nPng (from http://davidpritchard.org/images/pacsoc-s1b.png )\n[image: http://davidpritchard.org/images/pacsoc-s1b.png]\n\n(TODO: we really should have both 2003 & 2007 pictures)\n\n\n\n[page 4]That was a page break\n\nHere is some change tracking. An insertion Followed by.\n\nThis line contains a soft return\nand here it continues\u0085\n\n",
       "blocks": [
         {
           "address": "header:rId12/0",
@@ -2136,7 +2151,7 @@
           "indentLeft": 806,
           "indentHanging": 360,
           "alignment": "both",
-          "listLabel": "?\t",
+          "listLabel": "\u2022\t",
           "numbering": {
             "numId": "1",
             "level": 0,
@@ -2158,7 +2173,7 @@
           "indentLeft": 1526,
           "indentHanging": 360,
           "alignment": "both",
-          "listLabel": "o\t",
+          "listLabel": "\u2022\t",
           "numbering": {
             "numId": "1",
             "level": 1,

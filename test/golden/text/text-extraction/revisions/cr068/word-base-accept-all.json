@@ -1,10 +1,10 @@
 {
   "header": {
-    "harnessVersion": "2",
-    "docx4jCommit": "4afcf4be84a029a4eacb432e2ae3bb7a45d8bf7a",
-    "docx4jVersion": "docx4j-core-17.3.6.jar",
-    "docx4jCoreJarSha256": "712f549dcbf57df8",
-    "date": "2026-11-09T20:31:48Z",
+    "harnessVersion": "3",
+    "docx4jCommit": "0a0b8e703f4bc2ca8feec3acbf9843a25f4642ca",
+    "docx4jVersion": "docx4j-core-17.3.10-SNAPSHOT.jar",
+    "docx4jCoreJarSha256": "e2a27a0e4b681ae3",
+    "date": "2026-12-29T05:45:36Z",
     "fixture": "text-extraction/revisions/cr068/word-base-accept-all.docx",
     "fixtureBytes": 22433,
     "timeZone": "UTC",
@@ -30,7 +30,7 @@
   "readings": {
     "accepted": {
       "options": {},
-      "plainText": "CR-068 phase 0 probe: the base: a manual redline, nothing tracked. Built by docx4j (ManualRedlineProbeBuilder); the text of each case starts with its tag, M01 to M17.\nM01 Rate: 1.316 1.335 per cent.\nM02 cell:\t1.3161.335\nM03 The Supplier shall deliver the Goods within 30 days of the Order Date. Late delivery incurs no penalty. Late delivery incurs a penalty of 2 per cent a week.\nM04 Item\tPrice\nWidget\t$40.00 $35.00\nGadget\t$12.00\nGizmo\t$99.00\nM05 style-struck words then plain words.\nM06 style strike turned off by the run then plain.\nM07 struck inserted words after the insertion.\nM08 Quoted: Version 2 (every run of the field struck).\nM08b Quoted: simple field (a struck run in a fldSimple).\nM09 See example.com/old-terms example.com/new-terms for the terms.\nM10 A text box follows, and a footnote[1]: \nM10 text box: the price is $40.00 $35.00.\nM11 This whole paragraph is struck through, its mark too.\nM11 after: the paragraph after the struck one.\nM12 The party shall promptly notify the other.\nM13 Fee: EUR 500 EUR 450 a month.\nM14 first struck run, second struck run, kept words, third struck run end.\nM15 Before old A\told B\nold C after.\nM16 A comment is anchored on these words.\nM17 Party: Acme Pty Ltd Acme Holdings Pty Ltd.\nEnd of the probe.\n[1] M10 footnote: the rate is 1.316 1.335.\n",
+      "plainText": "CR-068 phase 0 probe: the base: a manual redline, nothing tracked. Built by docx4j (ManualRedlineProbeBuilder); the text of each case starts with its tag, M01 to M17.\nM01 Rate: ~~1.316~~ 1.335 per cent.\nM02 cell:\t~~1.316~~1.335\nM03 The Supplier shall deliver the Goods within 30 days of the Order Date. ~~Late delivery incurs no penalty.~~ Late delivery incurs a penalty of 2 per cent a week.\nM04 Item\tPrice\nWidget\t~~$40.00~~ $35.00\nGadget\t$12.00\n~~Gizmo~~\t~~$99.00~~\nM05 ~~style-struck words~~ then plain words.\nM06 style strike turned off by the run then plain.\nM07 ~~struck inserted words~~ after the insertion.\nM08 Quoted: ~~Version 2~~ (every run of the field struck).\nM08b Quoted: ~~simple field~~ (a struck run in a fldSimple).\nM09 See ~~example.com/old-terms~~ example.com/new-terms for the terms.\nM10 A text box follows, and a footnote[1]: \nM10 text box: the price is ~~$40.00~~ $35.00.\n~~M11 This whole paragraph is struck through, its mark too.~~\nM11 after: the paragraph after the struck one.\nM12 The party shall promptly notify the other.\nM13 Fee: ~~EUR 500~~ EUR 450 a month.\nM14 ~~first struck run, second struck run,~~ kept words, ~~third struck run~~ end.\nM15 Before ~~old A\told B~~\n~~old C~~ after.\nM16 A comment is anchored on these words.\nM17 Party: ~~Acme Pty Ltd~~ Acme Holdings Pty Ltd.\nEnd of the probe.\n[1] M10 footnote: the rate is ~~1.316~~ 1.335.\n",
       "blocks": [
         {
           "address": "body/0",
@@ -51,7 +51,7 @@
           "paraId": "22A4FF8E",
           "runs": [
             {"kind": "TEXT", "text": "M01 Rate: "},
-            {"kind": "TEXT", "text": "1.316", "strike": true},
+            {"kind": "TEXT", "text": "1.316", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " 1.335 per cent."}
           ]
         },
@@ -83,7 +83,10 @@
                       "kind": "PARAGRAPH",
                       "story": "MAIN",
                       "paraId": "49137F7B",
-                      "runs": [{"kind": "TEXT", "text": "1.316", "strike": true}, {"kind": "TEXT", "text": "1.335"}]
+                      "runs": [
+                        {"kind": "TEXT", "text": "1.316", "strike": true, "struck": true},
+                        {"kind": "TEXT", "text": "1.335"}
+                      ]
                     }
                   ]
                 }
@@ -98,7 +101,7 @@
           "paraId": "20A180F5",
           "runs": [
             {"kind": "TEXT", "text": "M03 The Supplier shall deliver the Goods within 30 days of the Order Date. "},
-            {"kind": "TEXT", "text": "Late delivery incurs no penalty. ", "strike": true},
+            {"kind": "TEXT", "text": "Late delivery incurs no penalty. ", "strike": true, "struck": true},
             {"kind": "TEXT", "text": "Late delivery incurs a penalty of 2 per cent a week."}
           ]
         },
@@ -159,7 +162,10 @@
                       "kind": "PARAGRAPH",
                       "story": "MAIN",
                       "paraId": "6A84C15D",
-                      "runs": [{"kind": "TEXT", "text": "$40.00", "strike": true}, {"kind": "TEXT", "text": " $35.00"}]
+                      "runs": [
+                        {"kind": "TEXT", "text": "$40.00", "strike": true, "struck": true},
+                        {"kind": "TEXT", "text": " $35.00"}
+                      ]
                     }
                   ]
                 }
@@ -205,7 +211,7 @@
                       "kind": "PARAGRAPH",
                       "story": "MAIN",
                       "paraId": "7EFE0EA5",
-                      "runs": [{"kind": "TEXT", "text": "Gizmo", "strike": true}]
+                      "runs": [{"kind": "TEXT", "text": "Gizmo", "strike": true, "struck": true}]
                     }
                   ]
                 },
@@ -217,7 +223,7 @@
                       "kind": "PARAGRAPH",
                       "story": "MAIN",
                       "paraId": "7384CD5E",
-                      "runs": [{"kind": "TEXT", "text": "$99.00", "strike": true}]
+                      "runs": [{"kind": "TEXT", "text": "$99.00", "strike": true, "struck": true}]
                     }
                   ]
                 }
@@ -232,7 +238,7 @@
           "paraId": "2B3ABCCA",
           "runs": [
             {"kind": "TEXT", "text": "M05 "},
-            {"kind": "TEXT", "text": "style-struck words", "strike": true},
+            {"kind": "TEXT", "text": "style-struck words", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " then plain words."}
           ]
         },
@@ -250,7 +256,7 @@
           "paraId": "6E41098C",
           "runs": [
             {"kind": "TEXT", "text": "M07 "},
-            {"kind": "TEXT", "text": "struck inserted words", "strike": true},
+            {"kind": "TEXT", "text": "struck inserted words", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " after the insertion."}
           ]
         },
@@ -261,7 +267,7 @@
           "paraId": "501826A9",
           "runs": [
             {"kind": "TEXT", "text": "M08 Quoted: "},
-            {"kind": "TEXT", "text": "Version 2", "strike": true},
+            {"kind": "TEXT", "text": "Version 2", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " (every run of the field struck)."}
           ],
           "fields": [{"instr": " QUOTE \"Version 2\" ", "result": "Version 2"}]
@@ -273,7 +279,7 @@
           "paraId": "49900353",
           "runs": [
             {"kind": "TEXT", "text": "M08b Quoted: "},
-            {"kind": "TEXT", "text": "simple field", "strike": true},
+            {"kind": "TEXT", "text": "simple field", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " (a struck run in a fldSimple)."}
           ],
           "fields": [{"instr": " QUOTE \"simple field\" ", "result": "simple field"}]
@@ -285,7 +291,13 @@
           "paraId": "34DC7081",
           "runs": [
             {"kind": "TEXT", "text": "M09 See "},
-            {"kind": "TEXT", "text": "example.com/old-terms", "strike": true, "link": "https://example.com/old-terms"},
+            {
+              "kind": "TEXT",
+              "text": "example.com/old-terms",
+              "strike": true,
+              "struck": true,
+              "link": "https://example.com/old-terms"
+            },
             {"kind": "TEXT", "text": " "},
             {"kind": "TEXT", "text": "example.com/new-terms", "link": "https://example.com/new-terms"},
             {"kind": "TEXT", "text": " for the terms."}
@@ -309,7 +321,7 @@
           "paraId": "1F339307",
           "runs": [
             {"kind": "TEXT", "text": "M10 text box: the price is "},
-            {"kind": "TEXT", "text": "$40.00", "strike": true},
+            {"kind": "TEXT", "text": "$40.00", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " $35.00."}
           ]
         },
@@ -318,7 +330,14 @@
           "kind": "PARAGRAPH",
           "story": "MAIN",
           "paraId": "08E9D9AD",
-          "runs": [{"kind": "TEXT", "text": "M11 This whole paragraph is struck through, its mark too.", "strike": true}]
+          "runs": [
+            {
+              "kind": "TEXT",
+              "text": "M11 This whole paragraph is struck through, its mark too.",
+              "strike": true,
+              "struck": true
+            }
+          ]
         },
         {
           "address": "body/13",
@@ -341,7 +360,7 @@
           "paraId": "19F061CA",
           "runs": [
             {"kind": "TEXT", "text": "M13 Fee: "},
-            {"kind": "TEXT", "text": "EUR 500", "strike": true},
+            {"kind": "TEXT", "text": "EUR 500", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " EUR 450 a month."}
           ]
         },
@@ -352,9 +371,9 @@
           "paraId": "35E44106",
           "runs": [
             {"kind": "TEXT", "text": "M14 "},
-            {"kind": "TEXT", "text": "first struck run, second struck run, ", "strike": true},
+            {"kind": "TEXT", "text": "first struck run, second struck run, ", "strike": true, "struck": true},
             {"kind": "TEXT", "text": "kept words, "},
-            {"kind": "TEXT", "text": "third struck run ", "strike": true},
+            {"kind": "TEXT", "text": "third struck run ", "strike": true, "struck": true},
             {"kind": "TEXT", "text": "end."}
           ]
         },
@@ -365,7 +384,7 @@
           "paraId": "109F5754",
           "runs": [
             {"kind": "TEXT", "text": "M15 Before "},
-            {"kind": "TEXT", "text": "old A\told B\nold C ", "strike": true},
+            {"kind": "TEXT", "text": "old A\told B\nold C ", "strike": true, "struck": true},
             {"kind": "TEXT", "text": "after."}
           ]
         },
@@ -383,7 +402,7 @@
           "paraId": "4D74D71C",
           "runs": [
             {"kind": "TEXT", "text": "M17 Party: "},
-            {"kind": "TEXT", "text": "Acme Pty Ltd", "strike": true},
+            {"kind": "TEXT", "text": "Acme Pty Ltd", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " Acme Holdings Pty Ltd."}
           ]
         },
@@ -406,7 +425,7 @@
           "runs": [
             {"kind": "NOTE_MARK", "text": "", "noteType": "footnote", "noteNumber": 1, "noteId": "1"},
             {"kind": "TEXT", "text": " M10 footnote: the rate is "},
-            {"kind": "TEXT", "text": "1.316", "strike": true},
+            {"kind": "TEXT", "text": "1.316", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " 1.335."}
           ]
         }
@@ -415,7 +434,7 @@
     "original": {"options": {"view": "original"}, "sameAs": "accepted"},
     "markup": {
       "options": {"view": "markup", "markup_detail": "author_date"},
-      "plainText": "CR-068 phase 0 probe: the base: a manual redline, nothing tracked. Built by docx4j (ManualRedlineProbeBuilder); the text of each case starts with its tag, M01 to M17.\nM01 Rate: 1.316 1.335 per cent.\nM02 cell:\t1.3161.335\nM03 The Supplier shall deliver the Goods within 30 days of the Order Date. Late delivery incurs no penalty. Late delivery incurs a penalty of 2 per cent a week.\nM04 Item\tPrice\nWidget\t$40.00 $35.00\nGadget\t$12.00\nGizmo\t$99.00\nM05 style-struck words then plain words.\nM06 style strike turned off by the run then plain.\nM07 struck inserted words after the insertion.\nM08 Quoted: Version 2 (every run of the field struck).\nM08b Quoted: simple field (a struck run in a fldSimple).\nM09 See example.com/old-terms example.com/new-terms for the terms.\nM10 A text box follows, and a footnote[1]: \nM10 text box: the price is $40.00 $35.00.\nM11 This whole paragraph is struck through, its mark too.\nM11 after: the paragraph after the struck one.\nM12 The party shall promptly notify the other.\nM13 Fee: EUR 500 EUR 450 a month.\nM14 first struck run, second struck run, kept words, third struck run end.\nM15 Before old A\told B\nold C after.\nM16 A comment is anchored on these words.{>>CR-068 base, 2026-10-30T09:00:00: M16 comment: withdrawn remark, kept remark.<<}\nM17 Party: Acme Pty Ltd Acme Holdings Pty Ltd.\nEnd of the probe.\n[1] M10 footnote: the rate is 1.316 1.335.\n",
+      "plainText": "CR-068 phase 0 probe: the base: a manual redline, nothing tracked. Built by docx4j (ManualRedlineProbeBuilder); the text of each case starts with its tag, M01 to M17.\nM01 Rate: ~~1.316~~ 1.335 per cent.\nM02 cell:\t~~1.316~~1.335\nM03 The Supplier shall deliver the Goods within 30 days of the Order Date. ~~Late delivery incurs no penalty.~~ Late delivery incurs a penalty of 2 per cent a week.\nM04 Item\tPrice\nWidget\t~~$40.00~~ $35.00\nGadget\t$12.00\n~~Gizmo~~\t~~$99.00~~\nM05 ~~style-struck words~~ then plain words.\nM06 style strike turned off by the run then plain.\nM07 ~~struck inserted words~~ after the insertion.\nM08 Quoted: ~~Version 2~~ (every run of the field struck).\nM08b Quoted: ~~simple field~~ (a struck run in a fldSimple).\nM09 See ~~example.com/old-terms~~ example.com/new-terms for the terms.\nM10 A text box follows, and a footnote[1]: \nM10 text box: the price is ~~$40.00~~ $35.00.\n~~M11 This whole paragraph is struck through, its mark too.~~\nM11 after: the paragraph after the struck one.\nM12 The party shall promptly notify the other.\nM13 Fee: ~~EUR 500~~ EUR 450 a month.\nM14 ~~first struck run, second struck run,~~ kept words, ~~third struck run~~ end.\nM15 Before ~~old A\told B~~\n~~old C~~ after.\nM16 A comment is anchored on these words.{>>CR-068 base, 2026-10-30T09:00:00: M16 comment: withdrawn remark, kept remark.<<}\nM17 Party: ~~Acme Pty Ltd~~ Acme Holdings Pty Ltd.\nEnd of the probe.\n[1] M10 footnote: the rate is ~~1.316~~ 1.335.\n",
       "blocks": [
         {
           "address": "body/0",
@@ -436,7 +455,7 @@
           "paraId": "22A4FF8E",
           "runs": [
             {"kind": "TEXT", "text": "M01 Rate: "},
-            {"kind": "TEXT", "text": "1.316", "strike": true},
+            {"kind": "TEXT", "text": "1.316", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " 1.335 per cent."}
           ]
         },
@@ -468,7 +487,10 @@
                       "kind": "PARAGRAPH",
                       "story": "MAIN",
                       "paraId": "49137F7B",
-                      "runs": [{"kind": "TEXT", "text": "1.316", "strike": true}, {"kind": "TEXT", "text": "1.335"}]
+                      "runs": [
+                        {"kind": "TEXT", "text": "1.316", "strike": true, "struck": true},
+                        {"kind": "TEXT", "text": "1.335"}
+                      ]
                     }
                   ]
                 }
@@ -483,7 +505,7 @@
           "paraId": "20A180F5",
           "runs": [
             {"kind": "TEXT", "text": "M03 The Supplier shall deliver the Goods within 30 days of the Order Date. "},
-            {"kind": "TEXT", "text": "Late delivery incurs no penalty. ", "strike": true},
+            {"kind": "TEXT", "text": "Late delivery incurs no penalty. ", "strike": true, "struck": true},
             {"kind": "TEXT", "text": "Late delivery incurs a penalty of 2 per cent a week."}
           ]
         },
@@ -544,7 +566,10 @@
                       "kind": "PARAGRAPH",
                       "story": "MAIN",
                       "paraId": "6A84C15D",
-                      "runs": [{"kind": "TEXT", "text": "$40.00", "strike": true}, {"kind": "TEXT", "text": " $35.00"}]
+                      "runs": [
+                        {"kind": "TEXT", "text": "$40.00", "strike": true, "struck": true},
+                        {"kind": "TEXT", "text": " $35.00"}
+                      ]
                     }
                   ]
                 }
@@ -590,7 +615,7 @@
                       "kind": "PARAGRAPH",
                       "story": "MAIN",
                       "paraId": "7EFE0EA5",
-                      "runs": [{"kind": "TEXT", "text": "Gizmo", "strike": true}]
+                      "runs": [{"kind": "TEXT", "text": "Gizmo", "strike": true, "struck": true}]
                     }
                   ]
                 },
@@ -602,7 +627,7 @@
                       "kind": "PARAGRAPH",
                       "story": "MAIN",
                       "paraId": "7384CD5E",
-                      "runs": [{"kind": "TEXT", "text": "$99.00", "strike": true}]
+                      "runs": [{"kind": "TEXT", "text": "$99.00", "strike": true, "struck": true}]
                     }
                   ]
                 }
@@ -617,7 +642,7 @@
           "paraId": "2B3ABCCA",
           "runs": [
             {"kind": "TEXT", "text": "M05 "},
-            {"kind": "TEXT", "text": "style-struck words", "strike": true},
+            {"kind": "TEXT", "text": "style-struck words", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " then plain words."}
           ]
         },
@@ -635,7 +660,7 @@
           "paraId": "6E41098C",
           "runs": [
             {"kind": "TEXT", "text": "M07 "},
-            {"kind": "TEXT", "text": "struck inserted words", "strike": true},
+            {"kind": "TEXT", "text": "struck inserted words", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " after the insertion."}
           ]
         },
@@ -646,7 +671,7 @@
           "paraId": "501826A9",
           "runs": [
             {"kind": "TEXT", "text": "M08 Quoted: "},
-            {"kind": "TEXT", "text": "Version 2", "strike": true},
+            {"kind": "TEXT", "text": "Version 2", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " (every run of the field struck)."}
           ],
           "fields": [{"instr": " QUOTE \"Version 2\" ", "result": "Version 2"}]
@@ -658,7 +683,7 @@
           "paraId": "49900353",
           "runs": [
             {"kind": "TEXT", "text": "M08b Quoted: "},
-            {"kind": "TEXT", "text": "simple field", "strike": true},
+            {"kind": "TEXT", "text": "simple field", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " (a struck run in a fldSimple)."}
           ],
           "fields": [{"instr": " QUOTE \"simple field\" ", "result": "simple field"}]
@@ -670,7 +695,13 @@
           "paraId": "34DC7081",
           "runs": [
             {"kind": "TEXT", "text": "M09 See "},
-            {"kind": "TEXT", "text": "example.com/old-terms", "strike": true, "link": "https://example.com/old-terms"},
+            {
+              "kind": "TEXT",
+              "text": "example.com/old-terms",
+              "strike": true,
+              "struck": true,
+              "link": "https://example.com/old-terms"
+            },
             {"kind": "TEXT", "text": " "},
             {"kind": "TEXT", "text": "example.com/new-terms", "link": "https://example.com/new-terms"},
             {"kind": "TEXT", "text": " for the terms."}
@@ -694,7 +725,7 @@
           "paraId": "1F339307",
           "runs": [
             {"kind": "TEXT", "text": "M10 text box: the price is "},
-            {"kind": "TEXT", "text": "$40.00", "strike": true},
+            {"kind": "TEXT", "text": "$40.00", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " $35.00."}
           ]
         },
@@ -703,7 +734,14 @@
           "kind": "PARAGRAPH",
           "story": "MAIN",
           "paraId": "08E9D9AD",
-          "runs": [{"kind": "TEXT", "text": "M11 This whole paragraph is struck through, its mark too.", "strike": true}]
+          "runs": [
+            {
+              "kind": "TEXT",
+              "text": "M11 This whole paragraph is struck through, its mark too.",
+              "strike": true,
+              "struck": true
+            }
+          ]
         },
         {
           "address": "body/13",
@@ -726,7 +764,7 @@
           "paraId": "19F061CA",
           "runs": [
             {"kind": "TEXT", "text": "M13 Fee: "},
-            {"kind": "TEXT", "text": "EUR 500", "strike": true},
+            {"kind": "TEXT", "text": "EUR 500", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " EUR 450 a month."}
           ]
         },
@@ -737,9 +775,9 @@
           "paraId": "35E44106",
           "runs": [
             {"kind": "TEXT", "text": "M14 "},
-            {"kind": "TEXT", "text": "first struck run, second struck run, ", "strike": true},
+            {"kind": "TEXT", "text": "first struck run, second struck run, ", "strike": true, "struck": true},
             {"kind": "TEXT", "text": "kept words, "},
-            {"kind": "TEXT", "text": "third struck run ", "strike": true},
+            {"kind": "TEXT", "text": "third struck run ", "strike": true, "struck": true},
             {"kind": "TEXT", "text": "end."}
           ]
         },
@@ -750,7 +788,7 @@
           "paraId": "109F5754",
           "runs": [
             {"kind": "TEXT", "text": "M15 Before "},
-            {"kind": "TEXT", "text": "old A\told B\nold C ", "strike": true},
+            {"kind": "TEXT", "text": "old A\told B\nold C ", "strike": true, "struck": true},
             {"kind": "TEXT", "text": "after."}
           ]
         },
@@ -771,7 +809,7 @@
           "paraId": "4D74D71C",
           "runs": [
             {"kind": "TEXT", "text": "M17 Party: "},
-            {"kind": "TEXT", "text": "Acme Pty Ltd", "strike": true},
+            {"kind": "TEXT", "text": "Acme Pty Ltd", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " Acme Holdings Pty Ltd."}
           ]
         },
@@ -794,7 +832,7 @@
           "runs": [
             {"kind": "NOTE_MARK", "text": "", "noteType": "footnote", "noteNumber": 1, "noteId": "1"},
             {"kind": "TEXT", "text": " M10 footnote: the rate is "},
-            {"kind": "TEXT", "text": "1.316", "strike": true},
+            {"kind": "TEXT", "text": "1.316", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " 1.335."}
           ]
         }
@@ -814,7 +852,7 @@
               "style": "CommentText",
               "runs": [
                 {"kind": "TEXT", "text": "M16 comment: "},
-                {"kind": "TEXT", "text": "withdrawn remark, ", "strike": true},
+                {"kind": "TEXT", "text": "withdrawn remark, ", "strike": true, "struck": true},
                 {"kind": "TEXT", "text": "kept remark."}
               ]
             }
@@ -834,7 +872,7 @@
         "metadata": true,
         "page_markers": true
       },
-      "plainText": "[core properties: revision: 2; lastModifiedBy: Author A; created: 2026-10-31T02:37:00Z; modified: 2026-10-31T02:37:00Z]\n[application properties: Application: Microsoft Office Word; AppVersion: 16.0000; Template: Normal.dotm; TotalTime: 0; DocSecurity: 0]\nM10 header: Draft Final version\nCR-068 phase 0 probe: the base: a manual redline, nothing tracked. Built by docx4j (ManualRedlineProbeBuilder); the text of each case starts with its tag, M01 to M17.\nM01 Rate: 1.316 1.335 per cent.\nM02 cell:\t1.3161.335\nM03 The Supplier shall deliver the Goods within 30 days of the Order Date. Late delivery incurs no penalty. Late delivery incurs a penalty of 2 per cent a week.\nM04 Item\tPrice\nWidget\t$40.00 $35.00\nGadget\t$12.00\nGizmo\t$99.00\nM05 style-struck words then plain words.\nM06 style strike turned off by the run then plain.\nM07 struck inserted words after the insertion.\nM08 Quoted:  QUOTE \"Version 2\" Version 2 (every run of the field struck).\nM08b Quoted:  QUOTE \"simple field\" simple field (a struck run in a fldSimple).\nM09 See example.com/old-terms example.com/new-terms for the terms.\nM10 A text box follows, and a footnote[1]: \nM10 text box: the price is $40.00 $35.00.\nM11 This whole paragraph is struck through, its mark too.\nM11 after: the paragraph after the struck one.\nM12 The party shall promptly notify the other.\nM13 Fee: EUR 500 EUR 450 a month.\nM14 first struck run, second struck run, kept words, third struck run end.\nM15 Before old A\told B\nold C after.\nM16 A comment is anchored on these words.{>>M16 comment: withdrawn remark, kept remark.<<}\nM17 Party: Acme Pty Ltd Acme Holdings Pty Ltd.\nEnd of the probe.\n[1] M10 footnote: the rate is 1.316 1.335.\n",
+      "plainText": "[core properties: revision: 2; lastModifiedBy: Author A; created: 2026-10-31T02:37:00Z; modified: 2026-10-31T02:37:00Z]\n[application properties: Application: Microsoft Office Word; AppVersion: 16.0000; Template: Normal.dotm; TotalTime: 0; DocSecurity: 0]\nM10 header: ~~Draft~~ Final version\nCR-068 phase 0 probe: the base: a manual redline, nothing tracked. Built by docx4j (ManualRedlineProbeBuilder); the text of each case starts with its tag, M01 to M17.\nM01 Rate: ~~1.316~~ 1.335 per cent.\nM02 cell:\t~~1.316~~1.335\nM03 The Supplier shall deliver the Goods within 30 days of the Order Date. ~~Late delivery incurs no penalty.~~ Late delivery incurs a penalty of 2 per cent a week.\nM04 Item\tPrice\nWidget\t~~$40.00~~ $35.00\nGadget\t$12.00\n~~Gizmo~~\t~~$99.00~~\nM05 ~~style-struck words~~ then plain words.\nM06 style strike turned off by the run then plain.\nM07 ~~struck inserted words~~ after the insertion.\nM08 Quoted:  QUOTE \"Version 2\" ~~Version 2~~ (every run of the field struck).\nM08b Quoted:  QUOTE \"simple field\" ~~simple field~~ (a struck run in a fldSimple).\nM09 See ~~example.com/old-terms~~ example.com/new-terms for the terms.\nM10 A text box follows, and a footnote[1]: \nM10 text box: the price is ~~$40.00~~ $35.00.\n~~M11 This whole paragraph is struck through, its mark too.~~\nM11 after: the paragraph after the struck one.\nM12 The party shall promptly notify the other.\nM13 Fee: ~~EUR 500~~ EUR 450 a month.\nM14 ~~first struck run, second struck run,~~ kept words, ~~third struck run~~ end.\nM15 Before ~~old A\told B~~\n~~old C~~ after.\nM16 A comment is anchored on these words.{>>M16 comment: withdrawn remark, kept remark.<<}\nM17 Party: ~~Acme Pty Ltd~~ Acme Holdings Pty Ltd.\nEnd of the probe.\n[1] M10 footnote: the rate is ~~1.316~~ 1.335.\n",
       "blocks": [
         {
           "address": "header:rId11/0",
@@ -843,7 +881,7 @@
           "paraId": "5044D60E",
           "runs": [
             {"kind": "TEXT", "text": "M10 header: "},
-            {"kind": "TEXT", "text": "Draft ", "strike": true},
+            {"kind": "TEXT", "text": "Draft ", "strike": true, "struck": true},
             {"kind": "TEXT", "text": "Final version"}
           ]
         },
@@ -866,7 +904,7 @@
           "paraId": "22A4FF8E",
           "runs": [
             {"kind": "TEXT", "text": "M01 Rate: "},
-            {"kind": "TEXT", "text": "1.316", "strike": true},
+            {"kind": "TEXT", "text": "1.316", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " 1.335 per cent."}
           ]
         },
@@ -898,7 +936,10 @@
                       "kind": "PARAGRAPH",
                       "story": "MAIN",
                       "paraId": "49137F7B",
-                      "runs": [{"kind": "TEXT", "text": "1.316", "strike": true}, {"kind": "TEXT", "text": "1.335"}]
+                      "runs": [
+                        {"kind": "TEXT", "text": "1.316", "strike": true, "struck": true},
+                        {"kind": "TEXT", "text": "1.335"}
+                      ]
                     }
                   ]
                 }
@@ -913,7 +954,7 @@
           "paraId": "20A180F5",
           "runs": [
             {"kind": "TEXT", "text": "M03 The Supplier shall deliver the Goods within 30 days of the Order Date. "},
-            {"kind": "TEXT", "text": "Late delivery incurs no penalty. ", "strike": true},
+            {"kind": "TEXT", "text": "Late delivery incurs no penalty. ", "strike": true, "struck": true},
             {"kind": "TEXT", "text": "Late delivery incurs a penalty of 2 per cent a week."}
           ]
         },
@@ -974,7 +1015,10 @@
                       "kind": "PARAGRAPH",
                       "story": "MAIN",
                       "paraId": "6A84C15D",
-                      "runs": [{"kind": "TEXT", "text": "$40.00", "strike": true}, {"kind": "TEXT", "text": " $35.00"}]
+                      "runs": [
+                        {"kind": "TEXT", "text": "$40.00", "strike": true, "struck": true},
+                        {"kind": "TEXT", "text": " $35.00"}
+                      ]
                     }
                   ]
                 }
@@ -1020,7 +1064,7 @@
                       "kind": "PARAGRAPH",
                       "story": "MAIN",
                       "paraId": "7EFE0EA5",
-                      "runs": [{"kind": "TEXT", "text": "Gizmo", "strike": true}]
+                      "runs": [{"kind": "TEXT", "text": "Gizmo", "strike": true, "struck": true}]
                     }
                   ]
                 },
@@ -1032,7 +1076,7 @@
                       "kind": "PARAGRAPH",
                       "story": "MAIN",
                       "paraId": "7384CD5E",
-                      "runs": [{"kind": "TEXT", "text": "$99.00", "strike": true}]
+                      "runs": [{"kind": "TEXT", "text": "$99.00", "strike": true, "struck": true}]
                     }
                   ]
                 }
@@ -1047,7 +1091,7 @@
           "paraId": "2B3ABCCA",
           "runs": [
             {"kind": "TEXT", "text": "M05 "},
-            {"kind": "TEXT", "text": "style-struck words", "strike": true},
+            {"kind": "TEXT", "text": "style-struck words", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " then plain words."}
           ]
         },
@@ -1065,7 +1109,7 @@
           "paraId": "6E41098C",
           "runs": [
             {"kind": "TEXT", "text": "M07 "},
-            {"kind": "TEXT", "text": "struck inserted words", "strike": true},
+            {"kind": "TEXT", "text": "struck inserted words", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " after the insertion."}
           ]
         },
@@ -1077,7 +1121,7 @@
           "runs": [
             {"kind": "TEXT", "text": "M08 Quoted: "},
             {"kind": "FIELD_CODE", "text": " QUOTE \"Version 2\" "},
-            {"kind": "TEXT", "text": "Version 2", "strike": true},
+            {"kind": "TEXT", "text": "Version 2", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " (every run of the field struck)."}
           ],
           "fields": [{"instr": " QUOTE \"Version 2\" ", "result": "Version 2"}]
@@ -1090,7 +1134,7 @@
           "runs": [
             {"kind": "TEXT", "text": "M08b Quoted: "},
             {"kind": "FIELD_CODE", "text": " QUOTE \"simple field\" "},
-            {"kind": "TEXT", "text": "simple field", "strike": true},
+            {"kind": "TEXT", "text": "simple field", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " (a struck run in a fldSimple)."}
           ],
           "fields": [{"instr": " QUOTE \"simple field\" ", "result": "simple field"}]
@@ -1102,7 +1146,13 @@
           "paraId": "34DC7081",
           "runs": [
             {"kind": "TEXT", "text": "M09 See "},
-            {"kind": "TEXT", "text": "example.com/old-terms", "strike": true, "link": "https://example.com/old-terms"},
+            {
+              "kind": "TEXT",
+              "text": "example.com/old-terms",
+              "strike": true,
+              "struck": true,
+              "link": "https://example.com/old-terms"
+            },
             {"kind": "TEXT", "text": " "},
             {"kind": "TEXT", "text": "example.com/new-terms", "link": "https://example.com/new-terms"},
             {"kind": "TEXT", "text": " for the terms."}
@@ -1126,7 +1176,7 @@
           "paraId": "1F339307",
           "runs": [
             {"kind": "TEXT", "text": "M10 text box: the price is "},
-            {"kind": "TEXT", "text": "$40.00", "strike": true},
+            {"kind": "TEXT", "text": "$40.00", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " $35.00."}
           ]
         },
@@ -1135,7 +1185,14 @@
           "kind": "PARAGRAPH",
           "story": "MAIN",
           "paraId": "08E9D9AD",
-          "runs": [{"kind": "TEXT", "text": "M11 This whole paragraph is struck through, its mark too.", "strike": true}]
+          "runs": [
+            {
+              "kind": "TEXT",
+              "text": "M11 This whole paragraph is struck through, its mark too.",
+              "strike": true,
+              "struck": true
+            }
+          ]
         },
         {
           "address": "body/13",
@@ -1158,7 +1215,7 @@
           "paraId": "19F061CA",
           "runs": [
             {"kind": "TEXT", "text": "M13 Fee: "},
-            {"kind": "TEXT", "text": "EUR 500", "strike": true},
+            {"kind": "TEXT", "text": "EUR 500", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " EUR 450 a month."}
           ]
         },
@@ -1169,9 +1226,9 @@
           "paraId": "35E44106",
           "runs": [
             {"kind": "TEXT", "text": "M14 "},
-            {"kind": "TEXT", "text": "first struck run, second struck run, ", "strike": true},
+            {"kind": "TEXT", "text": "first struck run, second struck run, ", "strike": true, "struck": true},
             {"kind": "TEXT", "text": "kept words, "},
-            {"kind": "TEXT", "text": "third struck run ", "strike": true},
+            {"kind": "TEXT", "text": "third struck run ", "strike": true, "struck": true},
             {"kind": "TEXT", "text": "end."}
           ]
         },
@@ -1182,7 +1239,7 @@
           "paraId": "109F5754",
           "runs": [
             {"kind": "TEXT", "text": "M15 Before "},
-            {"kind": "TEXT", "text": "old A\told B\nold C ", "strike": true},
+            {"kind": "TEXT", "text": "old A\told B\nold C ", "strike": true, "struck": true},
             {"kind": "TEXT", "text": "after."}
           ]
         },
@@ -1203,7 +1260,7 @@
           "paraId": "4D74D71C",
           "runs": [
             {"kind": "TEXT", "text": "M17 Party: "},
-            {"kind": "TEXT", "text": "Acme Pty Ltd", "strike": true},
+            {"kind": "TEXT", "text": "Acme Pty Ltd", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " Acme Holdings Pty Ltd."}
           ]
         },
@@ -1226,7 +1283,7 @@
           "runs": [
             {"kind": "NOTE_MARK", "text": "", "noteType": "footnote", "noteNumber": 1, "noteId": "1"},
             {"kind": "TEXT", "text": " M10 footnote: the rate is "},
-            {"kind": "TEXT", "text": "1.316", "strike": true},
+            {"kind": "TEXT", "text": "1.316", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " 1.335."}
           ]
         }
@@ -1246,7 +1303,7 @@
               "style": "CommentText",
               "runs": [
                 {"kind": "TEXT", "text": "M16 comment: "},
-                {"kind": "TEXT", "text": "withdrawn remark, ", "strike": true},
+                {"kind": "TEXT", "text": "withdrawn remark, ", "strike": true, "struck": true},
                 {"kind": "TEXT", "text": "kept remark."}
               ]
             }

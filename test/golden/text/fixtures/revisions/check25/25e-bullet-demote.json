@@ -1,10 +1,10 @@
 {
   "header": {
-    "harnessVersion": "2",
-    "docx4jCommit": "4afcf4be84a029a4eacb432e2ae3bb7a45d8bf7a",
-    "docx4jVersion": "docx4j-core-17.3.6.jar",
-    "docx4jCoreJarSha256": "712f549dcbf57df8",
-    "date": "2026-11-09T20:31:47Z",
+    "harnessVersion": "3",
+    "docx4jCommit": "0a0b8e703f4bc2ca8feec3acbf9843a25f4642ca",
+    "docx4jVersion": "docx4j-core-17.3.10-SNAPSHOT.jar",
+    "docx4jCoreJarSha256": "e2a27a0e4b681ae3",
+    "date": "2026-12-29T05:45:35Z",
     "fixture": "fixtures/revisions/check25/25e-bullet-demote.docx",
     "fixtureBytes": 17511,
     "timeZone": "UTC",
@@ -31,7 +31,7 @@
   "readings": {
     "accepted": {
       "options": {},
-      "plainText": "One.\nTwo.\nThree.\n",
+      "plainText": "1.\tOne.\ni.\tTwo.\na.\tThree.\n",
       "blocks": [
         {
           "address": "body/0",
@@ -41,6 +41,7 @@
           "style": "ListParagraph",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "1.\t",
           "numbering": {
             "numId": "1",
             "level": 0,
@@ -61,6 +62,7 @@
           "style": "ListParagraph",
           "indentLeft": 2160,
           "indentHanging": 180,
+          "listLabel": "i.\t",
           "numbering": {
             "numId": "1",
             "level": 2,
@@ -81,6 +83,7 @@
           "style": "ListParagraph",
           "indentLeft": 1440,
           "indentHanging": 360,
+          "listLabel": "a.\t",
           "numbering": {
             "numId": "2",
             "level": 1,
@@ -95,7 +98,75 @@
         }
       ]
     },
-    "original": {"options": {"view": "original"}, "sameAs": "accepted"},
+    "original": {
+      "options": {"view": "original"},
+      "plainText": "1.\tOne.\ni.\tTwo.\n2.\tThree.\n",
+      "blocks": [
+        {
+          "address": "body/0",
+          "kind": "PARAGRAPH",
+          "story": "MAIN",
+          "paraId": "2893BD76",
+          "style": "ListParagraph",
+          "indentLeft": 720,
+          "indentHanging": 360,
+          "listLabel": "1.\t",
+          "numbering": {
+            "numId": "1",
+            "level": 0,
+            "format": "decimal",
+            "levelText": "%1.",
+            "start": 1,
+            "value": 1,
+            "abstractNumId": "0"
+          },
+          "contextualSpacing": true,
+          "runs": [{"kind": "TEXT", "text": "One."}]
+        },
+        {
+          "address": "body/1",
+          "kind": "PARAGRAPH",
+          "story": "MAIN",
+          "paraId": "0240A578",
+          "style": "ListParagraph",
+          "indentLeft": 2160,
+          "indentHanging": 180,
+          "listLabel": "i.\t",
+          "numbering": {
+            "numId": "1",
+            "level": 2,
+            "format": "lowerRoman",
+            "levelText": "%3.",
+            "start": 1,
+            "value": 1,
+            "abstractNumId": "0"
+          },
+          "contextualSpacing": true,
+          "runs": [{"kind": "TEXT", "text": "Two."}]
+        },
+        {
+          "address": "body/2",
+          "kind": "PARAGRAPH",
+          "story": "MAIN",
+          "paraId": "7412AF5E",
+          "style": "ListParagraph",
+          "indentLeft": 720,
+          "indentHanging": 360,
+          "listLabel": "2.\t",
+          "numbering": {
+            "numId": "1",
+            "level": 0,
+            "format": "decimal",
+            "levelText": "%1.",
+            "start": 1,
+            "value": 2,
+            "abstractNumId": "0"
+          },
+          "contextualSpacing": true,
+          "runs": [{"kind": "TEXT", "text": "Three."}]
+        }
+      ]
+    },
     "markup": {"options": {"view": "markup", "markup_detail": "author_date"}, "sameAs": "accepted"},
     "everything": {
       "options": {

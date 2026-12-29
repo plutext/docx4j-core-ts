@@ -29,7 +29,7 @@ export type TextRunKind =
   | 'NOTE_MARK'
   /** A comment's reference, where the comment is rendered in plain text (REQ-504). */
   | 'COMMENT_REFERENCE'
-  /** A list label from the numbering model, under `list_labels: true` (REQ-510). */
+  /** A list label from the numbering model (REQ-510). */
   | 'LIST_LABEL'
   /** A picture, with its description where the describer gives one (REQ-514). */
   | 'IMAGE'
@@ -194,6 +194,11 @@ export class TextRun {
   italic = false;
   /** Struck through where its paragraph's style is not: `w:strike`, or `w:dstrike`, struck twice (CR-012 section 24.5). */
   strike = false;
+  /**
+   * Struck through, once or twice, whatever sets it, its paragraph's style included (WD REQ-712): what the plain-text and
+   * Markdown writers put between `~~` marks. `text` holds no mark. CR-012 section 33.
+   */
+  struck = false;
   /** In a monospaced font where its paragraph's style is not in one. */
   monospace = false;
   /**
@@ -251,7 +256,7 @@ export class TextRun {
 
   /** Whether two runs' text can be one run: the same formatting, link and equation. */
   sameFormat(o: TextRun): boolean {
-    return this.bold === o.bold && this.italic === o.italic && this.strike === o.strike && this.monospace === o.monospace
+    return this.bold === o.bold && this.italic === o.italic && this.strike === o.strike && this.struck === o.struck && this.monospace === o.monospace
       && this.caps === o.caps && this.smallCaps === o.smallCaps && this.verticalAlignment === o.verticalAlignment
       && this.language === o.language
       && this.link === o.link && this.math === o.math && this.displayMath === o.displayMath;
@@ -261,6 +266,7 @@ export class TextRun {
     this.bold = from.bold;
     this.italic = from.italic;
     this.strike = from.strike;
+    this.struck = from.struck;
     this.monospace = from.monospace;
     this.caps = from.caps;
     this.smallCaps = from.smallCaps;
@@ -298,7 +304,7 @@ export class TextField {
 /**
  * A paragraph's numbering, as its effective `w:numPr` and the numbering definitions give it: what
  * Markdown's list markers are made from (WD REQ-510, REQ-703). The label itself is the block's
- * `listLabel`, under `list_labels: true`. docx4j `TextNumbering`.
+ * `listLabel`. docx4j `TextNumbering`.
  */
 export class TextNumbering {
   /** The count the paragraph's level shows, as the list labels count it (the 3 of "1.3."), or undefined. */
@@ -399,7 +405,10 @@ export class TextBlock {
   alignment: string | undefined;
   /** True when every text run is in a monospaced font, and at least one is. */
   monospace = false;
-  /** The paragraph's list label from the numbering model, under `list_labels: true`. */
+  /**
+   * The paragraph's list label from the numbering model, with what follows it (its level's `w:suff`); undefined where it has
+   * none, and under `list_labels: false`. Not part of the runs or the text (WD REQ-510).
+   */
   listLabel: string | undefined;
   /** The effective outline level (`w:outlineLvl`), 0 to 8; undefined for body text. */
   outlineLevel: number | undefined;

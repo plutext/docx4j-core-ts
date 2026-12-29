@@ -1,10 +1,10 @@
 {
   "header": {
-    "harnessVersion": "2",
-    "docx4jCommit": "4afcf4be84a029a4eacb432e2ae3bb7a45d8bf7a",
-    "docx4jVersion": "docx4j-core-17.3.6.jar",
-    "docx4jCoreJarSha256": "712f549dcbf57df8",
-    "date": "2026-11-09T20:31:46Z",
+    "harnessVersion": "3",
+    "docx4jCommit": "0a0b8e703f4bc2ca8feec3acbf9843a25f4642ca",
+    "docx4jVersion": "docx4j-core-17.3.10-SNAPSHOT.jar",
+    "docx4jCoreJarSha256": "e2a27a0e4b681ae3",
+    "date": "2026-12-29T05:45:33Z",
     "fixture": "fixtures/parity/numbering-level-vs-style-indent.docx",
     "fixtureBytes": 8598,
     "timeZone": "UTC",
@@ -14,166 +14,6 @@
   "readings": {
     "accepted": {
       "options": {},
-      "plainText": "P01 IndStyleA: the level says w:hanging 360 only; the style says w:left 1440 only.\nP02 IndStyleA item\nP03 This item is long enough to wrap onto a second line, so the golden shows the continuation indent as well as the label and first-line positions.\nP04 IndStyleA item\nP05 IndStyleB: the level says w:left 1440 only; the style says w:hanging 360 only.\nP06 IndStyleB item\nP07 This item is long enough to wrap onto a second line, so the golden shows the continuation indent as well as the label and first-line positions.\nP08 IndStyleB item\n",
-      "blocks": [
-        {
-          "address": "body/0",
-          "kind": "PARAGRAPH",
-          "story": "MAIN",
-          "style": "IndPlain",
-          "runs": [
-            {
-              "kind": "TEXT",
-              "text": "P01 IndStyleA: the level says w:hanging 360 only; the style says w:left 1440 only."
-            }
-          ]
-        },
-        {
-          "address": "body/1",
-          "kind": "PARAGRAPH",
-          "story": "MAIN",
-          "style": "IndStyleA",
-          "indentLeft": 1440,
-          "indentHanging": 360,
-          "numbering": {
-            "numId": "50",
-            "level": 0,
-            "format": "decimal",
-            "levelText": "%1.",
-            "start": 1,
-            "value": 1,
-            "abstractNumId": "50"
-          },
-          "runs": [{"kind": "TEXT", "text": "P02 IndStyleA item"}]
-        },
-        {
-          "address": "body/2",
-          "kind": "PARAGRAPH",
-          "story": "MAIN",
-          "style": "IndStyleA",
-          "indentLeft": 1440,
-          "indentHanging": 360,
-          "numbering": {
-            "numId": "50",
-            "level": 0,
-            "format": "decimal",
-            "levelText": "%1.",
-            "start": 1,
-            "value": 2,
-            "abstractNumId": "50"
-          },
-          "runs": [
-            {
-              "kind": "TEXT",
-              "text": "P03 This item is long enough to wrap onto a second line, so the golden shows the continuation indent as well as the label and first-line positions."
-            }
-          ]
-        },
-        {
-          "address": "body/3",
-          "kind": "PARAGRAPH",
-          "story": "MAIN",
-          "style": "IndStyleA",
-          "indentLeft": 1440,
-          "indentHanging": 360,
-          "numbering": {
-            "numId": "50",
-            "level": 0,
-            "format": "decimal",
-            "levelText": "%1.",
-            "start": 1,
-            "value": 3,
-            "abstractNumId": "50"
-          },
-          "runs": [{"kind": "TEXT", "text": "P04 IndStyleA item"}]
-        },
-        {
-          "address": "body/4",
-          "kind": "PARAGRAPH",
-          "story": "MAIN",
-          "style": "IndPlain",
-          "runs": [
-            {
-              "kind": "TEXT",
-              "text": "P05 IndStyleB: the level says w:left 1440 only; the style says w:hanging 360 only."
-            }
-          ]
-        },
-        {
-          "address": "body/5",
-          "kind": "PARAGRAPH",
-          "story": "MAIN",
-          "style": "IndStyleB",
-          "indentLeft": 1440,
-          "indentHanging": 360,
-          "numbering": {
-            "numId": "51",
-            "level": 0,
-            "format": "decimal",
-            "levelText": "%1.",
-            "start": 1,
-            "value": 1,
-            "abstractNumId": "51"
-          },
-          "runs": [{"kind": "TEXT", "text": "P06 IndStyleB item"}]
-        },
-        {
-          "address": "body/6",
-          "kind": "PARAGRAPH",
-          "story": "MAIN",
-          "style": "IndStyleB",
-          "indentLeft": 1440,
-          "indentHanging": 360,
-          "numbering": {
-            "numId": "51",
-            "level": 0,
-            "format": "decimal",
-            "levelText": "%1.",
-            "start": 1,
-            "value": 2,
-            "abstractNumId": "51"
-          },
-          "runs": [
-            {
-              "kind": "TEXT",
-              "text": "P07 This item is long enough to wrap onto a second line, so the golden shows the continuation indent as well as the label and first-line positions."
-            }
-          ]
-        },
-        {
-          "address": "body/7",
-          "kind": "PARAGRAPH",
-          "story": "MAIN",
-          "style": "IndStyleB",
-          "indentLeft": 1440,
-          "indentHanging": 360,
-          "numbering": {
-            "numId": "51",
-            "level": 0,
-            "format": "decimal",
-            "levelText": "%1.",
-            "start": 1,
-            "value": 3,
-            "abstractNumId": "51"
-          },
-          "runs": [{"kind": "TEXT", "text": "P08 IndStyleB item"}]
-        }
-      ]
-    },
-    "original": {"options": {"view": "original"}, "sameAs": "accepted"},
-    "markup": {"options": {"view": "markup", "markup_detail": "author_date"}, "sameAs": "accepted"},
-    "everything": {
-      "options": {
-        "include": ["headers", "footers", "comments", "glossary"],
-        "comments": true,
-        "hidden": true,
-        "field_codes": true,
-        "toc": true,
-        "list_labels": true,
-        "alt_text": true,
-        "metadata": true,
-        "page_markers": true
-      },
       "plainText": "P01 IndStyleA: the level says w:hanging 360 only; the style says w:left 1440 only.\n1.\tP02 IndStyleA item\n2.\tP03 This item is long enough to wrap onto a second line, so the golden shows the continuation indent as well as the label and first-line positions.\n3.\tP04 IndStyleA item\nP05 IndStyleB: the level says w:left 1440 only; the style says w:hanging 360 only.\n1.\tP06 IndStyleB item\n2.\tP07 This item is long enough to wrap onto a second line, so the golden shows the continuation indent as well as the label and first-line positions.\n3.\tP08 IndStyleB item\n",
       "blocks": [
         {
@@ -325,6 +165,22 @@
           "runs": [{"kind": "TEXT", "text": "P08 IndStyleB item"}]
         }
       ]
+    },
+    "original": {"options": {"view": "original"}, "sameAs": "accepted"},
+    "markup": {"options": {"view": "markup", "markup_detail": "author_date"}, "sameAs": "accepted"},
+    "everything": {
+      "options": {
+        "include": ["headers", "footers", "comments", "glossary"],
+        "comments": true,
+        "hidden": true,
+        "field_codes": true,
+        "toc": true,
+        "list_labels": true,
+        "alt_text": true,
+        "metadata": true,
+        "page_markers": true
+      },
+      "sameAs": "accepted"
     }
   }
 }

@@ -1,10 +1,10 @@
 {
   "header": {
-    "harnessVersion": "2",
-    "docx4jCommit": "4afcf4be84a029a4eacb432e2ae3bb7a45d8bf7a",
-    "docx4jVersion": "docx4j-core-17.3.6.jar",
-    "docx4jCoreJarSha256": "712f549dcbf57df8",
-    "date": "2026-11-09T20:31:50Z",
+    "harnessVersion": "3",
+    "docx4jCommit": "0a0b8e703f4bc2ca8feec3acbf9843a25f4642ca",
+    "docx4jVersion": "docx4j-core-17.3.10-SNAPSHOT.jar",
+    "docx4jCoreJarSha256": "e2a27a0e4b681ae3",
+    "date": "2026-12-29T05:45:38Z",
     "fixture": "text-extraction/suite/phase0/evidence/extraction-probe-structure-word365.docx",
     "fixtureBytes": 17829,
     "timeZone": "UTC",
@@ -30,7 +30,7 @@
   "readings": {
     "accepted": {
       "options": {},
-      "plainText": "Text extraction probe, structure cases (55 to 57)\nBuilt by docx4j (ExtractionStructureCases, in docx4j-core-tests), beside extraction-probe.docx. Each case starts with a heading, Case and its number.\nCase 55: a table of contents\nTOC55_TITLE\nHEAD55_ONE\nText under the first heading the contents list.\nHEAD55_TWO\nText under the second.\nCase 56: a list interrupted by paragraphs\nLST56_APPLES\nLST56_MARGIN_NOTE\nLST56_PEARS\nLST56_INDENTED_NOTE\nLST56_PLUMS\n\nLST56_QUINCES\nLST56_QUINCE_ONE\nLST56_NESTED_NOTE\nLST56_QUINCE_TWO\nLST56_OTHER_LIST\nCase 57: an embedded workbook with hidden sheets\n\n",
+      "plainText": "Text extraction probe, structure cases (55 to 57)\nBuilt by docx4j (ExtractionStructureCases, in docx4j-core-tests), beside extraction-probe.docx. Each case starts with a heading, Case and its number.\nCase 55: a table of contents\nTOC55_TITLE\nHEAD55_ONE\nText under the first heading the contents list.\nHEAD55_TWO\nText under the second.\nCase 56: a list interrupted by paragraphs\n1.\tLST56_APPLES\nLST56_MARGIN_NOTE\n2.\tLST56_PEARS\nLST56_INDENTED_NOTE\n3.\tLST56_PLUMS\n\n4.\tLST56_QUINCES\n4.1.\tLST56_QUINCE_ONE\nLST56_NESTED_NOTE\n4.2.\tLST56_QUINCE_TWO\n1.\tLST56_OTHER_LIST\nCase 57: an embedded workbook with hidden sheets\n\n",
       "blocks": [
         {
           "address": "body/0",
@@ -118,6 +118,7 @@
           "paraId": "27C64C91",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "1.\t",
           "numbering": {
             "numId": "1",
             "level": 0,
@@ -143,6 +144,7 @@
           "paraId": "6A00B175",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "2.\t",
           "numbering": {
             "numId": "1",
             "level": 0,
@@ -169,6 +171,7 @@
           "paraId": "445A8F78",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "3.\t",
           "numbering": {
             "numId": "1",
             "level": 0,
@@ -188,6 +191,7 @@
           "paraId": "3ED5F06E",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "4.\t",
           "numbering": {
             "numId": "1",
             "level": 0,
@@ -206,6 +210,7 @@
           "paraId": "3075844D",
           "indentLeft": 1440,
           "indentHanging": 360,
+          "listLabel": "4.1.\t",
           "numbering": {
             "numId": "1",
             "level": 1,
@@ -231,6 +236,7 @@
           "paraId": "5D55AE04",
           "indentLeft": 1440,
           "indentHanging": 360,
+          "listLabel": "4.2.\t",
           "numbering": {
             "numId": "1",
             "level": 1,
@@ -249,6 +255,7 @@
           "paraId": "3B01BC8D",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "1.\t",
           "numbering": {
             "numId": "2",
             "level": 0,

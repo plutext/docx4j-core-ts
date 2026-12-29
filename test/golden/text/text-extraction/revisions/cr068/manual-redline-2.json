@@ -1,10 +1,10 @@
 {
   "header": {
-    "harnessVersion": "2",
-    "docx4jCommit": "4afcf4be84a029a4eacb432e2ae3bb7a45d8bf7a",
-    "docx4jVersion": "docx4j-core-17.3.6.jar",
-    "docx4jCoreJarSha256": "712f549dcbf57df8",
-    "date": "2026-11-09T20:31:48Z",
+    "harnessVersion": "3",
+    "docx4jCommit": "0a0b8e703f4bc2ca8feec3acbf9843a25f4642ca",
+    "docx4jVersion": "docx4j-core-17.3.10-SNAPSHOT.jar",
+    "docx4jCoreJarSha256": "e2a27a0e4b681ae3",
+    "date": "2026-12-29T05:45:36Z",
     "fixture": "text-extraction/revisions/cr068/manual-redline-2.docx",
     "fixtureBytes": 9348,
     "timeZone": "UTC",
@@ -14,7 +14,7 @@
   "readings": {
     "accepted": {
       "options": {},
-      "plainText": "CR-068 phase 2 probe: the second base, nothing tracked. Built by docx4j (ManualRedlineProbeBuilder); the text of each case starts with its tag, N01 to N10.\nN01 The party shall promptly notify the other.\nN02 Fee: EUR 500 EUR 450 a month.\nN03 Term: two years one year.\nN04 Note: urgent item.\nN05 Colour: blue words stay.\nN06 Underline: no underline stays.\nN07 Style: double struck by its style then plain.\nN08 Remove the last word here\nN09 Replace the old term.\nN10 A comment is anchored on these words.\nEnd of the second probe.\n",
+      "plainText": "CR-068 phase 2 probe: the second base, nothing tracked. Built by docx4j (ManualRedlineProbeBuilder); the text of each case starts with its tag, N01 to N10.\nN01 The party shall promptly notify the other.\nN02 Fee: ~~EUR 500~~ EUR 450 a month.\nN03 Term: two years ~~one year~~.\nN04 Note: urgent item.\nN05 Colour: blue words stay.\nN06 Underline: no underline stays.\nN07 Style: ~~double struck by its style~~ then plain.\nN08 Remove the last word ~~here~~\nN09 Replace the old ~~term~~.\nN10 A comment is anchored on these words.\nEnd of the second probe.\n",
       "blocks": [
         {
           "address": "body/0",
@@ -39,7 +39,7 @@
           "story": "MAIN",
           "runs": [
             {"kind": "TEXT", "text": "N02 Fee: "},
-            {"kind": "TEXT", "text": "EUR 500", "strike": true},
+            {"kind": "TEXT", "text": "EUR 500", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " EUR 450 a month."}
           ]
         },
@@ -49,7 +49,7 @@
           "story": "MAIN",
           "runs": [
             {"kind": "TEXT", "text": "N03 Term: two years "},
-            {"kind": "TEXT", "text": "one year", "strike": true},
+            {"kind": "TEXT", "text": "one year", "strike": true, "struck": true},
             {"kind": "TEXT", "text": "."}
           ]
         },
@@ -77,7 +77,7 @@
           "story": "MAIN",
           "runs": [
             {"kind": "TEXT", "text": "N07 Style: "},
-            {"kind": "TEXT", "text": "double struck by its style", "strike": true},
+            {"kind": "TEXT", "text": "double struck by its style", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " then plain."}
           ]
         },
@@ -85,7 +85,10 @@
           "address": "body/8",
           "kind": "PARAGRAPH",
           "story": "MAIN",
-          "runs": [{"kind": "TEXT", "text": "N08 Remove the last word "}, {"kind": "TEXT", "text": "here", "strike": true}]
+          "runs": [
+            {"kind": "TEXT", "text": "N08 Remove the last word "},
+            {"kind": "TEXT", "text": "here", "strike": true, "struck": true}
+          ]
         },
         {
           "address": "body/9",
@@ -93,7 +96,7 @@
           "story": "MAIN",
           "runs": [
             {"kind": "TEXT", "text": "N09 Replace the old "},
-            {"kind": "TEXT", "text": "term", "strike": true},
+            {"kind": "TEXT", "text": "term", "strike": true, "struck": true},
             {"kind": "TEXT", "text": "."}
           ]
         },
@@ -114,7 +117,7 @@
     "original": {"options": {"view": "original"}, "sameAs": "accepted"},
     "markup": {
       "options": {"view": "markup", "markup_detail": "author_date"},
-      "plainText": "CR-068 phase 2 probe: the second base, nothing tracked. Built by docx4j (ManualRedlineProbeBuilder); the text of each case starts with its tag, N01 to N10.\nN01 The party shall promptly notify the other.\nN02 Fee: EUR 500 EUR 450 a month.\nN03 Term: two years one year.\nN04 Note: urgent item.\nN05 Colour: blue words stay.\nN06 Underline: no underline stays.\nN07 Style: double struck by its style then plain.\nN08 Remove the last word here\nN09 Replace the old term.\nN10 A comment is anchored on these words.{>>CR-068 base, 2026-10-30T09:00:00: N10 comment: withdrawn added kept.<<}\nEnd of the second probe.\n",
+      "plainText": "CR-068 phase 2 probe: the second base, nothing tracked. Built by docx4j (ManualRedlineProbeBuilder); the text of each case starts with its tag, N01 to N10.\nN01 The party shall promptly notify the other.\nN02 Fee: ~~EUR 500~~ EUR 450 a month.\nN03 Term: two years ~~one year~~.\nN04 Note: urgent item.\nN05 Colour: blue words stay.\nN06 Underline: no underline stays.\nN07 Style: ~~double struck by its style~~ then plain.\nN08 Remove the last word ~~here~~\nN09 Replace the old ~~term~~.\nN10 A comment is anchored on these words.{>>CR-068 base, 2026-10-30T09:00:00: N10 comment: withdrawn added kept.<<}\nEnd of the second probe.\n",
       "blocks": [
         {
           "address": "body/0",
@@ -139,7 +142,7 @@
           "story": "MAIN",
           "runs": [
             {"kind": "TEXT", "text": "N02 Fee: "},
-            {"kind": "TEXT", "text": "EUR 500", "strike": true},
+            {"kind": "TEXT", "text": "EUR 500", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " EUR 450 a month."}
           ]
         },
@@ -149,7 +152,7 @@
           "story": "MAIN",
           "runs": [
             {"kind": "TEXT", "text": "N03 Term: two years "},
-            {"kind": "TEXT", "text": "one year", "strike": true},
+            {"kind": "TEXT", "text": "one year", "strike": true, "struck": true},
             {"kind": "TEXT", "text": "."}
           ]
         },
@@ -177,7 +180,7 @@
           "story": "MAIN",
           "runs": [
             {"kind": "TEXT", "text": "N07 Style: "},
-            {"kind": "TEXT", "text": "double struck by its style", "strike": true},
+            {"kind": "TEXT", "text": "double struck by its style", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " then plain."}
           ]
         },
@@ -185,7 +188,10 @@
           "address": "body/8",
           "kind": "PARAGRAPH",
           "story": "MAIN",
-          "runs": [{"kind": "TEXT", "text": "N08 Remove the last word "}, {"kind": "TEXT", "text": "here", "strike": true}]
+          "runs": [
+            {"kind": "TEXT", "text": "N08 Remove the last word "},
+            {"kind": "TEXT", "text": "here", "strike": true, "struck": true}
+          ]
         },
         {
           "address": "body/9",
@@ -193,7 +199,7 @@
           "story": "MAIN",
           "runs": [
             {"kind": "TEXT", "text": "N09 Replace the old "},
-            {"kind": "TEXT", "text": "term", "strike": true},
+            {"kind": "TEXT", "text": "term", "strike": true, "struck": true},
             {"kind": "TEXT", "text": "."}
           ]
         },
@@ -227,7 +233,7 @@
               "style": "CommentText",
               "runs": [
                 {"kind": "TEXT", "text": "N10 comment: "},
-                {"kind": "TEXT", "text": "withdrawn", "strike": true},
+                {"kind": "TEXT", "text": "withdrawn", "strike": true, "struck": true},
                 {"kind": "TEXT", "text": " added kept."}
               ]
             }
@@ -247,7 +253,7 @@
         "metadata": true,
         "page_markers": true
       },
-      "plainText": "\nCR-068 phase 2 probe: the second base, nothing tracked. Built by docx4j (ManualRedlineProbeBuilder); the text of each case starts with its tag, N01 to N10.\nN01 The party shall promptly notify the other.\nN02 Fee: EUR 500 EUR 450 a month.\nN03 Term: two years one year.\nN04 Note: urgent item.\nN05 Colour: blue words stay.\nN06 Underline: no underline stays.\nN07 Style: double struck by its style then plain.\nN08 Remove the last word here\nN09 Replace the old term.\nN10 A comment is anchored on these words.{>>N10 comment: withdrawn added kept.<<}\nEnd of the second probe.\n",
+      "plainText": "\nCR-068 phase 2 probe: the second base, nothing tracked. Built by docx4j (ManualRedlineProbeBuilder); the text of each case starts with its tag, N01 to N10.\nN01 The party shall promptly notify the other.\nN02 Fee: ~~EUR 500~~ EUR 450 a month.\nN03 Term: two years ~~one year~~.\nN04 Note: urgent item.\nN05 Colour: blue words stay.\nN06 Underline: no underline stays.\nN07 Style: ~~double struck by its style~~ then plain.\nN08 Remove the last word ~~here~~\nN09 Replace the old ~~term~~.\nN10 A comment is anchored on these words.{>>N10 comment: withdrawn added kept.<<}\nEnd of the second probe.\n",
       "blocks": [
         {"address": "header:rId4/0", "kind": "PARAGRAPH", "story": "HEADER"},
         {
@@ -273,7 +279,7 @@
           "story": "MAIN",
           "runs": [
             {"kind": "TEXT", "text": "N02 Fee: "},
-            {"kind": "TEXT", "text": "EUR 500", "strike": true},
+            {"kind": "TEXT", "text": "EUR 500", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " EUR 450 a month."}
           ]
         },
@@ -283,7 +289,7 @@
           "story": "MAIN",
           "runs": [
             {"kind": "TEXT", "text": "N03 Term: two years "},
-            {"kind": "TEXT", "text": "one year", "strike": true},
+            {"kind": "TEXT", "text": "one year", "strike": true, "struck": true},
             {"kind": "TEXT", "text": "."}
           ]
         },
@@ -311,7 +317,7 @@
           "story": "MAIN",
           "runs": [
             {"kind": "TEXT", "text": "N07 Style: "},
-            {"kind": "TEXT", "text": "double struck by its style", "strike": true},
+            {"kind": "TEXT", "text": "double struck by its style", "strike": true, "struck": true},
             {"kind": "TEXT", "text": " then plain."}
           ]
         },
@@ -319,7 +325,10 @@
           "address": "body/8",
           "kind": "PARAGRAPH",
           "story": "MAIN",
-          "runs": [{"kind": "TEXT", "text": "N08 Remove the last word "}, {"kind": "TEXT", "text": "here", "strike": true}]
+          "runs": [
+            {"kind": "TEXT", "text": "N08 Remove the last word "},
+            {"kind": "TEXT", "text": "here", "strike": true, "struck": true}
+          ]
         },
         {
           "address": "body/9",
@@ -327,7 +336,7 @@
           "story": "MAIN",
           "runs": [
             {"kind": "TEXT", "text": "N09 Replace the old "},
-            {"kind": "TEXT", "text": "term", "strike": true},
+            {"kind": "TEXT", "text": "term", "strike": true, "struck": true},
             {"kind": "TEXT", "text": "."}
           ]
         },
@@ -361,7 +370,7 @@
               "style": "CommentText",
               "runs": [
                 {"kind": "TEXT", "text": "N10 comment: "},
-                {"kind": "TEXT", "text": "withdrawn", "strike": true},
+                {"kind": "TEXT", "text": "withdrawn", "strike": true, "struck": true},
                 {"kind": "TEXT", "text": " added kept."}
               ]
             }

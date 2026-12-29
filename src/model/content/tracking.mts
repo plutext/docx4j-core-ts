@@ -861,20 +861,29 @@ export function restoreRPr(holder: { rPr?: wml.RPr }, original: wml.RPr): void {
   else { holder.rPr = original; linkParents(original, holder); }
 }
 
+/**
+ * The properties `restorePPr` gives a paragraph in place of `current`, new, `current` and its paragraph untouched: the
+ * recorded ones, copied, with the mark's run properties and the section, `current`'s own objects, their `PARENT` still
+ * `current`. docx4j `Props.restoredPPr` (17.3.10), less its two rules on a list paragraph, `rejectedPPr`'s here.
+ */
+export function restoredPPr(current: wml.PPr, original: wml.PPrBase | undefined): wml.PPr {
+  const restored = { TYPE_NAME: 'org_docx4j_wml.PPr' } as wml.PPr;
+  for (const [key, value] of Object.entries(original ?? {})) {
+    if (key === 'TYPE_NAME' || key === 'PARENT') continue;
+    (restored as unknown as Record<string, unknown>)[key] = deepCopy(value);
+  }
+  if (current.rPr) restored.rPr = current.rPr;
+  if (current.sectPr) restored.sectPr = current.sectPr;
+  return restored;
+}
+
 /** Replaces a paragraph's properties with `original` (a `w:pPrChange/w:pPr`), keeping the mark and the section. */
 export function restorePPr(p: wml.P, original: wml.PPrBase | undefined): void {
   const pPr = p.pPr;
   if (!pPr) return;
-  const keep = { rPr: pPr.rPr, sectPr: pPr.sectPr };
+  const restored = restoredPPr(pPr, original);
   for (const key of Object.keys(pPr)) if (key !== 'TYPE_NAME' && key !== 'PARENT') delete (pPr as unknown as Record<string, unknown>)[key];
-  if (original) {
-    for (const [key, value] of Object.entries(original)) {
-      if (key === 'TYPE_NAME' || key === 'PARENT') continue;
-      (pPr as unknown as Record<string, unknown>)[key] = deepCopy(value);
-    }
-  }
-  if (keep.rPr) pPr.rPr = keep.rPr;
-  if (keep.sectPr) pPr.sectPr = keep.sectPr;
+  for (const [key, value] of Object.entries(restored)) if (key !== 'TYPE_NAME') (pPr as unknown as Record<string, unknown>)[key] = value;
   linkParents(pPr, p);
   pruneParagraphProperties(p);
 }

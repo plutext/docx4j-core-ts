@@ -1,10 +1,10 @@
 {
   "header": {
-    "harnessVersion": "2",
-    "docx4jCommit": "4afcf4be84a029a4eacb432e2ae3bb7a45d8bf7a",
-    "docx4jVersion": "docx4j-core-17.3.6.jar",
-    "docx4jCoreJarSha256": "712f549dcbf57df8",
-    "date": "2026-11-09T20:31:48Z",
+    "harnessVersion": "3",
+    "docx4jCommit": "0a0b8e703f4bc2ca8feec3acbf9843a25f4642ca",
+    "docx4jVersion": "docx4j-core-17.3.10-SNAPSHOT.jar",
+    "docx4jCoreJarSha256": "e2a27a0e4b681ae3",
+    "date": "2026-12-29T05:45:36Z",
     "fixture": "text-extraction/revisions/cr043/s17/17-text-left-accepted.docx",
     "fixtureBytes": 16412,
     "timeZone": "UTC",
@@ -30,7 +30,7 @@
   "readings": {
     "accepted": {
       "options": {},
-      "plainText": "CR-043 section 17 probe: the three paragraph-mark rules where text is left, and an emptied paragraph before a control (23 October 2026). Each case: BEGINn, the case, ENDn.\nBEGIN1 text left before a table: HEAD1A kept, HEAD1B deleted, the mark deleted, a table next\nHEAD1A T1R1C1\tT1R1C2\nEND1\nBEGIN2 a control whose last paragraph keeps text: LIST2A kept, LIST2B deleted, the mark deleted\nPLAIN2A in the control\nLIST2A \nEND2\nBEGIN3 an emptied paragraph before a control: HEAD3A HEAD3B deleted, the mark deleted, a control next\nBODY3A in the control\nEND3\nBEGIN4 an emptied last paragraph of a table cell: C4A deleted, the mark deleted; the cell keeps a paragraph?\nC4 first paragraph kept\nEND4\nBEGIN5 text left before a control whose first paragraph is a numbered item: HEAD5A kept, HEAD5B deleted, the mark deleted\nHEAD5A \nLIST5A in the control\nPLAIN5B in the control\nEND5\nEND_OF_BODY\n",
+      "plainText": "CR-043 section 17 probe: the three paragraph-mark rules where text is left, and an emptied paragraph before a control (23 October 2026). Each case: BEGINn, the case, ENDn.\nBEGIN1 text left before a table: HEAD1A kept, HEAD1B deleted, the mark deleted, a table next\nHEAD1A T1R1C1\tT1R1C2\nEND1\nBEGIN2 a control whose last paragraph keeps text: LIST2A kept, LIST2B deleted, the mark deleted\nPLAIN2A in the control\nLIST2A \nEND2\nBEGIN3 an emptied paragraph before a control: HEAD3A HEAD3B deleted, the mark deleted, a control next\nBODY3A in the control\nEND3\nBEGIN4 an emptied last paragraph of a table cell: C4A deleted, the mark deleted; the cell keeps a paragraph?\nC4 first paragraph kept\nEND4\nBEGIN5 text left before a control whose first paragraph is a numbered item: HEAD5A kept, HEAD5B deleted, the mark deleted\n1.\tHEAD5A \n2.\tLIST5A in the control\nPLAIN5B in the control\nEND5\nEND_OF_BODY\n",
       "blocks": [
         {
           "address": "body/0",
@@ -205,6 +205,7 @@
           "style": "ListParagraph",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "1.\t",
           "numbering": {
             "numId": "1",
             "level": 0,
@@ -225,6 +226,7 @@
           "style": "ListParagraph",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "2.\t",
           "numbering": {
             "numId": "1",
             "level": 0,

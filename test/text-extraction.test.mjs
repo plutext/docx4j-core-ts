@@ -419,14 +419,16 @@ test('the agreement test\'s fixtures: docx4j\'s 174 revisions fixtures and 82 te
   assert.ok(!fixtures.some((f) => REFUSED.has(f.name.slice(f.name.lastIndexOf('/') + 1))));
 });
 
-test('the agreement test (REQ-406, REQ-1202): the views\' walk is the text of the copy acceptAllRevisions or rejectAllRevisions leaves, on every fixture', async () => {
+test('the agreement test (REQ-406, REQ-1202): the views\' walk is the text, the Markdown and the blocks of the copy acceptAllRevisions or rejectAllRevisions leaves, on every fixture', async () => {
   const result = await agreement(fixtures, agreementEngine(), (bytes) => WordprocessingMLPackage.load(bytes));
   assert.equal(result.pending, 0);
   // the eight files whose styles or numbering part cannot be read (docx4j 17.3.6's broken-part/ and part-not-read/) are
   // compared too: the content API refuses them (CR-001 section 26), but resolve-all reads them, as docx4j's does, and
   // the walk reads the part as absent (CR-012 sections 28 and 31)
   assert.equal(result.compared, fixtures.length * 4, 'two views, default scope and all stories');
-  assert.deepEqual(result.differences, []);
+  // the one known difference, docx4j-python's too (its CR-052): Reject All merges the grid columns no cell of table C23
+  // needs, as Word does, so its Markdown has two columns where the walk's has the grid's four; the text is the same
+  assert.deepEqual(result.differences.map((d) => d.replace(/: line \d+/, '')), ['', ' (all stories)'].map((all) => `revisions/cr043/cr043-tracked.docx original${all}\n  walk: |C23 r1c1||C23 r1c2||\n  copy: |C23 r1c1|C23 r1c2|`));
 });
 
 test('the agreement runner reports where the walk and the resolved copy part', async () => {

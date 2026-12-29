@@ -323,7 +323,7 @@ test('a list style the document has under another id is copied with its list, an
   const body = await pkg.getBody();
   body.insertParagraph('own', 'End').styleId = 'Aufzhlungszeichen';
   body.insertParagraph('copy', 'End').styleId = 'ListBullet';
-  assert.deepEqual((await labelled(await WordprocessingMLPackage.load(await pkg.save()))).slice(-2), ['\uF0B7\town', '\uF0B7\tcopy']);
+  assert.deepEqual((await labelled(await WordprocessingMLPackage.load(await pkg.save()))).slice(-2), ['\u2022\town', '\u2022\tcopy']);
   // the level is still nobody else's: a style of another name, or a custom one of the name, brings no label
   const styles = await stylesPart(pkg).getContents();
   const copy = styles.style.find((s) => s.styleId === 'ListBullet');
@@ -422,7 +422,7 @@ test('the ids of the lists that list styles bring can be chosen, and the rest st
   assert.equal(numbering.num.length, 4, 'ListBullet5 wasn\'t asked for, so its ids aren\'t used');
   assert.equal(numbering.abstractNum.length, 4);
   (await pkg.getBody()).insertParagraph('a bullet', 'End').styleId = 'ListBullet';
-  assert.equal((await labelled(await WordprocessingMLPackage.load(await pkg.save()))).at(-1), '\uF0B7\ta bullet');
+  assert.equal((await labelled(await WordprocessingMLPackage.load(await pkg.save()))).at(-1), '\u2022\ta bullet');
 });
 
 test('ids that clash, or can\'t be a list\'s, are refused with nothing changed', async () => {

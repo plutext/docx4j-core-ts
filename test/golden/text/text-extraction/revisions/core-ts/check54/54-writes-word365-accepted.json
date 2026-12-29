@@ -1,10 +1,10 @@
 {
   "header": {
-    "harnessVersion": "2",
-    "docx4jCommit": "4afcf4be84a029a4eacb432e2ae3bb7a45d8bf7a",
-    "docx4jVersion": "docx4j-core-17.3.6.jar",
-    "docx4jCoreJarSha256": "712f549dcbf57df8",
-    "date": "2026-11-09T20:31:48Z",
+    "harnessVersion": "3",
+    "docx4jCommit": "0a0b8e703f4bc2ca8feec3acbf9843a25f4642ca",
+    "docx4jVersion": "docx4j-core-17.3.10-SNAPSHOT.jar",
+    "docx4jCoreJarSha256": "e2a27a0e4b681ae3",
+    "date": "2026-12-29T05:45:36Z",
     "fixture": "text-extraction/revisions/core-ts/check54/54-writes-word365-accepted.docx",
     "fixtureBytes": 31143,
     "timeZone": "UTC",
@@ -30,7 +30,7 @@
   "readings": {
     "accepted": {
       "options": {},
-      "plainText": "Check 54. Each case is a region: its BEGIN paragraph, its content, its END paragraph.\nBEGIN1 IN1 paragraph-before untracked word head1b\nHEAD1A \nNEWPARA\nHEAD1B HEAD1C\nBODY1A BODY1B\nEND1\nBEGIN2 IN1 paragraph-after untracked word head2b\nHEAD2A HEAD2B\nNEWPARA\n HEAD2C\nBODY2A BODY2B\nEND2\nBEGIN3 IN1 paragraph-before tracked word head3b\nHEAD3A \nNEWPARA\nHEAD3B HEAD3C\nBODY3A BODY3B\nEND3\nBEGIN4 IN1 replace tracked word head4b\nHEAD4A NEWTEXT HEAD4C\nBODY4A BODY4B\nEND4\nBEGIN5 TE delete untracked from head5b to-table t5r1c1a\nHEAD5A PLAIN5A PLAIN5B\nEND5\nBEGIN6 TE delete tracked from head6b to-table t6r1c1a\nHEAD6A PLAIN6A PLAIN6B\nEND6\nBEGIN7 TE replace untracked from head7b to-table t7r1c1a\nHEAD7A HEAD7B HEAD7C\nT7R1C1A T7R1C1B\tT7R1C2A T7R1C2B\nT7R2C1A T7R2C1B\tT7R2C2A T7R2C2B\nPLAIN7A PLAIN7B\nEND7\nBEGIN8 WT delete untracked whole body8a\nT8R1C1A T8R1C1B\tT8R1C2A T8R1C2B\nT8R2C1A T8R2C1B\tT8R2C2A T8R2C2B\nPLAIN8A PLAIN8B\nEND8\nBEGIN9 WT delete tracked whole body9a\nT9R1C1A T9R1C1B\tT9R1C2A T9R1C2B\nT9R2C1A T9R2C1B\tT9R2C2A T9R2C2B\nPLAIN9A PLAIN9B\nEND9\nBEGIN10 WL delete untracked whole list10a\nBODY10A BODY10B\tT10R1C2A T10R1C2B\nEND10\nBEGIN11 WL delete tracked whole list11a\nBODY11A BODY11B\tT11R1C2A T11R1C2B\nEND11\nBEGIN12 WC delete untracked whole list12a\nHEAD12A HEAD12B HEAD12C\nBODY12A BODY12B\nEND12\nBEGIN13 WC delete tracked whole list13a\nHEAD13A HEAD13B HEAD13C\nBODY13A BODY13B\n\nEND13\nBEGIN14 CCW delete untracked from head14b to body14a\nHEAD14A  BODY14B\nEND14\nBEGIN15 CCW delete tracked from head15b to body15a\nHEAD15A  BODY15B\nEND15\nBEGIN16 CCW replace untracked from head16b to body16a\nHEAD16A NEWTEXT BODY16B\nEND16\nBEGIN17 CCW replace tracked from head17b to body17a\nHEAD17A NEWTEXT BODY17B\nEND17\nBEGIN18 CCI delete untracked from head18b to body18a\nHEAD18A \n BODY18B\nLIST18A LIST18B\nEND18\nBEGIN19 CCI delete tracked from head19b to body19a\nHEAD19A \n BODY19B\nLIST19A LIST19B\nEND19\nBEGIN20 CCO delete untracked from body20b to plain20a\nHEAD20A HEAD20B HEAD20C\nBODY20A \n PLAIN20B\nEND20\nBEGIN21 QP italic untracked from quote21b to plain21a\nQUOTE21A QUOTE21B\nPLAIN21A PLAIN21B\nEND21\nBEGIN22 QP italic tracked from quote22b to plain22a\nQUOTE22A QUOTE22B\nPLAIN22A PLAIN22B\nEND22\nBEGIN23 HP size14 untracked from head23b to plain23a\nHEAD23A HEAD23B HEAD23C\nPLAIN23A PLAIN23B\nEND23\nBEGIN24 HP size14 tracked from head24b to plain24a\nHEAD24A HEAD24B HEAD24C\nPLAIN24A PLAIN24B\nEND24\nBEGIN25 LP underline untracked from list25b to plain25a\nLIST25A LIST25B\nPLAIN25A PLAIN25B\nEND25\nBEGIN26 PS replace untracked from plain26b to styl26a\nPLAIN26A NEWTEXT STYL26B\nEND26\nBEGIN27 CMT delete untracked from head27a to body27a\n BODY27B\nEND27\nBEGIN28 CMT delete tracked from head28a to body28a\n BODY28B\nEND28\nBEGIN29 CMS delete untracked from head29a to body29a\n BODY29B\nEND29\nBEGIN30 BMK delete untracked from head30a to body30a\n BODY30B\nEND30\nBEGIN31 OWN own-delete tracked from head31b to own31a\nHEAD31A  OWN31B\nBODY31A BODY31B\nEND31\nBEGIN32 BL style untracked from body32b to list32a\nBODY32A BODY32B\nLIST32A LIST32B\nEND32\nBEGIN33 BL style tracked from body33b to list33a\nBODY33A BODY33B\nLIST33A LIST33B\nEND33\nBEGIN34 HB hyperlink untracked from head34b to body34a\nHEAD34A HEAD34B HEAD34C\nBODY34A BODY34B\nEND34\nBEGIN35 HB ooxml untracked from head35b to body35a\nHEAD35A NEWOOXML BODY35B\nEND35\nBEGIN36 HB control untracked from head36b to body36a\nHEAD36A HEAD36B HEAD36C\nBODY36A BODY36B\nEND36\nBEGIN37 W2 control untracked from head37b to-mark body37a\nHEAD37A HEAD37B HEAD37C\nBODY37A BODY37B\nPLAIN37A PLAIN37B\nEND37\nBEGIN38 WP control untracked start head38a to-mark body38a\nHEAD38A HEAD38B HEAD38C\nBODY38A BODY38B\nPLAIN38A PLAIN38B\nEND38\nBEGIN39 TBL control untracked from head39b to body39a\nHEAD39A HEAD39B HEAD39C\nT39R1C1A T39R1C1B\tT39R1C2A T39R1C2B\nT39R2C1A T39R2C1B\tT39R2C2A T39R2C2B\nBODY39A BODY39B\nEND39\nBEGIN40 INTO control untracked from head40b to t40r2c1a\nHEAD40A HEAD40B HEAD40C\nT40R1C1A T40R1C1B\tT40R1C2A T40R1C2B\nT40R2C1A T40R2C1B\tT40R2C2A T40R2C2B\nBODY40A BODY40B\nEND40\nBEGIN41 CELL control untracked from t41r1c1b to body41a\nHEAD41A HEAD41B HEAD41C\nT41R1C1A T41R1C1B\tT41R1C2A T41R1C2B\nT41R2C1A T41R2C1B\tT41R2C2A T41R2C2B\nBODY41A BODY41B\nEND41\nBEGIN42 HB control tracked from head42b to body42a\nHEAD42A HEAD42B HEAD42C\nBODY42A BODY42B\nEND42\nBEGIN43 WP control tracked start head43a to-mark body43a\nHEAD43A HEAD43B HEAD43C\nBODY43A BODY43B\nPLAIN43A PLAIN43B\nEND43\nEnd of check 54.\n",
+      "plainText": "Check 54. Each case is a region: its BEGIN paragraph, its content, its END paragraph.\nBEGIN1 IN1 paragraph-before untracked word head1b\nHEAD1A \nNEWPARA\nHEAD1B HEAD1C\nBODY1A BODY1B\nEND1\nBEGIN2 IN1 paragraph-after untracked word head2b\nHEAD2A HEAD2B\nNEWPARA\n HEAD2C\nBODY2A BODY2B\nEND2\nBEGIN3 IN1 paragraph-before tracked word head3b\nHEAD3A \nNEWPARA\nHEAD3B HEAD3C\nBODY3A BODY3B\nEND3\nBEGIN4 IN1 replace tracked word head4b\nHEAD4A NEWTEXT HEAD4C\nBODY4A BODY4B\nEND4\nBEGIN5 TE delete untracked from head5b to-table t5r1c1a\nHEAD5A PLAIN5A PLAIN5B\nEND5\nBEGIN6 TE delete tracked from head6b to-table t6r1c1a\nHEAD6A PLAIN6A PLAIN6B\nEND6\nBEGIN7 TE replace untracked from head7b to-table t7r1c1a\nHEAD7A HEAD7B HEAD7C\nT7R1C1A T7R1C1B\tT7R1C2A T7R1C2B\nT7R2C1A T7R2C1B\tT7R2C2A T7R2C2B\nPLAIN7A PLAIN7B\nEND7\nBEGIN8 WT delete untracked whole body8a\nT8R1C1A T8R1C1B\tT8R1C2A T8R1C2B\nT8R2C1A T8R2C1B\tT8R2C2A T8R2C2B\nPLAIN8A PLAIN8B\nEND8\nBEGIN9 WT delete tracked whole body9a\nT9R1C1A T9R1C1B\tT9R1C2A T9R1C2B\nT9R2C1A T9R2C1B\tT9R2C2A T9R2C2B\nPLAIN9A PLAIN9B\nEND9\nBEGIN10 WL delete untracked whole list10a\n[table: listed format]\nBODY10A BODY10B; 1.\t\tT10R1C2A T10R1C2B\nEND10\nBEGIN11 WL delete tracked whole list11a\n[table: listed format]\nBODY11A BODY11B; 1.\t\tT11R1C2A T11R1C2B\nEND11\nBEGIN12 WC delete untracked whole list12a\nHEAD12A HEAD12B HEAD12C\nBODY12A BODY12B\nEND12\nBEGIN13 WC delete tracked whole list13a\nHEAD13A HEAD13B HEAD13C\nBODY13A BODY13B\n\nEND13\nBEGIN14 CCW delete untracked from head14b to body14a\nHEAD14A  BODY14B\nEND14\nBEGIN15 CCW delete tracked from head15b to body15a\nHEAD15A  BODY15B\nEND15\nBEGIN16 CCW replace untracked from head16b to body16a\nHEAD16A NEWTEXT BODY16B\nEND16\nBEGIN17 CCW replace tracked from head17b to body17a\nHEAD17A NEWTEXT BODY17B\nEND17\nBEGIN18 CCI delete untracked from head18b to body18a\nHEAD18A \n BODY18B\n1.\tLIST18A LIST18B\nEND18\nBEGIN19 CCI delete tracked from head19b to body19a\nHEAD19A \n BODY19B\n1.\tLIST19A LIST19B\nEND19\nBEGIN20 CCO delete untracked from body20b to plain20a\nHEAD20A HEAD20B HEAD20C\nBODY20A \n PLAIN20B\nEND20\nBEGIN21 QP italic untracked from quote21b to plain21a\nQUOTE21A QUOTE21B\nPLAIN21A PLAIN21B\nEND21\nBEGIN22 QP italic tracked from quote22b to plain22a\nQUOTE22A QUOTE22B\nPLAIN22A PLAIN22B\nEND22\nBEGIN23 HP size14 untracked from head23b to plain23a\nHEAD23A HEAD23B HEAD23C\nPLAIN23A PLAIN23B\nEND23\nBEGIN24 HP size14 tracked from head24b to plain24a\nHEAD24A HEAD24B HEAD24C\nPLAIN24A PLAIN24B\nEND24\nBEGIN25 LP underline untracked from list25b to plain25a\n1.\tLIST25A LIST25B\nPLAIN25A PLAIN25B\nEND25\nBEGIN26 PS replace untracked from plain26b to styl26a\nPLAIN26A NEWTEXT STYL26B\nEND26\nBEGIN27 CMT delete untracked from head27a to body27a\n BODY27B\nEND27\nBEGIN28 CMT delete tracked from head28a to body28a\n BODY28B\nEND28\nBEGIN29 CMS delete untracked from head29a to body29a\n BODY29B\nEND29\nBEGIN30 BMK delete untracked from head30a to body30a\n BODY30B\nEND30\nBEGIN31 OWN own-delete tracked from head31b to own31a\nHEAD31A  OWN31B\nBODY31A BODY31B\nEND31\nBEGIN32 BL style untracked from body32b to list32a\nBODY32A BODY32B\nLIST32A LIST32B\nEND32\nBEGIN33 BL style tracked from body33b to list33a\nBODY33A BODY33B\nLIST33A LIST33B\nEND33\nBEGIN34 HB hyperlink untracked from head34b to body34a\nHEAD34A HEAD34B HEAD34C\nBODY34A BODY34B\nEND34\nBEGIN35 HB ooxml untracked from head35b to body35a\nHEAD35A NEWOOXML BODY35B\nEND35\nBEGIN36 HB control untracked from head36b to body36a\nHEAD36A HEAD36B HEAD36C\nBODY36A BODY36B\nEND36\nBEGIN37 W2 control untracked from head37b to-mark body37a\nHEAD37A HEAD37B HEAD37C\nBODY37A BODY37B\nPLAIN37A PLAIN37B\nEND37\nBEGIN38 WP control untracked start head38a to-mark body38a\nHEAD38A HEAD38B HEAD38C\nBODY38A BODY38B\nPLAIN38A PLAIN38B\nEND38\nBEGIN39 TBL control untracked from head39b to body39a\nHEAD39A HEAD39B HEAD39C\nT39R1C1A T39R1C1B\tT39R1C2A T39R1C2B\nT39R2C1A T39R2C1B\tT39R2C2A T39R2C2B\nBODY39A BODY39B\nEND39\nBEGIN40 INTO control untracked from head40b to t40r2c1a\nHEAD40A HEAD40B HEAD40C\nT40R1C1A T40R1C1B\tT40R1C2A T40R1C2B\nT40R2C1A T40R2C1B\tT40R2C2A T40R2C2B\nBODY40A BODY40B\nEND40\nBEGIN41 CELL control untracked from t41r1c1b to body41a\nHEAD41A HEAD41B HEAD41C\nT41R1C1A T41R1C1B\tT41R1C2A T41R1C2B\nT41R2C1A T41R2C1B\tT41R2C2A T41R2C2B\nBODY41A BODY41B\nEND41\nBEGIN42 HB control tracked from head42b to body42a\nHEAD42A HEAD42B HEAD42C\nBODY42A BODY42B\nEND42\nBEGIN43 WP control tracked start head43a to-mark body43a\nHEAD43A HEAD43B HEAD43C\nBODY43A BODY43B\nPLAIN43A PLAIN43B\nEND43\nEnd of check 54.\n",
       "blocks": [
         {
           "address": "body/0",
@@ -568,6 +568,7 @@
                       "style": "ListParagraph",
                       "indentLeft": 720,
                       "indentHanging": 360,
+                      "listLabel": "1.\t",
                       "numbering": {
                         "numId": "1",
                         "level": 0,
@@ -638,6 +639,7 @@
                       "style": "ListParagraph",
                       "indentLeft": 720,
                       "indentHanging": 360,
+                      "listLabel": "1.\t",
                       "numbering": {
                         "numId": "2",
                         "level": 0,
@@ -864,6 +866,7 @@
           "style": "ListParagraph",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "1.\t",
           "numbering": {
             "numId": "5",
             "level": 0,
@@ -914,6 +917,7 @@
           "style": "ListParagraph",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "1.\t",
           "numbering": {
             "numId": "6",
             "level": 0,
@@ -1103,6 +1107,7 @@
           "style": "ListParagraph",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "1.\t",
           "numbering": {
             "numId": "7",
             "level": 0,
@@ -1880,7 +1885,7 @@
     "original": {"options": {"view": "original"}, "sameAs": "accepted"},
     "markup": {
       "options": {"view": "markup", "markup_detail": "author_date"},
-      "plainText": "Check 54. Each case is a region: its BEGIN paragraph, its content, its END paragraph.\nBEGIN1 IN1 paragraph-before untracked word head1b\nHEAD1A \nNEWPARA\nHEAD1B HEAD1C\nBODY1A BODY1B\nEND1\nBEGIN2 IN1 paragraph-after untracked word head2b\nHEAD2A HEAD2B\nNEWPARA\n HEAD2C\nBODY2A BODY2B\nEND2\nBEGIN3 IN1 paragraph-before tracked word head3b\nHEAD3A \nNEWPARA\nHEAD3B HEAD3C\nBODY3A BODY3B\nEND3\nBEGIN4 IN1 replace tracked word head4b\nHEAD4A NEWTEXT HEAD4C\nBODY4A BODY4B\nEND4\nBEGIN5 TE delete untracked from head5b to-table t5r1c1a\nHEAD5A PLAIN5A PLAIN5B\nEND5\nBEGIN6 TE delete tracked from head6b to-table t6r1c1a\nHEAD6A PLAIN6A PLAIN6B\nEND6\nBEGIN7 TE replace untracked from head7b to-table t7r1c1a\nHEAD7A HEAD7B HEAD7C\nT7R1C1A T7R1C1B\tT7R1C2A T7R1C2B\nT7R2C1A T7R2C1B\tT7R2C2A T7R2C2B\nPLAIN7A PLAIN7B\nEND7\nBEGIN8 WT delete untracked whole body8a\nT8R1C1A T8R1C1B\tT8R1C2A T8R1C2B\nT8R2C1A T8R2C1B\tT8R2C2A T8R2C2B\nPLAIN8A PLAIN8B\nEND8\nBEGIN9 WT delete tracked whole body9a\nT9R1C1A T9R1C1B\tT9R1C2A T9R1C2B\nT9R2C1A T9R2C1B\tT9R2C2A T9R2C2B\nPLAIN9A PLAIN9B\nEND9\nBEGIN10 WL delete untracked whole list10a\nBODY10A BODY10B\tT10R1C2A T10R1C2B\nEND10\nBEGIN11 WL delete tracked whole list11a\nBODY11A BODY11B\tT11R1C2A T11R1C2B\nEND11\nBEGIN12 WC delete untracked whole list12a\nHEAD12A HEAD12B HEAD12C\nBODY12A BODY12B\nEND12\nBEGIN13 WC delete tracked whole list13a\nHEAD13A HEAD13B HEAD13C\nBODY13A BODY13B\n\nEND13\nBEGIN14 CCW delete untracked from head14b to body14a\nHEAD14A  BODY14B\nEND14\nBEGIN15 CCW delete tracked from head15b to body15a\nHEAD15A  BODY15B\nEND15\nBEGIN16 CCW replace untracked from head16b to body16a\nHEAD16A NEWTEXT BODY16B\nEND16\nBEGIN17 CCW replace tracked from head17b to body17a\nHEAD17A NEWTEXT BODY17B\nEND17\nBEGIN18 CCI delete untracked from head18b to body18a\nHEAD18A \n BODY18B\nLIST18A LIST18B\nEND18\nBEGIN19 CCI delete tracked from head19b to body19a\nHEAD19A \n BODY19B\nLIST19A LIST19B\nEND19\nBEGIN20 CCO delete untracked from body20b to plain20a\nHEAD20A HEAD20B HEAD20C\nBODY20A \n PLAIN20B\nEND20\nBEGIN21 QP italic untracked from quote21b to plain21a\nQUOTE21A QUOTE21B\nPLAIN21A PLAIN21B\nEND21\nBEGIN22 QP italic tracked from quote22b to plain22a\nQUOTE22A QUOTE22B\nPLAIN22A PLAIN22B\nEND22\nBEGIN23 HP size14 untracked from head23b to plain23a\nHEAD23A HEAD23B HEAD23C\nPLAIN23A PLAIN23B\nEND23\nBEGIN24 HP size14 tracked from head24b to plain24a\nHEAD24A HEAD24B HEAD24C\nPLAIN24A PLAIN24B\nEND24\nBEGIN25 LP underline untracked from list25b to plain25a\nLIST25A LIST25B\nPLAIN25A PLAIN25B\nEND25\nBEGIN26 PS replace untracked from plain26b to styl26a\nPLAIN26A NEWTEXT STYL26B\nEND26\nBEGIN27 CMT delete untracked from head27a to body27a\n BODY27B\nEND27\nBEGIN28 CMT delete tracked from head28a to body28a\n BODY28B\nEND28\nBEGIN29 CMS delete untracked from head29a to body29a\n BODY29B{>>Check 54, 2026-10-22T00:00:00: ACROSS29<<}\nEND29\nBEGIN30 BMK delete untracked from head30a to body30a\n BODY30B\nEND30\nBEGIN31 OWN own-delete tracked from head31b to own31a\nHEAD31A  OWN31B\nBODY31A BODY31B\nEND31\nBEGIN32 BL style untracked from body32b to list32a\nBODY32A BODY32B\nLIST32A LIST32B\nEND32\nBEGIN33 BL style tracked from body33b to list33a\nBODY33A BODY33B\nLIST33A LIST33B\nEND33\nBEGIN34 HB hyperlink untracked from head34b to body34a\nHEAD34A HEAD34B HEAD34C\nBODY34A BODY34B\nEND34\nBEGIN35 HB ooxml untracked from head35b to body35a\nHEAD35A NEWOOXML BODY35B\nEND35\nBEGIN36 HB control untracked from head36b to body36a\nHEAD36A HEAD36B HEAD36C\nBODY36A BODY36B\nEND36\nBEGIN37 W2 control untracked from head37b to-mark body37a\nHEAD37A HEAD37B HEAD37C\nBODY37A BODY37B\nPLAIN37A PLAIN37B\nEND37\nBEGIN38 WP control untracked start head38a to-mark body38a\nHEAD38A HEAD38B HEAD38C\nBODY38A BODY38B\nPLAIN38A PLAIN38B\nEND38\nBEGIN39 TBL control untracked from head39b to body39a\nHEAD39A HEAD39B HEAD39C\nT39R1C1A T39R1C1B\tT39R1C2A T39R1C2B\nT39R2C1A T39R2C1B\tT39R2C2A T39R2C2B\nBODY39A BODY39B\nEND39\nBEGIN40 INTO control untracked from head40b to t40r2c1a\nHEAD40A HEAD40B HEAD40C\nT40R1C1A T40R1C1B\tT40R1C2A T40R1C2B\nT40R2C1A T40R2C1B\tT40R2C2A T40R2C2B\nBODY40A BODY40B\nEND40\nBEGIN41 CELL control untracked from t41r1c1b to body41a\nHEAD41A HEAD41B HEAD41C\nT41R1C1A T41R1C1B\tT41R1C2A T41R1C2B\nT41R2C1A T41R2C1B\tT41R2C2A T41R2C2B\nBODY41A BODY41B\nEND41\nBEGIN42 HB control tracked from head42b to body42a\nHEAD42A HEAD42B HEAD42C\nBODY42A BODY42B\nEND42\nBEGIN43 WP control tracked start head43a to-mark body43a\nHEAD43A HEAD43B HEAD43C\nBODY43A BODY43B\nPLAIN43A PLAIN43B\nEND43\nEnd of check 54.\n",
+      "plainText": "Check 54. Each case is a region: its BEGIN paragraph, its content, its END paragraph.\nBEGIN1 IN1 paragraph-before untracked word head1b\nHEAD1A \nNEWPARA\nHEAD1B HEAD1C\nBODY1A BODY1B\nEND1\nBEGIN2 IN1 paragraph-after untracked word head2b\nHEAD2A HEAD2B\nNEWPARA\n HEAD2C\nBODY2A BODY2B\nEND2\nBEGIN3 IN1 paragraph-before tracked word head3b\nHEAD3A \nNEWPARA\nHEAD3B HEAD3C\nBODY3A BODY3B\nEND3\nBEGIN4 IN1 replace tracked word head4b\nHEAD4A NEWTEXT HEAD4C\nBODY4A BODY4B\nEND4\nBEGIN5 TE delete untracked from head5b to-table t5r1c1a\nHEAD5A PLAIN5A PLAIN5B\nEND5\nBEGIN6 TE delete tracked from head6b to-table t6r1c1a\nHEAD6A PLAIN6A PLAIN6B\nEND6\nBEGIN7 TE replace untracked from head7b to-table t7r1c1a\nHEAD7A HEAD7B HEAD7C\nT7R1C1A T7R1C1B\tT7R1C2A T7R1C2B\nT7R2C1A T7R2C1B\tT7R2C2A T7R2C2B\nPLAIN7A PLAIN7B\nEND7\nBEGIN8 WT delete untracked whole body8a\nT8R1C1A T8R1C1B\tT8R1C2A T8R1C2B\nT8R2C1A T8R2C1B\tT8R2C2A T8R2C2B\nPLAIN8A PLAIN8B\nEND8\nBEGIN9 WT delete tracked whole body9a\nT9R1C1A T9R1C1B\tT9R1C2A T9R1C2B\nT9R2C1A T9R2C1B\tT9R2C2A T9R2C2B\nPLAIN9A PLAIN9B\nEND9\nBEGIN10 WL delete untracked whole list10a\n[table: listed format]\nBODY10A BODY10B; 1.\t\tT10R1C2A T10R1C2B\nEND10\nBEGIN11 WL delete tracked whole list11a\n[table: listed format]\nBODY11A BODY11B; 1.\t\tT11R1C2A T11R1C2B\nEND11\nBEGIN12 WC delete untracked whole list12a\nHEAD12A HEAD12B HEAD12C\nBODY12A BODY12B\nEND12\nBEGIN13 WC delete tracked whole list13a\nHEAD13A HEAD13B HEAD13C\nBODY13A BODY13B\n\nEND13\nBEGIN14 CCW delete untracked from head14b to body14a\nHEAD14A  BODY14B\nEND14\nBEGIN15 CCW delete tracked from head15b to body15a\nHEAD15A  BODY15B\nEND15\nBEGIN16 CCW replace untracked from head16b to body16a\nHEAD16A NEWTEXT BODY16B\nEND16\nBEGIN17 CCW replace tracked from head17b to body17a\nHEAD17A NEWTEXT BODY17B\nEND17\nBEGIN18 CCI delete untracked from head18b to body18a\nHEAD18A \n BODY18B\n1.\tLIST18A LIST18B\nEND18\nBEGIN19 CCI delete tracked from head19b to body19a\nHEAD19A \n BODY19B\n1.\tLIST19A LIST19B\nEND19\nBEGIN20 CCO delete untracked from body20b to plain20a\nHEAD20A HEAD20B HEAD20C\nBODY20A \n PLAIN20B\nEND20\nBEGIN21 QP italic untracked from quote21b to plain21a\nQUOTE21A QUOTE21B\nPLAIN21A PLAIN21B\nEND21\nBEGIN22 QP italic tracked from quote22b to plain22a\nQUOTE22A QUOTE22B\nPLAIN22A PLAIN22B\nEND22\nBEGIN23 HP size14 untracked from head23b to plain23a\nHEAD23A HEAD23B HEAD23C\nPLAIN23A PLAIN23B\nEND23\nBEGIN24 HP size14 tracked from head24b to plain24a\nHEAD24A HEAD24B HEAD24C\nPLAIN24A PLAIN24B\nEND24\nBEGIN25 LP underline untracked from list25b to plain25a\n1.\tLIST25A LIST25B\nPLAIN25A PLAIN25B\nEND25\nBEGIN26 PS replace untracked from plain26b to styl26a\nPLAIN26A NEWTEXT STYL26B\nEND26\nBEGIN27 CMT delete untracked from head27a to body27a\n BODY27B\nEND27\nBEGIN28 CMT delete tracked from head28a to body28a\n BODY28B\nEND28\nBEGIN29 CMS delete untracked from head29a to body29a\n BODY29B{>>Check 54, 2026-10-22T00:00:00: ACROSS29<<}\nEND29\nBEGIN30 BMK delete untracked from head30a to body30a\n BODY30B\nEND30\nBEGIN31 OWN own-delete tracked from head31b to own31a\nHEAD31A  OWN31B\nBODY31A BODY31B\nEND31\nBEGIN32 BL style untracked from body32b to list32a\nBODY32A BODY32B\nLIST32A LIST32B\nEND32\nBEGIN33 BL style tracked from body33b to list33a\nBODY33A BODY33B\nLIST33A LIST33B\nEND33\nBEGIN34 HB hyperlink untracked from head34b to body34a\nHEAD34A HEAD34B HEAD34C\nBODY34A BODY34B\nEND34\nBEGIN35 HB ooxml untracked from head35b to body35a\nHEAD35A NEWOOXML BODY35B\nEND35\nBEGIN36 HB control untracked from head36b to body36a\nHEAD36A HEAD36B HEAD36C\nBODY36A BODY36B\nEND36\nBEGIN37 W2 control untracked from head37b to-mark body37a\nHEAD37A HEAD37B HEAD37C\nBODY37A BODY37B\nPLAIN37A PLAIN37B\nEND37\nBEGIN38 WP control untracked start head38a to-mark body38a\nHEAD38A HEAD38B HEAD38C\nBODY38A BODY38B\nPLAIN38A PLAIN38B\nEND38\nBEGIN39 TBL control untracked from head39b to body39a\nHEAD39A HEAD39B HEAD39C\nT39R1C1A T39R1C1B\tT39R1C2A T39R1C2B\nT39R2C1A T39R2C1B\tT39R2C2A T39R2C2B\nBODY39A BODY39B\nEND39\nBEGIN40 INTO control untracked from head40b to t40r2c1a\nHEAD40A HEAD40B HEAD40C\nT40R1C1A T40R1C1B\tT40R1C2A T40R1C2B\nT40R2C1A T40R2C1B\tT40R2C2A T40R2C2B\nBODY40A BODY40B\nEND40\nBEGIN41 CELL control untracked from t41r1c1b to body41a\nHEAD41A HEAD41B HEAD41C\nT41R1C1A T41R1C1B\tT41R1C2A T41R1C2B\nT41R2C1A T41R2C1B\tT41R2C2A T41R2C2B\nBODY41A BODY41B\nEND41\nBEGIN42 HB control tracked from head42b to body42a\nHEAD42A HEAD42B HEAD42C\nBODY42A BODY42B\nEND42\nBEGIN43 WP control tracked start head43a to-mark body43a\nHEAD43A HEAD43B HEAD43C\nBODY43A BODY43B\nPLAIN43A PLAIN43B\nEND43\nEnd of check 54.\n",
       "blocks": [
         {
           "address": "body/0",
@@ -2418,6 +2423,7 @@
                       "style": "ListParagraph",
                       "indentLeft": 720,
                       "indentHanging": 360,
+                      "listLabel": "1.\t",
                       "numbering": {
                         "numId": "1",
                         "level": 0,
@@ -2488,6 +2494,7 @@
                       "style": "ListParagraph",
                       "indentLeft": 720,
                       "indentHanging": 360,
+                      "listLabel": "1.\t",
                       "numbering": {
                         "numId": "2",
                         "level": 0,
@@ -2714,6 +2721,7 @@
           "style": "ListParagraph",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "1.\t",
           "numbering": {
             "numId": "5",
             "level": 0,
@@ -2764,6 +2772,7 @@
           "style": "ListParagraph",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "1.\t",
           "numbering": {
             "numId": "6",
             "level": 0,
@@ -2953,6 +2962,7 @@
           "style": "ListParagraph",
           "indentLeft": 720,
           "indentHanging": 360,
+          "listLabel": "1.\t",
           "numbering": {
             "numId": "7",
             "level": 0,

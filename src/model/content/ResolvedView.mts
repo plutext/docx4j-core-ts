@@ -3,8 +3,9 @@
 // listing (`trackedChangesOfStory`) and resolution (`Body.acceptAll`, `TrackedChange.mts`), which is the
 // copy route the text model's views are held equal to (WD REQ-406, the agreement test).
 import type * as wml from '@docx4j/generated-objects-ts/modules/org_docx4j_wml';
+import { rPrFromElements } from '@docx4j/generated-objects-ts/builders/wml';
 import { type Element, typeNameOf, runItemsOf, childrenOf, revisionKindOf, itemTextOf } from './tree.mjs';
-import { type TrackedChange, type MovePiece, movePiecesOf, storyOf, firstCellParagraphOf } from './TrackedChange.mjs';
+import { type TrackedChange, type MovePiece, movePiecesOf, storyOf, firstCellParagraphOf, rejectedPPr } from './TrackedChange.mjs';
 import { trackedChangesOfStory, type Body } from './Body.mjs';
 import { HOLDER_TYPES } from './tracking.mjs';
 
@@ -45,9 +46,10 @@ function listOf(value: unknown): Element[] | undefined {
  * records, change by change, what the resolution would do to the text: a revision taken away, a move's
  * halves and the text typed into a rejected move's destination, an inserted field rejected whole, a row
  * or cell taken away, an equation's run-level revision or structure, a paragraph mark taken away, and an
- * inserted content control rejected (its content left in its place). What a resolution does to
- * properties, range markers, comments' entries and parts is not recorded; the comments a resolution takes
- * whole are (CR-002 section 54).
+ * inserted content control rejected (its content left in its place). What a rejection does to a
+ * paragraph's properties is in `paragraphPropertiesOf`, and to a run's formatting in `runPropertiesOf`; what
+ * a resolution does to other properties, range markers, comments' entries and parts is not recorded; the
+ * comments a resolution takes whole are (CR-002 section 54).
  *
  * A snapshot over the trees it was made from: valid until they change.
  */
@@ -65,8 +67,15 @@ export class ResolvedView {
   private readonly commentsGone = new Set<number>();
   /** Move halves whose story has no piece for them (a text box's, whose paragraphs' story is the body around it). */
   private readonly unreplayed = new Set<TrackedChange>();
+  /** The properties a rejected `w:pPrChange` or a mark's `w:rPrChange` gives back, by the `w:pPr` holding it. */
+  private readonly recordedProperties = new WeakMap<wml.PPr, wml.PPr>();
+  /** The formatting a rejected `w:rPrChange` gives back, by the `w:rPr` holding it. */
+  private readonly recordedFormatting = new WeakMap<wml.RPr, wml.RPr>();
+  /** The package, for the numbering a recorded indent is read against. */
+  private readonly package_: unknown;
 
   private constructor(stories: readonly Body[], readonly accepted: boolean) {
+    this.package_ = stories[0]?.package_;
     const changes: TrackedChange[] = [];
     for (const body of stories) changes.push(...trackedChangesOfStory(body));
     // moves first, story by story, in the resolution's order: their outcome depends on it
@@ -136,24 +145,47 @@ export class ResolvedView {
    * A paragraph's properties in this view, where its mark is gone and no paragraph follows it in its list (Word 365's
    * Accept All, check 54; docx4j CR-043 section 17): a block control next gives it the control's first paragraph's
    * properties, as a join would have (case 19); a control's last paragraph keeps a bare mark, its properties gone, its
-   * text left or not (case 13, the text-left probe's case 2); otherwise its own. docx4j `paragraphPropertiesOf`.
+   * text left or not (case 13, the text-left probe's case 2); otherwise its own. After Reject All a paragraph's own
+   * are those its `w:pPrChange` recorded, its mark's those the mark's `w:rPrChange` did (WD REQ-408). docx4j
+   * `paragraphPropertiesOf`.
    */
   paragraphPropertiesOf(p: wml.P): wml.PPr | undefined {
-    if (!this.marksGone.has(p)) return p.pPr;
+    if (!this.marksGone.has(p)) return this.ownPropertiesOf(p);
     const parent = (p as { PARENT?: { TYPE_NAME?: string } }).PARENT;
     const container = listOf(parent);
     const k = container ? container.findIndex((item) => valueOf(item) === p) : -1;
-    if (!container || k < 0) return p.pPr;
+    if (!container || k < 0) return this.ownPropertiesOf(p);
     const next = this.nextBlock(container, k);
-    if (typeNameOf(next) === 'org_docx4j_wml.P') return p.pPr;    // a join: the walk takes the chain's last
+    if (typeNameOf(next) === 'org_docx4j_wml.P') return this.ownPropertiesOf(p);    // a join: the walk takes the chain's last
     if (next && HOLDER_TYPES.has(typeNameOf(next) ?? '')) {
       for (const o of childrenOf(next as object) ?? []) {
-        if (typeNameOf(o) === 'org_docx4j_wml.P') return (o.value as wml.P).pPr;
+        if (typeNameOf(o) === 'org_docx4j_wml.P') return this.ownPropertiesOf(o.value as wml.P);
         if (typeNameOf(o) === 'org_docx4j_wml.Tbl') break;
       }
     }
     if (next === undefined && SDT_CONTENTS.has(parent?.TYPE_NAME ?? '')) return undefined;   // a bare mark, text or not (the probe's case 2)
-    return p.pPr;
+    return this.ownPropertiesOf(p);
+  }
+
+  /** A paragraph's own properties; after Reject All, what a tracked change of them recorded (its style, its list) in their place. */
+  private ownPropertiesOf(p: wml.P): wml.PPr | undefined {
+    const pPr = p.pPr;
+    if (this.accepted || !pPr) return pPr;
+    let own = this.recordedProperties.get(pPr);
+    if (!own) this.recordedProperties.set(pPr, (own = rejectedPPr(pPr, this.package_)));
+    return own;
+  }
+
+  /**
+   * A run's formatting in this view: its `w:rPr`, or after Reject All what its `w:rPrChange` recorded (WD REQ-408), empty
+   * where the run had none. docx4j `runPropertiesOf`.
+   */
+  runPropertiesOf(r: wml.R): wml.RPr | undefined {
+    const rPr = r.rPr;
+    if (this.accepted || !rPr?.rPrChange) return rPr;
+    let own = this.recordedFormatting.get(rPr);
+    if (!own) this.recordedFormatting.set(rPr, (own = rPrFromElements(rPr.rPrChange.rPr)));
+    return own;
   }
 
   /**

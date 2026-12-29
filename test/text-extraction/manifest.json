@@ -1,13 +1,13 @@
 {
  "docx4j": {
-  "commit": "4a59d6fe92407dc7361b74ade5e62172a4e00693",
-  "date": "2026-12-01",
-  "subject": "CR-050: the SYMBOL-charset limitation names the three 8-bit records the inspector leaves out (META_TEXTOUT, META_EXTTEXTOUT, EMR_EXTTEXTOUTA), in INSPECTION.md's image.metafile_text row and Inspection's image.text limitation; an EMR_EXTTEXTOUTW record is read whatever its font, as the code has done since 2853b7280; no finding changes (core-ts's question; Jason: \"(a) Narrow the texts\", \"make the SYMBOL edit and commit it\")"
+  "commit": "0a0b8e703f4bc2ca8feec3acbf9843a25f4642ca",
+  "date": "2026-12-29",
+  "subject": "CR-046: a document's text and Markdown have its list numbers and bullets by default, and mark text struck by hand with ~~ (WD 0.111 REQ-510, REQ-712, REQ-703): list_labels is on, a bullet that is one only in its font is •, new option struck, one ~~ pair for neighbouring struck runs in Markdown; list_labels: false and struck: asis give the text as it was; the original view reads a paragraph's and a run's formatting as recorded before a tracked change of it, so text hidden with tracking on is in it, as after Reject All, and joined text is in the style of the paragraph it joins; the published goldens recut (labels, and dpp's two struck numbers) (Jason, through the portfolio: \"draft the change to the specification; we will also change docx4j 17.3.10\", \"wording approved; preserve ordinary character bullets\", \"sounds great\"; here: \"yes\")"
  },
  "files": [
   {
    "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/GOLDENS.md",
-   "sha1": "bfccd99da85225aa5377f0e3adfa523818286b7e",
+   "sha1": "787f5c7008d10453fc4cdbc4001e79cefd634950",
    "path": "test/text-extraction/suite/GOLDENS.md"
   },
   {
@@ -17,7 +17,7 @@
   },
   {
    "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/README.md",
-   "sha1": "6821f55c21a587c47c1f83fbb3de5d6cd9639c21",
+   "sha1": "c577dc91ca899e441807d2040383d990da9d42b7",
    "path": "test/text-extraction/suite/README.md"
   },
   {
@@ -27,7 +27,7 @@
   },
   {
    "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/README.md",
-   "sha1": "9c32827c569ee5d82a13eada1d6ef5fdde0e00fe",
+   "sha1": "a5a3cc62170c299e41d19eff256dd7ed14cbfd9d",
    "path": "test/text-extraction/suite/broken-part/README.md"
   },
   {
@@ -297,7 +297,7 @@
   },
   {
    "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/build_broken_part.py",
-   "sha1": "34ad7fdb46314f5538b0c193873935566538fd34",
+   "sha1": "95d3dda4e4d0405d2d43f29c378c3ebbe1ff0d3f",
    "path": "test/text-extraction/suite/broken-part/build_broken_part.py"
   },
   {
@@ -307,7 +307,7 @@
   },
   {
    "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/broken-part/expected-tokens.tsv",
-   "sha1": "ab3a769aa94b3c3b79c0e66d50e5e14e3dc49673",
+   "sha1": "1465c2e5f7caa1ac0336f019618b6b9c45e45c66",
    "path": "test/text-extraction/suite/broken-part/expected-tokens.tsv"
   },
   {
@@ -427,7 +427,7 @@
   },
   {
    "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/dpp/README.md",
-   "sha1": "cd009c0c43ec4a9caf49dc74913f0abac09d4e3e",
+   "sha1": "6fbe4531eaec769d53fb12e608b8aa3ac752973e",
    "path": "test/text-extraction/suite/dpp/README.md"
   },
   {
@@ -647,7 +647,7 @@
   },
   {
    "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/dpp/dpp-forks-word365.accepted.txt",
-   "sha1": "27c0d86b9e6ace9ba83d187e2477a2f5524406bb",
+   "sha1": "7c06a46638272da9522ed066a55b512cfd71972e",
    "path": "test/text-extraction/suite/dpp/dpp-forks-word365.accepted.txt"
   },
   {
@@ -687,7 +687,7 @@
   },
   {
    "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/expected-tokens.tsv",
-   "sha1": "e447774c4f6c435c0950aa80ebe228eef69b343e",
+   "sha1": "b10e57488d5b9b930466e2b8e515968362ea3d6c",
    "path": "test/text-extraction/suite/expected-tokens.tsv"
   },
   {
@@ -897,7 +897,7 @@
   },
   {
    "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/phase0/README.md",
-   "sha1": "73d6361c9f8f620f93939612cfd1f121cd415af2",
+   "sha1": "619b8445d8b3c1f77fb22d3eeb33f4fe5ce2a891",
    "path": "test/text-extraction/suite/phase0/README.md"
   },
   {
@@ -1047,7 +1047,7 @@
   },
   {
    "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/phase0/expected-tokens.tsv",
-   "sha1": "e407e760b955a1be4e488234ed25c6793ba25f27",
+   "sha1": "60b5cfa89f93f006a388950db8966ab369ca3899",
    "path": "test/text-extraction/suite/phase0/expected-tokens.tsv"
   },
   {
@@ -1092,7 +1092,7 @@
   },
   {
    "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/phase0/extraction-probe-structure.accepted.txt",
-   "sha1": "b9393ba4a5cfa253e869ccb6faf350eb126376e5",
+   "sha1": "9e94a36d8ec160688d0a8b483627c37e74b909b3",
    "path": "test/text-extraction/suite/phase0/extraction-probe-structure.accepted.txt"
   },
   {
@@ -1102,7 +1102,7 @@
   },
   {
    "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/phase0/extraction-probe-structure.markup.txt",
-   "sha1": "b9393ba4a5cfa253e869ccb6faf350eb126376e5",
+   "sha1": "9e94a36d8ec160688d0a8b483627c37e74b909b3",
    "path": "test/text-extraction/suite/phase0/extraction-probe-structure.markup.txt"
   },
   {
@@ -1112,12 +1112,12 @@
   },
   {
    "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/phase0/extraction-probe-structure.original.txt",
-   "sha1": "b9393ba4a5cfa253e869ccb6faf350eb126376e5",
+   "sha1": "9e94a36d8ec160688d0a8b483627c37e74b909b3",
    "path": "test/text-extraction/suite/phase0/extraction-probe-structure.original.txt"
   },
   {
    "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/phase0/extraction-probe.accepted.txt",
-   "sha1": "05a321b6f28028943e5b89e9f8837d0830b41867",
+   "sha1": "bf1a82104300f88e9caf6f4c38506626827a4bce",
    "path": "test/text-extraction/suite/phase0/extraction-probe.accepted.txt"
   },
   {
@@ -1127,12 +1127,12 @@
   },
   {
    "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/phase0/extraction-probe.html-reader.accepted.txt",
-   "sha1": "b4aea60e0c35776b60498805970f271e74e66650",
+   "sha1": "76f37550b7ce353a6f787a6359af204c5e27d08b",
    "path": "test/text-extraction/suite/phase0/extraction-probe.html-reader.accepted.txt"
   },
   {
    "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/phase0/extraction-probe.html-reader.markup.txt",
-   "sha1": "5c6eef0ce8c23ee36d6c53a931a7c944c6cb1203",
+   "sha1": "04124b7711896dea161c190bed5a3ee36bb1bac5",
    "path": "test/text-extraction/suite/phase0/extraction-probe.html-reader.markup.txt"
   },
   {
@@ -1142,12 +1142,12 @@
   },
   {
    "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/phase0/extraction-probe.html-reader.original.txt",
-   "sha1": "c52ec432a2c2c43039fa9ba23d21d31238e0fd2c",
+   "sha1": "45c85059d46a23feb9a1072826a75502c1760f91",
    "path": "test/text-extraction/suite/phase0/extraction-probe.html-reader.original.txt"
   },
   {
    "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/phase0/extraction-probe.markup.txt",
-   "sha1": "266f39c00767768705e1cc910ec32a08a4733162",
+   "sha1": "f6e8fd67ebf32eb8fb6865402824e3c414667527",
    "path": "test/text-extraction/suite/phase0/extraction-probe.markup.txt"
   },
   {
@@ -1157,7 +1157,7 @@
   },
   {
    "docx4j": "docx4j-core-tests/src/test/resources/text-extraction/phase0/extraction-probe.original.txt",
-   "sha1": "89d64cb25fda5ace8d4d86387147b2eab7db7968",
+   "sha1": "0257084531534311114b608019cf467f2cc56956",
    "path": "test/text-extraction/suite/phase0/extraction-probe.original.txt"
   },
   {

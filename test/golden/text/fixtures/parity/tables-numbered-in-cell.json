@@ -1,10 +1,10 @@
 {
   "header": {
-    "harnessVersion": "2",
-    "docx4jCommit": "4afcf4be84a029a4eacb432e2ae3bb7a45d8bf7a",
-    "docx4jVersion": "docx4j-core-17.3.6.jar",
-    "docx4jCoreJarSha256": "712f549dcbf57df8",
-    "date": "2026-11-09T20:31:46Z",
+    "harnessVersion": "3",
+    "docx4jCommit": "0a0b8e703f4bc2ca8feec3acbf9843a25f4642ca",
+    "docx4jVersion": "docx4j-core-17.3.10-SNAPSHOT.jar",
+    "docx4jCoreJarSha256": "e2a27a0e4b681ae3",
+    "date": "2026-12-29T05:45:33Z",
     "fixture": "fixtures/parity/tables-numbered-in-cell.docx",
     "fixtureBytes": 11780,
     "timeZone": "UTC",
@@ -14,212 +14,6 @@
   "readings": {
     "accepted": {
       "options": {},
-      "plainText": "(a) body item\n(b) body item\n(c) item in the header row\n(d) item in a body row\n(e) body item after the table\n(f) body item\n(g) item in a table naming no style\n(h) body item, the last\n",
-      "blocks": [
-        {
-          "address": "body/0",
-          "kind": "PARAGRAPH",
-          "story": "MAIN",
-          "style": "ProbeListNumber",
-          "indentLeft": 720,
-          "indentHanging": 360,
-          "numbering": {
-            "numId": "95",
-            "level": 0,
-            "format": "decimal",
-            "levelText": "%1.",
-            "start": 1,
-            "value": 1,
-            "abstractNumId": "95"
-          },
-          "runs": [{"kind": "TEXT", "text": "(a) body item"}]
-        },
-        {
-          "address": "body/1",
-          "kind": "PARAGRAPH",
-          "story": "MAIN",
-          "style": "ProbeListNumber",
-          "indentLeft": 720,
-          "indentHanging": 360,
-          "numbering": {
-            "numId": "95",
-            "level": 0,
-            "format": "decimal",
-            "levelText": "%1.",
-            "start": 1,
-            "value": 2,
-            "abstractNumId": "95"
-          },
-          "runs": [{"kind": "TEXT", "text": "(b) body item"}]
-        },
-        {
-          "address": "body/2",
-          "kind": "TABLE",
-          "story": "MAIN",
-          "rows": [
-            {
-              "address": "body/2/0",
-              "cells": [
-                {
-                  "address": "body/2/0/0",
-                  "blocks": [
-                    {
-                      "address": "body/2/0/0/0",
-                      "kind": "PARAGRAPH",
-                      "story": "MAIN",
-                      "style": "ProbeListNumber",
-                      "indentLeft": 720,
-                      "indentHanging": 360,
-                      "numbering": {
-                        "numId": "95",
-                        "level": 0,
-                        "format": "decimal",
-                        "levelText": "%1.",
-                        "start": 1,
-                        "value": 3,
-                        "abstractNumId": "95"
-                      },
-                      "runs": [{"kind": "TEXT", "text": "(c) item in the header row"}]
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "address": "body/2/1",
-              "cells": [
-                {
-                  "address": "body/2/1/0",
-                  "blocks": [
-                    {
-                      "address": "body/2/1/0/0",
-                      "kind": "PARAGRAPH",
-                      "story": "MAIN",
-                      "style": "ProbeListNumber",
-                      "indentLeft": 720,
-                      "indentHanging": 360,
-                      "numbering": {
-                        "numId": "95",
-                        "level": 0,
-                        "format": "decimal",
-                        "levelText": "%1.",
-                        "start": 1,
-                        "value": 4,
-                        "abstractNumId": "95"
-                      },
-                      "runs": [{"kind": "TEXT", "text": "(d) item in a body row"}]
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "address": "body/3",
-          "kind": "PARAGRAPH",
-          "story": "MAIN",
-          "style": "ProbeListNumber",
-          "indentLeft": 720,
-          "indentHanging": 360,
-          "numbering": {
-            "numId": "95",
-            "level": 0,
-            "format": "decimal",
-            "levelText": "%1.",
-            "start": 1,
-            "value": 5,
-            "abstractNumId": "95"
-          },
-          "runs": [{"kind": "TEXT", "text": "(e) body item after the table"}]
-        },
-        {
-          "address": "body/4",
-          "kind": "PARAGRAPH",
-          "story": "MAIN",
-          "style": "ProbeListNumber",
-          "indentLeft": 720,
-          "indentHanging": 360,
-          "numbering": {
-            "numId": "95",
-            "level": 0,
-            "format": "decimal",
-            "levelText": "%1.",
-            "start": 1,
-            "value": 6,
-            "abstractNumId": "95"
-          },
-          "runs": [{"kind": "TEXT", "text": "(f) body item"}]
-        },
-        {
-          "address": "body/5",
-          "kind": "TABLE",
-          "story": "MAIN",
-          "rows": [
-            {
-              "address": "body/5/0",
-              "cells": [
-                {
-                  "address": "body/5/0/0",
-                  "blocks": [
-                    {
-                      "address": "body/5/0/0/0",
-                      "kind": "PARAGRAPH",
-                      "story": "MAIN",
-                      "style": "ProbeListNumber",
-                      "indentLeft": 720,
-                      "indentHanging": 360,
-                      "numbering": {
-                        "numId": "95",
-                        "level": 0,
-                        "format": "decimal",
-                        "levelText": "%1.",
-                        "start": 1,
-                        "value": 7,
-                        "abstractNumId": "95"
-                      },
-                      "runs": [{"kind": "TEXT", "text": "(g) item in a table naming no style"}]
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "address": "body/6",
-          "kind": "PARAGRAPH",
-          "story": "MAIN",
-          "style": "ProbeListNumber",
-          "indentLeft": 720,
-          "indentHanging": 360,
-          "numbering": {
-            "numId": "95",
-            "level": 0,
-            "format": "decimal",
-            "levelText": "%1.",
-            "start": 1,
-            "value": 8,
-            "abstractNumId": "95"
-          },
-          "runs": [{"kind": "TEXT", "text": "(h) body item, the last"}]
-        }
-      ]
-    },
-    "original": {"options": {"view": "original"}, "sameAs": "accepted"},
-    "markup": {"options": {"view": "markup", "markup_detail": "author_date"}, "sameAs": "accepted"},
-    "everything": {
-      "options": {
-        "include": ["headers", "footers", "comments", "glossary"],
-        "comments": true,
-        "hidden": true,
-        "field_codes": true,
-        "toc": true,
-        "list_labels": true,
-        "alt_text": true,
-        "metadata": true,
-        "page_markers": true
-      },
       "plainText": "1.\t(a) body item\n2.\t(b) body item\n3.\t(c) item in the header row\n4.\t(d) item in a body row\n5.\t(e) body item after the table\n6.\t(f) body item\n7.\t(g) item in a table naming no style\n8.\t(h) body item, the last\n",
       "blocks": [
         {
@@ -419,6 +213,22 @@
           "runs": [{"kind": "TEXT", "text": "(h) body item, the last"}]
         }
       ]
+    },
+    "original": {"options": {"view": "original"}, "sameAs": "accepted"},
+    "markup": {"options": {"view": "markup", "markup_detail": "author_date"}, "sameAs": "accepted"},
+    "everything": {
+      "options": {
+        "include": ["headers", "footers", "comments", "glossary"],
+        "comments": true,
+        "hidden": true,
+        "field_codes": true,
+        "toc": true,
+        "list_labels": true,
+        "alt_text": true,
+        "metadata": true,
+        "page_markers": true
+      },
+      "sameAs": "accepted"
     }
   }
 }

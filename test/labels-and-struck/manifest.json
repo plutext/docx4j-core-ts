@@ -1,0 +1,6 @@
+{
+ "source": "docx4j-core-tests/src/test/resources/text-labels-and-struck.docx at docx4j 0a0b8e703 (VERSION_17_3_10, its CR-046 section 12), copied unedited",
+ "files": [
+  { "name": "text-labels-and-struck.docx", "sha1": "5828b87431596eab0a8b33c6deef22903f69cb46" }
+ ]
+}

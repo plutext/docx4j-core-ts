@@ -80,7 +80,7 @@ test("check 82: Word's six jobs silent and complete, each check answered with no
 test("check 82: the text model shows each case's token exactly where Office JS's Paragraph.text does, in Word's casing", async () => {
   for (const [job, input] of Object.entries(INPUTS)) {
     const word = byCase(JSON.parse(await read(`${job}.check-result.json`)));
-    const text = PlainText.of(await Texts.of(await WordprocessingMLPackage.load(await readFile(input)), TextOptions.of({})));
+    const text = PlainText.of(await Texts.of(await WordprocessingMLPackage.load(await readFile(input)), TextOptions.of({ list_labels: false, struck: 'asis' })));
     const ours = {};
     for (const line of text.split('\n')) for (const cell of line.split(/\t|; /)) {
       const m = /^([A-Za-z]\d\d[A-Za-z]?) \[/.exec(cell.trim());

@@ -809,16 +809,17 @@ export class PropertyResolver {
    * the toggles combined, as Word shows them and Office JS's text leaves them out (Word check 82, CR-012 section 32.2).
    * Undefined for a paragraph in no cell (a text box in a cell included, as `cellContextOf` reads it), in a cell whose
    * table style states no `w:vanish` (where {@link isVanishedByStyles} gives the answer), or whose `PARENT` pointers
-   * aren't there. The table's context is built once a call, a walk of its rows, and only for such a table: by
+   * aren't there. `own` is the paragraph's properties in
+   * the view read. The table's context is built once a call, a walk of its rows, and only for such a table: by
    * `tableContextOf` where given (the content API's, over a table Word joins: CR-038 D7).
    */
-  vanishedInCell(p: wml.P, tableContextOf: (tbl: wml.Tbl) => TableContext = (tbl) => this.tableContext(tbl)): ((runStyleId: string | undefined) => boolean) | undefined {
+  vanishedInCell(p: wml.P, own: wml.PPrBase | undefined = p.pPr, tableContextOf: (tbl: wml.Tbl) => TableContext = (tbl) => this.tableContext(tbl)): ((runStyleId: string | undefined) => boolean) | undefined {
     const found = enclosingCellOf(p);
     if (found === undefined) return undefined;
     const styleId = this.getTableStyleIdOf(found.tbl.tblPr as wml.CTTblPrBase | undefined);
     if (!this.tableStyleStatesVanish(styleId)) return undefined;
-    const cellContext = tableContextOf(found.tbl).forParagraph(found.tr, found.tc, p.pPr);
-    const pStyle = p.pPr?.pStyle?.val;
+    const cellContext = tableContextOf(found.tbl).forParagraph(found.tr, found.tc, own as wml.PPr | undefined);
+    const pStyle = own?.pStyle?.val;
     const pPr = pStyle === undefined ? undefined : { TYPE_NAME: 'org_docx4j_wml.PPr', pStyle: { TYPE_NAME: 'org_docx4j_wml.PPrBase.PStyle', val: pStyle } } as wml.PPr;
     const byRunStyle = new Map<string | undefined, boolean>();
     return (runStyleId) => {

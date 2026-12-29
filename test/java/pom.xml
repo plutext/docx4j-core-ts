@@ -30,7 +30,9 @@
          org.docx4j.model.text, released in 17.3.4 (Maven Central, 2026-10-22), and since its version 2
          (core-ts CR-012 section 24) docx4j CR-069's run members, released in 17.3.5 (Maven Central,
          2026-11-01).  This is the latest release, 17.3.6 (Maven Central, 2026-11-08), for a hand-run
-         check, and the one every golden is cut from (core-ts CR-001 section 27); to measure docx4j's
+         check, and the one every golden is cut from (core-ts CR-001 section 27) but the property ones
+         (17.3.9) and the text ones (docx4j 0a0b8e703, 17.3.10-SNAPSHOT: TextHarness version 3 refuses an
+         earlier docx4j when it runs; core-ts CR-012 section 33.5); to measure docx4j's
          head, build its development branch (VERSION_17_3_7, <revision> 17.3.7-SNAPSHOT) and pass
          -Ddocx4j.version=17.3.7-SNAPSHOT, as the README says and as the workflow does after reading
          docx4j's pom. -->

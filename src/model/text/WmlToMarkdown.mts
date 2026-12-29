@@ -6,6 +6,7 @@ import { LinkTargets } from './LinkTargets.mjs';
 import type { TextOptions } from './TextOptions.mjs';
 import type { TextResult, TextBlock, TextRun, TextRevision, TextNumbering, TextRow, TextCell, TextComment, NoteType, TextVerticalAlignment } from './TextResult.mjs';
 import { CaseMapping } from './CaseMapping.mjs';
+import { trimmedParts } from './normalize.mjs';
 import {
   MdNode, MdDocument, MdParagraph, MdHeading, MdBlockQuote, MdListBlock, MdBulletList, MdOrderedList, MdListItem,
   MdFencedCodeBlock, MdThematicBreak, MdHtmlInline, MdText, MdCode, MdEmphasis, MdStrongEmphasis, MdLink, MdImage,
@@ -551,8 +552,8 @@ export class WmlToMarkdown {
 
   private inlines(block: TextBlock, parent: MdNode, withListLabel: boolean): void {
     const sink = new InlineSink(parent);
-    // under list_labels: true, the label the numbering model computes leads a paragraph that isn't written as
-    // a list item (a numbered heading's "1.2")
+    // the label the numbering model computes leads a paragraph that isn't written as a list item (a numbered heading's
+    // "1.2"), unless list_labels: false
     if (withListLabel && block.listLabel !== undefined && block.listLabel.trim() !== '') {
       sink.text(block.listLabel.replace(/\t/g, ' '), false, false, false);
     }
@@ -650,13 +651,9 @@ export class WmlToMarkdown {
       const line = lines[l]!;
       if (line === '') continue;
       if (run.monospace) {
-        // the tags around the code span, not in it, where they would be its text
-        const t = tag(run.verticalAlignment);
-        if (t !== undefined) sink.node(new MdHtmlInline(`<${t}>`));
-        sink.node(new MdCode(line));
-        if (t !== undefined) sink.node(new MdHtmlInline(`</${t}>`));
+        sink.code(line, run.struck, run.verticalAlignment);
       } else {
-        sink.text(line, bold, run.italic, run.strike, run.verticalAlignment);
+        sink.text(line, bold, run.italic, run.struck, run.verticalAlignment);
       }
     }
   }
@@ -737,18 +734,25 @@ function tag(vertical: TextVerticalAlignment): string | undefined {
   return vertical === 'SUPERSCRIPT' ? 'sup' : vertical === 'SUBSCRIPT' ? 'sub' : undefined;
 }
 
-/** Accumulates same-formatted text, wrapping it on flush. */
+/**
+ * Accumulates same-formatted text, wrapping it on flush. Adjacent struck text shares one pair of `~~`, whatever else
+ * differs, with the white space at either end outside it, and none round white space alone (WD REQ-703, REQ-712):
+ * `~~ one ~~~~two~~` wouldn't be read as struck.
+ */
 class InlineSink {
   private buf = '';
   private bold = false;
   private italic = false;
   private strike = false;
   private vertical: TextVerticalAlignment = 'BASELINE';
+  /** The struck text being written, and white space that belongs in it only if more struck text follows. */
+  private struck: MdStrikethrough | undefined;
+  private space = '';
 
   constructor(private readonly parent: MdNode) {}
 
   text(s: string, b: boolean, i: boolean, st: boolean, v: TextVerticalAlignment = 'BASELINE'): void {
-    if ((b !== this.bold || i !== this.italic || st !== this.strike || v !== this.vertical) && this.buf.length > 0) this.flush();
+    if ((b !== this.bold || i !== this.italic || st !== this.strike || v !== this.vertical) && this.buf.length > 0) this.write();
     this.bold = b;
     this.italic = i;
     this.strike = st;
@@ -761,9 +765,75 @@ class InlineSink {
     this.parent.appendChild(n);
   }
 
+  /** Writes what there is, and ends any struck text. */
   flush(): void {
+    this.write();
+    this.endStruck();
+  }
+
+  /** A code span, in the struck text where it is struck; one that is all white space ends the struck text, unmarked (REQ-712). */
+  code(s: string, st: boolean, v: TextVerticalAlignment): void {
+    this.write();
+    const struck = st && trimmedParts(s)[1] !== '';
+    if (!struck) this.endStruck();
+    // the tags around the code span, not in it, where they would be its text
+    append(struck ? this.struckText('') : this.parent, new MdCode(s), v);
+  }
+
+  private write(): void {
     if (this.buf.length === 0) return;
-    let n: MdNode = new MdText(this.buf);
+    const s = this.buf;
+    this.buf = '';
+    if (!this.strike) {
+      this.endStruck();
+      append(this.parent, this.formatted(s), this.vertical);
+      return;
+    }
+    const [before, inner, after] = trimmedParts(s);
+    if (inner === '') {                                               // white space alone
+      if (this.struck === undefined) this.parent.appendChild(new MdText(s));
+      else this.space += s;
+      return;
+    }
+    append(this.struckText(before), this.formatted(inner), this.vertical);
+    this.space = after;
+  }
+
+  /** The struck text to add to, begun if need be; the white space goes before it, or in it. */
+  private struckText(before: string): MdStrikethrough {
+    const s = this.space + before;
+    this.space = '';
+    if (s !== '') (this.struck ?? this.parent).appendChild(new MdText(s));
+    if (this.struck === undefined) {
+      this.struck = new MdStrikethrough('~~');
+      this.parent.appendChild(this.struck);
+    }
+    return this.struck;
+  }
+
+  private endStruck(): void {
+    if (this.struck !== undefined) this.tagsOutside(this.struck);
+    this.struck = undefined;
+    if (this.space !== '') this.parent.appendChild(new MdText(this.space));
+    this.space = '';
+  }
+
+  /**
+   * One raised or lowered text, struck: its tags go outside the `~~`, as they do outside `**` (REQ-710), since after a letter
+   * or digit and before a tag the `~~` would not open. The struck text is the last thing in its parent here.
+   */
+  private tagsOutside(struck: MdStrikethrough): void {
+    const open = struck.firstChild;
+    const close = struck.lastChild;
+    if (!(open instanceof MdHtmlInline) || !(close instanceof MdHtmlInline) || open === close) return;
+    if (struck.children.slice(1, -1).some((n) => n instanceof MdHtmlInline)) return;
+    this.parent.appendChild(open);
+    this.parent.appendChild(struck);
+    this.parent.appendChild(close);
+  }
+
+  private formatted(s: string): MdNode {
+    let n: MdNode = new MdText(s);
     // strong inside emphasis: the renderer then writes ***both***, rather than switching the inner marker to _
     if (this.bold) {
       const strong = new MdStrongEmphasis();
@@ -775,18 +845,16 @@ class InlineSink {
       em.appendChild(n);
       n = em;
     }
-    if (this.strike) {
-      const st = new MdStrikethrough('~~');
-      st.appendChild(n);
-      n = st;
-    }
-    // the tags outside the emphasis: 48,210<sup>**3**</sup>, where a ** after the digit, before the tag, would not open
-    const t = tag(this.vertical);
-    if (t !== undefined) this.parent.appendChild(new MdHtmlInline(`<${t}>`));
-    this.parent.appendChild(n);
-    if (t !== undefined) this.parent.appendChild(new MdHtmlInline(`</${t}>`));
-    this.buf = '';
+    return n;
   }
+}
+
+/** A node in the tags its raised or lowered text takes, outside its emphasis: 48,210<sup>**3**</sup>, where a ** after the digit, before the tag, would not open. */
+function append(to: MdNode, n: MdNode, v: TextVerticalAlignment): void {
+  const t = tag(v);
+  if (t !== undefined) to.appendChild(new MdHtmlInline(`<${t}>`));
+  to.appendChild(n);
+  if (t !== undefined) to.appendChild(new MdHtmlInline(`</${t}>`));
 }
 
 function isEmpty(block: TextBlock): boolean {

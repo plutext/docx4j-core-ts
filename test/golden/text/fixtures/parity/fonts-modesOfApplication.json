@@ -1,10 +1,10 @@
 {
   "header": {
-    "harnessVersion": "2",
-    "docx4jCommit": "4afcf4be84a029a4eacb432e2ae3bb7a45d8bf7a",
-    "docx4jVersion": "docx4j-core-17.3.6.jar",
-    "docx4jCoreJarSha256": "712f549dcbf57df8",
-    "date": "2026-11-09T20:31:46Z",
+    "harnessVersion": "3",
+    "docx4jCommit": "0a0b8e703f4bc2ca8feec3acbf9843a25f4642ca",
+    "docx4jVersion": "docx4j-core-17.3.10-SNAPSHOT.jar",
+    "docx4jCoreJarSha256": "e2a27a0e4b681ae3",
+    "date": "2026-12-29T05:45:33Z",
     "fixture": "fixtures/parity/fonts-modesOfApplication.docx",
     "fixtureBytes": 11945,
     "timeZone": "UTC",
@@ -32,7 +32,7 @@
   "readings": {
     "accepted": {
       "options": {},
-      "plainText": "The purpose of this document is to show how a font can be applied:\nDirectly to a run (in rPr)\nTo a run via a style in rPr\nVia rPr in a pPr\nVia a style in pPr\nThis is a simple document, with some text in a new font, and an rPr.\n\n\nThis para has an rPr style applied to it.\n",
+      "plainText": "The purpose of this document is to show how a font can be applied:\n\u2022\tDirectly to a run (in rPr)\n\u2022\tTo a run via a style in rPr\n\u2022\tVia rPr in a pPr\n\u2022\tVia a style in pPr\nThis is a simple document, with some text in a new font, and an rPr.\n\n\nThis para has an rPr style applied to it.\n",
       "blocks": [
         {
           "address": "body/0",
@@ -48,6 +48,7 @@
           "style": "ListParagraph",
           "indentLeft": 806,
           "indentHanging": 360,
+          "listLabel": "\u2022\t",
           "numbering": {
             "numId": "1",
             "level": 0,
@@ -68,6 +69,7 @@
           "style": "ListParagraph",
           "indentLeft": 806,
           "indentHanging": 360,
+          "listLabel": "\u2022\t",
           "numbering": {
             "numId": "1",
             "level": 0,
@@ -88,6 +90,7 @@
           "style": "ListParagraph",
           "indentLeft": 806,
           "indentHanging": 360,
+          "listLabel": "\u2022\t",
           "numbering": {
             "numId": "1",
             "level": 0,
@@ -108,6 +111,7 @@
           "style": "ListParagraph",
           "indentLeft": 806,
           "indentHanging": 360,
+          "listLabel": "\u2022\t",
           "numbering": {
             "numId": "1",
             "level": 0,
@@ -167,7 +171,7 @@
         "metadata": true,
         "page_markers": true
       },
-      "plainText": "[core properties: creator: Jason Harrop; revision: 2; lastModifiedBy: Jason Harrop; created: 2008-02-27T11:54:00Z; modified: 2008-02-27T11:54:00Z]\n[application properties: Application: Microsoft Office Word; AppVersion: 12.0000; Company: Expression Engineering Pty Ltd; Template: Normal.dotm; TotalTime: 3; DocSecurity: 0]\nThe purpose of this document is to show how a font can be applied:\n\uf0b7\tDirectly to a run (in rPr)\n\uf0b7\tTo a run via a style in rPr\n\uf0b7\tVia rPr in a pPr\n\uf0b7\tVia a style in pPr\nThis is a simple document, with some text in a new font, and an rPr.\n\n\nThis para has an rPr style applied to it.\n",
+      "plainText": "[core properties: creator: Jason Harrop; revision: 2; lastModifiedBy: Jason Harrop; created: 2008-02-27T11:54:00Z; modified: 2008-02-27T11:54:00Z]\n[application properties: Application: Microsoft Office Word; AppVersion: 12.0000; Company: Expression Engineering Pty Ltd; Template: Normal.dotm; TotalTime: 3; DocSecurity: 0]\nThe purpose of this document is to show how a font can be applied:\n\u2022\tDirectly to a run (in rPr)\n\u2022\tTo a run via a style in rPr\n\u2022\tVia rPr in a pPr\n\u2022\tVia a style in pPr\nThis is a simple document, with some text in a new font, and an rPr.\n\n\nThis para has an rPr style applied to it.\n",
       "blocks": [
         {
           "address": "body/0",
@@ -183,7 +187,7 @@
           "style": "ListParagraph",
           "indentLeft": 806,
           "indentHanging": 360,
-          "listLabel": "\uf0b7\t",
+          "listLabel": "\u2022\t",
           "numbering": {
             "numId": "1",
             "level": 0,
@@ -204,7 +208,7 @@
           "style": "ListParagraph",
           "indentLeft": 806,
           "indentHanging": 360,
-          "listLabel": "\uf0b7\t",
+          "listLabel": "\u2022\t",
           "numbering": {
             "numId": "1",
             "level": 0,
@@ -225,7 +229,7 @@
           "style": "ListParagraph",
           "indentLeft": 806,
           "indentHanging": 360,
-          "listLabel": "\uf0b7\t",
+          "listLabel": "\u2022\t",
           "numbering": {
             "numId": "1",
             "level": 0,
@@ -246,7 +250,7 @@
           "style": "ListParagraph",
           "indentLeft": 806,
           "indentHanging": 360,
-          "listLabel": "\uf0b7\t",
+          "listLabel": "\u2022\t",
           "numbering": {
             "numId": "1",
             "level": 0,
