@@ -228,6 +228,8 @@ src/model/text/   the text model (CR-012, docx4j's org.docx4j.model.text): Texts
 src/office-js/    the Word shim (Word.run(pkg, fn), context.sync, proxies throwing NotSupportedError, enums, Word.supported) and toApiScript; exported only from ./office-js.
                   supported.generated.mts is written by scripts/generate-supported.mjs from test/office-js-subset.ts (npm run generate; pretest runs it): commit it with every subset change
 src/index.mts     re-exports all of the above plus the objects facade
+platform-tests-adapter/ (CR-023; not published) run-adapter.mjs, this package's adapter for open-agreements/docx-platform-tests (protocol 1), and measure.mjs, an evaluator of our own that reads a clone of the
+                  suite as data and runs nothing in it: `node platform-tests-adapter/measure.mjs <clone>`; the clone at ~/git/untrusted is untrusted code, and its runner needs Jason's word
 ```
 
 Key mechanics:
@@ -644,6 +646,7 @@ mirrored), a comment to the minute, the bound-date opt-in off and on, `writeTime
 `word-defaults.test.mjs` CR-039's: docx4j's `DocumentDefaultsTest` and `StyleFallbacksTest` mirrored on its 59 probes (`test/word-defaults/docx4j/`, copied unedited with a SHA-1 manifest) and its `ThemelessScriptFontsTest` on Word check 85's ten (`build.mjs`, Word's saves in `check85/`), through the resolver, the fonts in use, `Font` and `Paragraph`, held to what Word drew,
 `table-rules.test.mjs` CR-002 section 55's: docx4j's `TableRulesTest` ported, and each edit that could leave a cell without a
 last paragraph, untracked and tracked, accepted and rejected (check 52's cases 86 to 95 are held to Word's in `ranges.test.mjs`),
+`platform-tests-adapter.test.mjs` CR-023's: the docx-platform-tests adapter's operations on documents made there, what it declines, its exit codes, and the evaluator on scenarios of our own,
 `examples.test.mjs` runs every example in a child process and asserts a line of its
 output); helpers in `test/helpers.mjs` (`plain()` strips `PARENT` for deep equality). Fixtures under `test/fixtures/` are from docx4j's
 `docx4j-core-tests` resources; `test/README.md` lists them and holds the manual Word acceptance

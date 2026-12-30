@@ -1,0 +1,5 @@
+{
+  "adapterName": "docx4j-core-ts",
+  "adapterCommand": ["node", "adapters/docx4j-core-ts/run-adapter.mjs"],
+  "adapterVersionCommand": ["node", "-p", "JSON.parse(require('fs').readFileSync('adapters/docx4j-core-ts/node_modules/@docx4j/core-ts/package.json')).version"]
+}

@@ -1,11 +1,11 @@
 # CR-023: An adapter for docx-platform-tests, the public conformance matrix
 
-**Status:** Proposed 2026-11-03, from Jason's ruling F2 of the same day (portfolio `mcp_strategy.md` section 14; registry
+**Status:** Implemented 2026-12-30 (section 6), local only: the adapter, an evaluator of our own, and the local column, 38 of 44 passing, every row as
+docx4j-python's. The suite's own runner (D2 (b)) and any submission (D5) wait for Jason. Proposed 2026-11-03, from Jason's ruling F2 of the same day (portfolio `mcp_strategy.md` section 14; registry
 `portfolio/docx-platform-tests`, `48ba846`). He wants docx4j, this package and docx4j-python measured locally against
 `open-agreements/docx-platform-tests`, and adapters submitted upstream for whichever he chooses. docx4j's adapter is
 written (`058ec1d4b`, `docx4j-platform-tests-adapter/`). The protocol and the scenarios were read here from the clone at
-`~/git/untrusted/docx-platform-tests-untrusted` (head `33b4fff`), read only, nothing in it run. D3 decided 2026-12-29;
-D1, D2, D4 and D5 for Jason (section 4).
+`~/git/untrusted/docx-platform-tests-untrusted` (head `33b4fff`), read only, nothing in it run. D3 decided 2026-12-29.
 
 ## 0. Summary
 
@@ -86,10 +86,10 @@ it fails).
 
 | # | Question | Options | Recommendation |
 |---|---|---|---|
-| D1 | Write the adapter now | (a) yes, the local column first; (b) after docx4j's column is run by the suite's own runner | (a). It is glue over existing API, and the evaluator needs no permission. |
-| D2 | How the local column is run | (a) our own evaluator over the scenarios' assertions, as docx4j's; (b) the suite's runner, with your permission to run the clone's code; (c) both | (a) now, and (b) when you run it, or say this session may, with the command in section 2. |
+| D1 | Write the adapter now | (a) yes, the local column first; (b) after docx4j's column is run by the suite's own runner | **Decided** 2026-12-30 (Jason: "then let's do CR-023"): (a). It is glue over existing API, and the evaluator needs no permission. |
+| D2 | How the local column is run | (a) our own evaluator over the scenarios' assertions, as docx4j's; (b) the suite's runner, with your permission to run the clone's code; (c) both | (a) now, and (b) when you run it, or say this session may, with the command in section 2. (a) done 2026-12-30; (b) not run. |
 | D3 | A header or footer made where the document has none | (a) glue over the parts layer, recorded in the README as glue; (b) declined until the content API has Office JS's `sections.getFirst().getHeader('Primary')` | **Decided** 2026-12-29 (Jason: "let's make a real getHeader/getFooter"): neither. The content API gets it first (CR-002 section 69), and the adapter uses it. |
-| D4 | The merge of cells in a row | (a) declined, as docx4j declines it; (b) a merge in the content API first | (a). |
+| D4 | The merge of cells in a row | (a) declined, as docx4j declines it; (b) a merge in the content API first | (a), as built. |
 | D5 | Upstream | (a) submit when you choose, from a released version; (b) local only | (a), your call, as F2 rules. |
 
 ## 5. Sources
@@ -99,3 +99,39 @@ it fails).
 - The clone (read only, not run): `README.md`; `scenarios/*/*/scenario.json` (44); `registry/adapters.json`;
   `adapters/python-docx/`.
 - docx4j: `docx4j-platform-tests-adapter/` (`058ec1d4b`).
+
+## 6. Implementation (2026-12-30)
+
+`platform-tests-adapter/`, outside `src/`, the `exports` map and `package.json`'s `files`:
+
+- **`run-adapter.mjs`**, the adapter: 21 operations over the public API, 20 done and the cell merge declined (D4). It imports `@docx4j/core-ts` by name, which in this repository is
+  `dist/`. The README has the table of what is library API and what is glue. Section 1's plan held, but for headers and footers, which are `getHeader` and `getFooter` since CR-002
+  section 69 (D3), and a style the document lacks, which `styles.idFor` and `ensure` bring.
+- It declines (exit 2) an input the API would take only part of: rows of different lengths, more texts than the table has columns, a comment outside the body. A row or cell that isn't there is an error,
+  since `deleteRows` past the last row does nothing without a word.
+- **`measure.mjs`**, the evaluator (D2 (a)), written from the suite's `docs/scenario-dsl.md` 1.8, `canonicalXmlEquals` included, so no row is a "pass*". It reads the clone as data and runs nothing in it.
+- **`install.sh`** and **`registry-fragment.json`**, for a submission. `install.sh` names 0.10.0, which isn't released.
+
+**The evaluator was checked against the suite's own runner,** which docx4j-python's session ran on its adapter in November with Jason's permission: on the same adapter and release (0.2.0) it gives
+the same answer for all 44 scenarios and all 172 assertions.
+
+**The column** (the clone at `33b4fff`, 2026-12-30):
+
+| Engine, build | pass | invariant-pass | pass-divergent | invariant-fail | unsupported | error |
+|---|---|---|---|---|---|---|
+| core-ts, this checkout | 38 | 2 | 1 | 2 | 1 | 0 |
+| core-ts 0.9.0, npm | 36 | 2 | 1 | 2 | 1 | 2 |
+| docx4j-python 0.2.0 (the suite's runner, and this evaluator) | 38 | 2 | 1 | 2 | 1 | 0 |
+| docx4j 17.3.5 (this evaluator) | 34 | 2 | 1 | 0 | 3 | 4 |
+| docx4j 17.3.6 and 17.3.9 (this evaluator; its adapter as of `058ec1d4b`) | 36 | 2 | 1 | 2 | 3 | 0 |
+
+- **Every row is docx4j-python's.** docx4j's differ where it declines two operations and where 17.3.5 couldn't read the four content-control files, which its later releases do.
+- **The divergent row** is `rejectParagraphPropertiesChangeRestoresPrior`: the emptied `w:pPr` isn't written, where the expected file keeps `<w:pPr/>`. All three engines do so.
+- **The two failures** are the unknown extension in a content control. An element in `w:sdtPr` and an attribute on `w:sdt` in an ignorable namespace are reported on load (`part.skipped`), and not written back
+  after an edit. Word's own save drops them too (CR-025 section 10's classes). Keeping them is the joint question for the three engines, recorded in the portfolio's `benchmarking.md`.
+- **0.9.0's two errors** are the header and the footer, which came after it. So a submission waits for the next release.
+
+**Seen on the way, not changed:** deleting a document's last comment with `comment.delete()` leaves its comment parts there, empty, where resolving a tracked change takes them away as Word does (CR-002 section 54).
+
+`test/platform-tests-adapter.test.mjs`: every operation on documents made there, what is declined and what is an error, the exit codes from the command line, and the evaluator on 18 scenarios of our own, one or more for
+each kind of assertion and status.
