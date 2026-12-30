@@ -31,6 +31,9 @@ import { type TextContext, type PackageTrees, type UnreadPart } from './TextCont
 import { revisionDateText } from '../content/tracking.mjs';
 import { normalize } from './normalize.mjs';
 import { isSymEx, symExText } from '../../opc/mce/symEx.mjs';
+import { enhanceXPath, repeatXPathBase } from '../customxml/repeatXPath.mjs';
+import { LinkedPlace, type Control } from './linkedPlace.mjs';
+import { bindingOf, mayBeLinkedDocument, showsText, shownValue } from './boundValues.mjs';
 
 const W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 const R_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
@@ -136,6 +139,11 @@ function sdtPrChild(pr: wml.SdtPr | undefined, local: string): Element | undefin
   return (pr?.rPrOrAliasOrLock as Element[] | undefined)?.find((o) => nameOf(o) === local && (o as Element).name.namespaceURI === W_NS);
 }
 
+/** Whether a control is of a type, by its element's name in any namespace (`w15:repeatingSection`). */
+function holdsType(pr: wml.SdtPr | undefined, local: string): boolean {
+  return ((pr?.rPrOrAliasOrLock ?? []) as Element[]).some((o) => nameOf(o) === local);
+}
+
 function showingPlaceholder(pr: wml.SdtPr | undefined): boolean {
   const e = sdtPrChild(pr, 'showingPlcHdr');
   return e !== undefined && on(e.value as { val?: boolean });
@@ -183,6 +191,14 @@ function children(value: unknown): unknown[] {
     else if (typeof fv === 'object' && fv !== null) out.push(fv);
   }
   return out;
+}
+
+/** A `w:sym`'s character, or '' where it names none. */
+function symbolOf(sym: wml.R.Sym | undefined): string {
+  const code = sym?._char;
+  if (typeof code !== 'string' || !/^[0-9A-Fa-f]{1,6}$/.test(code)) return '';
+  const cp = parseInt(code, 16);
+  return cp <= 0x10FFFF && !(cp >= 0xD800 && cp <= 0xDFFF) ? String.fromCodePoint(cp) : '';
 }
 
 function isMonospace(font: string | undefined): boolean {
@@ -290,6 +306,12 @@ class RunState {
 
 const PLAIN = new RunState(undefined, false, false);
 
+/** An item of a repeating section being read for a node the document stores no item for: its section's XPath, and the node's place. */
+interface RepeatedItem { base: string; node: number }
+
+/** How many objects may be read again for such items, so that a small file with a large store can't make a text of any size (docx4j's figure). */
+const REPEAT_BUDGET = 5_000_000;
+
 /** Where a run's text came from, for its `source` and `officeOffset`. */
 interface ItemSource { run: wml.R; item: Element }
 
@@ -328,6 +350,80 @@ class CellFrame {
       return this.context?.forParagraph(this.tr, this.tc, pPr);
     } catch {
       return undefined;
+    }
+  }
+}
+
+/**
+ * What a bound control holds, by the document as stored (docx4j `BoundCells`): Word shows the value in the one cell of a
+ * control round one cell or a table of one cell. One round a row, several cells or a larger table it reads only through a
+ * repair, which leaves one cell holding the value and deletes the rest (docx4j-python's rounds cr049-w0 and cr049-w2).
+ */
+class BoundPlace {
+  /** The first cell the view has, and the row it is in, where the control holds that. */
+  cell: wml.Tc | undefined;
+  row: wml.Tr | undefined;
+  /** Of a table and something else, the last block, which is what Word's repair keeps (round cr049-d). */
+  last: { block: unknown; index: number } | undefined;
+  /** Whether the control holds a table; whether it holds nothing else. */
+  readonly table: boolean;
+  readonly tableOnly: boolean;
+  /** Whether it is round one cell, or one table of one cell. */
+  readonly one: boolean;
+  /** Whether it holds other controls, but for those which only state OpenDoPE structure; whether it holds nothing but one. */
+  readonly controls: boolean;
+  readonly onlyAControl: boolean;
+  private cells = 0;
+  private tables = 0;
+  private others = 0;
+
+  constructor(private readonly x: Extractor, sdt: Control) {
+    const content = sdtContentOf(sdt) ?? [];
+    this.add(content, undefined, false);
+    const { cells, tables, others } = this;
+    if (tables > 0 && tables + others > 1) {
+      content.forEach((o, index) => {
+        const block = unwrap(o);
+        if ((typeOf(block) === TBL || typeOf(block) === P) && !x.removes(o)) this.last = { block, index };
+      });
+      if (this.last && typeOf(this.last.block) === TBL) {
+        this.cell = undefined;
+        this.add((this.last.block as wml.Tbl).content as Element[] | undefined, undefined, false);
+      }
+    }
+    const place = new LinkedPlace(sdt);
+    this.table = tables > 0;
+    this.tableOnly = tables === 1 && others === 0 && this.cell !== undefined;
+    this.controls = place.controls;
+    this.onlyAControl = place.onlyAControl;
+    this.one = !place.holdsMoreThanOneValue && cells === 1 && others === 0 && this.cell !== undefined && (tables === 1 || this.row === undefined);
+  }
+
+  private add(content: readonly unknown[] | undefined, row: wml.Tr | undefined, outOfView: boolean): void {
+    for (const o of content ?? []) {
+      const v = unwrap(o);
+      const tn = typeOf(v);
+      const gone = outOfView || this.x.removes(o);
+      if (tn === TBL) {
+        this.tables++;
+        this.add((v as wml.Tbl).content, undefined, gone);
+      } else if (tn === TR) {
+        this.add((v as wml.Tr).content, v as wml.Tr, gone);
+      } else if (tn === TC) {
+        this.cells++;
+        if (this.cell === undefined && !gone) {
+          this.cell = v as wml.Tc;
+          this.row = row;
+        }
+      } else if (isSdt(v)) {
+        this.add(sdtContentOf(v), row, gone);
+      } else if (tn === AC) {
+        this.add(selectedBranchOf(v as mce.AlternateContent), row, gone);
+      } else if (tn === P || tn === 'org_docx4j_wml.CTAltChunk') {
+        this.others++;
+      } else {
+        this.add(blockItems(v), row, gone);                           // a w:customXml
+      }
     }
   }
 }
@@ -514,6 +610,8 @@ export class Extractor {
     if (this.commentsIncluded()) this.comments(comments);
 
     this.partWarningsUnmet();
+    // a bound control read as Word's repair leaves it (REQ-207, REQ-509; section 27.4)
+    if (this.repairFollowed && metadata[TextResult.REPAIRED] === 'none') metadata[TextResult.REPAIRED] = 'word';
     return new TextResult(out, comments, this.warnings, metadata, this.options);
   }
 
@@ -656,17 +754,39 @@ export class Extractor {
       this.blocks(sdtContentOf(v), address, story, sink, state);
     } else if (isSdt(v)) {
       const sdt = v as wml.SdtBlock;
-      const bound = this.bound(sdt, address);
+      let bound = this.bound(sdt, address);
       if (bound !== undefined) {
-        // a plain-text control bound at block level: its bound value as one paragraph (REQ-509)
-        const block = paragraphBlock(story.kind, address, bound);
-        block.section = story.sections?.length ?? 0;
-        block.source = sdt;
+        const around = new BoundPlace(this, sdt);
+        if (around.table || around.controls) {
+          const repaired = !around.one && this.repairLeavesValue(sdt, bound);
+          if (around.onlyAControl && !mayBeLinkedDocument(sdt.sdtPr)) {
+            // the inner control's own text; it is what Word's repair leaves too, but for one bound by w15:dataBinding with no type
+            // (docx4j-python's round cr049-e)
+            bound = undefined;
+          } else if (around.one || (repaired && around.tableOnly)) {
+            // the value, in the table's one cell (REQ-509)
+            this.valueInOneCell(around, bound, () => this.blocks(sdtContentOf(v), address, story, sink, state));
+            return i;
+          } else if (!repaired) {
+            bound = undefined;                                        // the stored text
+          } else if (around.last && typeOf(around.last.block) === TBL && around.cell) {
+            const { block, index } = around.last;
+            this.valueInOneCell(around, bound, () => this.table(block as wml.Tbl, `${address}/${index}`, story, sink, state));
+            return i;
+          } else if (around.last && typeOf(around.last.block) === P) {
+            this.record(sdt, address);
+            this.boundParagraph([around.last.block], bound, address, sdt, story, sink, state);
+            return i;
+          }
+        }
+      }
+      if (bound !== undefined) {
+        // bound at block level: its value as one paragraph, its content's first (REQ-509)
         this.record(sdt, address);
-        sink.push(block);
-        this.flushIfOutsideTable(story, sink);
+        this.boundParagraph(sdtContentOf(v) ?? [], bound, address, sdt, story, sink, state);
         return i;
       }
+      if (this.repeated(sdt, address, (items) => this.blocks(items, address, story, sink, state))) return i;
       const placeholder = showingPlaceholder(sdt.sdtPr);
       if (placeholder && !this.options.placeholders) return i;
       this.blocks(sdtContentOf(v), address, story, sink, placeholder ? state.withPlaceholder() : state);
@@ -762,7 +882,9 @@ export class Extractor {
     // under a plan, a paragraph whose mark is gone with no paragraph next takes what Word gives it (docx4j CR-043 section 17)
     const pPr = this.viewPPr(last);
     if (this.fieldsOnly) {
-      for (let c = 0; c < chain.length; c++) this.runs(chain[c]!.content as Element[] | undefined, new ParagraphState(block, chain[c]!, addresses[c]!, story, pPr), state);
+      const shown = this.boundText !== undefined;                     // a bound value holds no field
+      this.boundText = undefined;
+      if (!shown) for (let c = 0; c < chain.length; c++) this.runs(chain[c]!.content as Element[] | undefined, new ParagraphState(block, chain[c]!, addresses[c]!, story, pPr), state);
       return undefined;
     }
     if (chain.length > 1) block.joined = addresses.slice(1);
@@ -779,7 +901,10 @@ export class Extractor {
       block.revisions += markRevisions(p);
       const para = new ParagraphState(block, p, addresses[c]!, story, pPr);
       const startsInToc = inToc(story);
-      this.runs(p.content as Element[] | undefined, para, state);
+      const value = this.boundText;
+      this.boundText = undefined;
+      if (value !== undefined) this.text(para, value, false, state);
+      else this.runs(p.content as Element[] | undefined, para, state);
       if (startsInToc || para.toc || inToc(story)) toc = true;
       if (para.monospace !== undefined) monospace = monospace === undefined ? para.monospace : monospace && para.monospace;
     }
@@ -916,19 +1041,19 @@ export class Extractor {
   // --- bound values (REQ-509) -------------------------------------------------------------------
 
   /**
-   * A plain-text control's bound value where its binding resolves and is what Word shows: not where the
-   * value is empty and the control shows its placeholder, nor under `bindings: surface`. Undefined to read
-   * the surface. Raises `sdt.binding_differs` where the two differ.
+   * What Word shows for a control's bound value, where its binding resolves (docx4j CR-072, CR-012 section 27): not where
+   * the value is empty and the control shows its placeholder, nor under `bindings: surface`. Undefined to read the surface.
+   * Raises `sdt.binding_differs` where the two differ, the surface compared with the value as shown.
    */
-  private bound(sdt: { sdtPr?: wml.SdtPr; sdtContent?: unknown }, address: string): string | undefined {
+  private bound(sdt: Control, address: string): string | undefined {
     const pr = sdt.sdtPr;
-    if (this.trees.pkg === undefined || !pr || sdtPrChild(pr, 'text') === undefined) return undefined;
-    const binding = sdtPrChild(pr, 'dataBinding')?.value as wml.CTDataBinding | undefined;
-    if (!binding) return undefined;
+    if (this.trees.pkg === undefined || !pr || !showsText(pr)) return undefined;
+    const { binding } = bindingOf(pr)!;
     // a store it names that could not be read: read as absent, the binding resolved by REQ-509's repair (CR-012 section 28, D3)
     const unread = this.trees.unreadStoreOf(binding);
     if (unread !== undefined) this.warn(new TextWarning(TextWarning.PART_NOT_READ, undefined, undefined, undefined, unread));
-    const value = this.trees.boundValue(binding);
+    const stored = this.trees.boundValue(binding, this.itemPath(binding.xpath));
+    const value = stored === undefined ? undefined : shownValue(pr, stored, this.trees.documentLanguage ?? this.options.defaultLanguage);
     if (value === undefined) return undefined;
     const placeholder = showingPlaceholder(pr);
     if (value === '' && placeholder) return undefined;
@@ -937,12 +1062,139 @@ export class Extractor {
     return this.options.bindings === 'surface' ? undefined : value;
   }
 
+  /** The bound value the paragraph being read shows in place of its content; the one the cell being read shows. */
+  private boundText: string | undefined;
+  private boundCell: string | undefined;
+
+  /**
+   * A block-level or cell control's bound value as one paragraph, with the properties of the content's first.
+   * `address` is the control's, for a block-level one (`sdt`, the block's `source`); a cell's, whose paragraph has its own
+   * under it.
+   */
+  private boundParagraph(content: readonly unknown[], value: string, address: string, sdt: Control | undefined, story: Story, sink: TextBlock[], state: RunState): void {
+    for (let i = 0; i < content.length; i++) {
+      const p = unwrap(content[i]);
+      if (typeOf(p) !== P || this.removes(content[i])) continue;
+      this.boundText = value;
+      try {
+        const block = this.paragraph([p as wml.P], [sdt ? address : `${address}/${i}`], story, sink, state);
+        if (sdt && block) block.source = sdt;
+      } finally {
+        this.boundText = undefined;
+      }
+      return;
+    }
+    const block = paragraphBlock(story.kind, address, value);
+    block.section = story.sections?.length ?? 0;
+    if (sdt) block.source = sdt;
+    sink.push(block);
+    this.flushIfOutsideTable(story, sink);
+  }
+
+  // --- bound controls round cells and other controls (REQ-509; section 27.4) ------------------------
+
+  /**
+   * Whether a bound control round more than one value's place, which Word reads only through a repair, is read as that leaves
+   * it, its value in one cell or paragraph: where the package was loaded with `repair: 'word'` (docx4j's `repairLeavesValue`).
+   * Where the stored text is the value already, or its node holds elements, Word keeps what the control holds.
+   */
+  private repairLeavesValue(sdt: Control, value: string): boolean {
+    if (!this.trees.followsWordsRepair) return false;
+    const { binding } = bindingOf(sdt.sdtPr)!;
+    if (this.trees.boundNodeHasElements(binding, this.itemPath(binding.xpath))) return false;
+    if (value === (showingPlaceholder(sdt.sdtPr) ? '' : this.surfaceText(sdt))) return false;
+    this.repairFollowed = true;
+    return true;
+  }
+
+  /** Whether this reading followed Word's repair of a bound control, which `repaired` then says. */
+  private repairFollowed = false;
+
+  /** The one cell being read of what a bound control holds, the others left out. */
+  private onlyCell: BoundPlace | undefined;
+
+  /** Reads what a bound control holds as its first cell alone, with the value in it. */
+  private valueInOneCell(around: BoundPlace, value: string, read: () => void): void {
+    const { onlyCell, boundCell } = this;
+    this.onlyCell = around;
+    this.boundCell = value;
+    try {
+      read();
+    } finally {
+      this.onlyCell = onlyCell;
+      this.boundCell = boundCell;
+    }
+  }
+
+  // --- repeating sections (REQ-509; section 27.5) ---------------------------------------------------
+
+  /** The items being read that the document doesn't store, the outermost first: their bindings are for a node of their own. */
+  private readonly repeatedItems: RepeatedItem[] = [];
+  /** Members of a repeating section passed over, by identity. */
+  private readonly passedOver = new Set<unknown>();
+  private repeatBudget = REPEAT_BUDGET;
+
+  /** An XPath as the item being read has it: rewritten to its node, as docx4j's generator rewrites a repeat's. */
+  private itemPath(xpath: string | undefined): string | undefined {
+    return xpath === undefined ? undefined : this.repeatedItems.reduce((path, item) => enhanceXPath(item.base, item.node, path), xpath);
+  }
+
+  /**
+   * A `w15:repeatingSection`'s items as Word shows them: one for each node its binding selects. An item the document stores
+   * is read as it is, its bindings being for its node already; for a node it stores none for, the first is read again, its
+   * bindings rewritten to that node; an item past the last node isn't read. False, and nothing read, for any other control, a
+   * binding that doesn't resolve, one that selects no node (Word leaves the items it has), and `bindings: surface`.
+   */
+  private repeated(sdt: Control, address: string, read: (items: Element[]) => void): boolean {
+    const pr = sdt.sdtPr;
+    const binding = bindingOf(pr)?.binding;
+    if (this.trees.pkg === undefined || !binding || !holdsType(pr, 'repeatingSection')) return false;
+    const path = this.itemPath(binding.xpath);
+    if (path === undefined) return false;
+    const base = repeatXPathBase(path);
+    const nodes = this.trees.boundNodes(binding, base)?.length ?? 0;
+    const content = sdtContentOf(sdt) ?? [];
+    const items = content.filter((o) => isSdt(unwrap(o)) && !this.removes(o) && holdsType((unwrap(o) as Control).sdtPr, 'repeatingSectionItem')).map(unwrap);
+    if (nodes === 0 || items.length === 0 || items.length === nodes) return false;
+    this.warn(new TextWarning(TextWarning.SDT_BINDING_DIFFERS, address));
+    if (this.options.bindings === 'surface') return false;
+
+    this.without(items.slice(nodes), () => read(content));
+    if (items.length > nodes) return true;
+    const first = items[0];
+    let size = 1;
+    walk(first, 0, { item: () => { size++; return true; } });
+    this.without(content.map(unwrap).filter((o) => o !== first), () => {
+      for (let node = items.length + 1; node <= nodes; node++) {
+        this.repeatBudget -= size;
+        if (this.repeatBudget < 0) break;
+        this.repeatedItems.push({ base, node });
+        try {
+          read(content);
+        } finally {
+          this.repeatedItems.pop();
+        }
+      }
+    });
+    return true;
+  }
+
+  /** Reads with these members of a container passed over. */
+  private without(members: readonly unknown[], read: () => void): void {
+    for (const o of members) this.passedOver.add(o);
+    try {
+      read();
+    } finally {
+      for (const o of members) this.passedOver.delete(o);
+    }
+  }
+
   /**
    * A control's surface in the view: its `w:t`, tabs and breaks, what the view removes left out, and of an
    * mc:AlternateContent the selected branch only, as the reading takes it (CR-013: every branch's text
    * made a surface no binding could match, and a false `sdt.binding_differs`).
    */
-  private surfaceText(sdt: { sdtContent?: unknown }): string {
+  private surfaceText(sdt: Control): string {
     let out = '';
     // every item, a branch's own included (a branch in a w:r holds w:t directly), goes through item()
     const item = (o: unknown): boolean => {
@@ -956,6 +1208,7 @@ export class Extractor {
       if (name === 't' && typeOf(v) === 'org_docx4j_wml.Text') out += String((v as wml.Text).value ?? '');
       else if (name === 'tab') out += '\t';
       else if (name === 'br' || name === 'cr') out += '\n';
+      else if (name === 'sym') out += symbolOf(v as wml.R.Sym);       // a check box's, in a symbol font
       return name !== 'instrText';
     };
     const visit = (items: unknown[] | undefined): void => {
@@ -1106,6 +1359,7 @@ export class Extractor {
       const address = `${prefix}/${i}`;
       if (typeOf(v) === TR) {
         const tr = v as wml.Tr;
+        if (this.onlyCell && tr !== this.onlyCell.row) continue;
         if (story.cell) story.cell.tr = tr;
         const row = new TextRow(address);
         const trPr = tr.trPr;
@@ -1122,7 +1376,14 @@ export class Extractor {
         this.cells(tr.content as Element[] | undefined, address, story, row, rowState);
         table.rows.push(row);
       } else if (isSdt(v)) {
-        this.rows(sdtContentOf(v), address, story, table, state);
+        const sdt = v as Control;
+        const read = (items: Element[] | undefined): void => this.rows(items, address, story, table, state);
+        if (this.repeated(sdt, address, read)) continue;
+        // round a row the stored text is read, and the difference said; its value is shown only by Word's repair (REQ-509)
+        const bound = this.onlyCell ? undefined : this.bound(sdt, address);
+        const around = bound === undefined ? undefined : new BoundPlace(this, sdt);
+        if (around?.cell && this.repairLeavesValue(sdt, bound!)) this.valueInOneCell(around, bound!, () => read(sdtContentOf(v)));
+        else read(sdtContentOf(v));
       } else if (typeOf(v) === AC) {
         // a row-level mc:AlternateContent: its selected branch's rows, addressed from the element (CR-013)
         const ac = v as mce.AlternateContent;
@@ -1144,14 +1405,16 @@ export class Extractor {
       const address = `${prefix}/${i}`;
       if (typeOf(v) === TC) {
         const tc = v as wml.Tc;
+        const only = this.onlyCell !== undefined;
+        if (only && tc !== this.onlyCell!.cell) continue;
         if (story.cell) story.cell.tc = tc;
         const cell = new TextCell(address);
         const tcPr = tc.tcPr;
         let cellState = state;
         if (tcPr) {
           const span = tcPr.gridSpan?.val;
-          if (span !== undefined && span !== null) cell.gridSpan = Number(span);
-          if (tcPr.vMerge !== undefined) {
+          if (!only && span !== undefined && span !== null) cell.gridSpan = Number(span);
+          if (!only && tcPr.vMerge !== undefined) {
             if (tcPr.vMerge.val === 'restart') cell.mergeRestart = true;
             else cell.mergeContinue = true;
           }
@@ -1160,10 +1423,27 @@ export class Extractor {
             if (tcPr.cellDel) cellState = state.withRevision(revisionOf(tcPr.cellDel, 'DELETION'), false);
           }
         }
-        this.blocks(tc.content as Element[] | undefined, address, story, cell.blocks, cellState);
+        const bound = this.boundCell;
+        this.boundCell = undefined;                                   // not a nested table's cells
+        if (bound !== undefined) this.boundParagraph(tc.content ?? [], bound, address, undefined, story, cell.blocks, cellState);
+        else this.blocks(tc.content as Element[] | undefined, address, story, cell.blocks, cellState);
         row.cells.push(cell);
       } else if (isSdt(v)) {
-        this.cells(sdtContentOf(v), address, story, row, state);
+        const sdt = v as Control;
+        const read = (): void => this.cells(sdtContentOf(v), address, story, row, state);
+        const bound = this.onlyCell ? undefined : this.bound(sdt, address);
+        const around = bound === undefined ? undefined : new BoundPlace(this, sdt);
+        const outer = this.boundCell;
+        if (around && !around.one && around.cell && this.repairLeavesValue(sdt, bound!)) {
+          this.valueInOneCell(around, bound!, read);
+        } else {
+          if (around?.one) this.boundCell = bound;                    // its one cell's text; of several, the stored (REQ-509)
+          try {
+            read();
+          } finally {
+            this.boundCell = outer;
+          }
+        }
       } else if (typeOf(v) === AC) {
         // a cell-level mc:AlternateContent: its selected branch's cells, addressed from the element (CR-013)
         const ac = v as mce.AlternateContent;
@@ -1197,7 +1477,9 @@ export class Extractor {
         this.runs(sdtContentOf(v), para, state);
       } else if (isSdt(v)) {
         const sdt = v as wml.SdtRun;
-        const bound = this.bound(sdt, para.block.address);
+        let bound = this.bound(sdt, para.block.address);
+        // round other controls, what it holds is read (REQ-509)
+        if (bound !== undefined && new LinkedPlace(sdt).controls && !this.repairLeavesValue(sdt, bound)) bound = undefined;
         if (bound !== undefined) {
           this.text(para, bound, false, state);
           continue;
@@ -1339,11 +1621,7 @@ export class Extractor {
         this.text(para, '\u00AD', hidden, state, source);
         return;
       case 'sym': {
-        const code = (v as wml.R.Sym | undefined)?._char;
-        if (typeof code === 'string' && /^[0-9A-Fa-f]{1,6}$/.test(code)) {
-          const cp = parseInt(code, 16);
-          if (cp <= 0x10FFFF && !(cp >= 0xD800 && cp <= 0xDFFF)) this.text(para, String.fromCodePoint(cp), hidden, state, source);
-        }
+        this.text(para, symbolOf(v as wml.R.Sym | undefined), hidden, state, source);
         return;
       }
       case 'symEx':
@@ -1453,7 +1731,8 @@ export class Extractor {
       if (source) {
         run.source = { run: source.run, paragraph: para.p };
         const span = para.officeSpan(source.item);
-        if (span !== undefined && span.length === s.length) run.officeOffset = span.offset;
+        // an item of a repeat read again is in no paragraph's text (section 27.5)
+        if (span !== undefined && span.length === s.length && this.repeatedItems.length === 0) run.officeOffset = span.offset;
       }
     }
     const runs = para.block.runs;
@@ -1920,6 +2199,7 @@ export class Extractor {
 
   /** Whether the view removes a list member (always false in markup and on a resolved copy). */
   removes(item: unknown): boolean {
+    if (this.passedOver.size > 0 && this.passedOver.has(unwrap(item))) return true;
     if (this.plan) return this.plan.removes(item);
     if (this.mode === 'planless' && this.view !== 'markup') {
       if (revisionHolder(item) === undefined) return false;

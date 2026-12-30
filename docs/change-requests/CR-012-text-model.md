@@ -32,7 +32,7 @@ in a kept `mc:AlternateContent`, reading and editing, as the editor asked (Jason
 asks re Q1, Q2"), in phase 4. It also records a defect in 0.5.0 that the rule closes: edits over a
 paragraph-level element's text land outside it. Until then such an edit throws `NotSupportedError`
 (section 12.4, Jason: "yes to all 3 questions"), implemented 2026-10-20 and superseded by phase 4 before any release (0.6.0 has phase 4's form, not the refusal),
-which reads and edits the branch (section 17.3). Sections 18 and 19 (2026-10-22, from check 53) proposed, to schedule later: a control showing its placeholder reads as empty, and a deleted paragraph mark reads as nothing, in Word's default view. What each left to measure is in check 58, written and run 2026-10-23 (Jason: "one check 58 first"); both implemented the same day to its answers (section 18.1), released in 0.6.0. Phase 6 implemented 2026-10-23 (Jason: "move this repo's parity test setup to the 17.3.4 release and cut CR-012's block-model goldens from that release"), committed `2db03f3`: the parity on the docx4j 17.3.4 release with no answer moved, and `TextHarness`'s 282 goldens, four readings of every document under `test/fixtures/` and `test/text-extraction/`, at zero differences outside the content phase 5 and REQ-303 govern; one defect found and fixed, a picture's `descr` and `title` where the element has none (section 20). Section 21 (2026-10-23, docx4j CR-056's hand-off; Jason: "yes, do it before the next release; as a CR-012 section"): the Markdown writes a link whose target's scheme isn't allowed (`javascript:`) as its text, with no link, as docx4j's does since `84ee9741c`; implemented the same day. Section 21.1 (docx4j `30fb41024`, WD 0.33's REQ-703): a CriticMarkup marker's author and date are written as text, escaped, not raw with the braces; implemented the same day. Section 21.2 (2026-10-23, from docx4j-python's review): a target refused once its character references are decoded (`javascript&#58;`), in `LinkTargets.isSafe`, as docx4j fixed it the same day. Section 33 (2026-12-29, docx4j `0a0b8e703`, WD 0.111 and 0.112; Jason: "yes"): list labels in the text by default, struck text between `~~` in plain text too, and each view reading the formatting its resolved document has; the default text output changes; the text goldens cut again from that commit; implemented the same day, unreleased. Section 34 (2026-12-29; Jason: "do the 2 fixes"): `listLabels()` and `listString` don't count a paragraph tracked as deleted, as Office JS (the Word round `core-ts-delcount-labels`), and Markdown writes a list label in a table cell (docx4j `c76369b03`); implemented the same day, unreleased; the `markup` view's count is section 35. Section 35 (2026-12-29, docx4j `b07c6ff2e`, WD 0.113; Jason: "yes"): in the `markup` view a deleted or moved-away paragraph has its number in the original and any other its accepted number, as Word prints them; implemented the same day, unreleased.
+which reads and edits the branch (section 17.3). Sections 18 and 19 (2026-10-22, from check 53) proposed, to schedule later: a control showing its placeholder reads as empty, and a deleted paragraph mark reads as nothing, in Word's default view. What each left to measure is in check 58, written and run 2026-10-23 (Jason: "one check 58 first"); both implemented the same day to its answers (section 18.1), released in 0.6.0. Phase 6 implemented 2026-10-23 (Jason: "move this repo's parity test setup to the 17.3.4 release and cut CR-012's block-model goldens from that release"), committed `2db03f3`: the parity on the docx4j 17.3.4 release with no answer moved, and `TextHarness`'s 282 goldens, four readings of every document under `test/fixtures/` and `test/text-extraction/`, at zero differences outside the content phase 5 and REQ-303 govern; one defect found and fixed, a picture's `descr` and `title` where the element has none (section 20). Section 21 (2026-10-23, docx4j CR-056's hand-off; Jason: "yes, do it before the next release; as a CR-012 section"): the Markdown writes a link whose target's scheme isn't allowed (`javascript:`) as its text, with no link, as docx4j's does since `84ee9741c`; implemented the same day. Section 21.1 (docx4j `30fb41024`, WD 0.33's REQ-703): a CriticMarkup marker's author and date are written as text, escaped, not raw with the braces; implemented the same day. Section 21.2 (2026-10-23, from docx4j-python's review): a target refused once its character references are decoded (`javascript&#58;`), in `LinkTargets.isSafe`, as docx4j fixed it the same day. Section 33 (2026-12-29, docx4j `0a0b8e703`, WD 0.111 and 0.112; Jason: "yes"): list labels in the text by default, struck text between `~~` in plain text too, and each view reading the formatting its resolved document has; the default text output changes; the text goldens cut again from that commit; implemented the same day, unreleased. Section 34 (2026-12-29; Jason: "do the 2 fixes"): `listLabels()` and `listString` don't count a paragraph tracked as deleted, as Office JS (the Word round `core-ts-delcount-labels`), and Markdown writes a list label in a table cell (docx4j `c76369b03`); implemented the same day, unreleased; the `markup` view's count is section 35. Section 35 (2026-12-29, docx4j `b07c6ff2e`, WD 0.113; Jason: "yes"): in the `markup` view a deleted or moved-away paragraph has its number in the original and any other its accepted number, as Word prints them; implemented the same day, unreleased. Section 27 (proposed 2026-11-02; Jason, 2026-12-30: "yes"): a linked control reads as Word shows it, every type of it, by the portfolio's policy, and a repeating section as an item for each node, held to docx4j `4f78b9c15`, whose five moved goldens are taken; what `repair: 'word'` reads there it doesn't yet fill or save; and a table of hundreds of linked rows is read and filled in under a second, not minutes; implemented 2026-12-30, unreleased.
 
 ## 1. Why
 
@@ -3048,7 +3048,7 @@ and `SETTLE` (not a SET), in the three views, with `hidden` and with `field_code
 holds a `SET`; the two copies have none until section 24's recut (D5), and the weekly workflow reports them as new
 until then. 1,648 tests pass.
 
-## 27. REQ-509 as Word shows a bound control (WD 0.62, the behaviour model's D34; proposed 2026-11-02)
+## 27. REQ-509 as Word shows a bound control (WD 0.62, the behaviour model's D34; proposed 2026-11-02, implemented 2026-12-30)
 
 The portfolio session's hand-off (docx4j-portfolio-10, 2026-11-02): Jason ruled D34 for Word ("i'd rule D34 for Word,
 unless it has any impact on our opendope processing???", then "yes"; the docx4j session checked it has none, since
@@ -3147,6 +3147,125 @@ CB4 and CB5 (`CB4_SECOND_ITEM`, `CB5_SECOND_ITEM`, as docx4j's generator, which 
 measured part of exception 1 at block level (CR-002 section 61.3): Word gave a bound explicit `w:richText` block control
 `<w:text/>` on save, Office JS reported it `PlainText`, and its repair of 56c refilled it from its node; that file's
 surfaces equalled their nodes, so a refresh on an ordinary open is what RX2 adds.
+
+### 27.4 What was built: a linked control read by the portfolio's policy (2026-12-30)
+
+Jason, 2026-12-30: "yes", to starting this after docx4j's version and seeing the result before a commit. Between the proposal
+above and now two things settled it further: docx4j built it (its CR-072 sections 3 to 10 and CR-106 sections 5 to 8, at
+`4f78b9c15`), and Jason took the portfolio's policy, `docs/bound_controls_round_more_than_one_value.md`, whose rules 1, 4, 5
+and 6 say how such a control reads. D1 to D4 are as recommended.
+
+**The value** (`boundValues.mts`, docx4j's `BoundValues`):
+
+| The control | Reads as |
+|---|---|
+| No type, `w:text` or `w:richText`, linked by `w:dataBinding` | the value, plain text |
+| `w:date` with a format | the date by its `w:dateFormat`, nominal, in no zone; its `w:lid`, else the document's default language, else `default_language`; a value that is no date as stored |
+| `w:dropDownList`, `w:comboBox` | the matching item's display text, else the value |
+| `w14:checkbox` | its own ticked or unticked character, ticked for exactly `true` or `1` |
+| Any type linked by `w15:dataBinding` | as above; with no type the value, unless it is a whole document (Flat OPC); with `w:richText` what is stored |
+| A picture, a group; a date with no format; an OpenDoPE XHTML, `Word.Document` or position condition tag | what is stored |
+
+An empty value with a placeholder showing reads as the placeholder. `sdt.binding_differs` compares what is stored with the
+value **as shown**. `bindings: surface` still reads what is stored everywhere.
+
+**The place** (`linkedPlace.mts`, docx4j's `LinkedPlace`):
+- **One value's place** (a paragraph, several, one cell, a table of one cell) reads as the value. A block control's value is one
+  paragraph in its first paragraph's style and numbering.
+- **More than one** (a row, several cells, a larger table, a table and a paragraph, a cell holding a table, other controls)
+  reads as what is stored, with `sdt.binding_differs`, each linked control inside by its own value.
+- **At `repair: 'word'`** it reads as Word's repair leaves it, the value in one cell or paragraph and the rest gone, and the
+  result's `repaired` is `word`. Where the stored text is the value already, or the node holds elements, Word keeps what is
+  there, and so does this. `repair: 'all'` reads what is stored, since that repair deletes text.
+
+**`repair: 'word'` changes only what is read here.** Filling and saving at that setting still leave such a control as it is,
+where the policy's rules 5 and 5a have a save write what the reading showed. docx4j does (`LinkedPlaceRepair`); this package
+doesn't yet, and README's "Repairs" says so (P11).
+
+### 27.5 Repeating sections
+
+A `w15:repeatingSection` has an item for each node its XPath selects. A stored item is read as it is. For a node with none the
+first is read again, its XPaths rewritten to that node (`repeatXPath.mts`, docx4j's `XPathEnhancerParser`), at the first item's
+address and with no `officeOffset`. An item past the last node isn't read; where no node is selected the stored items stay.
+docx4j's limit is kept: 5,000,000 objects read again, so a small file with a large store can't make a text of any size.
+
+### 27.6 The inspector
+
+`sdt.stored_surface`, stored text a reader of the output won't see, now follows the same rules, so it is raised exactly where
+the text reads something else. It covers every type above and `w15:dataBinding`, where it knew `w:text` alone.
+
+### 27.7 A long table of linked fields took minutes, to read and to fill (in 0.9.0 too)
+
+Found by the test for section 27.5's limit. The optional `xpath` package, which evaluates XPath in Node, sorts all of a step's
+nodes again for every `[n]`, and its sort walks the siblings. So `/data/row[37]/name` cost the square of the rows, and a
+document the cube. Five linked fields a row:
+
+| Rows | Read, before | Fill, before | Read, now | Fill, now |
+|---|---|---|---|---|
+| 100 | 0.9 s | 0.7 s | | |
+| 200 | 5.0 s | 4.7 s | | |
+| 400 | 43.6 s | 42.6 s | 0.3 s | 0.2 s |
+| 5,000 | | | 2.1 s | 2.2 s |
+
+`DefaultXPathEngine` now walks a plain path itself (`selectPlainPath`): from the root, by names and places, perhaps ending in an
+attribute, which is what Word and a repeat's processing write. Anything else still goes to the package. The two were compared on
+480,000 random paths, 44,000 of them selecting something, with no difference. A browser's own `document.evaluate` is used as before.
+
+**A name now matches in its own case.** The package takes `/data/Name` for `/data/name` in Node (CR-005 section 7 records it), and so
+did the bind. XPath doesn't, nor does a browser or docx4j, and nor does the walk, so a control whose XPath has the wrong case is no
+longer filled in Node. What Word does with one hasn't been measured. The walk was held to FontoXPath on random paths in mixed case. Any other
+expression (`//name`, a predicate that isn't a place) goes to the package and keeps the fault; `xpath-fonto.test.mjs` pins it.
+
+### 27.8 How it was checked
+
+- **Word 365's saves.** Thirteen probes of October and November, each read here and held to the text Word saved: nine alike. The
+  other four are a time in the PC's zone (D2), an empty date's prompt of five spaces, text typed during the run, and
+  `bind-repeating`, a fault of Word's own.
+- **Word 365's repairs.** docx4j-python's rounds cr049-e and cr014-nc, 43 files, at `repair: 'word'`: 38 are Word's text exactly.
+  In three Word joined what follows to the value, and in two it draws the five-space prompt; neither is followed.
+- **docx4j's own table,** `LinkedPlaceTest`: 33 files in each of three modes, all alike.
+- **docx4j's answers** (`4f78b9c15`) on 1,638 documents, its test resources and python's among them: 422 differed before and 149
+  do now, none of them newly. What is left is equations, charts and the like, phase 5's, but for two of docx4j-python's
+  files, each in the set twice, where a linked control stands in an `mc:AlternateContent` and only the address differs (CR-013).
+- **Random documents,** controls of every type and place nested at random: 5,500 at the default setting and 2,000 with
+  `mc:AlternateContent` (its warnings aside, a load option apart) read alike; and 2,500 at `repair: 'word'` and at `'all'`, against
+  docx4j with its uncommitted follow-up to round cr049-e. No difference.
+- **The policy's rule 6,** that the text read before a fill is the text after it: over the rounds' 118 files, but for four with an
+  empty value, where the fill writes a prompt; and over 2,873 random documents, but for 16, section 27.9's table of one cell.
+- **The text goldens.** Five move, and are cut again from `4f78b9c15`: `invoice2013`, check 34's `34a-mapped` and `34b-tracked`,
+  and check 35's `35-input` and `35d-editor`. The other 333 are the same at that commit.
+
+`test/bound-reading.test.mjs` has these, with docx4j's `BoundControlTextTest`, `LinkedPlaceTest` and `XPathEnhancerTest` mirrored.
+
+**Fixed on the way:** a list's or combo box's item with no display text was filled as nothing. It is filled as its value, as
+docx4j has it.
+
+### 27.9 Where it departs, and what is left
+
+**From Word,** as docx4j does:
+- A line feed in the value of a control that isn't multi-line is read. Word, and the fill here, run the lines together.
+- Spaces round a value are read. The fill trims them.
+
+**From the specification** (REQ-509 at WD 0.115, committed 30 December 2026; otherwise followed):
+- A rich-text control linked by `w15:dataBinding` to a whole document reads as stored, where REQ-509 has it read as that
+  document's text. docx4j reads it as stored too. The fill does put the document there, so it is read once filled.
+
+**From docx4j:**
+- A check box bound to `true` with a line feed beside it reads as stored, as Word leaves it. docx4j has it unticked.
+- `w:customXml` round a control's rows or cells is looked through.
+- `sdt.stored_surface` isn't raised where the text does read what is stored. docx4j raises it in two such cases, a node holding
+  elements at `repair: 'word'`, and (uncommitted) a `w15` link round nothing but an OpenDoPE control. Reported.
+
+**From this package's own fill,** the text being Word's or docx4j's:
+- A list, date or check box, or a `w15` link, round a table of one cell is read by its value, and the fill leaves it (CR-002
+  section 73).
+- A control whose only inner controls state OpenDoPE structure (`od:condition`, `od:repeat`, ...) is read by its value, since such a
+  control isn't content of its own (REQ-509, policy P3). The fill leaves it, as docx4j-python's does.
+- A run-level `w:richText` control, and an untyped one whose node holds a whole document by `w:dataBinding`, are read as the
+  value, as Word shows them, and the fill leaves them (CR-002 sections 40 and 61.7).
+
+**Left:** the fill and the save at `repair: 'word'` and `'all'` (rules 5 and 5a; REQ-207), the fill of the one-cell table above, and
+a whole document linked by `w15:dataBinding` read before it is filled.
 
 ## 28. A styles, numbering or settings part that cannot be read: `part.not_read` (WD 0.66 REQ-801; proposed 2026-11-03)
 

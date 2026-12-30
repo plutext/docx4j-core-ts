@@ -18,6 +18,8 @@ export interface StoredPackage {
   readonly parts: Iterable<Part>;
   readonly relationshipsPart: RelationshipsPart | undefined;
   getMainDocumentPart?(): unknown;
+  /** The options it was loaded with, `repair` among them: under `'word'` a bound control is read as Word's repair leaves it (REQ-509). */
+  readonly loadOptions?: { readonly repair?: 'refuse' | 'word' | 'all' };
   /** What a bound control's XPath is evaluated by (`sdt.stored_surface`); a package without one reads every surface as stale-free. */
   readonly xpathEngine?: { ready(context: Node): Promise<void>; select(xpath: string, context: Node, namespaces?: Record<string, string>): Node[] };
 }

@@ -176,6 +176,8 @@ test('select answers no nodes for a true or false, a number or text; an expressi
 // is that package, and it matches element names **case-insensitively**: `/invoice/t` answers both
 // <t> and <T>, where the DOM holds them as distinct elements. A browser's document.evaluate is
 // correct, and so is FontoXPath, so the same template binds differently in Node and in an add-in.
+// Since CR-012 section 27.7 the engine walks a plain path itself, by case, so only another kind of
+// expression meets the defect: `//t`, or a predicate that isn't a place.
 // Reported for CR-005; when the package is fixed this test fails and the assertion becomes
 // equality with FontoXPath's answer.
 test('KNOWN, xpath 0.0.34: the default engine matches element names case-insensitively in Node', async () => {
@@ -186,7 +188,10 @@ test('KNOWN, xpath 0.0.34: the default engine matches element names case-insensi
 
   assert.deepEqual(fonto.select('/invoice/t', DATA).map((n) => n.textContent), ['true'], 'FontoXPath is right');
   if (dflt.isReady && typeof document === 'undefined') {
-    assert.deepEqual(dflt.select('/invoice/t', DATA).map((n) => n.textContent), ['true', 'True'],
+    assert.deepEqual(dflt.select('/invoice/t', DATA).map((n) => n.textContent), ['true'], 'a plain path, walked here');
+    assert.deepEqual(dflt.select('/invoice/T[1]', DATA).map((n) => n.textContent), ['True']);
+    assert.deepEqual(fonto.select('/invoice/*[self::t]', DATA).map((n) => n.textContent), ['true']);
+    assert.deepEqual(dflt.select('/invoice/*[self::t]', DATA).map((n) => n.textContent), ['true', 'True'],
       'the xpath package answers both: when this fails, the package is fixed - assert equality with FontoXPath instead');
   }
 });

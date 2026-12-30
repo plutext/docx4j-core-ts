@@ -127,7 +127,7 @@ test("each store-item probe after applyBindings is Word's save, control by contr
   }
 });
 
-test("the text model of each store-item probe is the text model of Word's save, but B1's typing and B8: a control without w:text reads its surface (REQ-509, docx4j's rule) where Word shows the value", async () => {
+test("the text model of each store-item probe is the text model of Word's save, but B1's typing", async () => {
   const lines = async (source) => (await plainText(source)).split('\n');
   for (const probe of ['bind-plain.docx', 'bind-plain-two-parts.docx', 'bind-plain-no-part.docx']) {
     const mine = await lines(probe);
@@ -136,9 +136,6 @@ test("the text model of each store-item probe is the text model of Word's save, 
     const differ = mine.flatMap((line, i) => (line === word[i] ? [] : [[line, word[i]]]));
     assert.deepEqual(differ, probe !== 'bind-plain.docx' ? [] : [
       ['B1 inline, stale surface: B1_XML_VALUE (end)', 'B1 inline, stale surface: B1 typed something (end)'],
-      // Word reads a control bound by w:dataBinding as plain text, w:richText or not (CR-002 section 61 H4), and its save
-      // gives B8 w:text; the text model reads a binding only where w:text is (CR-012 REQ-509, docx4j's BoundValues)
-      ['B8 rich-text control bound to a plain value: B8_RICH_STALE_SURFACE (end)', 'B8 rich-text control bound to a plain value: B10_XML_VALUE (end)'],
     ], probe);
   }
 });

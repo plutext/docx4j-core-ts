@@ -211,6 +211,13 @@ docx4j's `text-labels-and-struck.docx`, copied unedited at docx4j `0a0b8e703` wi
 kind of bullet, a numbered heading whose level is followed by a space, and text struck by hand, by a style and in revisions.
 `labels-and-struck.test.mjs` holds its text and Markdown to docx4j's, and builds its other documents in memory from it.
 
+## Linked controls, read (`bound-reading/`, CR-012 section 27)
+
+Documents whose content controls are linked to custom XML, with what Word 365 showed: eight of the portfolio's probes with Word's
+save of each, docx4j's `linked-place/`, and inputs of docx4j-python's rounds cr049-e and cr014-nc with their `word.tsv`. Its own
+`README.md` says where each came from, `SHA1SUMS` what each is. `bound-reading.test.mjs` reads them, and `bound-cells/`'s and
+`store-items/`'s.
+
 ## Word's list labels (`deleted-list-labels/` and `clause-numbers/`, CR-012 section 34)
 
 `deleted-list-labels/` is the Word round `core-ts-delcount-labels`: docx4j-ce's four documents of numbered paragraphs, some

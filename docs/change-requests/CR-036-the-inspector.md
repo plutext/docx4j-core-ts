@@ -1153,6 +1153,12 @@ Text that was hidden and no longer is has no finding of its own, as in docx4j.
 
 **Counts:** 2,548 of 2,548 tests pass on Node 24 (13 new), and the typecheck is clean.
 
+### 5.8 `sdt.stored_surface` for every type of linked control (2026-12-30)
+
+With CR-012 section 27, which has the text model read every type of linked control as Word shows it, this finding follows the
+same rules (`InspectWalk.loadBindings`, by `showsText`, `shownValue` and `LinkedPlace`): it is raised exactly where the text
+reads something other than what is stored. CR-012 section 27.6, and 27.9 for two cases where docx4j raises it and this doesn't.
+
 ## 6. Decisions
 
 | | Decision | Options | Recommended |

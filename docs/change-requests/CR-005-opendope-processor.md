@@ -313,7 +313,8 @@ which phase B should not until a template needs it.
 engine is the optional peer `xpath` 0.0.34, and it matches element names **case-insensitively**:
 over a document holding `<t>` and `<T>` as distinct elements, `/invoice/t` answers both. A
 browser's `document.evaluate` is correct, and so is FontoXPath, so the same template binds
-differently in an add-in and in Node. `test/xpath-fonto.test.mjs` asserts the broken answer with
+differently in an add-in and in Node. (Since CR-012 section 27.7, 2026-12-30, the default engine walks a plain path itself, by
+case, so only another kind of expression meets this.) `test/xpath-fonto.test.mjs` asserts the broken answer with
 a `KNOWN` comment naming the package and version, so the fix announces itself; the fix is to
 assert equality with FontoXPath instead. Worth reporting upstream, and worth knowing for CR-002
 phase E users today.

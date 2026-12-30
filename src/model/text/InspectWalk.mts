@@ -27,6 +27,9 @@ import { hiddenIn, INSPECT_VIEWS, InspectFinding, metByDefault, Needs, type Insp
 import { InspectPayloadLimit, InspectReason, InspectStop, type InspectRun } from './InspectRun.mjs';
 import { countZip, decode, mhtHtml, scanTags, UnreadableZip } from './InspectPayloads.mjs';
 import { InspectStore } from './InspectStore.mjs';
+import { CaseMapping } from './CaseMapping.mjs';
+import { LinkedPlace, type Control } from './linkedPlace.mjs';
+import { bindingOf, mayBeLinkedDocument, showsText, shownValue } from './boundValues.mjs';
 import { InspectRanges } from './InspectRanges.mjs';
 import { isMetafile, isSvg, metafileText, svgText } from './InspectImages.mjs';
 import type { InspectFace } from './InspectFace.mjs';
@@ -808,19 +811,24 @@ class InspectStyles {
   }
 }
 
-/** A bound control's value: the string value of the first node its XPath selects in the store, or undefined. */
-function bound(engine: NonNullable<InspectStore['pkg']['xpathEngine']> | undefined, store: Document, xpath: string | undefined,
-  mappings: string | undefined): string | undefined {
+/** The first node a bound control's XPath selects in the store, or undefined. */
+function boundNode(engine: NonNullable<InspectStore['pkg']['xpathEngine']> | undefined, store: Document, xpath: string | undefined,
+  mappings: string | undefined): Node | undefined {
   if (xpath === undefined || engine === undefined) return undefined;
   try {
     const ns = parsePrefixMappings(mappings);
     delete ns[''];
     const n = engine.select(xpath, store, ns)[0];
-    if (n === undefined) return undefined;
-    return n.nodeType === 2 ? (n as Attr).value : n.textContent ?? '';
+    return typeof n?.nodeType === 'number' ? n : undefined;
   } catch {
     return undefined;
   }
+}
+
+/** Whether a node holds elements: Word's repair doesn't put the text of all of them in place of what a control holds. */
+function holdsElements(node: Node): boolean {
+  for (let n = node.firstChild; n; n = n.nextSibling) if (n.nodeType === 1) return true;
+  return false;
 }
 
 /**
@@ -2361,7 +2369,11 @@ export class InspectWalk {
 
   // --- content controls ---------------------------------------------------------------------------
 
-  /** The main document's bound controls whose surface is not their value (`sdt.stored_surface`). */
+  /**
+   * The main document's bound controls whose stored text isn't what is read, the value they show being (`sdt.stored_surface`;
+   * REQ-509, CR-012 section 27.6): a date is compared as formatted and a list's item by its text, and a control round more than
+   * one value's place, read as it is stored, isn't one, but where the reading follows Word's repair.
+   */
   private async loadBindings(): Promise<void> {
     const main = this.main!;
     const stores = new Map<string, string>();
@@ -2379,11 +2391,13 @@ export class InspectWalk {
     const doc = await this.store.xml(main);
     this.part = main;
     const engine = this.store.pkg.xpathEngine;
+    const followsWord = this.store.pkg.loadOptions?.repair === 'word';
     let ready = false;
     for (const sdt of iter(doc, W, 'sdt')) {
-      const db = child(child(sdt, W, 'sdtPr'), W, 'dataBinding');
-      if (db === undefined) continue;
-      const cx = stores.get(w(db, 'storeItemID') ?? '');
+      const control = this.store.jaxb(sdt) as Control | undefined;
+      if (control?.sdtPr === undefined || !showsText(control.sdtPr)) continue;
+      const { binding: db } = bindingOf(control.sdtPr)!;
+      const cx = stores.get(db.storeItemID ?? '');
       const root = cx === undefined ? undefined : await this.store.xml(cx);
       if (root === undefined || engine === undefined) continue;
       const owner = root.ownerDocument;
@@ -2395,9 +2409,25 @@ export class InspectWalk {
           return; // no XPath here: no surface can be compared
         }
       }
-      const value = bound(engine, owner, w(db, 'xpath'), w(db, 'prefixMappings'));
+      const node = boundNode(engine, owner, db.xpath, db.prefixMappings);
+      if (node === undefined) continue;
+      const value = shownValue(control.sdtPr, node.nodeType === 2 ? (node as Attr).value : node.textContent ?? '', this.documentLanguage());
       if (value === undefined) continue;
-      if (this.text(child(sdt, W, 'sdtContent')) !== value) this.stale.add(sdt);
+      if (value === '' && isOn(child(child(sdt, W, 'sdtPr'), W, 'showingPlcHdr'))) continue; // its placeholder is what is shown
+      const place = new LinkedPlace(control);
+      if (place.onlyAControl && !mayBeLinkedDocument(control.sdtPr)) continue;               // the inner control's text is read
+      if (place.holdsMoreThanOneValue && !(followsWord && !holdsElements(node))) continue;    // the stored text is read
+      // line ends and tabs aside: the surface's are elements, which text() doesn't give
+      if (this.text(child(sdt, W, 'sdtContent')).replace(/[\r\n\t]/g, '') !== value.replace(/[\r\n\t]/g, '')) this.stale.add(sdt);
+    }
+  }
+
+  /** The language of a date whose control names none, as the text model takes it by default (`PackageTrees.documentLanguage`). */
+  private documentLanguage(): string {
+    try {
+      return this.resolver?.getDocumentDefaultRPr().lang?.val || CaseMapping.DEFAULT_LANGUAGE;
+    } catch {
+      return CaseMapping.DEFAULT_LANGUAGE;
     }
   }
 

@@ -80,8 +80,10 @@ pkg.repaired;                                       // 'none', 'word' or 'own'; 
 | A DOCTYPE in a part's relationships part, the core properties or a signature part | `DoctypeException` | Read as Word repairs it: the relationships part's relationships all lost (`part.not_read`, none kept), the core properties absent, a signature part read: `xml.doctype` | As `word` |
 | A binary part a relationship names and the container lacks: a thumbnail, an image (`Target="NULL"` too), an OLE binary, an altChunk, a relationship of a type no standard defines ([CR-037](docs/change-requests/CR-037-a-part-the-package-does-not-hold.md)) | Read at every value as Word reads it, silently: the part absent (`BinaryPart.absent`; its bytes a `PartContentMissingException`; a picture of it has no image), `package.missing_part`. A save leaves the part out and writes its relationship, and any `Override`, as the package had them (`pkg.lastSave.absent`) | As `refuse` | As `refuse` |
 | An XML part a relationship names and the container lacks (a header, notes, styles: the relationship's type decides, `XML_PART_RELATIONSHIP_TYPES`) | Refused, "cannot find part" | Refused, for now: CR-037 D2's own section is owed | Refused |
+| A content control linked to one value, round more than one value's place: a table row, several cells, a table of several, a table and a paragraph, a cell holding a table, other controls ([CR-012](docs/change-requests/CR-012-text-model.md) section 27.4) | Read as stored: the text model's `sdt.binding_differs` | The **text model** reads what Word's repair leaves: the value in one cell or paragraph, the rest gone. `applyBindings` and a save still leave the control as it is | As `refuse`: that repair deletes text |
 
-Each warning is on `pkg.warnings` and, in the text model, a warning of the same code. A save then writes the
+Each warning is on `pkg.warnings` and, in the text model, a warning of the same code. For a linked control only what
+`Texts` and `Inspect` read changes, so a file read at `word` and saved here still has the control Word would repair. For the others a save then writes the
 repaired package: one entry of each name, one main relationship, the right namespace, no `External` main
 relationship. `repair` doesn't open the save's own gate ([CR-025](docs/change-requests/CR-025-dropped-content-reported.md)):
 a changed part is written without what Word's own save drops too, such as an ignorable element Word doesn't understand,
@@ -591,6 +593,10 @@ A bookmark round a control's text, or reaching out of it, is kept round the new 
 An empty value, text or XHTML, shows the control's placeholder. A control whose XPath can't be evaluated is left, with the reason in `notes`, and the rest are filled.
 An edit that would give a bound control a second paragraph is refused (CR-002 sections 61, 73 and 75), rich text bound to plain text
 included, where Word would drop it without a word. A check box is ticked for exactly `true` or `1`, as Word ticks it.
+
+The text model reads a linked control as Word shows it, filled or not: the date in its format, a list's text, a repeating
+section's item for each node, with `sdt.binding_differs` where the document stores something else (`bindings: 'surface'` reads
+what is stored).
 
 A node holding a whole Word document as Flat OPC (`pkg:package`) fills a control tagged
 `od:progid=Word.Document` through its `od:xpath` entry, and Word's own rich text control mapped by

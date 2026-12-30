@@ -23,7 +23,7 @@ export type TextModelView = 'accepted' | 'original' | 'markup';
 export type TextInclude = 'headers' | 'footers' | 'comments' | 'glossary';
 /** `fields` (REQ-506). */
 export type TextFields = 'cached' | 'update';
-/** `bindings` (REQ-509). */
+/** `bindings` (REQ-509): `bound`, a control linked to data as Word shows it, its value in its type's form; `surface`, what the document stores (CR-012 section 27). */
 export type TextBindings = 'bound' | 'surface';
 /** `symbols` (REQ-601). */
 export type TextSymbols = 'asis' | 'unicode';

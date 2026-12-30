@@ -47,6 +47,8 @@ export interface TextPackage {
   readonly relationshipsNotRead?: readonly { readonly partName: string; readonly count: number }[];
   /** The binary parts a relationship names and the container lacks, read as absent at every value of `repair` (CR-037). */
   readonly missingParts?: readonly { readonly partName: string; readonly detail: string }[];
+  /** The options it was loaded with, `repair` among them (REQ-207). */
+  readonly loadOptions?: { readonly repair?: 'refuse' | 'word' | 'all' };
   /** What the load repaired (REQ-207's `repaired`, CR-031). */
   readonly repaired?: 'none' | 'word' | 'own';
 }
@@ -402,20 +404,46 @@ export class PackageTrees {
    * A data binding's value, docx4j `BoundValues`: the binding's XPath, with its own prefix mappings,
    * against the custom XML part its `w:storeItemID` names (or the core or application properties), or,
    * where it names none, the part its XPath fits, as Word repairs it (CR-020; nothing is written back);
-   * the string value of the first node selected. Undefined where the binding does not resolve.
+   * the string value of the first node selected. Undefined where the binding does not resolve. `xpath` is
+   * the binding's own rewritten for an item of a repeating section (CR-012 section 27.5).
    */
-  boundValue(binding: wml.CTDataBinding): string | undefined {
-    if (!binding.xpath || !binding.storeItemID || !this.xpath) return undefined;
-    const doc = isPropertiesStoreItem(binding.storeItemID)
-      ? this.stores.get(normaliseStoreItemId(binding.storeItemID))
-      : this.storeItems.resolve(binding.storeItemID, binding.xpath, binding.prefixMappings)?.part;
+  boundValue(binding: wml.CTDataBinding, xpath: string | undefined = binding.xpath): string | undefined {
+    const node = this.boundNodes(binding, xpath)?.[0];
+    if (!node) return undefined;
+    return node.nodeType === 2 ? (node as Attr).value : (node.textContent ?? '');
+  }
+
+  /** The nodes a binding's store has at an XPath; undefined where the store or the XPath can't be read. */
+  boundNodes(binding: wml.CTDataBinding, xpath: string | undefined): Node[] | undefined {
+    if (!xpath || !binding.xpath || !binding.storeItemID || !this.xpath) return undefined;
     try {
-      const node = this.selectIn(doc, binding.xpath, binding.prefixMappings)[0];
-      if (!node) return undefined;
-      return node.nodeType === 2 ? (node as Attr).value : (node.textContent ?? '');
+      const doc = isPropertiesStoreItem(binding.storeItemID)
+        ? this.stores.get(normaliseStoreItemId(binding.storeItemID))
+        : this.storeItems.resolve(binding.storeItemID, binding.xpath, binding.prefixMappings)?.part;
+      return doc && this.selectIn(doc, xpath, binding.prefixMappings);
     } catch {
       return undefined;
     }
+  }
+
+  /** Whether the node a binding names holds elements: Word's repair doesn't put the text of all of them in place of what a control holds (section 27.4). */
+  boundNodeHasElements(binding: wml.CTDataBinding, xpath: string | undefined): boolean {
+    for (let n = this.boundNodes(binding, xpath)?.[0]?.firstChild; n; n = n.nextSibling) if (n.nodeType === 1) return true;
+    return false;
+  }
+
+  /** The document's default language (`w:docDefaults`), as the binding takes it for a date with no `w:lid` (CR-020 D5). */
+  get documentLanguage(): string | undefined {
+    try {
+      return this.resolver?.getDocumentDefaultRPr().lang?.val || undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  /** Whether the package was loaded to be read as Word's repair leaves it: `repair: 'word'`, not `'all'`, since for a bound control that repair deletes text (docx4j's `LinkedPlaceRepair.isAskedFor`). */
+  get followsWordsRepair(): boolean {
+    return this.pkg?.loadOptions?.repair === 'word';
   }
 
   /**

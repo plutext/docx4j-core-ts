@@ -718,7 +718,7 @@ const control = (type, binding, placeholder, surface) => `<w:p><w:sdt><w:sdtPr>$
   + `<w:r><w:t xml:space="preserve">${surface}</w:t></w:r></w:sdtContent></w:sdt></w:p>`;
 const binding = (xpath, store) => `<w:dataBinding w:prefixMappings="xmlns:t='urn:t'" w:xpath="${xpath}" w:storeItemID="${store}"/>`;
 
-test('REQ-509: the bound value where the binding resolves; the surface where it does not, for other kinds of control and under bindings: surface; sdt.binding_differs', async () => {
+test('REQ-509: the bound value where the binding resolves, the surface where it does not and under bindings: surface; sdt.binding_differs', async () => {
   const r = await Texts.of(probe);
   assert.ok(PlainText.of(r).includes('The control: BND23_XML_VALUE\n'));
   const address = blockWith(r, 'BND23_XML_VALUE').address;
@@ -731,7 +731,7 @@ test('REQ-509: the bound value where the binding resolves; the surface where it 
     control('<w:text/>', binding('/t:d/t:a', STORE), false, 'Bound A')                    // agrees: no warning
     + control('<w:text/>', binding('/t:d/t:empty', STORE), true, 'Click here')          // empty, a placeholder shown
     + control('<w:text/>', binding('/t:d/t:missing', STORE), false, 'Surface C')        // doesn't resolve
-    + control('', binding('/t:d/t:a', STORE), false, 'Rich D')                          // rich text: the surface
+    + control('', binding('/t:d/t:a', STORE), false, 'Rich D')                          // no type: the value too (section 27)
     + control('<w:text/>', binding('/ns0:coreProperties[1]/ns1:title[1]', '{6C3C8BC8-F283-45AE-878A-BAB7291924A1}')
       .replace("xmlns:t='urn:t'", "xmlns:ns0='http://schemas.openxmlformats.org/package/2006/metadata/core-properties' xmlns:ns1='http://purl.org/dc/elements/1.1/'"),
     false, 'Old title'))                                                                  // the core properties
@@ -746,8 +746,8 @@ test('REQ-509: the bound value where the binding resolves; the surface where it 
       '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>Core title</dc:title></cp:coreProperties>')
     .load();
   const b = await Texts.of(pkg);
-  assert.equal(PlainText.of(b), 'Bound A\nClick here\nSurface C\nRich D\nCore title\n');
-  assert.deepEqual(b.warnings.map(String), ['sdt.binding_differs at body/4']);
+  assert.equal(PlainText.of(b), 'Bound A\nClick here\nSurface C\nBound A\nCore title\n');
+  assert.deepEqual(b.warnings.map(String), ['sdt.binding_differs at body/3', 'sdt.binding_differs at body/4']);
 });
 
 test('REQ-509 in a branch: a bound control\'s surface is its selected branch, not every branch (CR-013)', async () => {

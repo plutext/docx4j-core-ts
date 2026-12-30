@@ -475,6 +475,31 @@ test('typed content controls on a document Word wrote (docx4j\'s invoice2013)', 
 // "native" once from the global and then never load the `xpath` package, so a select over the
 // parsed tree had no evaluator. Found by the docx4j-ts-editor session under vitest with jsdom
 // (ED-003 section 11.8) once jsonix 3.3.0's `node` export condition took effect.
+test('the XPath engine walks a plain path itself, to the nodes the xpath package selects, and leaves any other expression to it (CR-012 section 27.7)', async () => {
+  const { default: xpath } = await import('xpath');
+  const engine = new DefaultXPathEngine();
+  await engine.ready();
+  const doc = parseXml('<p:r xmlns:p="urn:p" xmlns:q="urn:q" id="0"><a id="1" p:id="2"><b>1</b>text<b>2</b><p:b>3</p:b><!--c--><b>4</b></a><a><b>5</b></a>'
+    + '<a xmlns="urn:d" id="3"><b>6</b></a><a-b/><é><a/></é><p:a><b>7</b><a/></p:a></p:r>');
+  const heads = ['/p:r', '/p:r[1]', '/p:r[2]', '/q:r', '/r', '/*', '//a', 'p:r', '/'];
+  const steps = ['a', 'a[1]', 'a[2]', 'a[3]', 'a[0]', 'a[2][1]', 'a[1][2]', 'a[last()]', 'a[@id]', 'a[ 1 ]', 'a[1.0]', 'p:a', 'p:a[1]', 'q:a', 'x:a', 'a-b', 'é', 'é[1]', '*', '*[4]', 'p:*', '1a', 'a b', '.', 'text()', ''];
+  const tails = ['', '/b', '/b[2]', '/b[1]', '/a', '/*[3]', '/@id', '/@p:id', '/@*', '/@id[1]', '/@xmlns', '/text()', '/'];
+  const seen = { selected: 0, refused: 0 };
+  for (const map of [{ p: 'urn:p', q: 'urn:q' }, { p: 'urn:d' }, {}]) {
+    const select = Object.keys(map).length > 0 ? xpath.useNamespaces(map) : xpath.select;
+    for (const path of heads.flatMap((h) => steps.flatMap((s) => tails.map((t) => `${h}/${s}${t}`)))) {
+      const run = (f) => { try { const v = f(); return Array.isArray(v) ? v : []; } catch { return 'refused'; } };
+      const want = run(() => select(path, doc));
+      const got = run(() => engine.select(path, doc, map));
+      assert.ok(want === got || (want !== 'refused' && got !== 'refused' && want.length === got.length && want.every((n, i) => n === got[i])), `${path} ${JSON.stringify(map)}`);
+      if (want === 'refused') seen.refused++; else if (want.length > 0) seen.selected++;
+    }
+  }
+  assert.ok(seen.selected > 900 && seen.refused > 3000, JSON.stringify(seen));
+  assert.equal(engine.selectValue('/p:r[1]/a[2]/b[1]', doc, { p: 'urn:p' }), '5');
+  assert.equal(engine.selectValue('/p:r[1]/a[1]/@id', doc.documentElement, { p: 'urn:p' }), '1', 'from the root, whatever the node given');
+});
+
 test('the XPath engine readies for the document it is given, not the global one', async () => {
   const engine = new DefaultXPathEngine();
   const document_ = globalThis.document;

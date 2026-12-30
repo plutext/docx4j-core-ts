@@ -231,9 +231,62 @@ export class DefaultXPathEngine implements XPathEngine {
           : 'The XPath engine is not ready yet: await pkg.customXmlParts.load() (or pkg.xpathEngine.ready()) once before selecting nodes',
       );
     }
+    const plain = selectPlainPath(expression, context, namespaces);
+    if (plain) return plain;
     const select = Object.keys(namespaces).length > 0 ? this.module.useNamespaces(namespaces) : this.module.select;
     return select(expression, context);
   }
+}
+
+const STEP = /^(?:([\p{L}_][\p{L}\p{N}_.-]*):)?([\p{L}_][\p{L}\p{N}_.-]*|\*)((?:\[\d+\])*)$/u;
+const XMLNS = 'http://www.w3.org/2000/xmlns/';
+
+/**
+ * The nodes of a plain path from the root, `/ns0:data[1]/ns0:row[37]/ns0:name[1]` or one ending in `@id`, which is what Word
+ * and a repeat's processing write in a binding: each step the children of a name, or the one in a place among them. The same
+ * nodes as the `xpath` package's, which sorts all of a step's nodes again for every `[n]`: 400 rows of five bound controls
+ * took it 42 seconds to fill, and as long to read (CR-012 section 27.7). And a name matches in its own case alone, as in a
+ * browser and in docx4j, where the package takes `Name` for `name` (CR-005 section 7's defect). Undefined for any other expression, and for a
+ * prefix `namespaces` lacks, which are the package's to evaluate or to refuse.
+ */
+function selectPlainPath(expression: string, context: Node, namespaces: Record<string, string>): Node[] | undefined {
+  if (!expression.startsWith('/')) return undefined;
+  const root = context.nodeType === 9 ? context : context.ownerDocument;
+  if (!root) return undefined;
+  const parts = expression.slice(1).split('/');
+  const steps: { attribute: boolean; uri: string; name: string; places: number[] }[] = [];
+  for (const [i, part] of parts.entries()) {
+    const attribute = part.startsWith('@');
+    const m = STEP.exec(attribute ? part.slice(1) : part);
+    if (!m || (attribute && (i < parts.length - 1 || m[2] === '*' || m[3] !== '')) || (m[2] === '*' && m[1])) return undefined;
+    const uri = m[1] === undefined ? '' : Object.prototype.hasOwnProperty.call(namespaces, m[1]) ? namespaces[m[1]] : undefined;
+    if (uri === undefined || (m[1] !== undefined && uri === '') || uri === XMLNS) return undefined;
+    steps.push({ attribute, uri, name: m[2], places: (m[3].match(/\d+/g) ?? []).map(Number) });
+  }
+  let nodes: Node[] = [root];
+  for (const { attribute, uri, name, places } of steps) {
+    const matches = (n: Node): boolean => name === '*' || (((n as Element).localName || n.nodeName) === name && ((n as Element).namespaceURI || '') === uri);
+    const next: Node[] = [];
+    for (const node of nodes) {
+      if (attribute) {
+        const all = (node as Element).attributes;
+        for (let i = 0; i < (all?.length ?? 0); i++) if (matches(all.item(i)!)) next.push(all.item(i)!);
+        continue;
+      }
+      // the first [n] picks among the children of the name; another, `[12][1]`, among the one that picked
+      const place = places[0];
+      if (places.slice(1).some((again) => again !== 1)) continue;
+      let count = 0;
+      for (let child = node.firstChild; child; child = child.nextSibling) {
+        if (child.nodeType !== 1 || !matches(child)) continue;
+        count++;
+        if (place === undefined || place === count) next.push(child);
+        if (place === count) break;
+      }
+    }
+    nodes = next;
+  }
+  return nodes;
 }
 
 /**

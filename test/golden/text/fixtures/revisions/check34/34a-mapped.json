@@ -1,10 +1,10 @@
 {
   "header": {
     "harnessVersion": "3",
-    "docx4jCommit": "0a0b8e703f4bc2ca8feec3acbf9843a25f4642ca",
+    "docx4jCommit": "4f78b9c15",
     "docx4jVersion": "docx4j-core-17.3.10-SNAPSHOT.jar",
-    "docx4jCoreJarSha256": "e2a27a0e4b681ae3",
-    "date": "2026-12-29T05:45:35Z",
+    "docx4jCoreJarSha256": "98daf4e441cc164f",
+    "date": "2026-12-30T01:57:29Z",
     "fixture": "fixtures/revisions/check34/34a-mapped.docx",
     "fixtureBytes": 24745,
     "timeZone": "UTC",
@@ -84,7 +84,13 @@
           "paraId": "0699860F",
           "runs": [{"kind": "TEXT", "text": "1d. The empty paragraph below:"}]
         },
-        {"address": "body/5", "kind": "PARAGRAPH", "story": "MAIN", "runs": [{"kind": "TEXT", "text": "Ann"}]},
+        {
+          "address": "body/5",
+          "kind": "PARAGRAPH",
+          "story": "MAIN",
+          "paraId": "4AB8983C",
+          "runs": [{"kind": "TEXT", "text": "Ann"}]
+        },
         {
           "address": "body/6",
           "kind": "PARAGRAPH",
@@ -244,7 +250,13 @@
           "paraId": "0699860F",
           "runs": [{"kind": "TEXT", "text": "1d. The empty paragraph below:"}]
         },
-        {"address": "body/5", "kind": "PARAGRAPH", "story": "MAIN", "runs": [{"kind": "TEXT", "text": "Ann"}]},
+        {
+          "address": "body/5",
+          "kind": "PARAGRAPH",
+          "story": "MAIN",
+          "paraId": "4AB8983C",
+          "runs": [{"kind": "TEXT", "text": "Ann"}]
+        },
         {
           "address": "body/6",
           "kind": "PARAGRAPH",

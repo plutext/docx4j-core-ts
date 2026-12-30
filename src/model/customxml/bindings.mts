@@ -228,7 +228,7 @@ function isoOf(date: Date): string {
  * `2026-10-22T00:00:00Z` and `2026-10-22T00:00:00+05:00` are 22 October in any time zone (docx4j f62314d3b's
  * rule, as Word shows them; CR-002 section 56). A date that doesn't exist (`2026-02-30`) is not one.
  */
-function dateOf(value: string): Date | undefined {
+export function nominalDateOf(value: string): Date | undefined {
   return parsedDateOf(value)?.nominal;
 }
 
@@ -254,7 +254,7 @@ function parsedDateOf(value: string): { nominal: Date; offset: number | undefine
  * A bound value's date as Word shows it to a reader in `zone` (`pkg.boundDatesConvertedAsWord`, CR-018): a value carrying
  * a `Z` or an offset is the instant it names, shown on `zone`'s wall clock (Word reads the picker's `Z` as UTC and shows
  * the machine's local time: on a machine at UTC+11, `2026-10-22T15:05:00Z` shows 2:05 AM the next day; docx4j CR-058 D6's
- * probe); a value with no marker, or a date alone, is nominal, as `dateOf` reads it (unmeasured in Word, the date
+ * probe); a value with no marker, or a date alone, is nominal, as `nominalDateOf` reads it (unmeasured in Word, the date
  * rule's point 4). The result is a nominal date in UTC fields, as every bound date here is, so `formatDate` and
  * `w:fullDate` take it unchanged.
  */
@@ -362,13 +362,13 @@ function bindValue(control: ContentControl, stored: string, notes: string[] | un
     const list = control.dropDownListContentControl ?? control.comboBoxContentControl;
     if (list) {
       const match = list.listItems.find((item) => item.value === value);
-      if (match) display = match.displayText;
+      if (match) display = match.displayText || value;   // an entry with no display text shows its value, as docx4j has it
       list.lastValue = value;
     }
   } else if (control.type === 'DatePicker') {
     const date = control.datePickerContentControl;
     const pkg = control.parentBody.package_ as DatePackage | undefined;
-    const parsed = pkg?.boundDatesConvertedAsWord && pkg.effectiveDateTimeZone ? dateAsWordShows(value, pkg.effectiveDateTimeZone()) : dateOf(value);
+    const parsed = pkg?.boundDatesConvertedAsWord && pkg.effectiveDateTimeZone ? dateAsWordShows(value, pkg.effectiveDateTimeZone()) : nominalDateOf(value);
     if (date && parsed) {
       date.fullDate = parsed;
       // Word shows the date in w:dateFormat, not the stored form (docx4j formats it the same way), in w:lid's language,
