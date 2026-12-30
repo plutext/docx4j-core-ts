@@ -587,6 +587,12 @@ export class TextWarning {
   static readonly PART_UNEXPECTED_ROOT = 'part.unexpected_root';
   /** A field with no cached result (REQ-505). */
   static readonly FIELD_NO_RESULT = 'field.no_result';
+  /**
+   * A paragraph in which a field begins that its story never ends, as the view reads it: no field, its code and what follows read
+   * as text. Word opens such a file silently, shows it so and saves it so, the field characters gone (CR-012 section 36.9). Raised
+   * at every `repair`.
+   */
+  static readonly FIELD_NO_END = 'field.no_end';
   /** A data-bound control whose surface differs from its bound value (REQ-509). */
   static readonly SDT_BINDING_DIFFERS = 'sdt.binding_differs';
   /** An `altChunk` not expanded (REQ-513). */

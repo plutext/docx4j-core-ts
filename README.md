@@ -647,7 +647,7 @@ result.warnings;                      // what couldn't be read, and where
 - A field shows its stored result, or under `fields: 'update'` what Word's update would give it: formulas, `IF`, `REF`, `SEQ`,
   document properties, list numbers. Numbers are in the document's own symbols and dates in `pkg.dateTimeZone`. A field that
   needs a page layout, the clock or another file (`PAGE`, `DATE`, `INCLUDETEXT`) keeps its stored result. One the document
-  never ends is read as ordinary text.
+  never ends is ordinary text, its code too, as Word shows it; `field.no_end` in the warnings says where.
 - An equation is LaTeX between `$`. SmartArt's text comes after the paragraph holding it.
 - An `altChunk` of plain text, or holding a Word document, is read at its place. One of HTML, MHT or RTF isn't, and
   `altchunk.not_expanded` in the warnings says so.

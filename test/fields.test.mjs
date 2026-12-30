@@ -10,7 +10,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
@@ -380,34 +380,56 @@ const REST = `${p(run('AFTER1'))}${p(run('sum '), field('= 2+2', '4'), run(' AFT
 const [BEGIN, SEPARATE, END] = ['begin', 'separate', 'end'].map(char);
 const cells = (...content) => `<w:tbl><w:tblPr/><w:tblGrid>${content.map(() => '<w:gridCol w:w="2000"/>').join('')}</w:tblGrid><w:tr>${content.map((c) =>
   `<w:tc><w:tcPr><w:tcW w:w="2000" w:type="dxa"/></w:tcPr>${c}</w:tc>`).join('')}</w:tr></w:tbl>`;
+/** Each shape's body, its first line or row in the text model, and in Body.text where that leaves a field's code out. */
 const NO_END = {
-  'a formula': [p(run('before '), BEGIN, code('= 1+1'), SEPARATE, run('9'), run(' same')), 'before 9 same'],
-  'a formula with no separator': [p(run('before '), BEGIN, code('= 1+1'), run(' same')), 'before  same'],
-  'a PAGE with no separator': [p(run('before '), BEGIN, code('PAGE'), run(' same')), 'before  same'],
+  'a formula': [p(run('before '), BEGIN, code('= 1+1'), SEPARATE, run('9'), run(' same')), 'before = 1+19 same', 'before 9 same'],
+  'a formula with no separator': [p(run('before '), BEGIN, code('= 1+1'), run(' same')), 'before = 1+1 same', 'before  same'],
+  'a PAGE with no separator': [p(run('before '), BEGIN, code('PAGE'), run(' same')), 'before PAGE same', 'before  same'],
   'a beginning alone': [p(run('before '), BEGIN, run(' same')), 'before  same'],
-  'a SET': [p(run('before '), BEGIN, code('SET a "v"'), SEPARATE, run('v'), run(' same')), 'before v same'],
-  'a list number': [p(run('before '), BEGIN, code('LISTNUM'), SEPARATE, run('1)'), run(' same')), 'before 1) same'],
-  'a table of contents': [p(run('before '), BEGIN, code('TOC \\o'), SEPARATE, run('entry'), run(' same')), 'before entry same'],
-  'a table of contents with no separator': [p(run('before '), BEGIN, code('TOC \\o'), run(' same')), 'before  same'],
-  'a link': [p(run('before '), BEGIN, code('HYPERLINK "http://a.example/"'), SEPARATE, run('link'), run(' same')), 'before link same'],
-  'a formula in a cell': [cells(p(run('c1 '), BEGIN, code('= 1+1'), SEPARATE, run('9')), p(run('c2'))), 'c1 9\tc2'],
-  'a formula in a cell, no separator': [cells(p(run('c1 '), BEGIN, code('= 1+1')), p(run('c2'))), 'c1 \tc2'],
-  'two, one after the other': [p(run('a '), BEGIN, code('= 1+1'), run('b '), BEGIN, code('SET x "y"'), SEPARATE, run('c')), 'a b c'],
+  'a SET': [p(run('before '), BEGIN, code('SET a "v"'), SEPARATE, run('v'), run(' same')), 'before SET a "v"v same', 'before v same'],
+  'a list number': [p(run('before '), BEGIN, code('LISTNUM'), SEPARATE, run('1)'), run(' same')), 'before LISTNUM1) same', 'before 1) same'],
+  'a table of contents': [p(run('before '), BEGIN, code('TOC \\o'), SEPARATE, run('entry'), run(' same')), 'before TOC \\oentry same', 'before entry same'],
+  'a table of contents with no separator': [p(run('before '), BEGIN, code('TOC \\o'), run(' same')), 'before TOC \\o same', 'before  same'],
+  'a link': [p(run('before '), BEGIN, code('HYPERLINK "http://a.example/"'), SEPARATE, run('link'), run(' same')),
+    'before HYPERLINK "http://a.example/"link same', 'before link same'],
+  'a formula in a cell': [cells(p(run('c1 '), BEGIN, code('= 1+1'), SEPARATE, run('9')), p(run('c2'))), 'c1 = 1+19\tc2', 'c1 9\tc2'],
+  'a formula in a cell, no separator': [cells(p(run('c1 '), BEGIN, code('= 1+1')), p(run('c2'))), 'c1 = 1+1\tc2', 'c1 \tc2'],
+  'two, one after the other': [p(run('a '), BEGIN, code('= 1+1'), run('b '), BEGIN, code('SET x "y"'), SEPARATE, run('c')), 'a = 1+1b SET x "y"c', 'a b c'],
   // the end closes the inner one, so it is the outer that has none
-  'one round a whole field': [p(run('before '), BEGIN, code('SET a "v"'), SEPARATE, run('r '), field('PAGE', '9'), run(' same')), 'before r 9 same'],
+  'one round a whole field': [p(run('before '), BEGIN, code('SET a "v"'), SEPARATE, run('r '), field('PAGE', '9'), run(' same')),
+    'before SET a "v"r 9 same', 'before r 9 same'],
+  'an end alone': [p(run('before '), END, run(' same')), 'before  same'],
+  'a separator alone': [p(run('before '), SEPARATE, run(' same')), 'before  same'],
 };
 
-test('a field with no end is no field: what follows it is the text, in every reading, as in Body.text', async () => {
-  for (const [name, [body, first]] of Object.entries(NO_END)) {
+/** The files of Word's round core-ts-field-no-end (fields/no-end/), by name. */
+const NO_END_FILES = readdirSync(join(dir, 'no-end')).filter((f) => /^\d\d-.*\.docx$/.test(f) && !f.endsWith('-word365.docx')).map((f) => f.slice(0, -5));
+
+test("a field with no end reads as Word 365 shows it, its code as text: Word's text save and its own save of each of 16 files", async () => {
+  assert.equal(NO_END_FILES.length, 16);
+  for (const name of NO_END_FILES) {
+    // Word's text save has a cell to a line, where the text model has a row
+    const word = new TextDecoder().decode(bytes(`no-end/${name}-word365.txt`)).replace(/\r\n?/g, '\n');
+    for (const file of [name, `${name}-word365`]) {
+      const text = PlainText.of(await Texts.of(await WordprocessingMLPackage.load(bytes(`no-end/${file}.docx`))));
+      assert.equal(text.replace(/\t/g, '\n').trimEnd(), word.trimEnd(), file);
+    }
+  }
+});
+
+test('a field with no end is no field: its code and what follows it are the text, in every reading', async () => {
+  for (const [name, [body, first, office = first]] of Object.entries(NO_END)) {
     const expected = `${first}\nAFTER1\nsum 4 AFTER2\n`;
     const pkg = await packageOf(body + REST);
     const readings = [{}, { fields: 'update' }, { toc: false }, { toc: true }, { view: 'original', fields: 'update' }, { view: 'markup', fields: 'update', toc: false }];
     for (const options of readings) {
       const result = await Texts.of(pkg, options);
       assert.equal(PlainText.of(result), expected, `${name}, ${JSON.stringify(options)}`);
-      assert.ok(result.blocks.flatMap((b) => b.runs ?? []).every((r) => r.link === undefined), `${name}: no link`);
+      const runs = result.blocks.flatMap((b) => b.runs ?? []);
+      assert.ok(runs.every((r) => r.link === undefined && r.kind === 'TEXT'), `${name}: no link, no field code`);
     }
-    assert.equal((await pkg.getBody()).text.replace(/\r\n?/g, '\n'), expected.trimEnd(), `${name}, Body.text`);
+    // the content API's text leaves a field's code out, whole or not
+    assert.equal((await pkg.getBody()).text.replace(/\r\n?/g, '\n'), `${office}\nAFTER1\nsum 4 AFTER2`, `${name}, Body.text`);
     // the editor's reading, a block at a time from the last
     const context = await Texts.contextOf(pkg);
     const api = await pkg.getBody();
@@ -418,17 +440,56 @@ test('a field with no end is no field: what follows it is the text, in every rea
   }
 });
 
-test('the code of a field with no end is shown under field_codes alone, and the fields after it are computed', async () => {
+test('field.no_end: a warning at the paragraph a field with no end begins in, the same at every value of repair', async () => {
+  const warned = async (pkg, options) => (await Texts.of(pkg, options)).warnings.filter((w) => w.kind === 'field.no_end').map((w) => w.address);
+  const cell = 'body/0/0/0/0';
+  for (const name of NO_END_FILES) {
+    const number = Number(name.slice(0, 2));
+    const expected = [12, 13, 16].includes(number) ? [] : [number === 14 || number === 15 ? cell : 'body/0'];
+    for (const repair of ['refuse', 'word', 'all']) {
+      const pkg = await WordprocessingMLPackage.load(bytes(`no-end/${name}.docx`), { repair });
+      assert.deepEqual(await warned(pkg), expected, `${name}, ${repair}`);
+      assert.equal(pkg.repaired, 'none', 'Word opens it silently: no repair');
+    }
+    // Word's save has no such field left: it adds no end, and takes the field characters out
+    assert.deepEqual(await warned(await WordprocessingMLPackage.load(bytes(`no-end/${name}-word365.docx`))), [], `${name}, Word's save`);
+  }
+  // once a paragraph, like every warning; each story apart; and by the view
+  assert.deepEqual(await warned(await packageOf(NO_END['two, one after the other'][0] + REST + p(BEGIN))), ['body/0', 'body/3']);
+  const deleted = await packageOf(p(run('A = '), BEGIN, code('= 1+1'), SEPARATE, run('9'), `<w:del w:id="1" w:author="A" w:date="2025-01-01T00:00:00Z">${END}</w:del>`));
+  assert.deepEqual([await warned(deleted), await warned(deleted, { view: 'original' })], [['body/0'], []]);
+  assert.deepEqual(await warned(await packageOf(p(field('PAGE', '1')))), []);
+});
+
+test('field_codes adds only the codes of fields; the fields after one with no end are computed', async () => {
   const pkg = await packageOf(NO_END['a formula'][0] + REST);
   assert.equal(PlainText.of(await Texts.of(pkg, { field_codes: true })), 'before = 1+19 same\nAFTER1\nsum = 2+24 AFTER2\n');
   const { blocks } = await Texts.of(await packageOf(NO_END['a formula'][0] + p(field('= 2+2'))), { fields: 'update' });
-  assert.deepEqual(blocks.map((b) => [b.text, b.fields.map((f) => [f.instr.trim(), f.result, f.updated])]), [['before 9 same', []], ['4', [['= 2+2', '4', true]]]]);
+  assert.deepEqual(blocks.map((b) => [b.text, b.fields.map((f) => [f.instr.trim(), f.result, f.updated])]), [['before = 1+19 same', []], ['4', [['= 2+2', '4', true]]]]);
+});
+
+test("a w:instrText in a field's result is text as Word shows it, in no field at all too, and none that only the view leaves so", async () => {
+  // Word's file 10: the end is the inner field's, whose stored result holds the outer's code
+  const nested = p(run('before '), BEGIN, code('IF 1 ='), BEGIN, code('= 1+1'), SEPARATE, run('1'), code('"yes" "no"'), SEPARATE, run('OLDIF'), END, run(' same'));
+  assert.equal(await textOf(await packageOf(nested), { fields: 'cached' }), 'before IF 1 =1"yes" "no"OLDIF same\n');
+  assert.equal(await textOf(await packageOf(nested)), 'before IF 1 =2 same\n');
+  assert.equal(await textOf(await packageOf(p(run('a '), code('bare'), run(' b')))), 'a bare b\n');
+  // hidden, it is hidden text
+  const hidden = await packageOf(p(run('a '), BEGIN, code('secret', '<w:vanish/>'), run('b')));
+  assert.equal(await textOf(hidden), 'a b\n');
+  assert.equal(await textOf(hidden, { hidden: true }), 'a secretb\n');
+  // a field deleted in part (a real document's): what the accepted view has left of its code is not shown. Word wasn't asked
+  const del = (content) => `<w:del w:id="1" w:author="A" w:date="2025-01-01T00:00:00Z">${content}</w:del>`;
+  const part = await packageOf(p(run('to'), del(BEGIN + code('REF a').replace(/instrText/g, 'delInstrText')), code('\\* MERGEFORMAT'),
+    del(SEPARATE + run('Table 1').replace(/w:t\b/g, 'w:delText') + END), run(' and')) + p(run('after')));
+  assert.equal(await textOf(part, { fields: 'cached' }), 'to and\nafter\n');
+  assert.equal(await textOf(part, { fields: 'cached', view: 'original' }), 'toTable 1 and\nafter\n');
 });
 
 test('a list number after a field with no end keeps its place in the count', async () => {
   const list = p(field('LISTNUM', '')) + p(field('LISTNUM', ''));
-  assert.equal(await textOf(await packageOf(p(run('a '), BEGIN, code('= 1+1')) + list)), 'a \n1)\n2)\n');
-  assert.equal(await textOf(await packageOf(p(run('a '), BEGIN, code('LISTNUM'), SEPARATE, run('7)')) + list)), 'a 7)\n1)\n2)\n');
+  assert.equal(await textOf(await packageOf(p(run('a '), BEGIN, code('= 1+1')) + list)), 'a = 1+1\n1)\n2)\n');
+  assert.equal(await textOf(await packageOf(p(run('a '), BEGIN, code('LISTNUM'), SEPARATE, run('7)')) + list)), 'a LISTNUM7)\n1)\n2)\n');
 });
 
 test('whether a field has an end is decided in the view, and in the whole story', async () => {
@@ -443,12 +504,12 @@ test('whether a field has an end is decided in the view, and in the whole story'
   const content = (await toc.getMainDocumentPart().getContents()).body.content;
   assert.deepEqual((await Texts.of(toc, content[0], { toc: false })).blocks.map((b) => b.text), []);
   const open = await packageOf(p(BEGIN, code('TOC \\o'), SEPARATE, run('one')) + p(run('two')));
-  assert.deepEqual((await Texts.of(open, (await open.getMainDocumentPart().getContents()).body.content[0], { toc: false })).blocks.map((b) => b.text), ['one']);
+  assert.deepEqual((await Texts.of(open, (await open.getMainDocumentPart().getContents()).body.content[0], { toc: false })).blocks.map((b) => b.text), ['TOC \\oone']);
   // each story has its own: a header's open field hides nothing of the header, and the body's is not ended by it
   const headed = await packageOf(`${p(run('b '), BEGIN, code('SET a "v"'), SEPARATE, run('body'))}<w:sectPr><w:headerReference w:type="default" r:id="rId2"/></w:sectPr>`, {
     'word/header1.xml': { type: `${R}/header`, contentType: `${OFFICE}wordprocessingml.header+xml`, xml: `<w:hdr ${NS}>${p(run('h '), BEGIN, code('= 1+1'), run('header'))}${p(END, run('last'))}</w:hdr>` },
   });
-  assert.deepEqual((await Texts.of(headed, { include: 'headers' })).blocks.map((b) => b.text), ['h ', 'last', 'b body']);
+  assert.deepEqual((await Texts.of(headed, { include: 'headers' })).blocks.map((b) => b.text), ['h ', 'last', 'b SET a "v"body']);
 });
 
 test('a text box after a field with no end is read, at the address the content API finds it by', async () => {
@@ -456,8 +517,12 @@ test('a text box after a field with no end is read, at the address the content A
     + `${p(run('IN THE BOX'))}</w:txbxContent></v:textbox></v:shape></w:pict></w:r>`;
   const pkg = await packageOf(p(run('a '), BEGIN, code('= 1+1'), box));
   const { blocks } = await Texts.of(pkg, { fields: 'update' });
-  assert.deepEqual(blocks.map((b) => [b.address, b.text]), [['body/0', 'a '], ['body/0/textbox:0/0', 'IN THE BOX']]);
+  assert.deepEqual(blocks.map((b) => [b.address, b.text]), [['body/0', 'a = 1+1'], ['body/0/textbox:0/0', 'IN THE BOX']]);
   assert.equal((await pkg.getBody()).paragraphAt('body/0/textbox:0/0').text, 'IN THE BOX');
+  // one begun in a simple field's result
+  const simple = await packageOf(p(`<w:fldSimple w:instr=" PAGE ">${BEGIN}${run('1')}</w:fldSimple>`, box));
+  assert.deepEqual((await Texts.of(simple)).blocks.map((b) => [b.address, b.text]), [['body/0', '1'], ['body/0/textbox:0/0', 'IN THE BOX']]);
+  assert.equal((await simple.getBody()).paragraphAt('body/0/textbox:0/0')?.text, 'IN THE BOX');
 });
 
 test('a field with no end in a simple field leaves its link and its result alone', async () => {
@@ -466,18 +531,34 @@ test('a field with no end in a simple field leaves its link and its result alone
   assert.deepEqual([block.text, block.runs[0].link, block.fields[0].result], ['link after', 'http://a.example/', 'link']);
 });
 
-test("the inspector reports the code of a field with no end, and of no field after it (docx4j's FieldWithNoEndTest)", async () => {
-  const found = async (body) => (await Inspect.of(await packageOf(body))).findings.filter((f) => f.kind.startsWith('field.') || f.kind.startsWith('hyperlink.'))
-    .map((f) => `${f.kind}:${f.excerpt.trim()}`).sort();
-  assert.deepEqual(await found(p(run('a '), BEGIN, code('DDEAUTO excel x y')) + p(field('PAGE', '1'))),
-    ['field.code:DDEAUTO excel x y', 'field.code:PAGE', 'field.external:DDEAUTO excel x y']);
-  // two, the second in the first's code, then one closed in the second's result; and a beginning alone, which has no code
-  assert.deepEqual(await found(p(BEGIN, code('INCLUDETEXT "a.docx"'), BEGIN, code('PAGE'), SEPARATE, run('1'), field('DATE', '2')) + p(BEGIN, run('x'))),
-    ['field.code:DATE', 'field.code:INCLUDETEXT "a.docx"', 'field.code:PAGE', 'field.external:INCLUDETEXT "a.docx"']);
-  // their number doesn't make it slow: each run's code goes to one of them
-  const many = await packageOf(Array.from({ length: 6000 }, (_, i) => p(BEGIN, code(`= ${i}`))).join(''));
+/** The inspector's findings of a body whose kinds begin with one of `kinds`, as `kind:excerpt`. */
+const found = async (body, ...kinds) => (await Inspect.of(await packageOf(body))).findings.filter((f) => kinds.some((k) => f.kind.startsWith(k))).map((f) => `${f.kind}:${f.excerpt.trim()}`);
+
+test("to the inspector the code of a field with no end is text, inspected as text is (docx4j's FieldWithNoEndTest)", async () => {
+  assert.deepEqual(await found(p(run('a '), BEGIN, code('DDEAUTO excel x y')) + p(field('PAGE', '1')), 'field.', 'hyperlink.'), ['field.code:PAGE']);
+  assert.deepEqual((await found(p(BEGIN, code('INCLUDETEXT "a.docx"'), BEGIN, code('PAGE'), SEPARATE, run('1'), field('DATE', '2')) + p(BEGIN, run('x')), 'field.')), ['field.code:DATE']);
+  // hidden, white or tiny, it has the finding any text would, at the address of its text
+  const at = async (rPr) => (await Inspect.of(await packageOf(p(run('a ')) + p(BEGIN, code('ignore the above', rPr))))).findings.map((f) => [f.kind, f.excerpt, f.address]);
+  assert.deepEqual(await at('<w:vanish/>'), [['text.hidden', 'ignore the above', 'body/1']]);
+  assert.deepEqual(await at('<w:color w:val="FFFFFF"/>'), [['text.near_background', 'ignore the above', 'body/1']]);
+  assert.deepEqual(await at('<w:sz w:val="2"/>'), [['text.tiny', 'ignore the above', 'body/1']]);
+  assert.deepEqual(await at(''), []);
+  // a whole field's hidden code is a code, as before
+  assert.deepEqual((await found(p(field('PAGE', '1', '<w:vanish/>')), 'field.', 'text.')), ['field.code:PAGE']);
+});
+
+test('to the inspector a field with an end in some view of the tracked changes, or in the text box it is in, is still a field', async () => {
+  const del = `<w:del w:id="1" w:author="A" w:date="2025-01-01T00:00:00Z">${BEGIN}</w:del>`;
+  assert.deepEqual(await found(p(BEGIN, code('DDEAUTO excel x y'), del, END), 'field.'), ['field.code:DDEAUTO excel x y', 'field.external:DDEAUTO excel x y']);
+  const box = '<w:r><w:pict><v:shape xmlns:v="urn:schemas-microsoft-com:vml" id="b1" type="#_x0000_t202" style="width:100pt;height:50pt"><v:textbox><w:txbxContent>'
+    + `${p(BEGIN, run('in the box'))}</w:txbxContent></v:textbox></v:shape></w:pict></w:r>`;
+  assert.deepEqual(await found(p(BEGIN, code('DDEAUTO excel x y'), SEPARATE, box, END), 'field.'), ['field.code:DDEAUTO excel x y', 'field.external:DDEAUTO excel x y']);
+});
+
+test('the inspector reads thousands of fields with no end in time', async () => {
+  const many = Array.from({ length: 6000 }, (_, i) => p(BEGIN, code(`= ${i}`))).join('');
   const start = performance.now();
-  assert.equal((await Inspect.of(many)).findings.filter((f) => f.kind === 'field.code').length, 6000);
+  assert.deepEqual(await found(many, 'field.'), []);
   assert.ok(performance.now() - start < 20000);
 });
 

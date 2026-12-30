@@ -4262,9 +4262,10 @@ result in the block model, as docx4j has it.
   NaN (`zoneMinutes`, `model/calendarText.mts`).
 - **A `DOCPROPERTY` date that ends in `Z`** isn't reformatted by its `\@` picture, here and in docx4j; Word does.
 
-### 36.9 A field with no end (2026-12-30)
+### 36.9 A field with no end (2026-12-30, as Word shows it 2026-12-31)
 
-Jason: "can you fix the unclosed fields issue and ask docx4j agent to do the same?"
+Jason: "can you fix the unclosed fields issue and ask docx4j agent to do the same?" And, once Word had been asked: "change the text
+model and the inspector here to show an unclosed field's code as ordinary text".
 
 A complex field whose `end` its story doesn't hold used to hide the rest of the story, in docx4j's text model as in this one:
 
@@ -4278,26 +4279,61 @@ A complex field whose `end` its story doesn't hold used to hide the rest of the 
 Of the default reading, the second row and the table of contents are in every release since 0.6.0, and the `SET` in 0.9.0; the list
 number, and all of `fields: update`, were never released.
 
+**What Word 365 does.** The round `core-ts-field-no-end` (2026-12-30, build 20326.20440): 16 files, each run twice, all opened silently.
+Word has no field there. It drops the field characters and keeps all the rest as text, the code included, and saves it so:
+
+| The file | Word shows |
+|---|---|
+| `= 1+1` with a stored result, no end | `before  = 1+1 9 same` |
+| the same with no `separate` | `before  = 1+1  same` |
+| an `IF` holding a field, with one end between them (`10-`) | `before  IF 1 =  1  "yes" "no" OLDIF same` |
+| an unended field round a whole one (`11-`) | `before  PAGE r 9 same` |
+
+The third row shows one thing more: a `w:instrText` in the result of a field that has its end is text too.
+
 **The rule.** Each `end` closes the last `begin` still open, in one story, over the runs the view reads. What is open where the story
 ends has no end and is no field: it isn't computed, counts nothing, sets no bookmark, links and hides nothing, and has no `TextField`.
-What follows its `begin` is the document's text, a `w:t` before its `separate` included. Its code shows under `field_codes` alone.
-Later fields are computed as ever. So the text model and `Body.text`, which never hid any of it, now agree on all these shapes.
+Its code and what follows are the document's text. So is any `w:instrText` in no field's code, one with no field character near it
+included, which closes CR-021's D5. Hidden code is hidden text. `field_codes` changes none of it. Later fields are computed as ever.
 
-**Word hasn't been asked** what it shows or saves for such a file, and the WD is silent. The rule is the one that loses no text.
+**One case is left as it was:** code that is in a field's code in the document as stored, and outside every field only in the view,
+because the field was deleted in part with changes tracked. A real document deletes a `REF` so, and would show ` \* MERGEFORMAT `.
+Word hasn't been asked about that. An `end` tracked as deleted is the same case: what follows is text, and the code isn't shown.
 
 **How.** `Extractor.hasNoEnd`: the first `begin` met in a story has the whole story's field characters paired, in the view, once for a
-context (`noEndsIn`). Content read on its own is looked up in the story it is in, through its parents, so that the first paragraph of
-an ordinary table of contents is still in it. `ListNumbers`, which counted every later `LISTNUM` as inside such a field, and the
-`textbox:` addresses (`textBoxesOf`) go by `noEnds` in `fields/mainStory.mts`.
+context (`noEndsIn`); such a `begin` opens nothing. `isTextCode`, asked only of an instruction met outside every field's code, pairs
+them again as stored (`codeInNoField`). Content read on its own is looked up in the story it is in, through its parents, so that the
+first paragraph of an ordinary table of contents is still in it. `ListNumbers`, which counted every later `LISTNUM` as inside such a
+field, and the `textbox:` addresses (`textBoxesOf`) go by `noEnds` in `fields/mainStory.mts`. The addresses count a field begun inside
+a simple field now, without which a box after one had an address nothing found.
 
-**Checked.** Thirteen shapes in six readings, whole and by block, against `Body.text`; an end tracked as deleted, by view; 6,000 such
-fields in the time of 6,000 whole ones; the 1,685 documents of 36.6, four readings each, unchanged, none holding such a field.
+**The warning, `field.no_end`** (Jason, 2026-12-31: "field.no_end is a good idea"). At the paragraph the field begins in, once a paragraph, for a field with no end in the view read; nothing
+for an `end` or a `separate` alone, or for a `w:instrText` near no field. The text and the warning are the same at every value of `repair`: Word opens these files with no prompt, so there is
+no repair to take or refuse, and the repair policy's first tier asks for Word's reading with a warning. docx4j gives none; the name is offered to it and to docx4j-python.
 
-**The inspector** reported a field at its `end`, so an `INCLUDETEXT` or a `DDEAUTO` with none went unsaid. It reports each such field too
-now, after the others, by the code read while it was the innermost open; a `begin` with no code gives no finding. docx4j's rule, and its order.
+**Word doesn't add the missing end when it saves.** It saves the text it shows: the unended field's `begin` and `separate` go, and its code becomes ordinary text (files 01 to 11, 14 and 15). A
+stray `end` or `separate` goes too (12, 13), and a field that is whole stays one (16). Where one field is inside another with one `end` between them, that `end` is the inner field's, which stays
+a field (10, 11). A save here writes the markup as it was read.
 
-**docx4j** has the same rule (its CR-046 section 13, `FieldWithNoEndTest`, 2026-12-30), and the shapes of `fields.test.mjs` read there as
-here.
+**The inspector.** The code is text a person sees, so there's no `field.code` for it, nor `field.external`: Word has no field there to
+follow. It's inspected as the text beside it is, so hidden, white or tiny code has that finding (`shownCode`). A field with no end in the
+file but with one in some view of its tracked changes, or in the text box or note it's in, is still reported as a field. This replaces the
+rule of 2026-12-30, never released, by which every such field was reported.
 
-**Left.** A Word round. A box in the code of a field that is whole, but whose code runs into the next paragraph, is still
-numbered by `textBoxesOf` as it was.
+**docx4j** has both rules (`9b5305623`, its CR-046 section 13, `FieldWithNoEndTest`), and is where the case left as it was and the
+inspector's come from.
+
+**Checked.**
+- The 16 files (`test/fields/no-end/`) read as Word's text save of each, and as Word's own save of each read here.
+- Fifteen shapes in six readings, whole and by block, in `fields.test.mjs`.
+- 3,016 documents of fields put together at random, tracked, hidden and nested, in text boxes and simple fields: six readings and every
+  finding of each are docx4j's, with no difference. 2,700 of them differ from each other in their text.
+- The 1,685 documents of 36.6 in four readings: one reading changed, docx4j's probe of a bare `w:instrText` in a header
+  (`br2-3`, in the original view), which is Word's now. Their 16,390 lines of findings are the same.
+
+**Left.**
+- `Paragraph.text` and `Body.text` leave the code out, as they do any field's. Word's Office JS hasn't been asked, though Word's save has
+  it as text. Edits go by those characters, so it's a change of its own.
+- A box in the code of a field that is whole, but whose code runs into the next paragraph, is still numbered by `textBoxesOf` as it was.
+- A table of contents with no `separate`, begun in one paragraph and ended in another, under `toc: false` with `field_codes`: read a
+  block at a time, its first paragraph keeps the code the whole reading takes out. As before.

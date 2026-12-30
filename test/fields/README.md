@@ -14,8 +14,11 @@ What `test/fields.test.mjs` holds the text model's computed fields to. `SHA1SUMS
   and one of 19 digits, whose last three differ.
 - **`readings.tsv`**: docx4j's text model under `fields: update` on every document under `test/` that is committed, or is a probe
   here, and holds a field it computes: 99 documents, the three views, each block that holds a field with its text and its fields.
+- **`no-end/`**: Word's round `core-ts-field-no-end` (2026-12-30, Word 365 build 20326.20440): 16 files of fields with no end and field
+  characters alone, each with Word's text save (`*-word365.txt`) and its own save (`*-word365.docx`). Written by this package's session;
+  each was run twice, opened silently, and gave the same both times (CR-012 section 36.9).
 
-Both were made against docx4j `4f78b9c15` in UTC and en-US, docx4j-core on the class path:
+`instructions.tsv` and `readings.tsv` were made against docx4j `4f78b9c15` in UTC and en-US, docx4j-core on the class path:
 
     javac -cp <docx4j> -d <classes> java/*.java
     java -Duser.timezone=UTC -Duser.language=en -Duser.country=US -cp <classes>:<docx4j> FieldCases java/instructions.txt . instructions.tsv

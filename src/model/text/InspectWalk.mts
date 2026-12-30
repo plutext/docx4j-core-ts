@@ -288,13 +288,13 @@ function symbol(sym: Element): number {
   return Number.isInteger(cp) && cp >= 0 && cp <= 0x10ffff ? cp : -1;
 }
 
-/** A run's text (INSPECTION.md): `w:t`, `w:delText`, `m:t`, a code point per `w:sym`, and with `instructions` a field's. */
-function runTextOf(r: Element, instructions: boolean): string {
+/** A run's text (INSPECTION.md): `w:t`, `w:delText`, `m:t`, a code point per `w:sym`, and the field instructions `instructions` admits. */
+function runTextOf(r: Element, instructions: (e: Element) => boolean): string {
   let sb = '';
   for (let c = r.firstChild; c !== null; c = c.nextSibling) {
     if (c.nodeType !== 1) continue;
     const e = c as Element;
-    if (is(e, W, 't') || is(e, W, 'delText') || is(e, M, 't') || (instructions && (is(e, W, 'instrText') || is(e, W, 'delInstrText')))) {
+    if (is(e, W, 't') || is(e, W, 'delText') || is(e, M, 't') || ((is(e, W, 'instrText') || is(e, W, 'delInstrText')) && instructions(e))) {
       sb += e.textContent ?? '';
     } else if (is(e, W, 'sym')) {
       const cp = symbol(e);
@@ -306,12 +306,7 @@ function runTextOf(r: Element, instructions: boolean): string {
 
 /** A run's stored text, a field's instruction included. */
 export function runText(r: Element): string {
-  return runTextOf(r, true);
-}
-
-/** A run's display text: its stored text but a field's instruction. */
-export function displayText(r: Element): string {
-  return runTextOf(r, false);
+  return runTextOf(r, () => true);
 }
 
 /** A run's paragraph: its nearest `w:p` or `a:p`. */
@@ -1159,6 +1154,11 @@ export class InspectWalk {
     return iter(p, W, 'r', M, 'r').filter((r) => paragraphOf(r) === p);
   }
 
+  /** A run's display text: its stored text but a field's instruction, unless it is in no field's code. */
+  private displayText(r: Element): string {
+    return runTextOf(r, (e) => this.shownCode.has(e));
+  }
+
   private ownRuns(p: Element): Element[] {
     return this.ownRunsAll(p).filter((r) => !this.unselectedBetween(r, p));
   }
@@ -1186,7 +1186,7 @@ export class InspectWalk {
     const paras: string[] = [];
     for (const p of candidates) {
       if (this.unselectedBetween(p, el)) continue;
-      paras.push(this.ownRuns(p).map(displayText).join(''));
+      paras.push(this.ownRuns(p).map((r) => this.displayText(r)).join(''));
     }
     return paras.join('\n');
   }
@@ -1245,6 +1245,7 @@ export class InspectWalk {
     this.part = p;
     this.storyKind = kind;
     this.tocRuns = this.tocSpans(root);
+    this.pairFields(root);
     this.walkBranches(p, root, needs);
     this.walkParagraphs(p, root, needs);
     this.walkFields(p, root, needs);
@@ -1327,7 +1328,7 @@ export class InspectWalk {
       const runs: Element[] = [];
       const texts: string[] = [];
       for (const r of this.ownRunsAll(para)) {
-        const t = displayText(r);
+        const t = this.displayText(r);
         if (t === '') continue;
         runs.push(r);
         texts.push(t);
@@ -1525,7 +1526,7 @@ export class InspectWalk {
     if (para === undefined) return -10;
     let runs = this.runsWithText.get(para);
     if (runs === undefined) {
-      runs = this.ownRunsAll(para).filter((x) => displayText(x) !== '');
+      runs = this.ownRunsAll(para).filter((x) => this.displayText(x) !== '');
       this.runsWithText.set(para, runs);
     }
     const i = runs.indexOf(r);
@@ -2041,59 +2042,101 @@ export class InspectWalk {
 
   // --- fields -------------------------------------------------------------------------------------
 
-  private walkFields(p: string, root: Element, needs: ReadonlySet<string>): void {
-    const items = iter(root, W, 'fldChar', W, 'instrText', W, 'delInstrText', W, 'fldSimple');
-    // the fields the story doesn't end: each end closes the last field still open (CR-012 section 36.9)
-    const noEnds = new Set<Element>();
+  /** The story's `w:fldChar`s that begin a field the file, as it is, doesn't end. */
+  private noEnds: ReadonlySet<Element> = new Set();
+  /** Those of them with no end in any view: no field, in Word or in an output, and nothing to report as one. */
+  private noFields: ReadonlySet<Element> = new Set();
+  /** The story's field instructions in no field's code: text, which Word shows and the text model reads (CR-012 section 36.9). */
+  private shownCode: ReadonlySet<Element> = new Set();
+
+  /** Pairs a story's field characters, each end closing the last field still open: `noEnds`, `noFields`, `shownCode` (docx4j's `pairFields`). */
+  private pairFields(root: Element): void {
+    const chars = iter(root, W, 'fldChar');
     const open: Element[] = [];
-    for (const e of items) {
-      if (!is(e, W, 'fldChar')) continue;
+    for (const e of chars) {
       const t = w(e, 'fldCharType');
       if (t === 'begin') open.push(e);
       else if (t === 'end') open.pop();
     }
-    for (const e of open) noEnds.add(e);
+    this.noEnds = new Set(open);
+    this.noFields = open.length > 0 ? this.inNoView(root, chars, open) : new Set();
 
-    const stack: { runs: Element[]; code: boolean }[] = [];
-    const unended: Element[][] = [];
-    let last: { runs: Element[]; code: boolean } | undefined;          // the last field with no end, while no other is open in it
-    const add = (runs: Element[], r: Element): void => {
-      if (runs[runs.length - 1] !== r) runs.push(r);
+    const shown = new Set<Element>();
+    const fields: { code: boolean }[] = [];                            // those with an end in some view; one with none in the file stays, at the bottom
+    let codes = 0;
+    for (const e of iter(root, W, 'fldChar', W, 'instrText', W, 'delInstrText')) {
+      if (!is(e, W, 'fldChar')) {
+        if (codes === 0) shown.add(e);
+        continue;
+      }
+      if (this.noFields.has(e)) continue;
+      const t = w(e, 'fldCharType');
+      if (t === 'begin') {
+        fields.push({ code: true });
+        codes++;
+      } else if (fields.length > 0) {
+        const f = fields[fields.length - 1]!;
+        if (f.code) codes--;
+        f.code = false;
+        if (t === 'end') fields.pop();
+      }
+    }
+    this.shownCode = shown;
+  }
+
+  /** Of the beginnings `open`, those a view reads and no view has an end for: as marked up, accepted and original, a text box, a note or a comment apart. */
+  private inNoView(root: Element, chars: readonly Element[], open: readonly Element[]): Set<Element> {
+    const read = new Set<Element>(), ended = new Set<Element>();
+    const views = [new Map<Element, Element[]>(), new Map<Element, Element[]>(), new Map<Element, Element[]>()] as const;
+    for (const e of chars) {
+      const t = w(e, 'fldCharType');
+      if (t !== 'begin' && t !== 'end') continue;
+      const n = this.contextNeeds(e, root, []);
+      if (n.has(Needs.NEVER)) continue;
+      const story = ancestor(e, W, 'txbxContent', W, 'footnote', W, 'endnote', W, 'comment') ?? root;
+      if (t === 'begin') read.add(e);
+      views.forEach((view, v) => {
+        if (v === 1 && (n.has(Needs.VIEW_ORIGINAL) || n.has(Needs.VIEW_MARKUP))) return;
+        if (v === 2 && (n.has(Needs.NOT_ORIGINAL) || n.has(Needs.VIEW_MARKUP))) return;
+        let stack = view.get(story);
+        if (stack === undefined) view.set(story, stack = []);
+        if (t === 'begin') stack.push(e);
+        else if (stack.length > 0) ended.add(stack.pop()!);
+      });
+    }
+    return new Set(open.filter((e) => read.has(e) && !ended.has(e)));
+  }
+
+  private walkFields(p: string, root: Element, needs: ReadonlySet<string>): void {
+    interface Field { runs: Element[]; code: boolean }
+    const add = (f: Field, r: Element): void => {
+      if (f.code && f.runs[f.runs.length - 1] !== r) f.runs.push(r);
     };
-    for (const e of items) {
+    const stack: Field[] = [];                                         // the fields with an end
+    // One with none keeps only the runs read while it is the innermost: with no separate it is in its code to the story's
+    // end, and would take in the code of every field after it
+    const unended: Field[] = [];
+    for (const e of iter(root, W, 'fldChar', W, 'instrText', W, 'delInstrText', W, 'fldSimple')) {
       if (is(e, W, 'fldSimple')) {
         this.fieldFindings(p, this.at(e), undefined, '', undefined, w(e, 'instr') ?? '', plus(this.contextNeeds(e, root, needs), Needs.FIELD_CODES), e);
         continue;
       }
+      const innermost = stack[stack.length - 1] ?? unended[unended.length - 1];
       if (is(e, W, 'fldChar')) {
+        if (this.noFields.has(e)) continue;
         const t = w(e, 'fldCharType');
-        const field = stack[stack.length - 1] ?? last;
-        if (t === 'begin') {
-          const f = { runs: [], code: true };
-          if (noEnds.has(e)) {
-            last = f;
-            unended.push(f.runs);
-          } else {
-            stack.push(f);
-          }
-        } else if (t === 'separate' && field) {
-          field.code = false;
-        } else if (t === 'end' && stack.length > 0) {
-          this.codeFindings(p, root, stack.pop()!.runs, needs);
-        }
+        if (t === 'begin') (this.noEnds.has(e) ? unended : stack).push({ runs: [], code: true });
+        else if (t === 'separate' && innermost) innermost.code = false;
+        else if (t === 'end' && stack.length > 0) this.codeFindings(p, root, stack.pop()!.runs, needs);
         continue;
       }
       const r = parent(e);
-      if (r === undefined) continue;
-      if (stack.length === 0) {
-        if (last?.code) add(last.runs, r);
-      } else {
-        for (const f of stack) if (f.code) add(f.runs, r);
-      }
+      if (r === undefined || this.shownCode.has(e)) continue;
+      for (const f of stack) add(f, r);
+      if (stack.length === 0 && innermost) add(innermost, r);
     }
-    // its own code is in the file all the same, an external one's too; the codes of the fields after it are no part of it
-    // (docx4j CR-046 section 13)
-    for (const runs of unended) this.codeFindings(p, root, runs, needs);
+    // no end in the file as it is, but one in a view of its tracked changes: a field there (docx4j CR-046 section 13)
+    for (const f of unended) this.codeFindings(p, root, f.runs, needs);
   }
 
   /** The findings of a complex field whose code is these runs. */
@@ -2493,7 +2536,7 @@ export class InspectWalk {
       if (up !== undefined && (is(up, W, 'rPr') || is(up, W, 'trPr'))) continue;
       const kind = is(e, W, 'del') ? InspectFinding.REVISION_DELETED : InspectFinding.REVISION_MOVED_FROM;
       for (const r of iter(e, W, 'r')) {
-        const t = displayText(r);
+        const t = this.displayText(r);
         if (t === '') continue;
         if (ancestor(r, W, 'del', W, 'moveFrom') !== e) continue;
         this.part = p;

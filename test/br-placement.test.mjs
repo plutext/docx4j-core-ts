@@ -2,7 +2,8 @@
 // saves of it (test/br-placement/, copied unedited with a SHA-1 manifest): each probe loads, reports br.outside_run, reads as
 // Word's save reads (Paragraph.text, the text model) and saves, unrefused, with Word's save's structure (docx4j's
 // BrOutsideARunTest comparison: text, breaks, field characters and paragraph ends, each with its run's bold, italic and size).
-// br2-3's bare w:instrText is a field code here, where Word shows it as text (CR-021 D5, docx4j's D6). Then docx4j's edge tests
+// br2-3's bare w:instrText is saved as one here, where Word saves a w:t (CR-021 D5); the text model reads it as text, as Word shows
+// it, since CR-012 section 36.9. Then docx4j's edge tests
 // mirrored, the untouched and private reads, insertOoxml's two routes, and a caller's own hook.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -38,7 +39,7 @@ const REPORTS = {
   'br2-5-body-br-page.docx': ['/word/document.xml', 1, 0],
 };
 
-/** D5: the bare w:instrText Word shows as text, a field code here. */
+/** D5: the bare w:instrText Word shows as text and saves as a w:t; here text to the text model, and saved as it was. */
 const BARE_CODE = 'br2-3-instrtext-bare-header.docx';
 
 /** A package's story parts (main, headers, footers) as saved, by name. */
@@ -69,19 +70,14 @@ test('each probe loads with one br.outside_run warning, docx4j-python\'s fields 
   }
 });
 
-test('each probe reads as Word\'s save reads: Paragraph.text in Office JS\'s characters, and the text model with headers and footers but D5\'s bare field code', async () => {
+test('each probe reads as Word\'s save reads: Paragraph.text in Office JS\'s characters, and the text model with headers and footers', async () => {
   for (const name of Object.keys(REPORTS)) {
     const ours = await read(name);
     const word = await read(manifest.saves[name]);
     assert.deepEqual(ours.paragraphs, word.paragraphs, name);
-    if (name !== BARE_CODE) assert.equal(ours.plain, word.plain, name);
+    assert.equal(ours.plain, word.plain, name);
   }
-  // Word saves the bare w:instrText as w:t and shows it; here, as in docx4j, it is a field code, hidden by the text model: its
-  // breaks are read, its text not
-  const ours = await read(BARE_CODE);
-  const word = await read(manifest.saves[BARE_CODE]);
-  assert.equal(word.plain, ' \n I2 line one \n I2 line two \nI2 body text; the case is in the header\n');
-  assert.equal(ours.plain, '\n\n\nI2 body text; the case is in the header\n');
+  assert.equal((await read(BARE_CODE)).plain, ' \n I2 line one \n I2 line two \nI2 body text; the case is in the header\n');
   // the breaks in Office JS's characters, either side of the text (a case of each in the probe)
   assert.deepEqual((await read('br-3-t-mixed.docx')).paragraphs, ['BR3 before\u000bBR3 after']);
   assert.deepEqual((await read('br-8-p-page.docx')).paragraphs, ['BR8 before\u000c', 'BR8 after']);

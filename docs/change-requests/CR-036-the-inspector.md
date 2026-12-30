@@ -1159,6 +1159,11 @@ With CR-012 section 27, which has the text model read every type of linked contr
 same rules (`InspectWalk.loadBindings`, by `showsText`, `shownValue` and `LinkedPlace`): it is raised exactly where the text
 reads something other than what is stored. CR-012 section 27.6, and 27.9 for two cases where docx4j raises it and this doesn't.
 
+### 5.9 A field with no end (2026-12-31)
+
+A field its story never ends is no field, as in Word: its code is inspected as the text it reads as, and gives no `field.code` or
+`field.external` (CR-012 section 36.9, docx4j `9b5305623`).
+
 ## 6. Decisions
 
 | | Decision | Options | Recommended |

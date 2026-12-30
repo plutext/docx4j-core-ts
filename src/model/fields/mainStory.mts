@@ -52,7 +52,7 @@ export function noEnds(content: readonly Element[] | undefined, accepted = false
   const open: object[] = [];
   walkStory(content, (name, value) => {
     if (accepted && GONE.has(name)) return false;
-    if (name !== 'fldChar') return name !== 'fldSimple';
+    if (name !== 'fldChar') return accepted || name !== 'fldSimple';   // the list numbers don't look inside a simple field
     const type = (value as wml.FldChar).fldCharType;
     if (type === 'begin') open.push(value);
     else if (type === 'end') open.pop();

@@ -221,7 +221,7 @@ Not here, as in docx4j:
 | D2 | The report | (a) one part warning per part, `br.outside_run` with docx4j-python's fields (`partName`, `breaks`, `textElements`; section 3.3); (b) one warning per break | (a), as docx4j's D3 and docx4j-python's. |
 | D3 | What the save writes | (a) the repaired shape where the part is re-marshalled, an untouched part byte for byte; (b) an option to keep the original | (a), as docx4j's D4, under this package's untouched rule. |
 | D4 | CR-016's check 72 | (a) a repaired break is no longer misplaced; 72e's and 72j's pins move to Word's saves; (b) keep warning `target.misplaced` beside the repair | (a). The repair is Word's reading, and three Word runs agree. |
-| D5 | A `w:instrText` outside any field (`br2-3`), which Word shows as text | (a) out, as docx4j's D6, following docx4j's field model when it decides; (b) read as text here | (a). |
+| D5 | A `w:instrText` outside any field (`br2-3`), which Word shows as text | (a) out, as docx4j's D6, following docx4j's field model when it decides; (b) read as text here | (a). docx4j decided 2026-12-30, and the text model reads it as text since (CR-012 section 36.9). The save still writes a `w:instrText`, where Word's writes a `w:t`. |
 | D6 | Release | (a) with the next release; (b) on its own | (a). |
 
 ## 6. Phases and size

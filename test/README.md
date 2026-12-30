@@ -214,7 +214,8 @@ kind of bullet, a numbered heading whose level is followed by a space, and text 
 ## Fields computed (`fields/`, CR-012 section 36)
 
 docx4j's field probes with what Word 365 showed for them, docx4j's answers for 3,000 field codes and for the 99 committed
-documents holding a field it computes, and the Java that made both. Its own `README.md` says how, `SHA1SUMS` what each file is.
+documents holding a field it computes, and the Java that made both; and `no-end/`, 16 files of fields with no end with what Word 365
+showed and saved for each (section 36.9). Its own `README.md` says how, `SHA1SUMS` what each file is.
 `fields.test.mjs` reads them. The expression probe is in `fixtures/fields/`.
 
 ## Equations as LaTeX (`latex/`, CR-012 section 36)

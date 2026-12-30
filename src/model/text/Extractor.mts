@@ -269,9 +269,7 @@ class FieldState {
   toc = false;
   /** A SET field, or a list number under `fields: cached`: its stored result is never shown (REQ-505, REQ-506). */
   hiddenResult = false;
-  /** Its story doesn't hold its end: it is no field, and hides nothing (CR-012 section 36.9). */
-  noEnd = false;
-  /** The `w:fldChar` that began it, which a list number is found by. */
+  /** The `w:fldChar` that began it, which a list number is found by; undefined for a simple field's. */
   begin: wml.FldChar | undefined;
   /** The language in effect on the run that began it, in which its date is written (REQ-524). */
   language: (() => string | undefined) | undefined;
@@ -882,8 +880,7 @@ export class Extractor {
     const sink: TextBlock[] = [];
     for (let i = 0; i < items.length; i++) {
       const left = x.context.fields?.state();
-      const open = story.fields.filter((f) => !f.noEnd);
-      if (open.length > 0 || left) starts.set(i, { open: open.map((f) => f.copy()), left });
+      if (story.fields.length > 0 || left) starts.set(i, { open: story.fields.map((f) => f.copy()), left });
       i = x.block(items, i, prefix, story, sink, PLAIN);
       sink.length = 0;
     }
@@ -892,8 +889,8 @@ export class Extractor {
 
   /**
    * Whether the field `begin` begins has no end in its story as the view leaves it. Each end closes the last field still
-   * open, so what is open where the story ends has none. Such a field is no field: it is never computed, and what follows
-   * its beginning is the document's text, as `Paragraph.text` has it (CR-012 section 36.9).
+   * open, so what is open where the story ends has none. Such a field is no field, as in Word: it is never computed, is no
+   * link and hides nothing, and its code and what follows are the document's text (CR-012 section 36.9).
    */
   private hasNoEnd(begin: wml.FldChar, story: Story): boolean {
     const { items } = story;
@@ -917,6 +914,16 @@ export class Extractor {
       x.blocks(items, story.prefix, new Story(x, story.kind, story.prefix, story.part), []);
       return new Set(x.pairing);
     });
+  }
+
+  /**
+   * Whether an instruction is in no field's code in the document as stored, whatever is tracked: the code of a field with
+   * no end, or one in a field's result, which Word shows as text (section 36.9). One that only the view leaves outside
+   * every field, by a field deleted in part, is not: nobody has measured that.
+   */
+  private isTextCode(instr: unknown, story: Story): boolean {
+    const { items } = story;
+    return items !== undefined && this.context.blockStarts(items, 'codeInNoField', () => codeInNoField(items)).has(instr as object);
   }
 
   /** Whether the view joins the paragraph at `items[i]` to one before it: the item before it, past markers and what the view removes, is a paragraph whose mark goes. */
@@ -1682,15 +1689,13 @@ export class Extractor {
         const fc = v as wml.FldChar;
         const fields = para.story.fields;
         if (fc.fldCharType === 'begin') {
+          if (this.hasNoEnd(fc, para.story)) {                          // no field; nor is any open round it, so no separate finds one
+            this.warn(new TextWarning(TextWarning.FIELD_NO_END, para.block.address));
+            return;
+          }
           const f = new FieldState();
           f.locked = fc.fldLock === true;
           f.begin = fc;
-          f.noEnd = this.hasNoEnd(fc, para.story);
-          if (f.noEnd) {
-            // one before it is out of reach: no field character that follows can be its
-            const k = fields.findIndex((g) => g.noEnd);
-            if (k >= 0) fields.splice(k, 1);
-          }
           f.language = () => this.runLanguage(r, para.pPr, para.cell);
           f.codeBlock = para.block;
           f.codeStart = para.block.runs.length;
@@ -1702,9 +1707,8 @@ export class Extractor {
           fields.unshift(f);
         } else if (fc.fldCharType === 'separate') {
           const f = fields[0];
-          if (f) {
+          if (f?.begin) {                                              // not a simple field's
             f.separated = true;
-            if (f.noEnd) return;
             f.hiddenResult = isSetField(f.instr) || this.isOmitted(f.instr);
             f.link = fieldHyperlinkTarget(f.instr);
             if (!this.options.toc && !suppressed(para.story) && isTocField(f.instr)) {
@@ -1720,10 +1724,10 @@ export class Extractor {
             }
           }
         } else if (fc.fldCharType === 'end') {
-          const f = fields.shift();
+          const f = fields[0]?.begin ? fields.shift() : undefined;
           if (f) {
             // a field inside a computed field's cached result is not read, nor recorded
-            if (suppressed(para.story) || f.noEnd) return;
+            if (suppressed(para.story)) return;
             if (f.toc || (!this.options.toc && isTocField(f.instr))) {
               if (!f.toc) removeFieldCode(f, para);
               para.toc = true;
@@ -1751,6 +1755,10 @@ export class Extractor {
         if (name === 'delInstrText' && !state.kept && state.revision === undefined && this.view === 'accepted') return;
         const s = (v as wml.Text | undefined)?.value;
         if (s === undefined || s === null) return;
+        if (!this.fieldsOnly && !inCode(para.story) && this.isTextCode(v, para.story)) {
+          this.text(para, s, hidden, state, source);
+          return;
+        }
         // after the field's separate it is its stored result (Word writes a nested field's result so); before it the code,
         // which Word evaluates without its hidden text (docx4j CR-067 section 14.7)
         const f = para.story.fields[0];
@@ -2736,7 +2744,56 @@ function firstRun(items: readonly Element[] | undefined): wml.R | undefined {
 }
 
 function inCode(story: Story): boolean {
-  return story.fields.some((f) => !f.separated && !f.noEnd);
+  return story.fields.some((f) => !f.separated);
+}
+
+/**
+ * A story's field instructions in no field's code, as the document stores them, tracked or not: each end closes the last
+ * field still open, and one open where the story ends has no code. docx4j `Extractor.codeInNoField`.
+ */
+function codeInNoField(items: readonly Element[]): ReadonlySet<object> {
+  const met: { value: object; type: string | undefined; code: boolean }[] = [];
+  const item = (o: unknown): boolean => {
+    const v = unwrap(o) as object;
+    if (typeOf(v) === AC) {
+      visit(selectedBranchOf(v as mce.AlternateContent));
+      return false;
+    }
+    const name = nameOf(o);
+    if (name === 'instrText' || name === 'delInstrText') met.push({ value: v, type: undefined, code: true });
+    else if (typeOf(v) === 'org_docx4j_wml.FldChar') met.push({ value: v, type: (v as wml.FldChar).fldCharType, code: false });
+    return typeOf(v) !== 'org_docx4j_wml.CTTxbxContent';               // a story of its own
+  };
+  const visit = (list: readonly unknown[] | undefined): void => {
+    for (const o of list ?? []) if (item(o)) walk(unwrap(o), 0, { item });
+  };
+  visit(items);
+
+  const open: object[] = [];
+  for (const { value, type } of met) {
+    if (type === 'begin') open.push(value);
+    else if (type === 'end') open.pop();
+  }
+  const unended = new Set(open);
+  const text = new Set<object>();
+  const fields: { code: boolean }[] = [];                              // those that have an end
+  let codes = 0;
+  for (const { value, type, code } of met) {
+    if (code) {
+      if (codes === 0) text.add(value);
+    } else if (type === 'begin') {
+      if (unended.has(value)) continue;
+      fields.push({ code: true });
+      codes++;
+    } else {
+      const f = fields[fields.length - 1];
+      if (!f) continue;
+      if (f.code) codes--;
+      f.code = false;
+      if (type === 'end') fields.pop();
+    }
+  }
+  return text;
 }
 
 /** Inside the cached result of a field whose result was computed (REQ-506), or a table of contents left out. */
