@@ -2801,3 +2801,47 @@ test('with the last comment a resolution takes, the comment parts go, and people
   assert.deepEqual((await commentedOf(w2010)).comments, [['Staying', 'commented']]);
   assert.deepEqual(await commentPartsOf(w2010), ['/word/comments.xml'], 'the comments part, and no part it did not have');
 });
+
+// CR-002 section 76: what a tracked deletion's w:del is held by was read after its runs had gone into it, so it was its own
+// parent, and an edit climbing from what replaced it never ended (`paragraph.text` set twice, from 0.6.0 to 0.9.0).
+test('every w:del a tracked deletion makes is linked to what holds it, and the edits after it end (CR-002 section 76)', async () => {
+  /** Every typed object whose PARENT isn't what holds it, by type. */
+  const wrong = (root) => {
+    const out = [];
+    const walk = (value, owner) => {
+      if (Array.isArray(value)) return value.forEach((v) => walk(v, owner));
+      if (!value || typeof value !== 'object') return;
+      if (value.name && 'value' in value) return walk(value.value, owner);
+      if (!value.TYPE_NAME) return;
+      if (owner && 'PARENT' in value && value.PARENT !== owner) out.push(`${value.TYPE_NAME} in ${owner.TYPE_NAME}`);
+      for (const [key, v] of Object.entries(value)) if (key !== 'PARENT') walk(v, value);
+    };
+    walk(root);
+    return out;
+  };
+  // in steps, the links looked at after each: a wrong one fails here, before an edit that would never end
+  const EDITS = {
+    'text set twice': ['two', (p) => { p.text = 'one'; }, (p) => { p.text = 'two'; }],
+    'text set, then its start': ['Xone', (p) => { p.text = 'one'; }, (p) => p.insertText('X', 'Start')],
+    'text set, then its end': ['oneX', (p) => { p.text = 'one'; }, (p) => p.insertText('X', 'End')],
+    'a word replaced, and what replaced it': ['alpha C gamma', (p) => p.search('beta')[0].insertText('B', 'Replace'), (p) => p.search('B')[0].insertText('C', 'Replace')],
+    'a word deleted, then text there': ['alpha Xgamma', (p) => p.search('beta ')[0].delete(), (p) => p.search('alpha ')[0].insertText('X', 'After')],
+    'in a link': ['alpha b gamma', (p) => { p.search('beta')[0].hyperlink = 'https://example.com/'; }, (p) => p.search('eta')[0].insertText('X', 'Replace'), (p) => p.search('X')[0].delete()],
+    'in a control': ['alpha Y gamma', (p) => p.search('beta')[0].insertContentControl('PlainText').insertText('X', 'Replace'), (p) => p.contentControls[0].insertText('Y', 'Replace')],
+  };
+  for (const [name, [expected, ...steps]] of Object.entries(EDITS)) {
+    for (const other of [false, true]) {
+      const pkg = await WordprocessingMLPackage.createPackage();
+      const body = await pkg.getBody();
+      if (other) { pkg.author = { name: 'Bob' }; pkg.changeTrackingMode = 'TrackAll'; }
+      const p = body.insertParagraph('alpha beta gamma', 'End');
+      pkg.author = { name: 'Ada' };
+      pkg.changeTrackingMode = 'TrackAll';
+      for (const [i, step] of steps.entries()) {
+        step(p);
+        assert.deepEqual(wrong(p.p), [], `${name}, ${other}, step ${i + 1}: linked`);
+      }
+      assert.equal(p.text, expected, `${name}, ${other}`);
+    }
+  }
+});

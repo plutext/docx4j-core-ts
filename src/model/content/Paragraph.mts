@@ -1567,11 +1567,14 @@ export class Paragraph {
         continue;
       }
       for (const run of runs) toDeletedText(run.value as wml.R);
+      // what held the runs, read before the w:del takes them: read after, it was the w:del itself, whose PARENT then pointed
+      // at itself, and an edit climbing from it never ended (CR-002 section 76)
+      const parent = ((group[0]!.run.value as { PARENT?: object }).PARENT ?? this.p) as object;
       const del = tracker.del(runs);
       owner.splice(at, 0, del);
-      linkParents(del, (group[0]!.revision?.value ?? (group[0]!.run.value as { PARENT?: object }).PARENT ?? this.p) as object);
+      linkParents(del, parent);
       const revision = group[0]!.revision;
-      const anchor: Anchor = { owner, element: del, parent: (revision?.value ?? (del.value as { PARENT?: object }).PARENT ?? this.p) as object };
+      const anchor: Anchor = { owner, element: del, parent: (revision?.value ?? parent) as object };
       if (revision && revision.items === owner) anchor.revision = revision;
       made.unshift(anchor);
     }
