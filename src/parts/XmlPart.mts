@@ -6,6 +6,7 @@ import { PartName } from '../opc/PartName.mjs';
 import { Docx4JException, PartUnmarshalException, DoctypeException, type DoctypeWarning } from '../opc/exceptions.mjs';
 import { parseXml, serializeXml, encodeText, decodeXmlText, XML_DECLARATION, assertXmlCharacters } from '../xml/dom.mjs';
 import { bindSnapshot, boundsOf, type Bound } from '../model/content/binder.mjs';
+import { measuredRefusal } from '../opc/refusedValues.mjs';
 import type { PartWarning, ValueKeptWarning, ValueOutOfRangeWarning, MisplacedContentWarning } from '../opc/mce/preprocessor.mjs';
 import { repairBreaksOutsideRuns } from '../opc/repair/breaks.mjs';
 import { readThroughUnknownElements } from '../opc/repair/unknownElements.mjs';
@@ -40,8 +41,11 @@ function valueKept(reading: WordReading, partName: string): ValueKeptWarning {
   const attribute = node.getAttributeNodeNS?.(name.namespaceURI || null, name.localPart)?.name ?? name.localPart;
   const value = reading.value;
   const read = value === true ? 'on' : value === undefined ? 'absent' : JSON.stringify(value);
-  // a form Word refuses a document for is dropped (the objects package's CR-015; CR-017 P1)
-  const outcome = reading.kind === 'value.refused' ? 'dropped: Word 365 refuses a document with this value' : `read as ${read}, as Word 365 reads it`;
+  // a form Word refuses a document for is dropped (the objects package's CR-015; CR-017 P1), and any other it can't read (CR-035 D5)
+  const refused = reading.kind === 'value.refused';
+  const measured = refused ? measuredRefusal(node.localName, name.localPart, reading.text) : undefined;
+  const outcome = !refused ? `read as ${read}, as Word 365 reads it`
+    : measured ? 'dropped: Word 365 refuses a document with this value' : 'dropped: how Word 365 reads this value has not been measured';
   // a universal measure or a width's percentage is ECMA-376's own form, read as an integer (CR-035)
   const form = reading.kind === 'value.universal' ? 'is a universal measure'
     : reading.kind === 'value.percentage' ? 'is a percentage' : 'is not a value its type allows';
@@ -50,6 +54,7 @@ function valueKept(reading: WordReading, partName: string): ValueKeptWarning {
     ...(typeof node.lineNumber === 'number' ? { line: node.lineNumber } : {}),
     ...(typeof node.columnNumber === 'number' ? { column: node.columnNumber } : {}),
     element: node.nodeName, attribute, text: reading.text, value,
+    ...(refused ? (measured ? { measured } : { onSave: 'lost' as const }) : {}),
     message: `${partName}: ${node.nodeName}/@${attribute}=${JSON.stringify(reading.text)}${positionOf(node.lineNumber, node.columnNumber)} ${form}; ${outcome}`,
   };
 }
@@ -339,7 +344,7 @@ export class XmlPart<T = unknown> extends Part {
   copyContentsOf(source: XmlPart<T>): T {
     const contents = deepCopy(source.contents);
     this.setContents(contents, source.typedElement?.name);
-    this.parseWarnings = source.skippedByRead.map((w) => ({ ...w, partName: this.partName.name }));
+    this.parseWarnings = [...source.skippedByRead, ...source.valuesLostByRead].map((w) => ({ ...w, partName: this.partName.name }));
     return contents;
   }
 
@@ -354,6 +359,12 @@ export class XmlPart<T = unknown> extends Part {
   get skippedByRead(): readonly ContentSkippedWarning[] {
     if (this.element === undefined) return [];
     return this.parseWarnings.filter((w): w is ContentSkippedWarning => w.code === 'part.skipped');
+  }
+
+  /** The attribute values that read dropped and Word may read: `value.refused` nobody measured Word to refuse (CR-035 D5). */
+  get valuesLostByRead(): readonly ValueKeptWarning[] {
+    if (this.element === undefined) return [];
+    return this.parseWarnings.filter((w): w is ValueKeptWarning => w.code === 'value.refused' && w.onSave === 'lost');
   }
 
   /** The bytes the tree held now was read from. */

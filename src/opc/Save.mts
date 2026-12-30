@@ -6,7 +6,7 @@ import { Namespaces } from '../parts/Namespaces.mjs';
 import { RelationshipsPart, isExternal } from '../parts/RelationshipsPart.mjs';
 import type { Part } from '../parts/Part.mjs';
 import { XmlPart, valueOutOfRange, misplacedContent } from '../parts/XmlPart.mjs';
-import type { ValueOutOfRangeWarning, MisplacedContentWarning } from './mce/preprocessor.mjs';
+import type { ValueKeptWarning, ValueOutOfRangeWarning, MisplacedContentWarning } from './mce/preprocessor.mjs';
 import type { RelationshipsNotReadWarning } from './exceptions.mjs';
 import type { ContentSkippedWarning } from './skipped.mjs';
 import type { Normalisation } from '@docx4j/generated-objects-ts';
@@ -46,6 +46,8 @@ export interface SaveReport {
   dropped: ContentSkippedWarning[];
   /** Items a changed part was written without under `checkLossOnSave` off (`onSave: 'lost'`). */
   lost: ContentSkippedWarning[];
+  /** Attribute values a changed part was written without under `checkLossOnSave` off (`value.refused` with `onSave: 'lost'`, CR-035 D5). */
+  lostValues: ValueKeptWarning[];
   /**
    * Each relationships part read short that the save wrote as read, the relationships before the break (CR-032): Word's repaired
    * form under the load's `repair: 'word'` or `'all'`, else with `checkLossOnSave` off.
@@ -110,7 +112,7 @@ export async function savePackage<R>(pkg: OpcPackage, sink: PartSink<R>): Promis
   await saver.saveRels(pkg.relationshipsPart);
   const result = await sink.finish();
   pkg.lastSave = {
-    normalised: saver.normalised, outOfRange: saver.outOfRange, misplaced: saver.misplaced, dropped: saver.dropped, lost: saver.lost,
+    normalised: saver.normalised, outOfRange: saver.outOfRange, misplaced: saver.misplaced, dropped: saver.dropped, lost: saver.lost, lostValues: saver.lostValues,
     relationshipsNotRead: saver.relationshipsNotRead, doctypes: saver.doctypes, absent: saver.absent,
   };
   return result;
@@ -123,6 +125,7 @@ class Saver {
   readonly misplaced: MisplacedContentWarning[] = [];
   readonly dropped: ContentSkippedWarning[] = [];
   readonly lost: ContentSkippedWarning[] = [];
+  readonly lostValues: ValueKeptWarning[] = [];
   readonly relationshipsNotRead: RelationshipsNotReadWarning[] = [];
   /** Parts holding skipped content, or opened to be read, and not changed: written from their source (CR-025 section 2.2). */
   private readonly copied = new Set<string>();
@@ -150,13 +153,16 @@ class Saver {
         seen.add(part.partName.key);
         if (part instanceof XmlPart) {
           const skipped = part.skippedByRead;
-          if (skipped.length > 0 || part.openedToRead) {
+          const values = part.valuesLostByRead;
+          if (skipped.length > 0 || values.length > 0 || part.openedToRead) {
             if (!this.rewritten.has(part.partName.key) && await part.isUnchangedSinceRead()) this.copied.add(part.partName.key);
             else {
               this.dropped.push(...skipped.filter((w) => w.onSave === 'dropped'));
               const lost = skipped.filter((w) => w.onSave === 'lost');
               if (lost.length > 0 && this.pkg.checkLossOnSave) losses.push({ partName: part.partName.name, kind: 'skipped', count: lost.length });
               else this.lost.push(...lost);
+              if (values.length > 0 && this.pkg.checkLossOnSave) losses.push({ partName: part.partName.name, kind: 'values', count: values.length });
+              else this.lostValues.push(...values);
             }
           }
         }

@@ -315,12 +315,14 @@ export interface ContentLoss {
   partName: string;
   /**
    * `skipped`: a changed part holding what its read dropped (CR-025). `relationships`: a relationships part that wasn't well formed
-   * and was read short (CR-032), so a save would drop whatever a lost relationship named.
+   * and was read short (CR-032), so a save would drop whatever a lost relationship named. `values`: a changed part holding
+   * attribute values the read couldn't read and Word may (CR-035 D5).
    */
-  kind: 'skipped' | 'relationships';
+  kind: 'skipped' | 'relationships' | 'values';
   /**
    * For `skipped`, the items its read dropped that Word's own save doesn't drop too: `part.skipped` with `onSave: 'lost'`, one
-   * each (CR-025 section 10). For `relationships`, the relationships kept, those before the break.
+   * each (CR-025 section 10). For `relationships`, the relationships kept, those before the break. For `values`, the
+   * values dropped, `value.refused` with `onSave: 'lost'`.
    */
   count: number;
 }
@@ -340,10 +342,15 @@ export class SaveLossException extends Docx4JException {
   private static messageOf(losses: readonly ContentLoss[]): string {
     const skipped = losses.filter((l) => l.kind === 'skipped');
     const short = losses.filter((l) => l.kind === 'relationships');
+    const values = losses.filter((l) => l.kind === 'values');
     const out: string[] = [];
     if (skipped.length > 0) {
       out.push(`Saving would lose content Word's own save keeps or isn't measured on: ${skipped.map((l) => `${l.partName} holds ${l.count} item${l.count === 1 ? '' : 's'} the load skipped (part.skipped, onSave lost)`).join(', ')}. `
         + `Set pkg.checkLossOnSave = false to write ${skipped.length === 1 ? 'the part without it' : 'the parts without them'}.`);
+    }
+    if (values.length > 0) {
+      out.push(`Saving would lose attribute values the load couldn't read, which Word may: ${values.map((l) => `${l.partName} holds ${l.count} (value.refused, onSave lost)`).join(', ')}. `
+        + `Set pkg.checkLossOnSave = false to write ${values.length === 1 ? 'the part without them' : 'the parts without them'}.`);
     }
     if (short.length > 0) {
       out.push(`Saving would drop what the relationships lost at the load named: ${short.map((l) => `${l.partName} isn't well formed, and only the ${l.count} relationship${l.count === 1 ? '' : 's'} before the break ${l.count === 1 ? 'was' : 'were'} read (part.not_read)`).join(', ')}. `

@@ -18,6 +18,7 @@ import { type Element, type RevisionHolder, find, runOf, linkParents, revisionKi
 import { type ChangeTracker, copyRPr } from './tracking.mjs';
 import { type RelationshipRemovals, relationshipIdsIn, queueRelationshipRemovals } from './relationships.mjs';
 import type { Paragraph } from './Paragraph.mjs';
+import { sideMarginsTwips } from '../pageMargins.mjs';
 
 /** English Metric Units per inch, and per twip (docx4j UnitsOfMeasurement). */
 const EMU_PER_INCH = 914400;
@@ -282,9 +283,7 @@ export function writableWidthEmu(container: object): number | undefined {
   const sectPr = (container as { sectPr?: wml.SectPr }).sectPr;
   const pgSz = sectPr?.pgSz;
   if (!pgSz?.w) return undefined;
-  const left = sectPr?.pgMar?.left ?? 0;
-  const right = sectPr?.pgMar?.right ?? 0;
-  const twips = pgSz.w - left - right;
+  const twips = pgSz.w - sideMarginsTwips(sectPr);
   return twips > 0 ? twips * EMU_PER_TWIP : undefined;
 }
 

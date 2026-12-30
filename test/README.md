@@ -241,6 +241,11 @@ them tracked as deleted. The same test holds `Body.listLabels()` to all 79.
 
 `word-defaults.test.mjs` holds the readers to what Word drew.
 
+## Universal measures and cell margins (`universal-measures/`, CR-035)
+
+The main part of each probe of six Word rounds beside the main part of Word 365's save of it, copied unedited from the objects
+package's `test/fixtures/cr025-probe/`; its `README.md` and `manifest.json` say what each is. Read by `universal-measures.test.mjs`.
+
 ## The integer attribute probes (`integer-attributes/`, CR-017)
 
 docx4j CR-065's and CR-066's Word probes for integer attributes, copied unedited from the share (`Office 2016/__tmp/cr065/` and

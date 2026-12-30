@@ -1,0 +1,426 @@
+{
+ "cr089-j1": {
+  "j00-twips": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "1478837c97192584f812da1fbd5ff54d77fdc710216509915ce9f4c046c61827",
+   "word365": "da9a89a445517c810add4783e8b7b7518dca57e6f607dc53f463aeceaedaec16"
+  },
+  "j01-mm": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "7a68083b6d96270ccdb872c574c2ea70e9962abff1e2021585a78f7d6a1327ab",
+   "word365": "c4ecd2152b633ff9170d96f9ef1dcda2bc87af6febd5886ac76c375640409f83"
+  },
+  "j02-cm": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "6d4bad84bd0e319e47cb943918293dd491549c4e36a84b6b7afe1f229e1707f0",
+   "word365": "4a3f5b970198c7fe265476821c18860c417de132b06e33d985310ac48088d36a"
+  },
+  "j03-in": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "54d2084ed08cf763c24cb5be1b5f9d95737501a4683aabb862c4b6f8ad23d336",
+   "word365": "c7188377aec10f034a2d2979ec0e69c85c0954699f51740954c031d4ee1a1e66"
+  },
+  "j04-pt": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "6702d6c2f6f9a03490ba59fc77bd4836ad2dfc1801b5809990e03680784adbdf",
+   "word365": "6349d0cc1baccf3575f5d96a5e427fef1e3ace6b4d07ce7934acc076ba2bb324"
+  },
+  "j05-pc": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "edc2727a5e2b860aae8381069511ffeecbc6b93add2bb5c383994731e3719e79",
+   "word365": "43093f4a00fb39699f40558504d71337a04b3b9f0b8d67c89c22b033eae21866"
+  },
+  "j06-pi": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "f5360ea468f7de17c4ed97d566010751a3617eb2b913dd99cf9a4cddc5fff7d2",
+   "word365": "5def05e7bce9ee94420bf0f95a18c9bb66a909272060173bdde62357d00c5cb2"
+  },
+  "j07-mm-decimal": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "9061ee1ab2cfab2e1d47067fab41b3666a7a657e0d41c3a360538b97c5088d5a",
+   "word365": "85d40deb8a15f887bb20bd103425ae2cd4b3ff482e49d90680014b85fcdc5ade"
+  },
+  "j08-pgsz-mm": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "388c7ea3f4a30503782086cfa202bed7955f0415145655cb4ac07a611f04afbc",
+   "word365": "450fe432b650c03537ec78a75686ffbf9548d3f97ff41bba7541a4558e96db0a"
+  },
+  "j09-ind-cm": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "e87f8d30c3451ba8e79c2b4b59188e0c6555a149027d198cae903d534e38601b",
+   "word365": "a9841fff7cb279c8e27b90c1cc45751b887d6a8367022c8869543d08c7dc73ad"
+  },
+  "j10-ind-neg": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "49109c8be86481ab55a515eca4cde5c16772ad2468e1c9d017fa3a30e71f9618",
+   "word365": "45d56c70f778b45befcb3837d899a153bc6a9a3fb9c5cd552809cfe2a862a2f6"
+  },
+  "j11-spacing-pt": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "9d23602ac9c1f69e46b3c6f9587e1d6b8b40a4d6c306b91d9d9a1f8fef14ae97",
+   "word365": "05bf8c0209ad9f904c3d428ec468c56d8be6cfb841356e9b6b3fd26ef0881b32"
+  },
+  "j12-sz-pt": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "2606b6fcf002b5d9c630fda166c7baf2d2c41d4b2cad2ee335620c089e371c9b",
+   "word365": "abe810156498ebfe1ec75c988abdd2c5b37ef8f057ecc997c0c7297221403de8"
+  }
+ },
+ "cr089-w1": {
+  "cr089-w1-w01-tblw-50pct-dxa-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "3c26018c79da7c407aee2ccb56d07507c10eb6d1be112b724921b7ad03b7801a",
+   "word365": "bc0b2b45bc6c83f8ce2b764ed66074331fb837cb1ee730d58f11395ecf1e5118"
+  },
+  "cr089-w1-w02-tblw-50pct-auto-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "d81fe9f06aeb45221ca648e509080a9576ca8b53a7f633c87e6115535172ade6",
+   "word365": "c6959913e5b709ae0fc1dab24a77595326426652d6a8901984fd756310f15262"
+  },
+  "cr089-w1-w03-tblw-50pct-notype-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "18f1401597a10199dcb60c8ba35d2fa24bd638d1f3bd53c4115e3e4088d42798",
+   "word365": "e602b14bb0d04e6b7a3d935c8949bf12d73fc56ad0faccdcd97809a86abf0a77"
+  },
+  "cr089-w1-w04-tblw-50pct-nil-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "8425ff058659f7b7a4dbe11e4d2b82610e484c8b0fdc9ea31305ed80a3284fa3",
+   "word365": "601e34b8181b9df91387e07949a5196ebd4faf1030bf2e60190687c78c1ba2cf"
+  },
+  "cr089-w1-w05-tblw-33.3pct-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "1bcb640350df82fe1f7b271eaf4595969b0105e540b022bd653be9d73dea559a",
+   "word365": "70f8c55fc90692fe562201a35a673a7fa8b4a43a290a99d81887023fae8ab76e"
+  },
+  "cr089-w1-w06-tblw-33.339pct-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "4bc8146868497489bf25941da342a38d8fbb47d8c92b73e930a2aff20c46efb5",
+   "word365": "955f7e164b0be98738f529bd0abbe5550f191c1c8cd08f03c51f28b1de3d84f9"
+  },
+  "cr089-w1-w07-tblw-neg50pct-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "01d4e3121be897930b4e84a00327d8988b25d950a0ff1ed6414bc459e7c3014a",
+   "word365": "91c1a50fc8b1e994ca611011c9ae4089fe8150a98183093e057d8c1501d9c6d7"
+  },
+  "cr089-w1-w08-tblw-100.0pct-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "671279f6296ca79baeb2fd4f6a270215f745544dad70ea0e000e22976e4e0c5a",
+   "word365": "78752562f60a04baf8680c7c89c2c511011463f457b5aa5a0ea0ccec405e68be"
+  },
+  "cr089-w1-w09-tblw-plus50pct-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "643cc6b974ed47f6ac5759654d50461470835abc6f11768668dc244744f45d06",
+   "word365": "ba533ecb0326d15d0cf51f59ee7adcd841ca952ceb0a70c3f59218c448b72ecd"
+  },
+  "cr089-w1-w10-tblw-dot5pct-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "352e50032f3dc60289d632dd72b7b2c168db8d78eb8030a687927feffc9b9e7b",
+   "word365": "c5fe4d2d1580346e75dd9d641c24a77ed857117140a9444699f26ebb740932e2"
+  },
+  "cr089-w1-w11-tblw-5dotpct-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "dc06687f485d6bdff24fc94e1b7e06ea3976ed6d7ee7b8ac60aeda21774e4191",
+   "word365": "34a57aec9cc5d7326e9d3b20dc38924acd75e6faa98e0ac64c3bd24121daccee"
+  },
+  "cr089-w1-w12-tblw-5cm-nil-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "96bbda09c9c9b9e5d288ba12e725de2d934d719ed4a7a2eea1edb993395f0a1c",
+   "word365": "8f37c5eeeb4fc4b286f8521aa568e6e7ac84e026ebc01cddddc9718f460d9e5f"
+  },
+  "cr089-w1-w13-tblind-10pct-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "ac66f2ae8d41af6a4be7488ee324004d9f050cbde40602b62553993afc1d25a4",
+   "word365": "53e421abf701eaf5645ba405b8ddd2eaa568ef975303e737d28b420f196c9550"
+  },
+  "cr089-w1-w14-wbefore-10pct-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "cbb3fa794b67f9611bef36c3d5b42cbd7df4aef4af47de037260d63771bdac48",
+   "word365": "dee713f80542a203a14e51a1d9a586309d59e8c9e7eb36e85b97de83a03b9cb3"
+  },
+  "cr089-w1-w15-tblcellmar-start-5.40pt-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "9b32cb3c8932b063d6c3a05debc0fefc94bfe7e9b173c22aa97cd21d1ef01d44",
+   "word365": "76584851241595926704d02813bb1e0e686baefccfdc70562f9f6fcd1da84af8"
+  },
+  "cr089-w1-w16-tblcellmar-start-14pt-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "5811b283e06ac8d5d057388ea2073aaf1fb363d46948eb24482ba4903cbd7c86",
+   "word365": "373859037a3c6c47b75c6f5545b0caf1e3ebd554ad08677d2be30837ec354c29"
+  }
+ },
+ "cr089-w2": {
+  "cr089-w2-c00-control-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "032448a750dbbb65d60b63d082df92391dbc9011efa94d5e5950621d80609941",
+   "word365": "40851a1a10abda8060bf0458ed2f2c881720f0790fec7de5bdfa9915d113ae13"
+  },
+  "cr089-w2-c01-tbl-left-then-start-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "e83bc417857f7558c25abdbfde3d6aeacf088901cdb4ccd50c4f0d0b6835607a",
+   "word365": "c475b83b4a2029bd85486bdbe77f3af0b7576ff5f8d02b36ba355af958c0be11"
+  },
+  "cr089-w2-c02-tbl-start-then-left-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "62d1fe0623a7aa9c4ff69edd62212a3aacd9ee7257d35e48edb6ef70b0b6a2cf",
+   "word365": "477f1fcae53b2be2e75fb7a5d6850ffac5b7ce43a4ce06043f1dd742723d1030"
+  },
+  "cr089-w2-c03-tbl-right-then-end-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "ba03fe997eeedad9c7d7c8cb217d6c5adfc861057877c9d3c580c3da173297bd",
+   "word365": "4e0545b7104641aa7a71f3628fbac4c75f37ff3f04d2c0d49f2807ebbdb75858"
+  },
+  "cr089-w2-c04-tbl-end-then-right-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "8c288bd7309e7a9e12ad39038180b01c4c4b3ab3d179e78fa51431c44038c612",
+   "word365": "19167d62ba864531bacdcb89e9d5d5f387cbfd6ce82117ad62efc25d855123f3"
+  },
+  "cr089-w2-c05-tbl-start-end-bidi-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "a9cee69fa99aa3edba85b2e79fc34f842392b78cc5e201462ba46a323f10ec7c",
+   "word365": "1d9d6815cb6d3a8af0551738656d155fffc26b732bced4a2826304e256bc5bfa"
+  },
+  "cr089-w2-c06-tbl-all-four-bidi-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "13ca96181a2368578f1388d28f0106dc27dc532cfc5db7ba1ec930fdb4d47744",
+   "word365": "f3d4f531614245a2463e69c600a3119c425777160e985a4af5905d2927db1630"
+  },
+  "cr089-w2-c07-tc-start-only-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "3ae53726b62d00365ea7d703a11c612c0e39821a04926c2a14ee83be7399515f",
+   "word365": "5b8654651de7e02d09bb3bc9c8bc5b2101b0975f4a979dd73c8f4f3a6cc03c3c"
+  },
+  "cr089-w2-c08-tc-left-then-start-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "062b8d4da2e7988910fde1d2ad86a7a116344124ccb1812d0bd648a1aacccfae",
+   "word365": "5b4a035adb575fa5553d2664cbd8218b96df503f3b2255ba148e51d0c6cc13e8"
+  },
+  "cr089-w2-c09-tc-start-then-left-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "3d2781f4b6a491e7346a2b72a22c86bbb3cddf5e53aafaf04db0d3d13f7a2b95",
+   "word365": "b3c2a9787f97d81b776342bb9c11922e73e39c819272a8c12348c38c55f2eac0"
+  },
+  "cr089-w2-c10-tc-end-only-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "425d55ebf721ae454a36e86dab4bfae9059d92b3ac1f481e1b359ed9a2e2f244",
+   "word365": "c66b2d7d1ed848cd70b33b71ef41cd0487aaff28c1125c71253b472c1db62750"
+  }
+ },
+ "cr043-c": {
+  "cr043-p01-firstline-neg-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "73305264bf003348338950b0059e090d507218bcde9c0f03a9c67c5e60b1de44",
+   "word365": "813829426b459d35007377241781dc719f4f88c67b3cce55c110e00f65027afc"
+  },
+  "cr043-p02-hanging-neg-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "2d06ce25cb94be5418b77901d18cbac8a118e98507e31ff419adeb3672ccff4a",
+   "word365": "5a28d5ef079da152524bfb3198da5685c3431b0e27d3718b3135e3c67f39822a"
+  },
+  "cr043-p03-right-neg-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "09981a8322322747508508a9564e96f54a6668f9c8cfe9d364da749282b6cb59",
+   "word365": "89435ca9cf0b0d578f6e3296825aa7fd550545a5c2b6d25c5ccf89df4b2b1aa1"
+  },
+  "cr043-p04-position-neg-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "568c23bdd09ddb8125fe7fe20d8324e5f76237db395cc6f1c9702e867c1fe25d",
+   "word365": "c1658be36bf43b30c82c09b9590ca770d0feaefc87c3e5650b698ca600e0d541"
+  },
+  "cr043-p05-mar-dot5in-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "d46cad0aac6c12db0555c7fae23202f69a6960cb1fbf176c7083084c27ff3864",
+   "word365": "2f81d5ce4dde93f318f57564b0f18641813116979689caa58cc495a498c2301f"
+  },
+  "cr043-p06-mar-10dotmm-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "f3c3ec572f849a5eb9382569dbdb7a21849deb0537cd3d825dd85c939b32f68d",
+   "word365": "310738d95553dbeecfd7846eff4c96caa927fd11a511c64f471e0974b9a6fde1"
+  },
+  "cr043-p07-mar-plus1cm-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "0050cc34a7e953b45e86158a82dea7d46cb7ea93e46b44a3a8e340f3ae8d75f0",
+   "word365": "8f0e4ba9eddb54db5e85276d642b7130acef9dbca47fa46ab7e05469040a676a"
+  },
+  "cr043-p08-line-auto-12pt-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "5cefef15aa78e0ef388cdd37eb86d8567a0e1dfefc2186b8012f7af3b13eb221",
+   "word365": "54586832d03fe8427014b13b8f23cff81d9abfe8ce67405c7f5837b5c976ff2f"
+  },
+  "cr043-p09-line-exact-12pt-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "461c977822b48076f4f3d3cfcb5b81ea8bdfbda9d64fcdb4d20cba8d39af1b33",
+   "word365": "7e6d8e81e0a4f4cfeaa5f9e40dc722147e5c1de4d32249e1fa1fe4f43acd63a4"
+  }
+ },
+ "cr043-c2": {
+  "cr043-c2-p09-line-exact-12pt-b": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "461c977822b48076f4f3d3cfcb5b81ea8bdfbda9d64fcdb4d20cba8d39af1b33",
+   "word365": "68e039c86c742244ab3d9d81ac5ab34d3acd576421c51f728f94a3bab6ae20e6"
+  },
+  "cr043-c2-p10-tblw-5cm-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "e3618ea3cfccd79d2559e2b3d9d9d5063ff37d295bf0bf892b81ca44b399725e",
+   "word365": "5545f4128d4c33f62571b0aeb713ecebc34f675860c4de46d7816a51424373d3"
+  },
+  "cr043-c2-p11-mar-10MM-a": {
+   "opened": "refused",
+   "word": "16.0.20326.20318",
+   "source": "da0d12328baaa93e6fc05e41fdc734a092104e133dac86494b36fedd7863eaa0"
+  },
+  "cr043-c2-p12-ind-exponent-a": {
+   "opened": "refused",
+   "word": "16.0.20326.20318",
+   "source": "15c042eb43b9a6c882204ce61b731ce5616d0612950bb3df3261637ec4dd230e"
+  },
+  "cr043-c2-p13-sz-11dot3pt-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "3762e24b7782aeeabfce34bb2bb4d318eebcc0e4277083dbda015678eef4bf2e",
+   "word365": "7618a6fdfd55d25420a080ae401473394e4d2623102b4b5e4c6b15c8fc5e35c4"
+  },
+  "cr043-c2-p14-sz-neg-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "6b80a66b8d765a07ba54b54bd47aac3b0039e01e25890fcbcba5fae9b0156693",
+   "word365": "1150a35a8c1f576ba1810c6b609d601b26dad1a256da0331472cd1c7aabb64a1"
+  }
+ },
+ "cr043-d1": {
+  "cr043-d1-d01-tblw-5cm-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "49d37daf805f8884fa1943cd84c08c3503d4472bcc28e308f512066e5a2efaee",
+   "word365": "499b4257005657e174f0d60b9e8a520d625e1e7fdec91837b19cf399fc853011"
+  },
+  "cr043-d1-d02-tcw-3cm-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "6379d24689a7b6bc90bbe93f10763737bba8dcc2083c14f32e926c2a223f3cc0",
+   "word365": "934e5d8767bf7dafafe0f036bf47989408a1c31ad81639ceb6f5d8c0a9647c24"
+  },
+  "cr043-d1-d03-tblind-1cm-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "bb825c2d60c4f8de8ce994d6d848c73588bee4fb1f18442a63775e21587bfdc8",
+   "word365": "67d44a46382d7756618159274ca4e1becf094520f9caac8f5597f867d5026ce2"
+  },
+  "cr043-d1-d04-tblind-neg-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "a75e6838a509f718b5f7db49dfb066d6f63f00c9394ce7e6d73b6430aa23e663",
+   "word365": "b0c34b46620b625a6cdc6efe7b108b2b139de1df803b2faee950c7875db23247"
+  },
+  "cr043-d1-d05-tblcellmar-5mm-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "8224d1090ce33e430252a349bde65793f611d2d8ebc8b54c2c144ddb9c0871ad",
+   "word365": "202bf1bd6bf0e84d7a32492dd6f36b6369e93cf6ecf5abe0760242720e83deed"
+  },
+  "cr043-d1-d06-tcmar-5mm-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "207950c0cb3637db47ac7ff98e042ba14187dab1b0ccf041669897717f8da23c",
+   "word365": "a5c639e5e71c7462ad380fa348cab8b8255796b77a1d7f2410c09bb1180b565f"
+  },
+  "cr043-d1-d07-cellspacing-2mm-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "54b6bb801e55e244c87222448aaed26a27f7a546f635ee36f9db3dae95ea1de7",
+   "word365": "dd9a6d63eb3bcb7f51823f5f23c6ce25cc63dc40ee1244a79d865525f84a1879"
+  },
+  "cr043-d1-d08-wbefore-2cm-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "295579f05e8a31dbaca601fb0f26e6c6759561185dbf745be7d6266e3b026fe7",
+   "word365": "f4ef0b5a778cb8ea573c2d0994a9d69b7ba14dc90403af855563882642e5cbd9"
+  },
+  "cr043-d1-d09-tblw-50pct-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "5c04adfe03bbb3026f677bc2b8b42e580bfc0ce57bd7e25bdfc3983a28cee802",
+   "word365": "aa11294ef1867945f6a4e60a09df9c8d7a20a4d1220ba012a653cd63c57a65df"
+  },
+  "cr043-d1-d10-tblw-5cm-pct-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "37b49aa850d54959a8aa606dbc52258b1e4be449b28327d76754f36f166f2c00",
+   "word365": "5f54d7eb856bc64b8b3994d8b9a64620e7fd68cf2e84ab5359dbce4a10a2bea1"
+  },
+  "cr043-d1-d11-tblw-5cm-auto-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "0890c66af85e950ef38b5725680e28e6d919af9142dc26b45bb94fdb53974392",
+   "word365": "723de15e958c79848f6866aeb93f062da947fc903bbccf4d89822a1ed018d9ff"
+  },
+  "cr043-d1-d12-tblw-5cm-notype-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "b054ee347c168099d79a0d3c47dafb99f5968734736df72d5d8565852c005437",
+   "word365": "d90aa2953edc262e99482384fbdd14805e5815a3b292a327bbc344b15e9900ef"
+  },
+  "cr043-d1-d13-tcw-50pct-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "d74144ea8dec7720d400eedf9b2dc1b031344926719068da9b073c9d6eda81a7",
+   "word365": "0fdd23b1f094e172f157641505ed76ce0934f6f0770c47ffcafd5866bcb21d4f"
+  },
+  "cr043-d1-d14-tblw-neg-a": {
+   "opened": "silent",
+   "word": "16.0.20326.20318",
+   "source": "08065f61616f42a9d97776b7ddf9df07d8eb05649d0071ed1b08546f6a10d041",
+   "word365": "c85aeada57ce7bdf4ed2c33b2d057d7808ad863e667a4e1378b1666a7d6a5d1a"
+  }
+ }
+}

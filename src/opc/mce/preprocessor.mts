@@ -121,6 +121,9 @@ export interface McUndeclaredPrefixWarning {
  * `value.universal` for a universal measure in a twips, half-point or width attribute (`"10mm"` read as 567 twips,
  * `"24pt"` on `w:sz` as 48), `value.percentage` for a table width's percentage (`"50%"` read as 2500 fiftieths), a
  * width's `w:type` then `dxa` or `pct`; a unit form Word refuses (`"10MM"`) stays `value.refused`.
+ *
+ * A `value.refused` says whether Word is known to refuse the document for it (CR-035 D5): `measured` names the Word file that
+ * shows it, else `onSave` is `lost`, and a save of the part once changed is refused, as for `part.skipped` content.
  */
 export interface ValueKeptWarning {
   code: 'value.kept.exact' | 'value.kept.invalid' | 'value.truncated' | 'value.refused' | 'value.universal' | 'value.percentage';
@@ -139,6 +142,10 @@ export interface ValueKeptWarning {
    * undefined where the value was dropped, so the attribute reads as absent (a style's value beneath shows).
    */
   value: boolean | string | number | undefined;
+  /** On a `value.refused` nobody measured Word to refuse: a changed part isn't saved without it unless `checkLossOnSave` is off. */
+  onSave?: 'lost';
+  /** On a `value.refused`, the Word file that shows Word refuses a document for the form (`'cr065-A7'`). */
+  measured?: string;
   message: string;
 }
 

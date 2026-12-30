@@ -42,6 +42,7 @@ import { tagParamsOf, selectEntryNode, PICTURE_HANDLER } from './opendope.mjs';
 import { unevaluated, type BindingResult } from './bindings.mjs';
 import type { CustomXmlNode } from './CustomXmlPart.mjs';
 import { showPicturePlaceholder } from './picturePlaceholder.mjs';
+import { cellMarginLeft, cellMarginRight } from '../cellMargins.mjs';
 
 const EMU_PER_TWIP = 635;
 const BLIP = 'org_docx4j_dml.CTBlip';
@@ -148,8 +149,8 @@ function cellMarginsTwips(tc: wml.Tc, tbl: wml.Tbl, resolver: PropertyResolver |
   const own = tc.tcPr?.tcMar;
   const table = tbl.tblPr?.tblCellMar;
   const style = resolver?.getEffectiveTableStyle(tbl.tblPr).tblPr?.tblCellMar;
-  const left = twipsOf(own?.left) ?? twipsOf(table?.left ?? table?.start) ?? twipsOf(style?.left) ?? WORD_DEFAULT_CELL_MARGIN_TWIPS;
-  const right = twipsOf(own?.right) ?? twipsOf(table?.right ?? table?.end) ?? twipsOf(style?.right) ?? WORD_DEFAULT_CELL_MARGIN_TWIPS;
+  const left = twipsOf(cellMarginLeft(own)) ?? twipsOf(cellMarginLeft(table)) ?? twipsOf(style?.left) ?? WORD_DEFAULT_CELL_MARGIN_TWIPS;
+  const right = twipsOf(cellMarginRight(own)) ?? twipsOf(cellMarginRight(table)) ?? twipsOf(style?.right) ?? WORD_DEFAULT_CELL_MARGIN_TWIPS;
   return left + right;
 }
 

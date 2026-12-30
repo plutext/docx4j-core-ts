@@ -1,8 +1,8 @@
 # CR-035: universal measures, table widths and a cell's start and end margins, read as Word reads them
 
-**Status:** Proposed 2026-11-29, docs only (Jason: "do it", 2026-11-29). D1 to D5 are open, each with a recommendation.
-Phase B's first item, the raise to the objects package's 0.10.0, is done with CR-041, 2026-12-23 (Jason: "Yes, port +
-raise"; section 6.1), on 0.10.0 as released to npm that day; the rest of phase B and all of phase A wait on D1 to D5.
+**Status:** Implemented 2026-12-30, unreleased (section 6.2). Proposed 2026-11-29 (Jason: "do it"); D2 to D5 decided
+2026-12-30 as recommended (Jason: "yes, D2 to D5 as recommended"). Phase B's first item, the raise to the objects package's
+0.10.0, came with CR-041 on 2026-12-23 (Jason: "Yes, port + raise"; section 6.1), and D1 with it.
 
 **Counterparts:**
 - docx4j's CR-089, the reference:
@@ -189,6 +189,9 @@ On this side:
 
 ## 4. Decisions
 
+D2 to D5 were decided on 2026-12-30, each as recommended (Jason: "yes, D2 to D5 as recommended"). D1 (a) came with the raise
+(section 6.1), the reading being the objects package's.
+
 - **D1. Follow docx4j's sign rule** (twips drop, half-points keep), though WD-005 makes the twips rule a Word defect.
   (a) as docx4j and Word; (b) the standard's reading (the sign applied). **Recommended (a).** This package reads as Word
   365 reads, and docx4j is its oracle (Jason in docx4j's session: "follow Word's dropped sign"; in docx4j-python's: "keep
@@ -266,8 +269,41 @@ are at `^0.10.0`, in the commit with CR-041. Its `dist/` and `modules/` are byte
   0.9.1 and `2deff20`, and the same 19 files are refused: none holds a universal measure, a mark's repeated `w:rFonts` or a
   nested math revision, and CR-034's pass takes an `mc:AlternateContent` out of run properties before the unmarshal.
 
-Not built: D2's merge, D3's table and cell halves, D4's page margin, D5, and `universal-measures.test.mjs`. A universal measure
-now reads as Word's integer through the objects package, with nothing here to decide.
+Not built then: D2's merge, D3's table and cell halves, D4's page margin, D5, and `universal-measures.test.mjs` (section 6.2). A
+universal measure reads as Word's integer through the objects package, with nothing here to decide.
+
+### 6.2 The rest, built 2026-12-30
+
+- **D2.** `mergeHps` (`catalogue.mts`) leaves the size beneath a negative one, for `w:sz`, `w:szCs` and `w:kern`. The tree and
+  the direct view keep the value, and it is still reported (`value.out_of_range`). A negative size in `w:docDefaults` itself is
+  read as written, as docx4j's resolver reads it.
+- **D3.** `src/model/cellMargins.mts` is docx4j's `CellMargins`: `w:start` where it has a value, else `w:left`, and `w:end`,
+  else `w:right`. The table's and the cell's merges read both sides through it and hold the result as `left` and `right`, and a
+  `w:start` or `w:end` alone no longer counts as empty. Two other readers use it, the box a mapped picture is fitted to
+  (`pictures.mts`, which took a table's `w:left` first and a cell's `w:start` never) and `joinTables` (`tableJoin.mts`, which
+  read `w:left` and `w:right` only, as docx4j's own does: a departure, so that the joined rows keep the margins they were drawn
+  with).
+- **D4.** `src/model/pageMargins.mts`: a side margin the section doesn't state, or all of them where there is no `w:pgMar`, is
+  1440 in the three text-width readers. The gutter stays 0 and the document unchanged.
+- **D5.** `src/opc/refusedValues.mts` is the list: the objects package's twips and half-point attributes, on the elements the
+  model has them on, and the seven forms Word was measured to refuse, each with its file. Word was measured on
+  `w:spacing/@w:before`, `w:pgMar` and `w:ind`; the list takes that for the two types, as D5 has it. A `value.refused` on it is dropped as
+  before and names the file in `measured`. Any other has `onSave: 'lost'` and its own message: one in a table width, where no
+  round found a form Word refuses; in a count or a number (`w:numId="abc"`), where nobody has measured one; or in a form nobody
+  ran (`10px`). A changed part holding one isn't saved (`SaveLossException`, a `values` loss with the count), unless
+  `checkLossOnSave` is off, when each is on `pkg.lastSave.lostValues`. A part read and not changed is copied, as ever. As with
+  skipped content, the gate can't tell that a caller has since set the attribute: `setContents` clears it.
+
+**Checked.**
+- `test/universal-measures.test.mjs`, eleven tests, eight of which fail on the code before this. The rounds' files are the objects
+  package's (`test/fixtures/cr025-probe/`), one run of each probe: each of the 58 in the five measure rounds read by both load
+  routes, edited and saved, with Word's integers and widths but for the three differences the objects package states, and
+  cr089-w2's eleven margins resolved to those of Word's saves.
+- Before and after over 5,175 documents (this repository's, docx4j's and the comparison corpus): the paragraphs' fonts and formatting, the
+  tables' effective styles, the width of an inserted table, and an edited save. One thing moved, D4's width, in 15 copies of
+  five `part-not-read/` documents that have no `w:pgMar`. No save is newly refused.
+- Over 3,785 of them, only the CR-065 probes hold a `value.refused` at all, every one on the measured list.
+- The full suite 2,630 of 2,630, the parity goldens among it at zero differences, and the typecheck clean.
 
 ## 7. Scratch (2026-11-29)
 

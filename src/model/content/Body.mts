@@ -42,6 +42,7 @@ import { type TrackedChange, type TrackedChangeToken, type Listing, trackedChang
 import { pieceMatcher, type TrackedChangeSelection } from './trackedChangeFilter.mjs';
 import { type List, type ListLabel, listsOf, listLabelsOf } from './List.mjs';
 import { assignParaIds } from './paraIds.mjs';
+import { sideMarginsTwips } from '../pageMargins.mjs';
 
 /** The style Office JS's `insertTable` gives a table, defined in the styles part by the time the package is saved. */
 const TABLE_GRID = 'TableGrid';
@@ -1181,7 +1182,7 @@ export class Body {
 function writableWidthTwips(container: { sectPr?: wml.SectPr }): number | undefined {
   const pgSz = container.sectPr?.pgSz;
   if (!pgSz?.w) return undefined;
-  const width = pgSz.w - (container.sectPr?.pgMar?.left ?? 0) - (container.sectPr?.pgMar?.right ?? 0);
+  const width = pgSz.w - sideMarginsTwips(container.sectPr);
   return width > 0 ? width : undefined;
 }
 

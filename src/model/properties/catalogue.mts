@@ -14,6 +14,7 @@
 // two-attribute objects.
 import type * as wml from '@docx4j/generated-objects-ts/modules/org_docx4j_wml';
 import { WordColors } from '../color/WordColors.mjs';
+import { cellMarginLeft, cellMarginRight } from '../cellMargins.mjs';
 
 /** Run properties: `w:rPr` and the paragraph mark's `w:pPr/w:rPr`, which have the same members. */
 export type RunProps = wml.RPr | wml.ParaRPr;
@@ -270,10 +271,9 @@ function isEmptyTblWidth(value: wml.TblWidth | undefined): boolean {
 }
 
 function isEmptyTblCellMar(value: wml.CTTblCellMar | undefined): boolean {
-  // w:start/w:end are not read, as docx4j's isEmpty/apply pair does not read them
   return value === undefined
-    || (isEmptyTblWidth(value.bottom) && isEmptyTblWidth(value.left)
-      && isEmptyTblWidth(value.right) && isEmptyTblWidth(value.top));
+    || (isEmptyTblWidth(value.bottom) && isEmptyTblWidth(value.left) && isEmptyTblWidth(value.start)
+      && isEmptyTblWidth(value.right) && isEmptyTblWidth(value.end) && isEmptyTblWidth(value.top));
 }
 
 function isEmptyTblBorders(value: wml.TblBorders | undefined): boolean {
@@ -291,8 +291,8 @@ function isEmptyTcBorders(value: wml.TcPrInner.TcBorders | undefined): boolean {
 
 function isEmptyTcMar(value: wml.TcMar | undefined): boolean {
   return value === undefined
-    || (isEmptyTblWidth(value.bottom) && isEmptyTblWidth(value.left)
-      && isEmptyTblWidth(value.right) && isEmptyTblWidth(value.top));
+    || (isEmptyTblWidth(value.bottom) && isEmptyTblWidth(value.left) && isEmptyTblWidth(value.start)
+      && isEmptyTblWidth(value.right) && isEmptyTblWidth(value.end) && isEmptyTblWidth(value.top));
 }
 
 function isEmptyTblLook(value: wml.CTTblLook | undefined): boolean {
@@ -344,7 +344,14 @@ export const mergeHighlight: Merge<wml.Highlight> = mergeVal<wml.Highlight>(isEm
 export const mergeEm: Merge<wml.CTEm> = mergeVal<wml.CTEm>(isEmptyVal);
 export const mergeVertAlign: Merge<wml.CTVerticalAlignRun> = mergeVal<wml.CTVerticalAlignRun>(isEmptyVal);
 export const mergeEffect: Merge<wml.CTTextEffect> = mergeVal<wml.CTTextEffect>(isEmptyVal);
-export const mergeHps: Merge<wml.HpsMeasure> = mergeVal<wml.HpsMeasure>(isEmptyVal);
+const mergeHpsVal = mergeVal<wml.HpsMeasure>(isEmptyVal);
+/**
+ * A negative font size leaves the size beneath it (docx4j `StyleUtil`, its CR-089; CR-035 D2): Word keeps `-24` in 16 unsigned
+ * bits and draws the run at 1638 pt, a Word defect (the portfolio's WD-006) nobody wants followed.
+ */
+export const mergeHps: Merge<wml.HpsMeasure> = (source, destination) => (
+  typeof source?.val === 'number' && source.val < 0 ? destination : mergeHpsVal(source, destination)
+);
 export const mergeSignedHps: Merge<wml.CTSignedHpsMeasure> = mergeVal<wml.CTSignedHpsMeasure>(isEmptyVal);
 export const mergeSignedTwips: Merge<wml.CTSignedTwipsMeasure> = mergeVal<wml.CTSignedTwipsMeasure>(isEmptyVal);
 export const mergeTextScale: Merge<wml.CTTextScale> = mergeVal<wml.CTTextScale>(isEmptyVal);
@@ -650,13 +657,20 @@ const mergeTblWidth: Merge<wml.TblWidth> = (source, destination) => {
   return out;
 };
 
+/** Each level's left and right as Word reads them, `w:start` over `w:left` and `w:end` over `w:right`, held as left and right as Word saves them (docx4j `StyleUtil`, round cr089-w2; CR-035 D3). */
+function mergeSides(s: wml.CTTblCellMar | wml.TcMar, out: wml.CTTblCellMar | wml.TcMar): void {
+  out.left = mergeTblWidth(cellMarginLeft(s), cellMarginLeft(out));
+  out.right = mergeTblWidth(cellMarginRight(s), cellMarginRight(out));
+  delete out.start;
+  delete out.end;
+}
+
 const mergeTblCellMar: Merge<wml.CTTblCellMar> = (source, destination) => {
   if (isEmptyTblCellMar(source)) return destination;
   const s = source as wml.CTTblCellMar;
   const out = destination ?? {};
   out.bottom = mergeTblWidth(s.bottom, out.bottom);
-  out.left = mergeTblWidth(s.left, out.left);
-  out.right = mergeTblWidth(s.right, out.right);
+  mergeSides(s, out);
   out.top = mergeTblWidth(s.top, out.top);
   return out;
 };
@@ -694,8 +708,7 @@ const mergeTcMar: Merge<wml.TcMar> = (source, destination) => {
   const s = source as wml.TcMar;
   const out = destination ?? {};
   out.bottom = mergeTblWidth(s.bottom, out.bottom);
-  out.left = mergeTblWidth(s.left, out.left);
-  out.right = mergeTblWidth(s.right, out.right);
+  mergeSides(s, out);
   out.top = mergeTblWidth(s.top, out.top);
   return out;
 };

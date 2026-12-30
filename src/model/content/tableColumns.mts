@@ -29,6 +29,7 @@ import { Docx4JException } from '../../opc/exceptions.mjs';
 import { type Element, type Located, rowsOf, cellsOf, cellLayoutsOf, childrenOf, linkParents, paragraphOf } from './tree.mjs';
 import { type ChangeTracker, wrapInsertedRuns } from './tracking.mjs';
 import { isCellItem } from './boundShapes.mjs';
+import { sideMarginsTwips } from '../pageMargins.mjs';
 
 /** The default text width in twips (A4 with 2.54 cm margins), as the objects package's `tbl` builder uses. */
 export const DEFAULT_TEXT_WIDTH = 9026;
@@ -49,7 +50,7 @@ export function textWidthTwips(container: { sectPr?: wml.SectPr } | undefined): 
   const sectPr = container?.sectPr;
   const pgSz = sectPr?.pgSz;
   if (!pgSz?.w) return DEFAULT_TEXT_WIDTH;
-  const width = pgSz.w - (sectPr?.pgMar?.left ?? 0) - (sectPr?.pgMar?.right ?? 0) - (sectPr?.pgMar?.gutter ?? 0);
+  const width = pgSz.w - sideMarginsTwips(sectPr) - (sectPr?.pgMar?.gutter ?? 0);
   return width > 0 ? width : DEFAULT_TEXT_WIDTH;
 }
 

@@ -105,7 +105,8 @@ export class OpcPackage implements RelationshipSource {
    * Whether a save refuses to lose what a read dropped (CR-025 sections 2.3 and 2.4, D8): a part holding `part.skipped` content
    * that was changed throws `SaveLossException` and nothing is written. Off, the part is written without those items, each on
    * `lastSave.lost`. A part read and not changed is copied either way, so nothing is lost there. Word's own save drops such
-   * content with no message (check 76), so off is Word's behaviour.
+   * content with no message (check 76), so off is Word's behaviour. An attribute value the read couldn't read, where Word wasn't
+   * measured to refuse the document for it, counts too (`value.refused` with `onSave: 'lost'`, CR-035 D5; `lastSave.lostValues`).
    */
   checkLossOnSave = true;
   private dateTimeZone_: string | undefined;

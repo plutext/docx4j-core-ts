@@ -14,6 +14,7 @@ import * as el from '@docx4j/generated-objects-ts/el/org_docx4j_wml';
 import { deepCopy } from '@docx4j/generated-objects-ts';
 import { Docx4JException } from '../../opc/exceptions.mjs';
 import { type Element, typeNameOf, linkParents, rowsOf, cellsOf, cellLayoutsOf, childrenOf, paragraphOf } from './tree.mjs';
+import { cellMarginLeft, cellMarginRight } from '../cellMargins.mjs';
 import { apartBecause, isBookmark, layoutOf, defaultTableStyleIn } from './touchingTables.mjs';
 
 const TBL = 'org_docx4j_wml.Tbl';
@@ -197,8 +198,11 @@ function bordersFor(own: wml.TblBorders | undefined, a: wml.TblBorders | undefin
 /** B's cell margins, side by side as its borders; Word's defaults (0, 108, 0, 108) under the style's (docx4j `marginsFor`). */
 function marginsFor(own: wml.CTTblCellMar | undefined, a: wml.CTTblCellMar | undefined, fromStyle: wml.CTTblCellMar | undefined): wml.CTTblCellMar {
   const out: Record<string, unknown> = {};
+  const at = (m: wml.CTTblCellMar | undefined, side: (typeof MARGINS)[number][0]): wml.TblWidth | undefined => (
+    side === 'left' ? cellMarginLeft(m) : side === 'right' ? cellMarginRight(m) : m?.[side]
+  );
   for (const [side, dflt] of MARGINS) {
-    const value = own?.[side] ?? (a?.[side] === undefined ? undefined : fromStyle?.[side] ?? dxa(dflt));
+    const value = at(own, side) ?? (at(a, side) === undefined ? undefined : at(fromStyle, side) ?? dxa(dflt));
     if (value !== undefined) out[side] = value;
   }
   return out as wml.CTTblCellMar;

@@ -535,3 +535,9 @@ So the two rules in `attributeClass` could no longer fire, and are gone: an unkn
 Checked before the release over this repository's documents: 31 of 38,562 parts are written differently than on 0.10.0, 28 for `w:cnfStyle` and 3 for `w:numFmt`, each now as its source has it.
 
 A custom format is still numbered in decimal here. That is the numbering port, CR-001 section 29.
+
+## 14. Attribute values the read couldn't read (2026-12-30, CR-035 D5)
+
+The gate now covers `value.refused` too, where Word wasn't measured to refuse the document for the value: `onSave: 'lost'` on
+the warning, a `values` loss on `SaveLossException`, and `pkg.lastSave.lostValues` with `checkLossOnSave` off. It is D15's rule,
+that a shape nobody measured is lost, applied to an attribute's value. CR-035 section 6.2 has the list and the checks.
