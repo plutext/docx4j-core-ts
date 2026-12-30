@@ -24,8 +24,9 @@ import { officeMatches, expandReplacement, paragraphMarkPieces, refuseMarkReplac
 import type { Body, BlockElement } from './Body.mjs';
 import { builtInOf, idOfBuiltIn, styleNameOf, styleIdOf } from './styles.mjs';
 import { cellOf, type TableCell } from './Table.mjs';
-import { ContentControl, collectRunControls, controlViewOf, plainTextLinesOf, textForRunControl, assertControlHolds, refuseHeldLines, refuseNestedControl, controlsOfTypes, holdsOneParagraph, showsPlaceholderWhenMade, BLOCK_CONTROL, TRACKED_HOLDER_MARKER, type BlockRefusal, type ContentControlType, type ContentControlOptions } from './ContentControl.mjs';
+import { ContentControl, collectRunControls, controlViewOf, plainTextLinesOf, textForRunControl, assertControlHolds, refuseHeldLines, refuseNestedControl, controlsOfTypes, holdsOneParagraph, showsPlaceholderWhenMade, BLOCK_CONTROL, type BlockRefusal, type ContentControlType, type ContentControlOptions } from './ContentControl.mjs';
 import { boundCellControlOf, boundControlsAround, holdsControl, isBoundToValue, writesItsNode } from './boundShapes.mjs';
+import { indexBeside } from './markers.mjs';
 import { breakParagraphAt, BREAKABLE, placeBlocksAt } from './spanEdits.mjs';
 import { endsCell, endsWithParagraph, wrappingCellOf } from './tableRules.mjs';
 import { dropExcluded, forWriter, linesOf, officeItems, oneParagraphRun, holdsElementCharacters, type LineBreaks } from './officeText.mjs';
@@ -1299,15 +1300,7 @@ export class Paragraph {
   private placeBeside(control: ContentControl, after: boolean, items: Element[]): void {
     const tracker = this.changeTracker;
     if (tracker) wrapInsertedRuns(tracker, items, this.p);
-    const list = control.container;
-    const marker = (item: Element | undefined, edge: string): boolean => {
-      const name = item?.name?.localPart ?? '';
-      return TRACKED_HOLDER_MARKER.test(name) && name.endsWith(edge);
-    };
-    let at = list.indexOf(control.element as Element) + (after ? 1 : 0);
-    if (after) while (marker(list[at], 'End')) at++;
-    else while (marker(list[at - 1], 'Start')) at--;
-    list.splice(at, 0, ...items);
+    control.container.splice(indexBeside(control, after), 0, ...items);
     linkParents(items, (control.sdt as { PARENT?: object }).PARENT ?? this.p);
   }
 

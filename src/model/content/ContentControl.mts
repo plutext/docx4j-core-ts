@@ -34,6 +34,7 @@ import { Range } from './Range.mjs';
 import { Table } from './Table.mjs';
 import type { SearchOptions } from './search.mjs';
 import { assignParaIds } from './paraIds.mjs';
+import { liftMarkers, showsWithMarkers, TRACKED_HOLDER_MARKER } from './markers.mjs';
 
 /**
  * Office JS `Word.ContentControlType`, as Word reports it from w:sdtPr: the builders' `SdtKind`
@@ -50,9 +51,6 @@ export type ContentControlAppearance = 'BoundingBox' | 'Tags' | 'Hidden';
 /** The namespaces of the Word 2010 and 2012 content-control properties. */
 export const W14_NS = 'http://schemas.microsoft.com/office/word/2010/wordml';
 export const W15_NS = 'http://schemas.microsoft.com/office/word/2012/wordml';
-
-/** The markers of a control inserted or deleted under tracking (`markHolderInserted`, `markHolderDeleted`). */
-export const TRACKED_HOLDER_MARKER = /^customXml(Ins|Del)Range(Start|End)$/;
 
 /** What a block, row or cell control's content ends with, for its range's end: a paragraph, a table or a row. */
 const BLOCK_ITEMS = new Set(['org_docx4j_wml.P', 'org_docx4j_wml.Tbl', 'org_docx4j_wml.Tr', 'org_docx4j_wml.Tc']);
@@ -867,10 +865,16 @@ export class ContentControl {
   /**
    * Replaces what the control shows with these runs (docx4j BindingHandler's applyBoundContent):
    * into the first paragraph of a block, row or cell control, keeping its `w:pPr`, and in place of
-   * the runs of a run-level one.
+   * the runs of a run-level one. A bookmark round what they replace, or reaching out of it, is kept round the new content
+   * (`liftMarkers`, CR-002 section 77). Returns what went with the old content, a bookmark on part of it say, in words.
+   *
+   * Plain text that shows this text already, and holds a bookmark's or a comment's marker, is left as it is: writing the same
+   * text again would only lose one on part of it. What Word does with one there isn't measured.
    */
-  setBoundContent(runs: Element[], showingPlaceholder = false): void {
+  setBoundContent(runs: Element[], showingPlaceholder = false): string[] {
     this.assertWritable();
+    let lost: string[] = [];
+    const shows = (old: readonly Element[]): boolean => this.isShowingPlaceholder === showingPlaceholder && showsWithMarkers(old, runs);
     const sdt = this.sdt;
     sdt.sdtContent ??= {};
     const content = ((sdt.sdtContent as { content?: Element[] }).content ??= []);
@@ -879,6 +883,8 @@ export class ContentControl {
       // a tracked control's own markers stay where they are, its inner end first and its inner start last (check 30)
       const ends = content.filter((e) => TRACKED_HOLDER_MARKER.test(e.name?.localPart ?? '') && e.name.localPart.endsWith('End'));
       const starts = content.filter((e) => TRACKED_HOLDER_MARKER.test(e.name?.localPart ?? '') && e.name.localPart.endsWith('Start'));
+      if (shows(content)) return lost;
+      lost = liftMarkers(this, { replaced: content });
       content.length = 0;
       content.push(...ends, ...runs, ...starts);
       linkParents(content, sdt.sdtContent as object);
@@ -888,6 +894,8 @@ export class ContentControl {
       // first (`cutToValuePlace`, section 73)
       const paragraph = this.boundCell ? this.firstParagraph() : this.paragraphs[0];
       if (paragraph) {
+        if (shows((paragraph.p.content ?? []) as Element[])) return lost;
+        lost = liftMarkers(this, { replaced: [paragraph.element as Element], paragraph: paragraph.element as Element, list: paragraph.container, owner: (paragraph.p as { PARENT?: object }).PARENT ?? sdt.sdtContent as object });
         paragraph.p.content = runs as wml.P['content'];
         linkParents(paragraph.p.content, paragraph.p);
       } else {
@@ -901,9 +909,12 @@ export class ContentControl {
       // other block it holds goes, as docx4j's bind.xslt writes one paragraph (section 61.6, docx4j-python's review).
       // Before, the first paragraph took the value and the rest stayed, so a control holding two kept them, and Word
       // still couldn't open the file.
-      const blocks = content.filter((e) => BLOCK_LEVEL_TYPES.has(typeNameOf(e) ?? ''));
+      // A marker beside the paragraph is no block, and stays: Word's own save puts a kept bookmark's end there (section 77).
+      const blocks = content.filter(isBlockOf);
       const paragraph = blocks.find((e) => typeNameOf(e) === 'org_docx4j_wml.P') as Element<wml.P> | undefined;
       if (paragraph) {
+        if (blocks.length === 1 && shows((paragraph.value.content ?? []) as Element[])) return lost;
+        lost = liftMarkers(this, { replaced: blocks, paragraph, list: content, owner: sdt.sdtContent as object });
         paragraph.value.content = runs as wml.P['content'];
         linkParents(paragraph.value.content, paragraph.value);
       } else {
@@ -922,12 +933,13 @@ export class ContentControl {
     if (showingPlaceholder) {
       (this.parentBody.package_ as { requireStyles?: (ids: string[]) => void } | undefined)?.requireStyles?.([PLACEHOLDER_STYLE]);
     }
+    return lost;
   }
 
-  /** Shows a checkbox's glyph, as Word writes it: one run in the checkbox font (docx4j checkboxRun). */
-  setCheckboxGlyph(symbol: string): void {
+  /** Shows a checkbox's glyph, as Word writes it: one run in the checkbox font (docx4j checkboxRun). What went with the old one, in words. */
+  setCheckboxGlyph(symbol: string): string[] {
     const checkbox = this.checkboxContentControl;
-    this.setBoundContent([checkboxRun(symbol, checkbox?.font ?? CHECKBOX_FONT, this.runProperties)]);
+    return this.setBoundContent([checkboxRun(symbol, checkbox?.font ?? CHECKBOX_FONT, this.runProperties)]);
   }
 
   /** A copy of this control right after it, as Word's repeating-section + button does (extension). */
@@ -1200,9 +1212,14 @@ export function assertControlHolds(body: Body, holder: object, container: Elemen
   const control = heldControlOf(holder, body);
   if (!control) return;
   const inCell = (holder as { TYPE_NAME?: string }).TYPE_NAME === 'org_docx4j_wml.Tc';
-  const blocks = [...container, ...elements].filter(inCell ? isBlockItem : (e) => BLOCK_LEVEL_TYPES.has(typeNameOf(e) ?? ''));
+  const blocks = [...container, ...elements].filter(inCell ? isBlockItem : isBlockOf);
   if (blocks.length === 1 && typeNameOf(blocks[0]!) === 'org_docx4j_wml.P') return;
   refuse(heldProblem(control, inCell), member, refusal);
+}
+
+/** Whether an item of a block control's content is a block, which a marker beside one isn't (section 77); an `mc:AlternateContent` isn't counted. */
+function isBlockOf(item: Element): boolean {
+  return typeNameOf(item) !== ALTERNATE_CONTENT && isBlockItem(item);
 }
 
 /** Why a bound control can't take a second paragraph, in words. */
@@ -1288,7 +1305,7 @@ export function holdsOneParagraph(control: ContentControl): boolean {
     return held.length === 0 || (held.length === 1 && typeNameOf(held[0]!) === 'org_docx4j_wml.P');
   }
   const content = (control.sdt.sdtContent as { content?: Element[] } | undefined)?.content ?? [];
-  const blocks = content.filter((e) => BLOCK_LEVEL_TYPES.has(typeNameOf(e) ?? ''));
+  const blocks = content.filter(isBlockOf);
   return blocks.length === 0 || (blocks.length === 1 && typeNameOf(blocks[0]!) === 'org_docx4j_wml.P');
 }
 

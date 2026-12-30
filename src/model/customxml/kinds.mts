@@ -44,9 +44,14 @@ export class CheckboxContentControl {
     return isOn(this.checkbox.checked?.val);
   }
   set isChecked(value: boolean) {
+    this.setChecked(value);
+  }
+
+  /** @internal `isChecked` set; what went with the old glyph, in words (CR-002 section 77). */
+  setChecked(value: boolean): string[] {
     this.control.assertWritable();
     (this.checkbox.checked ??= {}).val = value;
-    this.control.setCheckboxGlyph(value ? this.checkedSymbol : this.uncheckedSymbol);
+    return this.control.setCheckboxGlyph(value ? this.checkedSymbol : this.uncheckedSymbol);
   }
 
   /** The glyph shown when checked (`w14:checkedState/@w14:val`, a hex character code). */

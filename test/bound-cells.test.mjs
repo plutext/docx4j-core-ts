@@ -6,7 +6,8 @@
 // it is, both ways; a cell cut to one paragraph; an edit reaching the data, or refused before anything changes. bound-cells/kinds/
 // is this package's own round, core-ts-bound-kinds: a list, a combo box, a date, a check box and a rich-text binding round two paragraphs.
 // Section 75 is here too: rich text bound by w15:dataBinding to text edited as a value, no control put in a bound one or bound round
-// another, and a check box ticked as Word ticks it.
+// another, and a check box ticked as Word ticks it. And section 77: the bookmarks and comments among the text a fill replaces,
+// held to docx4j-python's round cr049-e in bound-cells/marks/.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
@@ -658,7 +659,7 @@ test('a control of any kind is filled with one paragraph of the value, which is 
 test("a bookmark's, a comment's or a permission's marker beside the control's paragraph doesn't stop the fill, and stays, its other half inside or out", async () => {
   const markers = [['<w:bookmarkStart w:id="5" w:name="b5"/>', '<w:bookmarkEnd w:id="5"/>'], ['<w:commentRangeStart w:id="0"/>', '<w:commentRangeEnd w:id="0"/>'], ['<w:permStart w:id="9" w:edGrp="everyone"/>', '<w:permEnd w:id="9"/>']];
   for (const [start, end] of markers) {
-    for (const { name, place, count, kind, shown } of (await kinds()).filter((f) => f.kind !== 'text')) {
+    for (const { name, place, count, kind, shown } of await kinds()) {
       for (const from of ['<w:sdtContent>', '<w:sdt>']) {   // both halves in the control, or only the end
         const label = `${name}, ${start.slice(3, 15)}, ${from}`;
         const pkg = await load(`kinds/${name}`, (x) => x.replace(from, from === '<w:sdt>' ? start + from : from + start).replace('</w:sdtContent>', `${end}</w:sdtContent>`));
@@ -916,5 +917,148 @@ test('a bound check box is ticked for exactly true or 1, as Word ticks it, and l
       await pkg.customXmlParts.updateFromContentControls();
       assert.equal(nodeOf(pkg).text, expected ? 'false' : 'true', label);
     }
+  }
+});
+
+// ---- section 77: the markers among the text a fill replaces ----
+
+const MARKS = ['inside', 'round', 'out', 'comment'];
+const SIGN = { bookmarkStart: '<', bookmarkEnd: '>', commentRangeStart: '{', commentRangeEnd: '}', commentReference: '*', permStart: '(', permEnd: ')' };
+
+/** The body as signs: a paragraph between slashes, a control in square brackets, the markers and the text; `~` where a marker is displaced. */
+function signsOf(xml) {
+  const body = xml.slice(xml.indexOf('<w:body>'), xml.lastIndexOf('<w:sectPr')).replace(/<w:sdtPr>.*?<\/w:sdtPr>/gs, '');
+  return [...body.matchAll(/<(\/?)w:(p|sdt|bookmarkStart|bookmarkEnd|commentRangeStart|commentRangeEnd|commentReference|permStart|permEnd)(?=[ >/])([^>]*)>|<w:t(?: [^>]*)?>([^<]*)</g)]
+    .map(([, close, name, rest, text]) => text ?? (name === 'p' ? '/' : name === 'sdt' ? (close ? ']' : '[') : SIGN[name] + (rest.includes('displacedByCustomXml="next"') ? '~' : ''))).join('');
+}
+
+test("a bookmark round all of a bound control's text, or reaching out of it, is kept round the value; one on part of it goes, and a comment there: Word's saves (section 77)", async () => {
+  const sums = (await readFile(new URL('marks/SHA1SUMS', dir), 'utf8')).trim().split('\n').map((line) => line.split(/\s+\*?/));
+  assert.deepEqual(sums.map(([, name]) => name).sort(), MARKS.flatMap((name) => [`mark-${name}.docx`, `mark-${name}.word.docx`]).sort());
+  for (const [sum, name] of sums) assert.equal(createHash('sha1').update(await read(`marks/${name}`)).digest('hex'), sum, name);
+
+  const lost = { round: /went the bookmark "part", on part of it$/, comment: /went a comment on it$/ };
+  for (const name of MARKS) {
+    const word = signsOf(strFromU8(unzipSync(await read(`marks/mark-${name}.word.docx`))['word/document.xml']));
+    const pkg = await load(`marks/mark-${name}`);
+    assert.notEqual(signsOf(await xmlOf(pkg)), word, name);
+    const { updated, notes } = await pkg.customXmlParts.applyBindings();
+    assert.equal(updated, 1, name);
+    assert.equal(signsOf(await xmlOf(pkg)), word, name);
+    if (lost[name]) assert.match(notes[0], lost[name], name); else assert.equal(notes?.length ?? 0, 0, name);
+    // saved, filled again and read back: nothing moves
+    const saved = await pkg.save();
+    assert.equal(Object.keys(unzipSync(saved)).some((part) => /comments/.test(part)), false, `${name}: the comment is gone whole`);
+    const again = await WordprocessingMLPackage.load(saved);
+    await again.customXmlParts.load();
+    await again.customXmlParts.applyBindings();
+    assert.equal(signsOf(await xmlOf(again)), word, `${name}, filled twice`);
+    await again.customXmlParts.updateFromContentControls();
+    assert.equal(nodeOf(again).text, 'NEWVALUE', name);
+  }
+});
+
+/** mark-comment's file with its control in a paragraph written as signs; `[` and `]` its edges, `*` the comment's reference. */
+async function loadSigns(signs, value) {
+  const entries = unzipSync(await read('marks/mark-comment.docx'));
+  const xml = strFromU8(entries['word/document.xml']);
+  const pr = `<w:sdtPr><w:id w:val="77"/>${xml.match(/<w:dataBinding[^>]*\/>/)[0]}<w:text/></w:sdtPr>`;
+  const TAG = { '[': `<w:sdt>${pr}<w:sdtContent>`, ']': '</w:sdtContent></w:sdt>', '<': '<w:bookmarkStart w:id="5" w:name="b5"/>', '>': '<w:bookmarkEnd w:id="5"/>',
+    '{': '<w:commentRangeStart w:id="0"/>', '}': '<w:commentRangeEnd w:id="0"/>', '*': '<w:r><w:commentReference w:id="0"/></w:r>',
+    '(': '<w:permStart w:id="9" w:edGrp="everyone"/>', ')': '<w:permEnd w:id="9"/>' };
+  const paragraph = `<w:p>${signs.replace(/[^[\]<>{}*()]+|./g, (q) => TAG[q] ?? `<w:r><w:t xml:space="preserve">${q}</w:t></w:r>`)}</w:p>`;
+  entries['word/document.xml'] = strToU8(xml.replace(/<w:sdt>.*<\/w:sdt>/s, () => paragraph));
+  if (!signs.includes('*')) {
+    for (const part of Object.keys(entries)) if (/comments/.test(part)) delete entries[part];
+    for (const part of ['word/_rels/document.xml.rels', '[Content_Types].xml']) entries[part] = strToU8(strFromU8(entries[part]).replace(/<(Relationship|Override) [^>]*comments[^>]*\/>/g, ''));
+  }
+  const pkg = await WordprocessingMLPackage.load(zipSync(entries));
+  await pkg.customXmlParts.load();
+  nodeOf(pkg).text = value;
+  return pkg;
+}
+
+test('in a control in a line: each pair of markers is kept round the value or goes whole, and none is left with one half (section 77)', async () => {
+  const cases = [
+    ['[<OLD1>]', '<[NEW]>'], ['[OL<D1>]', '[NEW]', 'bookmark'], ['[<OL>D1]', '[NEW]', 'bookmark'], ['A[<OLD1>]Z', 'A<[NEW]>Z'], ['<A[OL>D1]Z', '<A[NEW]>Z'],
+    ['<A[OLD1>]Z', '<A[NEW]>Z'], ['A[OL<D1]Z>', 'A<[NEW]Z>'], ['A[<OLD1]Z>', 'A<[NEW]Z>'], ['<A[OLD1]Z>', '<A[NEW]Z>'], ['A[OL<D1]Z', 'A[NEW]Z'],
+    ['[(OLD1)]', '([NEW])'], ['[OL(D1)]', '[NEW]', 'editing permission'], ['A[OL(D1]Z)', 'A([NEW]Z)'],
+    ['A[{OLD1}*]Z', 'A[NEW]Z', 'comment'], ['A[OL{D1}*]Z', 'A[NEW]Z', 'comment'], ['[<OL{D1}*>]', '<[NEW]>', 'comment'], ['A[OL{D1}]*Z', 'A[NEW]Z', 'comment'], ['{A[OL}*D1]Z', 'A[NEW]Z', 'comment'],
+    ['A[{OLD1}]*Z', 'A{[NEW]}*Z'], ['{A[OL}D1]*Z', '{A[NEW]}*Z'], ['A[OL{D1]Z}*', 'A{[NEW]Z}*'], ['{A[OLD1]Z}*', '{A[NEW]Z}*'],
+  ];
+  for (const [before, after, gone] of cases) {
+    const pkg = await loadSigns(before, 'NEW');
+    const { updated, notes = [] } = await pkg.customXmlParts.applyBindings();
+    assert.equal(updated, 1, before);
+    assert.equal(notes.length, gone ? 1 : 0, `${before}: ${notes}`);
+    if (gone) assert.match(notes[0], new RegExp(`went .*${gone}`), before);
+    const saved = await pkg.save();
+    const entries = unzipSync(saved);
+    assert.ok(signsOf(strFromU8(entries['word/document.xml'])).includes(`/${after}/`), `${before}: ${signsOf(strFromU8(entries['word/document.xml']))}`);
+    assert.equal(Object.keys(entries).some((part) => /comments\.xml/.test(part)), after.includes('*'), `${before}: the comment's entry`);
+
+    // an empty value shows the prompt, the markers as before
+    const empty = await loadSigns(before, '');
+    const cleared = await empty.customXmlParts.applyBindings();
+    assert.equal(cleared.notes?.length ?? 0, gone ? 1 : 0, `${before}, emptied`);
+    const emptied = signsOf(strFromU8(unzipSync(await empty.save())['word/document.xml']));
+    assert.ok(emptied.includes(`/${after.replace('NEW', 'Click or tap here to enter text.')}/`), `${before}, emptied: ${emptied}`);
+
+    // the text it shows already: nothing to write, and nothing lost
+    const same = await loadSigns(before, 'OLD1');
+    const kept = await same.customXmlParts.applyBindings();
+    assert.deepEqual([kept.updated, kept.notes?.length ?? 0], [1, 0], `${before}, the same value`);
+    assert.ok(signsOf(await xmlOf(same)).includes(`/${before}/`), `${before}, the same value: ${signsOf(await xmlOf(same))}`);
+  }
+});
+
+test('the same for each kind of control and place: a bookmark round the text is kept, its halves together or apart, and one on part of it goes with a note (section 77)', async () => {
+  const [start, end] = ['<w:bookmarkStart w:id="5" w:name="b5"/>', '<w:bookmarkEnd w:id="5"/>'];
+  // the first run of the control's content, its text in two
+  const inControl = (put) => (xml) => { const at = xml.indexOf('<w:sdtContent>'); return xml.slice(0, at) + xml.slice(at).replace(/<w:r>(?:(?!<\/w:r>).)*<w:t[^>]*>[^<]+<\/w:t><\/w:r>/s, put); };
+  const files = [...(await kinds()).filter(({ count }) => count === 'one').map(({ name }) => `kinds/${name}`), 'w0/tc-one', 'w2/tbl-one-old', 'w0/block-one'];
+  assert.equal(files.length, 9);
+  for (const file of files) {
+    const all = await load(file, inControl((run) => start + run + end));
+    assert.equal((await all.customXmlParts.applyBindings()).notes?.length ?? 0, 0, file);
+    const xml = await xmlOf(all);
+    const [from, to] = [xml.indexOf('<w:bookmarkStart'), xml.indexOf('<w:bookmarkEnd')];
+    const content = xml.indexOf('<w:sdtContent>');
+    const text = content + xml.slice(content).search(/<w:t[ >]/);
+    assert.ok(from >= 0 && from < text && text < to, `${file}: round the value`);
+    assert.equal(xml.slice(from, text).includes('<w:p'), true, `${file}: before its paragraph`);
+    assert.equal((await shapeOf(all)).paragraphs, 1, file);
+
+    const part = await load(file, inControl((run) => run + start + run.replace(/>[^<]+<\/w:t>/, '>MORE</w:t>') + end));
+    const { notes } = await part.customXmlParts.applyBindings();
+    assert.match(notes[0], /went the bookmark "b5", on part of it$/, file);
+    assert.doesNotMatch(await xmlOf(part), /<w:bookmark/, file);
+    await part.customXmlParts.updateFromContentControls();
+    await all.customXmlParts.updateFromContentControls();
+    assert.equal(nodeOf(all).text, nodeOf(part).text, file);
+  }
+});
+
+test("a bookmark's end beside the paragraph, where Word's save has it, is no second paragraph: the control is still written into, and holds one (section 77)", async () => {
+  const pkg = await load('marks/mark-inside.word');
+  const control = await controlOf(pkg);
+  control.insertText('typed', 'Replace');
+  assert.equal(nodeOf(pkg).text, 'typed');
+  assert.match(signsOf(await xmlOf(pkg)), /<~\[\/typed\/>~\]/);
+  assert.throws(() => control.paragraphs[0].insertParagraph('two', 'After'), /one paragraph/);
+  control.insertParagraph(' more', 'End');   // a single-line one takes it into its paragraph (section 61)
+  assert.equal(nodeOf(pkg).text, 'typed more');
+  assert.match(signsOf(await xmlOf(pkg)), /<~\[\/typed more\/>~\]/);
+});
+
+test('rich text bound by w15:dataBinding to text, round a row, cells or a table: the note says Word deletes the rest without asking (section 77)', async () => {
+  for (const file of ['w0/tr-pair', 'w0/tc-cells', 'w2/tbl-first', 'w0/tc-nested']) {
+    const pkg = await load(file, both(asW15, ofKind('')));
+    const before = await xmlOf(pkg);
+    const { updated, notes } = await pkg.customXmlParts.applyBindings();
+    assert.equal(updated, 0, file);
+    assert.match(notes[0], /left as it is\. Word opens a file with such a control without asking, and deletes all it holds but the value; /, file);
+    assert.equal(await xmlOf(pkg), before, file);
+    assert.match((await (await load(file)).customXmlParts.applyBindings()).notes[0], /Word can't open a file with such a control without repairing it/, file);
   }
 });

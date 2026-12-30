@@ -587,6 +587,7 @@ a cell that holds a table or other controls: such a control is left as it is by 
 `notes`, and `setMapping` refuses to make one round a row, cells or another control. Nor does a control go inside a bound one:
 `insertContentControl` and `insertOoxml` refuse it there.
 One holding several paragraphs is cut to one when it is filled, with a note of what went.
+A bookmark round a control's text, or reaching out of it, is kept round the new value; one on part of the text goes, and so does a comment there, each with a note, as in Word (section 77).
 An empty value, text or XHTML, shows the control's placeholder. A control whose XPath can't be evaluated is left, with the reason in `notes`, and the rest are filled.
 An edit that would give a bound control a second paragraph is refused (CR-002 sections 61, 73 and 75), rich text bound to plain text
 included, where Word would drop it without a word. A check box is ticked for exactly `true` or `1`, as Word ticks it.

@@ -23,6 +23,7 @@ import { holdsFlatOpc } from '../customxml/bindings.mjs';
 import { controlViewOf, isBoundBlockControl, type ContentControl } from './ContentControl.mjs';
 import { commentReferencesIn } from './TrackedChange.mjs';
 import { queueRelationshipRemovals, relationshipIdsIn, type RelationshipRemovals } from './relationships.mjs';
+import { liftMarkers, type ValuePlace } from './markers.mjs';
 import type { Body } from './Body.mjs';
 
 const W15_NS = 'http://schemas.microsoft.com/office/word/2012/wordml';
@@ -362,6 +363,18 @@ function viewOf(sdt: object, body: Body): ContentControl | undefined {
 export interface Cut {
   blocks: number;
   text: boolean;
+  /** The bookmarks and comments that went with them, in words. */
+  lost: string[];
+}
+
+/** Where a bound control's value goes, and the blocks beside it that a cut takes: undefined where it holds no paragraph. */
+export function valuePlaceOf(control: ContentControl): ValuePlace | undefined {
+  if (control.form === 'Run') return { replaced: control.content };
+  const cell = valueCellOf(control);
+  const list = cell ? childrenOf(cell) : control.form === 'Block' ? control.content : undefined;
+  const paragraph = list?.find((e) => typeNameOf(e) === P);
+  if (!list || !paragraph) return undefined;
+  return { replaced: list.filter(isBlockItem), paragraph, list, owner: cell ?? (control.sdt.sdtContent as object) };
 }
 
 /**
@@ -372,13 +385,14 @@ export interface Cut {
  * and comments only it used with it, on save. Returns what went, undefined where there was nothing to cut.
  */
 export function cutToValuePlace(control: ContentControl): Cut | undefined {
-  const cell = valueCellOf(control);
-  const list = cell ? childrenOf(cell) : control.form === 'Block' ? control.content : undefined;
-  const paragraph = list?.find((e) => typeNameOf(e) === P);
-  if (!list || !paragraph) return undefined;
-  const gone = list.filter((item) => item !== paragraph && isBlockItem(item));
+  const place = valuePlaceOf(control);
+  if (!place?.list) return undefined;
+  const { list, paragraph } = place;
+  const gone = place.replaced.filter((item) => item !== paragraph);
   if (gone.length === 0) return undefined;
-  const cut: Cut = { blocks: gone.length, text: gone.some((item) => textOf(item.value as object).trim() !== '') };
+  // a bookmark round all of it, or reaching out of it, stays, round what does (section 77)
+  const lost = liftMarkers(control, place);
+  const cut: Cut = { blocks: gone.length, text: gone.some((item) => textOf(item.value as object).trim() !== ''), lost };
   removeItems(control.parentBody, list, gone);
   return cut;
 }

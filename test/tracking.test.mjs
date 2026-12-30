@@ -2827,6 +2827,8 @@ test('every w:del a tracked deletion makes is linked to what holds it, and the e
     'a word replaced, and what replaced it': ['alpha C gamma', (p) => p.search('beta')[0].insertText('B', 'Replace'), (p) => p.search('B')[0].insertText('C', 'Replace')],
     'a word deleted, then text there': ['alpha Xgamma', (p) => p.search('beta ')[0].delete(), (p) => p.search('alpha ')[0].insertText('X', 'After')],
     'in a link': ['alpha b gamma', (p) => { p.search('beta')[0].hyperlink = 'https://example.com/'; }, (p) => p.search('eta')[0].insertText('X', 'Replace'), (p) => p.search('X')[0].delete()],
+    // the same object twice: "alpha XY gamma" in 0.9.0, the editor's finding
+    'in a control, by the same object': ['alpha Y gamma', (p) => { const c = p.search('beta')[0].insertContentControl('PlainText'); c.insertText('X', 'Replace'); c.insertText('Y', 'Replace'); }],
     'in a control': ['alpha Y gamma', (p) => p.search('beta')[0].insertContentControl('PlainText').insertText('X', 'Replace'), (p) => p.contentControls[0].insertText('Y', 'Replace')],
   };
   for (const [name, [expected, ...steps]] of Object.entries(EDITS)) {

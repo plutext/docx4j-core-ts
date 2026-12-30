@@ -15,7 +15,8 @@ import * as el from '@docx4j/generated-objects-ts/el/org_docx4j_wml';
 import { sdtProperty, textOf } from '@docx4j/generated-objects-ts/builders/wml';
 import { type Element, childrenOf, typeNameOf } from '../content/tree.mjs';
 import type { ContentControl } from '../content/ContentControl.mjs';
-import { CONTAINER_KINDS, cutToValuePlace, isBlockItem, isPositionCondition, leftShapeOf, valueCellOf, type Cut, type LeftShape } from '../content/boundShapes.mjs';
+import { CONTAINER_KINDS, cutToValuePlace, isBlockItem, isPositionCondition, leftShapeOf, valueCellOf, valuePlaceOf, type Cut, type LeftShape } from '../content/boundShapes.mjs';
+import { liftMarkers } from '../content/markers.mjs';
 import { bindPicture } from './pictures.mjs';
 import { isPropertiesStoreItem } from './storeItems.mjs';
 import { xpathProblem } from './xpath.mjs';
@@ -85,11 +86,23 @@ export function unevaluated(xpath: string | undefined, e: unknown): string {
   return xpath ? `bound to ${xpath}, an XPath that can't be evaluated (${problem})` : 'its binding has no XPath';
 }
 
-/** Why a control was left, for `notes`: Word's repair said only for the shapes and the binding it was measured on. */
+/** The shapes round which Word opens rich text bound by `w15:dataBinding` to text without asking, and keeps the value alone (docx4j-python's round cr049-e, `new-w15r-*`). */
+const TAKEN_SILENTLY: ReadonlySet<LeftShape> = new Set(['row', 'cells', 'table', 'nestedTable', 'controls']);
+
+/** What Word does with a file holding a control left as it is, in words, where it was measured. */
+function wordOn(control: ContentControl, left: LeftShape): string {
+  const pr = control.sdt.sdtPr;
+  if (left !== 'typedTable' && sdtProperty(pr, 'dataBinding') !== undefined) return ". Word can't open a file with such a control without repairing it";
+  if (control.type === 'RichText' && sdtProperty(pr, 'richText') === undefined && TAKEN_SILENTLY.has(left)) {
+    return '. Word opens a file with such a control without asking, and deletes all it holds but the value';
+  }
+  return '';
+}
+
+/** Why a control was left, for `notes`. */
 function leftNote(control: ContentControl, left: LeftShape, xpath: string): string {
   const [round, instead] = LEFT[left];
-  const repaired = left !== 'typedTable' && sdtProperty(control.sdt.sdtPr, 'dataBinding') !== undefined;
-  return `bound to ${xpath}, and round ${round}: not bound, and left as it is${repaired ? ". Word can't open a file with such a control without repairing it" : ''}; ${instead}`;
+  return `bound to ${xpath}, and round ${round}: not bound, and left as it is${wordOn(control, left)}; ${instead}`;
 }
 
 /**
@@ -324,9 +337,13 @@ function bindValue(control: ContentControl, stored: string, notes: string[] | un
   if (CONTAINER_KINDS.has(control.type)) return false;
   // A Flat OPC package is a rich text control's content, not text: no control is filled with it.
   if (holdsFlatOpc(value)) return false;
+  // the bookmarks and comments among the old text: those round it are kept, the rest go with it, and that is said (section 77)
+  const wentWith = (lost: readonly string[]): void => {
+    if (lost.length > 0) notes?.push(`${label}: the value took the place of the old text, and with it went ${lost.join(', and ')}`);
+  };
   // Word holds a bound control to one paragraph: the old value's other lines go first (section 73)
   const cut = cutToValuePlace(control);
-  if (cut) notes?.push(`${label}: ${cutNote(cut)}`);
+  if (cut) { notes?.push(`${label}: ${cutNote(cut)}`); wentWith(cut.lost); }
 
   if (control.type === 'CheckBox') {
     const checkbox = control.checkboxContentControl;
@@ -336,7 +353,7 @@ function bindValue(control: ContentControl, stored: string, notes: string[] | un
       notes?.push(`${label}: a check box bound to "true" with line feeds beside it, which Word leaves as the document has it; left so`);
       return cut !== undefined;
     }
-    checkbox.isChecked = checked;
+    wentWith(checkbox.setChecked(checked));
     return true;
   }
 
@@ -365,10 +382,12 @@ function bindValue(control: ContentControl, stored: string, notes: string[] | un
   // entry for a text control, written into the glossary on save (CR-002 section 63, D8; docx4j CR-063's D2 and D3).
   // Another kind naming no entry, or one the glossary lacks, keeps docx4j's run.
   if (display === '' && control.showsWordsFormPlaceholder) {
+    const place = valuePlaceOf(control);
+    if (place) wentWith(liftMarkers(control, place));
     control.showPlaceholder();
     return true;
   }
-  control.setBoundContent(runsForValue(display, control.runProperties, control.isMultiLine), display === '');
+  wentWith(control.setBoundContent(runsForValue(display, control.runProperties, control.isMultiLine), display === ''));
   return true;
 }
 
