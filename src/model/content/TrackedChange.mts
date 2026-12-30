@@ -2012,6 +2012,12 @@ export type TrackedChangeToken = TrackedChange | typeof BREAK;
 export interface Listing {
   mode: 'listed' | 'every';
   extra: TrackedChangeToken[];
+  /**
+   * For `ResolvedView`, which plans a resolution without making it: list too the changes that show only once an inserted
+   * field is accepted (true) or rejected (false), which resolve-all finds by listing again. Undefined for everyone else: the
+   * field is one change, whatever is in it (CR-012 section 36.11; docx4j's `Lister`, its CR-046 section 14).
+   */
+  after?: boolean;
 }
 
 /** The public listing's (`Listing`). */
@@ -2103,8 +2109,24 @@ function sectionText(items: Element[], end: number): string {
     .map((el) => textOfView(el.value as object, { view: 'accepted', characters: 'textOf' })).join('\r');
 }
 
-function tokensOfRunLevel(paragraph: Paragraph, items: Element[], out: TrackedChangeToken[], listing: Listing): void {
-  for (let i = 0; i < items.length; i++) {
+/**
+ * The changes that show once the inserted field at `i` is resolved, for a listing with `after`. Accepted, its `w:ins` pieces are
+ * unwrapped: a deletion inside one, and an equation in its result, are changes of their own. Rejected, its insertions and runs
+ * are gone, and an equation among them stays. Listed over the list as the resolution leaves it. docx4j `Lister.leftOfField`.
+ */
+function leftOfField(paragraph: Paragraph, items: Element[], i: number, span: readonly Element[], out: TrackedChangeToken[], listing: Listing): void {
+  const left: Element[] = [];
+  for (const el of span) {
+    if (revisionKindOf(el) === 'ins') { if (listing.after) left.push(...runItemsOf(el.value as object) ?? []); }
+    else if (listing.after || typeNameOf(el) !== 'org_docx4j_wml.R') left.push(el);
+  }
+  // plain runs, most fields' whole content, have none
+  if (left.every((el) => typeNameOf(el) === 'org_docx4j_wml.R' && !(el.value as wml.R).rPr?.rPrChange)) return;
+  tokensOfRunLevel(paragraph, [...items.slice(0, i), ...left, ...items.slice(i + span.length)], out, listing, i, i + left.length);
+}
+
+function tokensOfRunLevel(paragraph: Paragraph, items: Element[], out: TrackedChangeToken[], listing: Listing, from = 0, to = items.length): void {
+  for (let i = from; i < to; i++) {
     const el = items[i]!;
     if (el.value === undefined) continue; // a DOM element a branch's wildcard keeps: no change in it to list (CR-026 section 4.8)
     // an inline control or custom XML element that is itself an insertion: a piece, then what is in it
@@ -2119,6 +2141,7 @@ function tokensOfRunLevel(paragraph: Paragraph, items: Element[], out: TrackedCh
     const field = insertedFieldAt(items, i, paragraph);
     if (field && field.target.kind === 'field') {
       out.push(field);
+      if (listing.after !== undefined) leftOfField(paragraph, items, i, field.target.span, out, listing);
       i += field.target.span.length - 1;
       continue;
     }

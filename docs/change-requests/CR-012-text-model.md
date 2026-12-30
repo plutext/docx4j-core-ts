@@ -4357,4 +4357,32 @@ Which simple fields another field crosses is found by the walk that pairs the fi
 That walk goes into every simple field now. Under `toc: false` it left out a table of contents, so a field ending in one was taken to have no end.
 
 **Checked.** docx4j's 40 shapes, and 20 more, in seven readings, in `fields.test.mjs`. Of the 3,016 random documents of section 36.9, 19 read differently, all under `fields: update`; in none does computing
-fields show text the default reading hides, but for a list number's stored result, as REQ-506 has it. docx4j has the same fault until after its 17.3.10, so the two differ on this shape until then.
+fields show text the default reading hides, but for a list number's stored result, as REQ-506 has it. docx4j has the same rule since its `dda8617fd` (for
+17.3.10): on the 3,016 documents the six readings and every finding are its own, with no difference.
+
+### 36.11 What is tracked inside an inserted field, in the views (2026-12-31)
+
+docx4j-python found it (its CR-011 section 21), and docx4j has the same fix (`13d714914`, its CR-046 section 14). Jason: "yes to both".
+
+**The fault.** Word's form of a field inserted under tracking is a `w:ins` round its instruction, its result plain, and a `w:ins` round its end. The listing makes one change of it, and what is tracked inside is found by
+Accept All and Reject All when they list again. A view's plan is made from one listing, so it had none of that. Against REQ-406:
+
+- the accepted view showed text deleted or moved away inside the field's own `w:ins` pieces, or in an equation in its result;
+- the original view showed an equation's inserted text;
+- a kept `mc:AlternateContent` among the field's runs showed both its deleted and its inserted text in both views.
+
+Accept All and Reject All were right. So was a text box in the field's result, which this package lists on its own. Every release with the text model has the fault.
+
+**The fix.** `Listing.after`, which only `ResolvedView` passes: at an inserted field, what is left once the field is accepted or rejected is listed too (`leftOfField`), over the list as the resolution leaves it. The public
+listing, its counts and resolve-all are as they were: the field is one change to a caller.
+
+**Checked.** docx4j's `InsertedFieldViewTest` is mirrored in `inserted-field-view.test.mjs`, with two shapes more. docx4j's 4,000 random tracked documents: 3,683 of the 8,000 views differed from their resolved copies, and 151 do now (below).
+The accepted and original views are docx4j's in every reading of all 4,000. None of the 1,685 local documents reads differently.
+
+**Two differences left, neither from this:**
+
+- **The 151:** the last paragraph of a text box, a control, a cell or the body, its mark inserted. This package's Reject All puts its text in the paragraph before and takes the paragraph away, since a paragraph this package
+  appends under tracking carries its own mark (CR-002 section 13). docx4j's Reject All only drops the mark, and the original view here does as docx4j's. So the view has one paragraph more than the resolved copy. Not changed: which
+  of the two should give way is a decision of its own.
+- **`markup`:** an equation in a text box in an inserted field is marked with what is tracked in it. docx4j's original plan drops the field and lists nothing in its text box, so its markup view has no mark there, or
+  shows an inserted run as deleted.

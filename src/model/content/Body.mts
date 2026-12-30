@@ -753,8 +753,8 @@ export class Body {
     return this.trackedChanges(listedListing());
   }
 
-  /** The listing in either mode (`Listing`): resolve-all's puts every other branch's changes after the story's. */
-  private trackedChanges(listing: Listing): TrackedChange[] {
+  /** @internal The listing in any mode (`Listing`): resolve-all's puts every other branch's changes after the story's. */
+  trackedChanges(listing: Listing): TrackedChange[] {
     const out: TrackedChangeToken[] = [];
     const visit = (items: Element[], into: TrackedChangeToken[]): void => {
       for (let i = 0; i < items.length; i++) {
@@ -1217,13 +1217,15 @@ export function resolveStory(body: Body, what: 'accept' | 'reject', filter?: Tra
  * each other branch's box at the same place is its twin, whose changes are paired with the listed ones
  * by kind and position and resolved with them, as docx4j resolves a text box's `mc:Fallback` twin
  * (`pairTwins`; CR-013 phase 3).
+ *
+ * `after`, `ResolvedView`'s alone, lists what an inserted field leaves too, once it is accepted or rejected (`Listing.after`).
  */
-export function trackedChangesOfStory(body: Body): TrackedChange[] {
-  const out = body.getTrackedChanges();
+export function trackedChangesOfStory(body: Body, after?: boolean): TrackedChange[] {
+  const out = body.trackedChanges({ ...listedListing(), after });
   for (const { box, selected, twins } of textBoxesIn(body.container)) {
     if (!selected) continue;
-    const changes = trackedChangesOfStory(body.sub(box));
-    for (const twin of twins ?? []) pairTwins(changes, trackedChangesOfStory(body.sub(twin)));
+    const changes = trackedChangesOfStory(body.sub(box), after);
+    for (const twin of twins ?? []) pairTwins(changes, trackedChangesOfStory(body.sub(twin), after));
     out.push(...changes);
   }
   return out;

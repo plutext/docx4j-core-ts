@@ -42,7 +42,8 @@ function listOf(value: unknown): Element[] | undefined {
  * text it reads in a view is the text of the resolved document (WD REQ-402), and the package is untouched
  * (REQ-204). docx4j `org.docx4j.model.revisions.ResolvedView`.
  *
- * It lists each story's changes (`trackedChangesOfStory`, text boxes in their selected branch) and
+ * It lists each story's changes (`trackedChangesOfStory`, text boxes in their selected branch, and what is
+ * tracked inside a field that was itself inserted, which the public listing leaves out) and
  * records, change by change, what the resolution would do to the text: a revision taken away, a move's
  * halves and the text typed into a rejected move's destination, an inserted field rejected whole, a row
  * or cell taken away, an equation's run-level revision or structure, a paragraph mark taken away, and an
@@ -77,7 +78,7 @@ export class ResolvedView {
   private constructor(stories: readonly Body[], readonly accepted: boolean) {
     this.package_ = stories[0]?.package_;
     const changes: TrackedChange[] = [];
-    for (const body of stories) changes.push(...trackedChangesOfStory(body));
+    for (const body of stories) changes.push(...trackedChangesOfStory(body, accepted));
     // moves first, story by story, in the resolution's order: their outcome depends on it
     const moves = new Map<Element[], TrackedChange[]>();
     for (const change of changes) this.collectMoves(change, moves);
