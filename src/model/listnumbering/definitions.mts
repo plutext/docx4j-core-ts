@@ -19,6 +19,9 @@ import type { NumberingIndents } from '../properties/styleUtil.mjs';
 import type { Counter, NumberingState } from './state.mjs';
 import { formatValue } from './formats.mjs';
 
+/** The formats with no numeral for 0: Word's label has the level's other text alone (docx4j `ListLevel.isLetterOrRoman`; CR-001 section 30). */
+const NO_ZERO: ReadonlySet<wml.NumberFormat> = new Set<wml.NumberFormat>(['upperLetter', 'lowerLetter', 'upperRoman', 'lowerRoman']);
+
 /** How many levels a list definition may have (ECMA-376: `w:ilvl` 0 to 8). */
 export const LEVELS = 9;
 
@@ -55,8 +58,8 @@ export class LevelDefinition {
   /** The `w:num` an instance level belongs to; undefined for an abstract one. */
   ownerNumId: string | undefined;
 
-  /** `w:start` **less one**, since every fetch increments first. */
-  startValue = 0;
+  /** `w:start` **less one**, since every fetch increments first. A level with no `w:start` counts from 0, as in Word (CR-001 section 30). */
+  startValue = -1;
 
   /** This instance level carries a `w:startOverride`, spent on the `w:num`'s first use. */
   hasStartOverride = false;
@@ -93,8 +96,9 @@ export class LevelDefinition {
   /** Take from a `w:lvl` whatever it states; leave the rest alone. docx4j's constructor body. */
   private read(lvl: wml.Lvl): void {
     if (lvl.start !== undefined) {
-      // one less than the user set it to, since whenever we fetch the number we first increment
-      this.startValue = lvl.start.val - 1;
+      // one less than the user set it to, since whenever we fetch the number we first increment; with no value, or one that
+      // can't be read, 1: Word repairs such a file, and its own list, which starts there, takes the numbering part's place
+      this.startValue = (lvl.start.val ?? 1) - 1;
     }
     if (lvl.lvlRestart?.val !== undefined) this.lvlRestart = lvl.lvlRestart.val;
     if (lvl.lvlText !== undefined) this.lvlText = lvl.lvlText.val;
@@ -149,7 +153,7 @@ export class LevelDefinition {
     return this.overrideLvl ?? this.abstractLvl;
   }
 
-  /** `w:start` as the document states it (one more than {@link startValue}). */
+  /** `w:start` as the document states it, 0 where it states none (one more than {@link startValue}). */
   get start(): number | undefined {
     return this.abstractLvl === undefined && this.overrideLvl === undefined ? undefined : this.startValue + 1;
   }
@@ -271,7 +275,9 @@ export class LevelDefinition {
 
   /** The count at this level, in this level's `w:numFmt`. */
   currentValueFormatted(state: NumberingState, where?: string): string {
-    return formatValue(this.numFmt, this.counter(state).value,
+    const { value } = this.counter(state);
+    if (value === 0 && this.numFmt !== undefined && NO_ZERO.has(this.numFmt)) return '';
+    return formatValue(this.numFmt, value,
       where === undefined ? undefined : `${where} ilvl ${this.ilvl}`, this.customFormat);
   }
 

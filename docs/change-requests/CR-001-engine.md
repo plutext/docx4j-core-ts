@@ -8,7 +8,8 @@ discovery over private reads, requested by the editor); all four released. Secti
 regenerated at docx4j `84d0f8a5b`, objects `^0.3.2` over jsonix 3.4.1, and a styles part that cannot
 be read refusing the document with an error that says so) implemented, **released in 0.5.0** (2026-10-19).
 Section 29 (2026-12-29: a list's custom number format, `001, 002, 003, ...`, and `japaneseCounting`, numbered as Word
-does; docx4j CR-088 part 3) implemented, unreleased.
+does; docx4j CR-088 part 3) implemented, unreleased. Section 30 (2026-12-31: a level with no `w:start` counted from 0, and a 0
+in letters or roman numerals shown as no numeral, as Word does; docx4j `c107a79c3`) implemented, unreleased.
 **Depends on:** `@docx4j/generated-objects-ts` 0.1.0 (the object model and its facade),
 `@docx4j/jsonix` 3.2.0 (`parentPointers`, `deepCopy`); one small runtime addition is listed in
 section 9.
@@ -2875,3 +2876,35 @@ documents (`test/custom-num-fmt/`, with a SHA-1 manifest), whose expected labels
 Markdown. `test/numbering.test.mjs` has docx4j's `japaneseCounting` rows. Ten mutants each failed a test. Every test document's plain text,
 with its list labels, and Markdown, by both loads (3,632 readings): only the three custom documents' differ from `7fb9715`'s.
 The full suite passes 2,452 of 2,452 (Node 24).
+
+## 30. A list level that states no start (docx4j `c107a79c3`; 2026-12-31)
+
+docx4j-python found it, and its Word round cr033-l measured it (Word 365 build 20326.20440, each file twice, the same both times). Jason: "yes", to
+following Word here once docx4j had.
+
+| The level | Word's labels | Here before |
+|---|---|---|
+| no `w:start` | from 0: `0.`, `1.`, as one stating 0 | from 1 |
+| a count of 0 in `upperLetter`, `lowerLetter`, `upperRoman`, `lowerRoman` | no numeral, the level's other text alone: `.`, then `A.` | `0.` |
+| an override's `w:lvl` with no `w:start` | the abstract level's start kept | the same |
+| `w:startOverride` | wins over both | the same |
+| not in the definition at all | no label | the same |
+| a `w:start` with no `w:val` | Word asks to repair the file, and its own default list takes the whole numbering part's place | `NaN.` |
+
+**What is here:**
+
+- `LevelDefinition.startValue` is -1 where no `w:start` is stated, so the first item is 0. `LevelDefinition.start` says 0 for such a level, and what
+  goes by it follows: an item's `siblingIndex`, `List.restart()`, `Paragraph.restartList()` and `pkg.numbering.restart()`.
+- `currentValueFormatted` gives nothing for 0 in the four formats. The number a deeper level inherits goes the same way, except under `w:isLgl`,
+  whose inherited numbers are decimal: a 0 there stays `0`. So does other alphabets' 0. Neither has been measured, and docx4j has them so.
+- A `w:start` with no value, or one that can't be read, is 1. The rest of the level is read as written, where Word's repair would drop the numbering part.
+- **A level this package adds states its start.** `setLevelNumbering`, `setLevelBullet`, `setLevelIndents` and `setLevelAlignment` on a level the definition
+  lacks wrote it with no `w:start`, which Word numbers from 0. It's 1 now. A level that is there and states none is left so. Every level of the package's own
+  lists stated one already.
+
+**How often.** 20 of 218 local documents with a numbering part define a numbered level with no `w:start`, mostly Word's placeholders with an empty label. None of
+the 1,002 list items in 206 of them sits at one.
+
+**Checked.** Every line of Word's text of the two files it opens with no prompt, 152 and 14 (`test/list-start/`); 28 of the 152 were wrong before. docx4j's
+`LevelWithoutStartTest` is mirrored in `list-start.test.mjs`, the text model and the content API agreeing on each label. The text goldens run again at `c107a79c3`: three of the
+338 move, all of one document's equations, and those three are recut from it. The property goldens don't hold such a level.

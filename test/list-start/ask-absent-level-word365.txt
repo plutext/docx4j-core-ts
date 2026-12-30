@@ -1,0 +1,14 @@
+﻿the definition has level 0 alone; its second and third levels are used
+1. top
+ second level a
+ second level b
+ third level
+2. top again
+ second level c
+a control, all three levels defined
+1. top
+1.1. second level a
+1.2. second level b
+1.2.1. third level
+2. top again
+2.1. second level c

@@ -541,7 +541,7 @@ export class List {
 
   /**
    * The `w:lvl` a write goes to: this list's own abstract definition's, created where the
-   * definition has no level for it. A `w:lvlOverride/w:lvl` this `w:num` carries for the level
+   * definition has no level for it, starting at 1 (Word counts a level stating no `w:start` from 0). A `w:lvlOverride/w:lvl` this `w:num` carries for the level
    * would mask the abstract one, so it goes (the `w:startOverride` beside it stays).
    */
   private writableLvl(level: number): wml.Lvl {
@@ -556,7 +556,7 @@ export class List {
     const levels = (abstract.lvl ??= []);
     let lvl = levels.find((l) => Number(l.ilvl) === level);
     if (lvl === undefined) {
-      lvl = f.createLvl({ ilvl: level });
+      lvl = f.createLvl({ ilvl: level, start: f.createLvlStart({ val: 1 }) });
       levels.push(lvl);
       levels.sort((a, b) => Number(a.ilvl) - Number(b.ilvl));
       linkParents(lvl, abstract);

@@ -229,6 +229,11 @@ save of each, docx4j's `linked-place/`, and inputs of docx4j-python's rounds cr0
 `README.md` says where each came from, `SHA1SUMS` what each is. `bound-reading.test.mjs` reads them, and `bound-cells/`'s and
 `store-items/`'s.
 
+## Where a list level starts (`list-start/`, CR-001 section 30)
+
+Three files of docx4j-python's Word round cr033-l with Word's text of each: levels with no `w:start`, a level the definition lacks,
+and a `w:start` with no value. Its own `README.md` says more, `SHA1SUMS` what each file is. `list-start.test.mjs` reads them.
+
 ## Word's list labels (`deleted-list-labels/` and `clause-numbers/`, CR-012 section 34)
 
 `deleted-list-labels/` is the Word round `core-ts-delcount-labels`: docx4j-ce's four documents of numbered paragraphs, some
