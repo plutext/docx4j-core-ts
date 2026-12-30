@@ -186,7 +186,8 @@ test('CR-002 section 61: what the rule leaves alone — an unbound control, a w1
   assert.equal(control.xmlMapping.customXmlNode.text, 'start1\nsecond paragraph');
   control.paragraphs[1].delete();
   assert.deepEqual(control.paragraphs.map((p) => p.text), ['start1']);
-  // a w15:dataBinding (Word's rich-text binding) is no w:dataBinding: the control stays rich text and takes blocks
+  // a w15:dataBinding (Word's rich-text binding) is no w:dataBinding: an explicit w:richText stays rich text and takes blocks.
+  // One with no type, as Word writes it, is held to one paragraph while its node holds text (section 75, bound-cells.test.mjs)
   const { pkg: w15pkg, control: w15 } = await boundControl('richtext');
   const pr = w15.sdt.sdtPr;
   const binding = pr.rPrOrAliasOrLock.find((e) => e.name.localPart === 'dataBinding');

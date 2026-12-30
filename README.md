@@ -584,10 +584,12 @@ any route, `cell.value` and `paragraph.text` included, goes to its node too.
 Word reads a bound control as plain text, one paragraph, and repairs a file where one holds more, losing
 text. So bind a control in each cell, or round one cell, not round a table row, several cells, a table of several,
 a cell that holds a table or other controls: such a control is left as it is by both calls, which say so in the result's
-`notes`, and `setMapping` refuses to make one round a row or cells.
+`notes`, and `setMapping` refuses to make one round a row, cells or another control. Nor does a control go inside a bound one:
+`insertContentControl` and `insertOoxml` refuse it there.
 One holding several paragraphs is cut to one when it is filled, with a note of what went.
 An empty value, text or XHTML, shows the control's placeholder. A control whose XPath can't be evaluated is left, with the reason in `notes`, and the rest are filled.
-An edit that would give a bound control a second paragraph is refused (CR-002 sections 61 and 73).
+An edit that would give a bound control a second paragraph is refused (CR-002 sections 61, 73 and 75), rich text bound to plain text
+included, where Word would drop it without a word. A check box is ticked for exactly `true` or `1`, as Word ticks it.
 
 A node holding a whole Word document as Flat OPC (`pkg:package`) fills a control tagged
 `od:progid=Word.Document` through its `od:xpath` entry, and Word's own rich text control mapped by

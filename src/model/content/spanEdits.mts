@@ -538,6 +538,7 @@ export function placeBlocksAt(p: Paragraph, offset: number, elements: Element[])
   const viewOf = (e: Element): Paragraph | BlockElement => (isP(e) ? body.paragraphFor(e.value as wml.P) ?? { element: e, container: p.container } : { element: e, container: p.container });
   if (elements.length === 0) return [];
   if (elements.length === 1 && isP(elements[0])) {
+    // insertItemsAt refuses a content control in a bound one (CR-002 section 75)
     p.insertItemsAt(offset, ((elements[0]!.value as wml.P).content ?? []) as Element[]);
     return [p];
   }
@@ -547,6 +548,8 @@ export function placeBlocksAt(p: Paragraph, offset: number, elements: Element[])
   // a bound block control holds one paragraph (CR-002 section 61): what would give it another block is refused before anything
   // changes, with Word's error for insertOoxml; one of the package's paragraphs joins this one, the rest are blocks of their own
   assertControlHolds(body, (p.p as { PARENT?: object }).PARENT ?? body.container, listOf(p), elements.slice(1), 'GeneralException');
+  // nor can one bound to a value take a content control, whichever paragraph brings it (CR-002 section 75)
+  p.assertTakesControls(offset, offset, elements, ['Range', 'insertOoxml'], 'GeneralException');
   // the text before the offset as a paragraph of its own in front of p (p keeps the rest, its mark and its identity)
   const head = offset <= 0 ? undefined
     : offset >= length ? splitAtEnd(p, rPrBefore(p, length)) : splitParagraph(p, offset, rPrBefore(p, offset));

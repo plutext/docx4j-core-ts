@@ -6,7 +6,7 @@ import type { Body, BlockElement } from './Body.mjs';
 import { type Element, typeNameOf, linkParents, runItemsOf, runsOf, revisionKindOf, WHOLE, type SpanEdges, type RevisionHolder, type TextSegment, type TextViewOptions } from './tree.mjs';
 import { Docx4JException } from '../../opc/exceptions.mjs';
 import { NotSupportedError } from '../../office-js/errors.mjs';
-import { ContentControl, assertControlHolds, assertPlainTextHolds, controlsOfTypes, showsPlaceholderWhenMade, BLOCK_CONTROL, type ContentControlType, type ContentControlOptions } from './ContentControl.mjs';
+import { ContentControl, assertControlHolds, assertPlainTextHolds, refuseNestedControl, controlsOfTypes, showsPlaceholderWhenMade, BLOCK_CONTROL, type ContentControlType, type ContentControlOptions } from './ContentControl.mjs';
 import { showPicturePlaceholder } from '../customxml/picturePlaceholder.mjs';
 import { sdt as sdtOf, nextSdtId, applyRunOptions, t as textElement } from '@docx4j/generated-objects-ts/builders/wml';
 import * as f from '@docx4j/generated-objects-ts/factory/org_docx4j_wml';
@@ -576,6 +576,10 @@ export class Range {
     if (location === 'Replace') {
       // before the range's text goes: a bound control holds one paragraph (CR-002 sections 61 and 73)
       assertControlHolds(body, (this.paragraph.p as { PARENT?: object }).PARENT ?? body.container, [], elements, 'GeneralException');
+      // nor takes a content control, one within the paragraph neither (section 75)
+      const lastEnd = this.spansParagraphs ? this.paragraph.text.length : this.end;
+      this.paragraph.assertTakesControls(this.start, lastEnd, elements, ['Range', 'insertOoxml'], 'GeneralException');
+      if (this.spansParagraphs) this.endParagraph.assertTakesControls(0, this.end, elements, ['Range', 'insertOoxml'], 'GeneralException');
       if (!one && this.spansParagraphs) {
         throw new NotSupportedError('Range', 'insertOoxml', "several blocks in place of a range across paragraphs, which Word wasn't measured doing (CR-014)");
       }
@@ -940,6 +944,13 @@ export class Range {
     this.assertOutsideEmoji('insertContentControl');
     const paragraph = this.paragraph;
     const body = paragraph.parentBody;
+    // a control bound to a value can't hold another (CR-002 section 75): one holding the paragraph, one whose content this
+    // range is, or one the range's text is in; at the edge of one in the paragraph, the new control goes beside it
+    const member: [string, string] = ['Range', 'insertContentControl'];
+    const own = this.ofControl?.part === 'Content' ? this.ofControl.control.sdt : undefined;
+    const within = this.start === this.end ? undefined : coveredSegments(paragraph, this.start, this.end)[0]?.run;
+    refuseNestedControl(body, own ?? within ?? paragraph.p, [BLOCK_CONTROL], member);
+    if (this.start === this.end) paragraph.assertTakesControls(this.start, this.end, [BLOCK_CONTROL], member);
     // The control is built empty first: `sdt` refuses a kind that cannot be run-level (a repeating
     // section), and that refusal must come before any run is split.
     const sdt = sdtOf([], { kind: sdtKindFor(kind), id: nextSdtId(controlIdScope(body)), form: 'run' }) as Element<wml.SdtRun>;

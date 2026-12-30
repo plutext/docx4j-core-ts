@@ -24,8 +24,8 @@ import { officeMatches, expandReplacement, paragraphMarkPieces, refuseMarkReplac
 import type { Body, BlockElement } from './Body.mjs';
 import { builtInOf, idOfBuiltIn, styleNameOf, styleIdOf } from './styles.mjs';
 import { cellOf, type TableCell } from './Table.mjs';
-import { ContentControl, collectRunControls, controlViewOf, plainTextLinesOf, textForRunControl, assertControlHolds, controlsOfTypes, holdsOneParagraph, showsPlaceholderWhenMade, BLOCK_CONTROL, type ContentControlType, type ContentControlOptions } from './ContentControl.mjs';
-import { boundCellControlOf, boundControlsAround, valueControlOf } from './boundShapes.mjs';
+import { ContentControl, collectRunControls, controlViewOf, plainTextLinesOf, textForRunControl, assertControlHolds, refuseHeldLines, refuseNestedControl, controlsOfTypes, holdsOneParagraph, showsPlaceholderWhenMade, BLOCK_CONTROL, TRACKED_HOLDER_MARKER, type BlockRefusal, type ContentControlType, type ContentControlOptions } from './ContentControl.mjs';
+import { boundCellControlOf, boundControlsAround, holdsControl, isBoundToValue, writesItsNode } from './boundShapes.mjs';
 import { breakParagraphAt, BREAKABLE, placeBlocksAt } from './spanEdits.mjs';
 import { endsCell, endsWithParagraph, wrappingCellOf } from './tableRules.mjs';
 import { dropExcluded, forWriter, linesOf, officeItems, oneParagraphRun, holdsElementCharacters, type LineBreaks } from './officeText.mjs';
@@ -183,7 +183,7 @@ export class Paragraph {
    * sections 60 F3, 61 and 73); undefined where a line break is a paragraph's.
    */
   private get heldLines(): 'multi' | 'single' | undefined {
-    const control = this.blockControl ?? valueControlOf((this.p as { PARENT?: object }).PARENT, this.parentBody);
+    const control = this.blockControl ?? boundCellControlOf((this.p as { PARENT?: object }).PARENT, this.parentBody);
     return control ? plainTextLinesOf(control) : undefined;
   }
 
@@ -864,7 +864,7 @@ export class Paragraph {
   }
 
   /**
-   * The controls bound by `w:dataBinding` that [start, end) is in: those holding the paragraph, and the run-level ones
+   * The bound controls that [start, end) is in: those holding the paragraph, and the run-level ones
    * holding text there.
    */
   private boundControlsAt(start: number, end: number, ancestorsOnly = false): ContentControl[] {
@@ -875,7 +875,7 @@ export class Paragraph {
       const tn = (o as { TYPE_NAME?: string }).TYPE_NAME;
       if (tn === undefined || !SDT_VALUE_TYPES.has(tn) || seen.has(o)) return;
       seen.add(o);
-      if (sdtProperty((o as { sdtPr?: wml.SdtPr }).sdtPr, 'dataBinding') === undefined) return;
+      if (!writesItsNode(o as { sdtPr?: wml.SdtPr })) return;
       try {
         out.push(controlViewOf(o, this.parentBody));
       } catch {
@@ -912,6 +912,7 @@ export class Paragraph {
     const lines = this.heldLines;
     if (lines) mode = lines === 'multi' ? 'multi-line' : 'single-line';   // section 61 item 3, F3
     text = forWriter(text, mode);
+    if (mode === 'paragraphs') refuseHeldLines((this.p as { PARENT?: object }).PARENT, this.parentBody, text);
     const broken = mode === 'paragraphs' && /[\r\n]/.test(text) ? linesOf(text) : undefined;
     const joined = broken ? broken.join('') : text;
     if (joined === '' && !broken) return new Range(this, length, length);
@@ -1014,6 +1015,7 @@ export class Paragraph {
    */
   private spliceLines(start: number, end: number, lines: string[], prefer: 'before' | 'after', edges: SpanEdges | undefined, landing: TextSegment | undefined): Range {
     this.assertBreakable(landing);
+    refuseHeldLines((this.p as { PARENT?: object }).PARENT, this.parentBody, '\n');
     const joined = lines.join('');
     const range = this.spliceText(start, end, joined, prefer, edges);
     const from = range.start;
@@ -1238,9 +1240,75 @@ export class Paragraph {
     if (items.length === 0) return;
     this.assertOutsideEmoji(offset, 'Paragraph.insertItemsAt');
     this.assertPlaceable(offset, offset, false);
-    const bound = this.boundControlsAt(offset, offset);
-    this.placeItemsAt(offset, items);
+    this.assertTakesControls(offset, offset, items, ['Paragraph', 'insertItemsAt'], 'GeneralException');
+    const beside = holdsControl(items) ? this.boundRunControlAt(offset) : undefined;
+    const bound = beside ? this.boundControlsAt(offset, offset, true) : this.boundControlsAt(offset, offset);
+    if (beside) this.placeBeside(beside.control, beside.after, items); else this.placeItemsAt(offset, items);
     for (const control of bound) control.syncBoundNode();
+  }
+
+  /**
+   * The outermost run-level control bound to a value that what goes in at `offset`, its edge, would go into, and whether
+   * that is its end: a content control can't go in one, so it goes beside it (CR-002 section 75). Within its text it was
+   * refused (`assertTakesControls`).
+   */
+  private boundRunControlAt(offset: number): { control: ContentControl; after: boolean } | undefined {
+    const segs = this.segments();
+    const after = segs.find((s) => s.end > offset);
+    const before = [...segs].reverse().find((s) => s.end <= offset);
+    // the segment `placeItemsAt` puts it by, once the runs are split at `offset`
+    const seg = after && after.start < offset ? after : this.changeTracker ? before ?? after : after ?? before;
+    const outer = this.outerBoundRunControl(seg);
+    if (!outer) return undefined;
+    const own = segs.filter((s) => holdsRun(outer.sdt, s.run, this.p));
+    return { control: outer, after: offset >= own[own.length - 1]!.end };
+  }
+
+  /** The outermost run-level control bound to a value holding this segment. */
+  private outerBoundRunControl(seg: TextSegment | undefined): ContentControl | undefined {
+    let outer: ContentControl | undefined;
+    for (let o = (seg?.run as { PARENT?: object } | undefined)?.PARENT; o && o !== this.p; o = (o as { PARENT?: object }).PARENT) {
+      if ((o as { TYPE_NAME?: string }).TYPE_NAME !== 'org_docx4j_wml.SdtRun') continue;
+      const control = controlViewOf(o, this.parentBody);
+      if (isBoundToValue(control)) outer = control;
+    }
+    return outer;
+  }
+
+  /**
+   * @internal Refuses, before anything changes, items holding a content control put at `start`, or in place of
+   * [start, end), where this paragraph is in a control bound to a value, or the span starts or ends in a run-level one's
+   * text (the policy's rule 8; CR-002 section 75).
+   */
+  assertTakesControls(start: number, end: number, items: readonly Element[], member: [string, string], refusal?: BlockRefusal): void {
+    if (!holdsControl(items)) return;
+    refuseNestedControl(this.parentBody, this.p, items, member, refusal);
+    const segs = this.segments();
+    const touched = start === end ? segs.filter((s) => s.start <= start && start <= s.end) : segs.filter((s) => s.start < end && s.end > start);
+    for (const seg of touched) {
+      const control = this.outerBoundRunControl(seg);
+      if (!control) continue;
+      const own = segs.filter((s) => holdsRun(control.sdt, s.run, this.p));
+      const from = own[0]!.start;
+      const to = own[own.length - 1]!.end;
+      if (start === end ? from < start && start < to : from <= start || end < to) refuseNestedControl(this.parentBody, control.sdt, items, member, refusal);
+    }
+  }
+
+  /** Items put beside a run-level control, past the markers of its own tracked insertion or deletion. */
+  private placeBeside(control: ContentControl, after: boolean, items: Element[]): void {
+    const tracker = this.changeTracker;
+    if (tracker) wrapInsertedRuns(tracker, items, this.p);
+    const list = control.container;
+    const marker = (item: Element | undefined, edge: string): boolean => {
+      const name = item?.name?.localPart ?? '';
+      return TRACKED_HOLDER_MARKER.test(name) && name.endsWith(edge);
+    };
+    let at = list.indexOf(control.element as Element) + (after ? 1 : 0);
+    if (after) while (marker(list[at], 'End')) at++;
+    else while (marker(list[at - 1], 'Start')) at--;
+    list.splice(at, 0, ...items);
+    linkParents(items, (control.sdt as { PARENT?: object }).PARENT ?? this.p);
   }
 
   /** `insertItemsAt`'s write. */
@@ -2047,12 +2115,19 @@ function commentReferenceIds(runs: Element[]): number[] {
 /** The `w:sdt` value types, block, run, row and cell. */
 const SDT_VALUE_TYPES: ReadonlySet<string> = new Set(['org_docx4j_wml.SdtBlock', 'org_docx4j_wml.SdtRun', 'org_docx4j_wml.CTSdtRow', 'org_docx4j_wml.CTSdtCell']);
 
-/** Whether a paragraph holds a run-level control bound by `w:dataBinding`, at any depth among its runs. */
+/** Whether a run is in this holder, itself in the paragraph. */
+function holdsRun(holder: object, run: object, p: object): boolean {
+  for (let o: object | undefined = run; o && o !== p; o = (o as { PARENT?: object }).PARENT) if (o === holder) return true;
+  return false;
+}
+
+/** Whether a paragraph holds a bound run-level control, at any depth among its runs. */
+
 function holdsBoundRunControl(holder: object): boolean {
   for (const item of runItemsOf(holder) ?? []) {
     const value = item.value as { TYPE_NAME?: string; sdtPr?: wml.SdtPr } | undefined;
     if (!value || typeof value !== 'object') continue;
-    if (value.TYPE_NAME === 'org_docx4j_wml.SdtRun' && sdtProperty(value.sdtPr, 'dataBinding') !== undefined) return true;
+    if (value.TYPE_NAME === 'org_docx4j_wml.SdtRun' && writesItsNode(value)) return true;
     if (value.TYPE_NAME !== 'org_docx4j_wml.R' && holdsBoundRunControl(value)) return true;
   }
   return false;

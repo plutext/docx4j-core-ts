@@ -23,7 +23,7 @@ import { updateFromControl, placeholderRun, PLACEHOLDER_STYLE } from '../customx
 import { dropExcluded, forWriter, officeItems, type LineBreaks } from './officeText.mjs';
 import { declareIgnorable, markHolderDeleted, type ChangeTracker } from './tracking.mjs';
 import { placeholderEntryOf, namePlaceholderEntry, newEntryName, entryContentOf, defaultEntryFor, DEFAULT_ENTRIES, type DefaultEntry, type GlossaryEntries } from './placeholders.mjs';
-import { isBlockItem, isBoundAsText, isBoundCellControl, isValueControl, removeItems, roundOneCell, tableCellCount, heldControlOf, valueCellOf } from './boundShapes.mjs';
+import { isBlockItem, isBoundAsText, isBoundCellControl, isValueControl, isW15BoundToText, removeItems, roundOneCell, tableCellCount, heldControlOf, boundCellOf, valueBoundAround, holdsControl, nestedControlProblem } from './boundShapes.mjs';
 import { wrappingCellOf, paragraphEndOf, endsWithParagraph, endWithParagraph } from './tableRules.mjs';
 import { sdtProperty, sdtKindOf, type SdtKind } from '@docx4j/generated-objects-ts/builders/wml';
 import { type Element, type BranchMode, typeNameOf, childrenOf, runItemsOf, runsOf, linkParents, runOf, SDT_TYPES, ALTERNATE_CONTENT, BLOCK_LEVEL_TYPES, selectedBranchOf, branchListsOf, inBranch, assertOutsideBranch } from './tree.mjs';
@@ -52,7 +52,7 @@ export const W14_NS = 'http://schemas.microsoft.com/office/word/2010/wordml';
 export const W15_NS = 'http://schemas.microsoft.com/office/word/2012/wordml';
 
 /** The markers of a control inserted or deleted under tracking (`markHolderInserted`, `markHolderDeleted`). */
-const TRACKED_HOLDER_MARKER = /^customXml(Ins|Del)Range(Start|End)$/;
+export const TRACKED_HOLDER_MARKER = /^customXml(Ins|Del)Range(Start|End)$/;
 
 /** What a block, row or cell control's content ends with, for its range's end: a paragraph, a table or a row. */
 const BLOCK_ITEMS = new Set(['org_docx4j_wml.P', 'org_docx4j_wml.Tbl', 'org_docx4j_wml.Tr', 'org_docx4j_wml.Tc']);
@@ -206,16 +206,16 @@ export class ContentControl {
 
   /**
    * @internal True for a control showing its placeholder which a text write replaces (section 63): a block or run-level
-   * one, or one bound by `w:dataBinding` round one cell, whose node would not take the text while the flag is on, so that
+   * one, or a bound one round one cell, whose node would not take the text while the flag is on, so that
    * Word would show the prompt again (section 73). Any other cell control's flag is left to its cell's own writes.
    */
   get showsPlaceholderContent(): boolean {
     return this.isShowingPlaceholder && (this.form === 'Block' || this.form === 'Run' || (this.form === 'Cell' && this.boundCell !== undefined));
   }
 
-  /** @internal The one cell a control bound by `w:dataBinding`, of any kind, is round, where it is a value's place (section 73). */
+  /** @internal The one cell a bound control is round, where it is a value's place (sections 73 and 75; `boundCellOf`). */
   get boundCell(): wml.Tc | undefined {
-    return sdtProperty(this.sdt.sdtPr, 'dataBinding') === undefined ? undefined : valueCellOf(this);
+    return boundCellOf(this);
   }
 
   /** What holds a value's paragraph: a bound control's one cell, else the control's `w:sdtContent`. */
@@ -240,6 +240,8 @@ export class ContentControl {
     const form = this.form;
     // refused before anything changes: a line break into a run-level control (CR-002 section 60 F4)
     if (form === 'Run') textForRunControl(this, dropExcluded(text));
+    // and into a bound list, date or check box, which holds one paragraph (section 75)
+    else if (options.lineBreaks === undefined) refuseHeldLines(this.valueHolder(), this.parentBody, text);
     this.takePlaceholderRuns(form);
     this.isShowingPlaceholder = false;
     let range: Range;
@@ -460,7 +462,7 @@ export class ContentControl {
     const paragraphs = body ? entryContentOf(body) : [[fallback ? placeholderRun(undefined, fallback.text) : placeholderRun(this.runProperties)]];
     this.setBoundContent(paragraphs[0] ?? [], true);
     // a block control shows an entry's further paragraphs too, where it may hold more than one (CR-002 section 61)
-    if (this.form !== 'Block' || paragraphs.length < 2 || isBoundBlockControl(this)) return;
+    if (this.form !== 'Block' || paragraphs.length < 2 || isBoundBlockControl(this) || heldControlOf(this.sdt.sdtContent, this.parentBody)) return;
     const content = this.sdt.sdtContent!.content ??= [];
     const first = content.find((e) => typeNameOf(e) === 'org_docx4j_wml.P') as Element<wml.P> | undefined;
     let at = first ? content.indexOf(first) + 1 : content.length;
@@ -476,8 +478,8 @@ export class ContentControl {
 
   private insertTextInto(text: string, location: 'Start' | 'End' | 'Replace'): Range {
     const form = this.form;
-    // a control round one cell, bound as plain text, holds a value: the text goes in place of its cell's (section 73)
-    if (form === 'Cell' && location === 'Replace' && isBoundCellControl(this)) return this.parentBody.sub(this.valueHolder(), this.body().prefix).insertText(text, 'Replace');
+    // a control round one cell, bound to text, holds a value: the text goes in place of its cell's (sections 73 and 75)
+    if (form === 'Cell' && location === 'Replace' && (isBoundCellControl(this) || (this.boundCell && isW15BoundToText(this)))) return this.parentBody.sub(this.valueHolder(), this.body().prefix).insertText(text, 'Replace');
     if ((form === 'Row' || form === 'Cell') && location === 'Replace') {
       throw new Docx4JException(`A ${form.toLowerCase()}-level content control holds ${form === 'Row' ? 'rows' : 'cells'}; replace the text of its cells instead`);
     }
@@ -496,6 +498,10 @@ export class ContentControl {
   insertParagraph(text: string, location: 'Start' | 'End' | 'Before' | 'After'): Paragraph {
     this.assertWritable();
     const form = this.form;
+    if ((location === 'Start' || location === 'End') && form === 'Block' && !isBoundBlockControl(this)) {
+      // refused before the placeholder goes: a list's, a date's or a w15:dataBinding's second paragraph (section 75)
+      assertControlHolds(this.parentBody, (this.sdt.sdtContent ??= {}), this.content, [PARAGRAPH], undefined, ['ContentControl', 'insertParagraph']);
+    }
     if ((location === 'Start' || location === 'End') && form === 'Block' && this.isShowingPlaceholder) {
       // CR-002 section 63, D1: the placeholder goes, its paragraph left empty, the flag cleared, and the new paragraph
       // follows, in either form (check 64 cases 6 and 27, check 63's run 2 cases 3 and 29)
@@ -1112,11 +1118,24 @@ export function isBoundBlockControl(control: ContentControl): boolean {
 /**
  * How a control holds lines, as Word reads it: `multi` or `single` for a plain-text control (`w:text` and its
  * `w:multiLine`), `single` for a bound control Word reads as plain text, at block level or round one cell (section 61 H4;
- * section 73); undefined for any other.
+ * section 73), `multi` for rich text bound by `w15:dataBinding` to text, a line break in place of the second paragraph Word
+ * would drop (section 75); undefined for any other.
  */
 export function plainTextLinesOf(control: ContentControl): 'multi' | 'single' | undefined {
   if (sdtProperty(control.sdt.sdtPr, 'text') !== undefined) return control.isMultiLine ? 'multi' : 'single';
-  return isValueControl(control) ? 'single' : undefined;
+  if (isValueControl(control)) return 'single';
+  return sdtKindOf(control.sdt.sdtPr) === 'RichText' && isW15BoundToText(control) ? 'multi' : undefined;
+}
+
+/**
+ * Refuses, before anything changes, text whose line breaks would make a second paragraph in a bound control that holds one
+ * and takes no line break in its place: a list, a combo box, a date or a check box (CR-002 sections 73 and 75).
+ */
+export function refuseHeldLines(holder: object | undefined, body: Body, text: string): void {
+  if (!/[\r\n]/.test(text)) return;
+  const control = heldControlOf(holder, body);
+  if (!control || plainTextLinesOf(control)) return;
+  throw new NotSupportedError('ContentControl', 'insertText', `a line feed or carriage return is a paragraph break (CR-002 section 60, E1), and ${heldProblem(control)}`);
 }
 
 /**
@@ -1168,26 +1187,52 @@ export type BlockRefusal = 'InvalidArgument' | 'GeneralException';
 /**
  * Refuses, before anything changes, putting blocks into a control bound by `w:dataBinding` (untyped, `w:text` or
  * `w:richText`, its node not flat OPC; a list, a combo box, a date or a check box) that would leave it holding anything but
- * one paragraph: Word can't open such a file without repairing it, and its repair loses the extra blocks. `holder` is what the blocks go into: a block-level control's
+ * one paragraph: Word can't open such a file without repairing it, and its repair loses the extra blocks. So with one bound by
+ * `w15:dataBinding` to text, of which Word drops the rest without a word (section 75). `holder` is what the blocks go into: a block-level control's
  * content (CR-002 section 61, check 56), or the one cell a control is round (section 73, docx4j-python's round cr049-w0).
+ * And refuses a content control among the blocks where `holder` is in a control bound to a value, at any depth (section 75).
  * Word's own error where measured (`insertTable` `InvalidArgument`, `insertOoxml` `GeneralException`), else
  * `NotSupportedError` (H3).
  */
 export function assertControlHolds(body: Body, holder: object, container: Element[], elements: readonly Element[], refusal?: BlockRefusal,
   member: [string, string] = ['Body', 'insertElement']): void {
+  refuseNestedControl(body, holder, elements, member, refusal);
   const control = heldControlOf(holder, body);
   if (!control) return;
   const inCell = (holder as { TYPE_NAME?: string }).TYPE_NAME === 'org_docx4j_wml.Tc';
   const blocks = [...container, ...elements].filter(inCell ? isBlockItem : (e) => BLOCK_LEVEL_TYPES.has(typeNameOf(e) ?? ''));
   if (blocks.length === 1 && typeNameOf(blocks[0]!) === 'org_docx4j_wml.P') return;
-  const message = inCell
+  refuse(heldProblem(control, inCell), member, refusal);
+}
+
+/** Why a bound control can't take a second paragraph, in words. */
+function heldProblem(control: ContentControl, inCell = control.boundCell !== undefined): string {
+  if (isW15BoundToText(control)) {
+    return `${inCell ? 'the content control round this cell' : 'this content control'} is bound by w15:dataBinding to a node holding text, of which Word shows one `
+      + `paragraph: it drops the rest without a word when it opens the file (CR-002 section 75); write the text into its paragraph`;
+  }
+  return inCell
     ? `the content control round this cell is bound by w:dataBinding, and Word holds a bound cell to one paragraph: it can't open a file where `
       + `one holds more without repairing it, which loses them (CR-002 section 73); write the text into its paragraph`
     : `this content control is bound by w:dataBinding, and Word holds a bound block control to one paragraph: it can't open `
       + `a file where one holds more, and its repair loses them (CR-002 section 61, check 56)`;
+}
+
+function refuse(message: string, member: [string, string], refusal: BlockRefusal | undefined): never {
   if (refusal === 'InvalidArgument') throw new InvalidArgument(`Table: ${message}`);
   if (refusal === 'GeneralException') throw new GeneralException(`insertOoxml: ${message}`);
   throw new NotSupportedError(member[0], member[1], message);
+}
+
+/**
+ * Refuses, before anything changes, putting a content control, or anything holding one, where `node` is or is in a control
+ * bound to a value (the policy's rule 8; CR-002 section 75): Word shows the value in place of what such a control holds, and
+ * repairs the file, or drops the inner one without a word. A repeating section takes one, and so does one whose node holds a
+ * whole document.
+ */
+export function refuseNestedControl(body: Body, node: object, items: readonly Element[], member: [string, string], refusal?: BlockRefusal): void {
+  const outer = valueBoundAround(node, body);
+  if (outer && holdsControl(items)) refuse(nestedControlProblem(outer), member, refusal);
 }
 
 /**
@@ -1220,6 +1265,12 @@ export function controlsOfTypes(controls: ContentControl[], options?: ContentCon
 export function showsPlaceholderWhenMade(kind: ContentControlType | undefined): boolean {
   return kind === undefined || kind === 'RichText' || kind === 'PlainText' || kind === 'DatePicker' || kind === 'DropDownList' || kind === 'ComboBox';
 }
+
+/** A stand-in for a paragraph about to be made, for `assertControlHolds`. */
+const PARAGRAPH: Element = Object.freeze({
+  name: { namespaceURI: 'http://schemas.openxmlformats.org/wordprocessingml/2006/main', localPart: 'p' },
+  value: { TYPE_NAME: 'org_docx4j_wml.P' },
+}) as unknown as Element;
 
 /** A stand-in for a block-level control about to be made, for `assertControlHolds` before `sdtOf` takes its content. */
 export const BLOCK_CONTROL: Element = Object.freeze({

@@ -57,9 +57,15 @@ export function holdsFlatOpc(value: string): boolean {
     && value.includes('http://schemas.microsoft.com/office/2006/xmlPackage');
 }
 
-function isTrue(value: string): boolean {
-  const v = value.trim().toLowerCase();
-  return v === 'true' || v === '1' || v === 'on' || v === 'yes';
+/**
+ * Whether Word ticks a check box bound to a node of this text, untrimmed; undefined where it leaves the box as the document
+ * has it (CR-002 section 75; docx4j-python's rounds cr014-cb and cr049-d). Ticked for exactly `true` or `1`, left for `true`
+ * with nothing but line feeds beside it, and unticked for everything else: `TRUE`, `on`, `yes`, ` true `. docx4j's
+ * `getCheckboxResult` reads the first two alike.
+ */
+export function checkedBy(value: string): boolean | undefined {
+  if (value === 'true' || value === '1') return true;
+  return value.replace(/^\n+|\n+$/g, '') === 'true' ? undefined : false;
 }
 
 /** What a control left as it is is round, in words, and what to do instead (CR-002 section 73; the policy's rule 3). */
@@ -288,7 +294,7 @@ export function applyBindingTo(control: ContentControl, notes?: string[]): boole
     if (!holdsFlatOpc(node.text)) notes?.push(`${label}: ${leftNote(control, left, binding.xpath)}`);
     return false;
   }
-  if (!bindValue(control, node.text.trim(), notes, label)) return false;
+  if (!bindValue(control, node.text, notes, label)) return false;
   if (resolved.repaired) {
     const stale = binding.storeItemID!;
     const id = resolved.part.id.toUpperCase();
@@ -301,7 +307,8 @@ export function applyBindingTo(control: ContentControl, notes?: string[]): boole
 }
 
 /** `applyBindingTo`'s write of a node's value into the control, by the control's kind. */
-function bindValue(control: ContentControl, value: string, notes: string[] | undefined, label: string): boolean {
+function bindValue(control: ContentControl, stored: string, notes: string[] | undefined, label: string): boolean {
+  const value = stored.trim();
   // A picture control's node holds base64 image data: the picture's a:blip is pointed at a new
   // image part and the drawing kept, as docx4j's bind.xslt mode picture3 does (CR-005 section 9).
   if (control.type === 'Picture') {
@@ -324,7 +331,12 @@ function bindValue(control: ContentControl, value: string, notes: string[] | und
   if (control.type === 'CheckBox') {
     const checkbox = control.checkboxContentControl;
     if (!checkbox) return false;
-    checkbox.isChecked = isTrue(value);
+    const checked = checkedBy(stored);
+    if (checked === undefined) {
+      notes?.push(`${label}: a check box bound to "true" with line feeds beside it, which Word leaves as the document has it; left so`);
+      return cut !== undefined;
+    }
+    checkbox.isChecked = checked;
     return true;
   }
 
@@ -433,6 +445,9 @@ export function updateFromControl(control: ContentControl, notes?: string[]): bo
   if (control.type === 'CheckBox') {
     const checkbox = control.checkboxContentControl;
     if (!checkbox) return false;
+    // data that gives the box its state already stays as written, `1` or `no` too; so does Word's `true` between line feeds in
+    // a ticked one, whose box it leaves alone
+    if ((checkedBy(node.text) ?? true) === checkbox.isChecked) return false;
     value = checkbox.isChecked ? 'true' : 'false';
   } else if (control.type === 'DropDownList' || control.type === 'ComboBox') {
     const list = control.dropDownListContentControl ?? control.comboBoxContentControl;

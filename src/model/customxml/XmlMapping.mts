@@ -11,7 +11,7 @@ import { CONTAINER_KINDS, holdsRowOrCells, roundRowOrCells } from '../content/bo
 import { NotSupportedError } from '../../office-js/errors.mjs';
 import type { CustomXmlPart, CustomXmlNode } from './CustomXmlPart.mjs';
 import { canonicalXPathOf } from './xpath.mjs';
-import { applyBindingTo } from './bindings.mjs';
+import { applyBindingTo, holdsFlatOpc } from './bindings.mjs';
 import { isPropertiesStoreItem, normaliseStoreItemId, type StoreItemResolution } from './storeItems.mjs';
 
 /** The Word 2012 (w15) namespace; not imported from `ContentControl`, which imports this module. */
@@ -127,13 +127,16 @@ export class XmlMapping {
    * (`test/README.md` check 34, 2026-10-03; CR-002 section 39). Before, only the binding was
    * written and the values stayed apart until `applyBindings`. A rich-text control of several paragraphs, bound by
    * `w15:dataBinding`, is left one, as the pane leaves it (check 35, 1b) and as Word shows it on open (section 73).
+   *
+   * A control holding another content control is refused with nothing changed (section 75): Word shows the value in place of
+   * what a bound control holds. A repeating section takes one, and so does rich text mapped to a node holding a whole document.
    */
   setMapping(xpath: string, prefixMappings?: string, part?: CustomXmlPart): boolean {
     const candidates = part ? [part] : this.candidates();
     for (const candidate of candidates) {
       const node = candidate.selectSingleNode(xpath, prefixMappings);
       if (!node) continue;
-      this.write(xpath, prefixMappings ?? '', candidate.id);
+      this.write(xpath, prefixMappings ?? '', candidate.id, node.text);
       applyBindingTo(this.contentControl);
       return true;
     }
@@ -143,7 +146,7 @@ export class XmlMapping {
   /** Binds to a node: its canonical XPath and the prefixes that path needs, as Word writes them; the node's value goes into the control (check 34). */
   setMappingByNode(node: CustomXmlNode): boolean {
     const { xpath, prefixMappings } = canonicalXPathOf(node.node);
-    this.write(xpath, prefixMappings, node.ownerPart.id);
+    this.write(xpath, prefixMappings, node.ownerPart.id, node.text);
     applyBindingTo(this.contentControl);
     return true;
   }
@@ -172,7 +175,7 @@ export class XmlMapping {
   }
 
   /** Writes the binding in the element the control's kind takes, replacing one in the other namespace where it stood. */
-  private write(xpath: string, prefixMappings: string, storeItemID: string): void {
+  private write(xpath: string, prefixMappings: string, storeItemID: string, value: string): void {
     const binding: wml.CTDataBinding = { TYPE_NAME: 'org_docx4j_wml.CTDataBinding', xpath, storeItemID };
     if (prefixMappings !== '') binding.prefixMappings = prefixMappings;
     const w15 = this.usesW15;
@@ -193,6 +196,11 @@ export class XmlMapping {
         throw new NotSupportedError('XmlMapping', 'setMapping', `this ${block ? 'block content control' : 'cell content control'} holds more than one paragraph, and a control `
           + `bound by w:dataBinding is plain text to Word, which can't open a file where one holds more (CR-002 section ${block ? '61, check 56' : '73'}); `
           + 'leave it one paragraph first');
+      }
+      if (control.type !== 'Picture' && control.contentControls.length > 0 && !(w15 && holdsFlatOpc(value))) {
+        throw new NotSupportedError('XmlMapping', 'setMapping', 'this content control holds another, and Word shows the value in place of what a bound control holds: '
+          + `${w15 ? 'it drops the inner control when it opens the file' : "it can't open a file with one without repairing it, which deletes the inner control"} `
+          + '(CR-002 section 75); bind the controls inside it instead');
       }
     }
     const element = (w15 ? w15el.dataBinding(binding) : el.dataBinding(binding)) as Element;

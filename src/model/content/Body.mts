@@ -420,7 +420,9 @@ export class Body {
     if (lone) return lone.insertParagraph(text, 'Before');
     const run = oneParagraphRun(text);   // CR-002 section 60 E2: one paragraph, its line breaks w:br and w:cr
     const el = paragraphOf(run.value.content?.length ? [run] : []);
-    return this.insertElement(el, location) as Paragraph;
+    const p = this.insertElement(el, location) as Paragraph;
+    p.syncBoundNodes();   // the one paragraph of a bound control that held none (CR-002 section 75)
+    return p;
   }
 
   /** The one empty paragraph a header or footer holds, where that is all it holds. */

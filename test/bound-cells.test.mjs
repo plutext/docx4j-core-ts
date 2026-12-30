@@ -5,6 +5,8 @@
 // place (a row, several cells, a table of several, a table with something beside it, a cell holding a table, other controls) left as
 // it is, both ways; a cell cut to one paragraph; an edit reaching the data, or refused before anything changes. bound-cells/kinds/
 // is this package's own round, core-ts-bound-kinds: a list, a combo box, a date, a check box and a rich-text binding round two paragraphs.
+// Section 75 is here too: rich text bound by w15:dataBinding to text edited as a value, no control put in a bound one or bound round
+// another, and a check box ticked as Word ticks it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
@@ -379,11 +381,15 @@ test('updateFromContentControls with nothing edited changes no data, after a fil
   assert.match(first.notes[0], /only the first is its value/);
 });
 
+/** A paragraph holding a content control. */
+const INNER = `<w:p ${W}><w:r><w:t>a</w:t></w:r><w:sdt><w:sdtPr><w:id w:val="9"/></w:sdtPr><w:sdtContent><w:r><w:t>IN</w:t></w:r></w:sdtContent></w:sdt></w:p>`;
+
 /** Edits of what a bound control holds, by a body view over its paragraph's holder; those Word's one paragraph can't take last. */
 const EDITS = {
   "body.insertText('Start')": [(b) => b.insertText('X', 'Start'), 'XOLD1'],
   "body.insertText('End')": [(b) => b.insertText('X', 'End'), 'OLD1X'],
   "body.insertText('Replace')": [(b) => b.insertText('X', 'Replace'), 'X'],
+  "cell.value or body.insertText('Replace')": [(b) => { const cell = b.paragraphs[0].parentTableCell; if (cell) cell.value = 'X'; else b.insertText('X', 'Replace'); }, 'X'],
   'body.insertText of two lines': [(b) => b.insertText('A\nB', 'Replace'), 'AB'],
   'body.clear': [(b) => b.clear(), ''],
   'body.replaceText': [(b) => b.replaceText('LD', 'X'), 'OX1'],
@@ -414,13 +420,22 @@ const EDITS = {
   'body.insertTable': [(b) => b.insertTable(1, 1, 'End'), /^InvalidArgument/],
   'body.insertContentControl': [(b) => b.insertContentControl(), /^NotSupportedError|^NotImplemented/],
   'paragraph.insertContentControl': [(b) => b.paragraphs[0].insertContentControl(), /^NotSupportedError|^NotImplemented/],
+  // a content control inside a bound one (section 75)
+  'range.insertContentControl': [(b) => b.getRange('Content').insertContentControl(), /^NotSupportedError|^NotImplemented/],
+  "a hit's insertContentControl": [(b) => b.search('LD')[0].insertContentControl('PlainText'), /^NotSupportedError|^NotImplemented/],
+  'insertContentControl at a point': [(b) => b.paragraphs[0].getRange('End').insertContentControl('CheckBox'), /^NotSupportedError|^NotImplemented/],
+  'paragraph.insertOoxml of a control': [(b) => b.paragraphs[0].insertOoxml(INNER, 'End'), /^GeneralException/],
+  "a hit's insertOoxml of a control": [(b) => b.search('LD')[0].insertOoxml(INNER, 'Replace'), /^GeneralException/],
+  'body.insertOoxml of a control': [(b) => b.insertOoxml(INNER, 'Replace'), /^GeneralException/],
 };
 
-test('every edit in a bound cell, a bound table of one cell and a bound block control alike reaches the node, or is refused with nothing changed; tracked and untracked', async () => {
+test('every edit in a bound cell, a bound table of one cell and a bound block control alike, and in rich text bound by w15:dataBinding to text, reaches the node, or is refused with nothing changed; tracked and untracked', async () => {
   for (const [name, [edit, untracked, tracked = untracked]] of Object.entries(EDITS)) {
     for (const mode of ['Off', 'TrackAll']) {
-      const expected = mode === 'Off' ? untracked : tracked;
-      for (const file of ['w0/tc-one', 'w2/tbl-one-old', 'w0/block-one']) {
+      for (const file of ['w0/tc-one', 'w2/tbl-one-old', 'w0/block-one', 'kinds/tc-one-w15', 'kinds/block-one-w15']) {
+        let expected = mode === 'Off' ? untracked : tracked;
+        // rich text keeps a typed line break, as a line break; a single-line plain-text control drops it
+        if (name.endsWith('of two lines') && file.endsWith('w15')) expected = expected.replace('AB', 'A\nB');
         const label = `${name}, ${file}, ${mode}`;
         const pkg = await load(file, file === 'w2/tbl-one-old' ? (x) => x.replace(/(<w:sdtContent>.*?<w:t[^>]*>)[^<]*/s, '$1OLD1') : undefined);
         const node = nodeOf(pkg);
@@ -690,4 +705,216 @@ test("mapping a rich-text block control of two paragraphs to a node holding text
   assert.equal(control.xmlMapping.setMapping(XPATH, PREFIXES), true);
   assert.match(await xmlOf(pkg), /<w15:dataBinding /);
   assert.deepEqual(await shapeOf(pkg), { cells: 0, paragraphs: 1, text: 'NEWVALUE' });
+});
+
+// --- CR-002 section 75 ---
+
+/** A created package holding a node `text` and one paragraph; its body, the node and the paragraph. */
+async function mapped(text = 'VAL', before = 'one') {
+  const pkg = await WordprocessingMLPackage.createPackage();
+  await pkg.customXmlParts.load();
+  const part = await pkg.customXmlParts.add('<a><b/><c>C</c></a>');
+  const node = part.selectSingleNode('/a/b');
+  node.text = text;
+  const body = await pkg.getBody();
+  const paragraph = body.insertParagraph(before, 'End');
+  return { pkg, part, node, body, paragraph };
+}
+
+/** How a paragraph's content nests, a control as `[...]`, its text as it stands. */
+const nestOf = (paragraph) => {
+  const of = (items) => (items ?? []).map(({ value }) => (value?.TYPE_NAME === 'org_docx4j_wml.Text' ? value.value
+    : value?.TYPE_NAME === 'org_docx4j_wml.SdtRun' ? `[${of(value.sdtContent?.content)}]`
+      : of(value?.content ?? value?.customXmlOrSmartTagOrSdt))).join('');
+  return of(paragraph.p.content);
+};
+
+test('rich text made here and mapped to a node holding text is edited as a value, in a block and in a paragraph (section 75)', async () => {
+  const { pkg, part, node, paragraph } = await mapped();
+  const control = paragraph.insertContentControl();
+  control.xmlMapping.setMapping('/a/b', '', part);
+  assert.match(await xmlOf(pkg), /<w15:dataBinding /);
+  assert.equal(control.type, 'RichText', 'still rich text');
+  control.paragraphs[0].insertText(' more', 'End');
+  assert.equal(node.text, 'VAL more');
+  const before = await xmlOf(pkg);
+  assert.throws(() => control.insertParagraph('two', 'End'), /w15:dataBinding to a node holding text.*one paragraph/);
+  assert.throws(() => control.paragraphs[0].insertParagraph('two', 'After'), NotSupportedError);
+  assert.equal(await xmlOf(pkg), before);
+  // a run-level one: its own text's writes, and a line break, which F4 refuses in any
+  const line = (await pkg.getBody()).insertParagraph('AA OLD ZZ', 'End');
+  const run = line.search('OLD')[0].insertContentControl();
+  run.xmlMapping.setMapping('/a/b', '', part);
+  assert.equal(line.text, 'AA VAL more ZZ');
+  line.search('more')[0].insertText('less', 'Replace');
+  assert.equal(node.text, 'VAL less');
+  line.search('AA')[0].insertText('BB', 'Replace');
+  assert.equal(node.text, 'VAL less', 'text beside the control is not its value');
+  assert.throws(() => line.search('less')[0].insertText('x\ny', 'Replace'), NotSupportedError);
+  assert.equal(node.text, 'VAL less');
+});
+
+test("rich text whose node holds a whole document, or isn't resolved, and an explicit w:richText, take blocks and controls as before (section 75)", async () => {
+  const flat = '<pkg:package xmlns:pkg="http://schemas.microsoft.com/office/2006/xmlPackage"/>';
+  const { pkg, part, node, paragraph } = await mapped('');
+  const control = paragraph.insertContentControl();
+  assert.equal(control.xmlMapping.setMapping('/a/b', '', part), true);
+  node.text = flat;
+  control.insertParagraph('two', 'End');
+  assert.equal(control.paragraphs.length, 2);
+  control.paragraphs[1].insertContentControl('PlainText');
+  assert.equal(control.contentControls.length, 1);
+  assert.equal(node.text, flat, "the document in the data isn't written over");
+  // and one holding others is mapped to such a node, not to one holding text
+  control.xmlMapping.delete();
+  assert.throws(() => control.xmlMapping.setMapping('/a/c', '', part), NotSupportedError);
+  assert.equal(control.xmlMapping.dataBinding, undefined);
+  assert.equal(control.xmlMapping.setMapping('/a/b', '', part), true);
+  // the custom XML parts not read: what the node holds isn't known
+  const bytes = await read('kinds/block-one-w15.docx');
+  const unread = await WordprocessingMLPackage.load(bytes);
+  (await controlOf(unread)).insertParagraph('two', 'End');
+  assert.equal((await controlOf(unread)).paragraphs.length, 2);
+  // an explicit w:richText, which nothing here fills or reads back
+  const explicit = await load('kinds/block-one-w15', (xml) => xml.replace('<w15:dataBinding', '<w:richText/><w15:dataBinding'));
+  (await controlOf(explicit)).insertParagraph('two', 'End');
+  assert.equal((await controlOf(explicit)).paragraphs.length, 2);
+  void pkg;
+});
+
+test('a content control put at the edge of a bound one in a paragraph goes beside it, never in it; within its text it is refused with nothing changed (section 75)', async () => {
+  const AT = {
+    "paragraph 'End'": [(p) => p.getRange('End').insertContentControl('PlainText'), '[OLD1][#]', 'AA [OLD1] ZZ[#]'],
+    "paragraph 'Start'": [(p) => p.getRange('Start').insertContentControl('PlainText'), '[#][OLD1]', '[#]AA [OLD1] ZZ'],
+    "control 'End'": [(p, c) => c.getRange('End').insertContentControl('PlainText'), '[OLD1][#]', 'AA [OLD1][#] ZZ'],
+    "control 'Start'": [(p, c) => c.getRange('Start').insertContentControl('PlainText'), '[#][OLD1]', 'AA [#][OLD1] ZZ'],
+    "insertOoxml 'End'": [(p) => p.insertOoxml(INNER, 'End'), '[OLD1]a[IN]', 'AA [OLD1] ZZa[IN]'],
+    "insertOoxml 'Start'": [(p) => p.insertOoxml(INNER, 'Start'), 'a[IN][OLD1]', 'a[IN]AA [OLD1] ZZ'],
+    'a hit': [(p) => p.search('LD')[0].insertContentControl('PlainText')],
+    'all its text': [(p, c) => c.getRange('Content').insertContentControl('PlainText')],
+    'a point in it': [(p) => p.search('OL')[0].getRange('End').insertContentControl('PlainText')],
+    'insertOoxml in place of a hit': [(p) => p.search('LD')[0].insertOoxml(INNER, 'Replace')],
+    'insertOoxml in place of its text': [(p) => p.search('OLD1')[0].insertOoxml(INNER, 'Replace')],
+    'insertOoxml of two paragraphs in it': [(p) => p.search('OL')[0].insertOoxml(INNER + INNER, 'After')],
+  };
+  for (const kind of ['PlainText', undefined]) {
+    for (const mode of ['Off', 'TrackAll']) {
+      for (const [name, [edit, ...expected]] of Object.entries(AT)) {
+        for (const [i, text] of ['OLD1', 'AA OLD1 ZZ'].entries()) {
+          const label = `${name}, ${kind}, ${mode}, ${text}`;
+          const { pkg, part, node, paragraph } = await mapped('OLD1', text);
+          const control = paragraph.search('OLD1')[0].insertContentControl(kind);
+          control.xmlMapping.setMapping('/a/b', '', part);
+          pkg.changeTrackingMode = mode;
+          const before = await xmlOf(pkg);
+          if (expected.length === 0) {
+            await assert.rejects(async () => edit(paragraph, control), /inside a content control bound to custom XML/, label);
+            assert.equal(await xmlOf(pkg), before, `${label}: nothing changed`);
+          } else {
+            await edit(paragraph, control);
+            assert.equal(nestOf(paragraph).replace('Click or tap here to enter text.', '#'), expected[i], label);
+            assert.equal(control.contentControls.length, 0, label);
+            // it is saved and read again as it stands: a tracked control's markers pair up round it
+            const again = await WordprocessingMLPackage.load(await pkg.save());
+            assert.equal((await again.getBody()).contentControls.length, 2, label);
+          }
+          assert.equal(node.text, 'OLD1', label);
+        }
+      }
+    }
+  }
+});
+
+test('a control in a row, a cell or a paragraph of a bound one is refused at any depth; an unbound control and a repeating section take one (section 75)', async () => {
+  // the outer control's shape is the file's own fault: nothing more is put in it
+  const row = await load('w0/tr-pair');
+  const before = await xmlOf(row);
+  const cell = (await controlOf(row)).paragraphs[0].parentTableCell;
+  assert.throws(() => cell.body.paragraphs[0].insertContentControl(), /side by side/);
+  assert.throws(() => cell.body.insertContentControl(), NotSupportedError);
+  await assert.rejects(cell.body.insertXml(INNER, 'End'), (e) => e.code === 'GeneralException');
+  assert.equal(await xmlOf(row), before);
+  for (const edit of [unbound, ofKind('<w15:repeatingSection xmlns:w15="http://schemas.microsoft.com/office/word/2012/wordml"/>'),
+    (xml) => xml.replace(/<w:tag w:val="[^"]*"\/>/, '<w:tag w:val="od:RptPosCon=c1"/>')]) {
+    const pkg = await load('w0/tr-pair', edit);
+    const control = await controlOf(pkg);
+    control.paragraphs[0].insertContentControl('PlainText');
+    assert.equal((await controlOf(pkg)).contentControls.length, 1, String(edit));
+  }
+});
+
+test('setMapping on a control holding another is refused with nothing changed, by either binding; on a repeating section it is made (section 75)', async () => {
+  for (const kind of [undefined, 'PlainText', 'DropDownList']) {
+    const { pkg, part, body, paragraph } = await mapped();
+    const inner = paragraph.search('one')[0].insertContentControl('PlainText');
+    const outer = paragraph.insertContentControl(kind);
+    const before = await xmlOf(pkg);
+    assert.throws(() => outer.xmlMapping.setMapping('/a/b', '', part), /holds another.*bind the controls inside it instead/s, String(kind));
+    assert.throws(() => outer.xmlMapping.setMappingByNode(part.selectSingleNode('/a/b')), NotSupportedError, String(kind));
+    assert.equal(await xmlOf(pkg), before, String(kind));
+    assert.equal(outer.xmlMapping.setMapping('/a/none', '', part), false, 'a node that is not there is still no mapping');
+    // the inner one takes it
+    assert.equal(inner.xmlMapping.setMapping('/a/b', '', part), true);
+    assert.equal(body.paragraphs.at(-1).text, 'VAL');
+  }
+  const { part, paragraph } = await mapped();
+  paragraph.search('one')[0].insertContentControl('PlainText');
+  assert.equal(paragraph.insertContentControl('RepeatingSection').xmlMapping.setMapping('/a/b', '', part), true);
+});
+
+test('a paragraph put in a bound control that holds none reaches the data (section 75)', async () => {
+  for (const name of ['kinds/block-one-list', 'kinds/block-one-w15', 'w0/block-one']) {
+    const pkg = await load(name);
+    const control = await controlOf(pkg);
+    control.paragraphs[0].delete();
+    assert.deepEqual([control.paragraphs.length, nodeOf(pkg).text], [0, ''], name);
+    control.insertParagraph('X', 'End');
+    assert.deepEqual([control.paragraphs.length, nodeOf(pkg).text], [1, 'X'], name);
+  }
+});
+
+test("a second paragraph's text in a bound list, date or check box is refused before anything changes, showing its prompt or not (section 75)", async () => {
+  for (const { name } of (await kinds()).filter((f) => f.place === 'block' && f.count === 'one' && f.kind !== 'text')) {
+    for (const prompt of [false, true]) {
+      const w15 = name.endsWith('w15');
+      const pkg = await load(`kinds/${name}`, prompt ? (xml) => xml.replace(/<w:id w:val="49001"\/>/, '$&<w:showingPlcHdr/>') : undefined);
+      const control = await controlOf(pkg);
+      const before = await xmlOf(pkg);
+      const value = nodeOf(pkg).text;
+      const edits = [() => control.insertParagraph('X', 'End'), () => control.insertParagraph('X', 'Start')];
+      if (!w15) edits.push(() => control.insertText('A\nB', 'Replace'), () => control.insertText('A\rB', 'End'), () => control.paragraphs[0].insertText('A\nB', 'End'), () => control.paragraphs[0].insertText('A\nB', 'Start'));
+      for (const edit of edits) {
+        assert.throws(edit, NotSupportedError, `${name}, ${prompt}, ${edit}`);
+        assert.equal(await xmlOf(pkg), before, `${name}, ${prompt}, ${edit}: nothing changed`);
+        assert.equal(nodeOf(pkg).text, value);
+      }
+    }
+  }
+});
+
+test('a bound check box is ticked for exactly true or 1, as Word ticks it, and left as it stands for true with only line feeds beside it (rounds cr014-cb and cr049-d; section 75)', async () => {
+  const TICKED = ['true', '1'];
+  const LEFT = ['\ntrue\n', 'true\n', '\n\ntrue'];
+  const UNTICKED = ['false', '0', 'on', 'On', 'off', 'yes', 'no', 'True', 'TRUE', ' true ', '2', '-1', 'maybe', '', '1\n', 'false\n', '\n', ' \ntrue', 'true\t', 'true '];
+  for (const value of [...TICKED, ...LEFT, ...UNTICKED]) {
+    for (const stored of [true, false]) {
+      const label = `${JSON.stringify(value)} over a box ${stored ? 'ticked' : 'not ticked'}`;
+      const pkg = await load('kinds/block-one-check');
+      const control = await controlOf(pkg);
+      control.checkboxContentControl.isChecked = stored;
+      nodeOf(pkg).text = value;
+      const result = await pkg.customXmlParts.applyBindings();
+      const expected = LEFT.includes(value) ? stored : TICKED.includes(value);
+      assert.equal(control.checkboxContentControl.isChecked, expected, label);
+      assert.equal(control.text, expected ? '\u2612' : '\u2610', label);
+      assert.deepEqual([result.updated, result.notes?.length ?? 0], LEFT.includes(value) ? [0, 1] : [1, 0], label);
+      // nothing edited, nothing written: the data keeps its own word for it, unless the box left as it stands says otherwise
+      await pkg.customXmlParts.updateFromContentControls();
+      assert.equal(nodeOf(pkg).text, LEFT.includes(value) && !stored ? 'false' : value, label);
+      // a box ticked or unticked by hand is
+      control.checkboxContentControl.isChecked = !expected;
+      await pkg.customXmlParts.updateFromContentControls();
+      assert.equal(nodeOf(pkg).text, expected ? 'false' : 'true', label);
+    }
+  }
 });

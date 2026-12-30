@@ -12,9 +12,12 @@
 //   old value, and a fill leaves one;
 // - round **more than one value's place**, a row, several cells, a table of several, a table with something beside it, a cell
 //   holding a table, or other controls: left as it is by the binding, nothing in it deleted, and never read back into the data.
+//
+// Nothing here makes such a file (the policy's rule 8, CR-002 section 75): a control isn't bound where it holds another
+// (`XmlMapping`), and nothing puts one in a control bound to a value (`refuseNestedControl`).
 import type * as wml from '@docx4j/generated-objects-ts/modules/org_docx4j_wml';
 import type * as mce from '@docx4j/generated-objects-ts/modules/org_docx4j_mce';
-import { sdtProperty, sdtKindOf, textOf } from '@docx4j/generated-objects-ts/builders/wml';
+import { sdtProperty, sdtKindOf, textOf, walkAll } from '@docx4j/generated-objects-ts/builders/wml';
 import { type Element, typeNameOf, childrenOf, branchListsOf, cellsOf, rowsOf, ALTERNATE_CONTENT, BLOCK_LEVEL_TYPES, SDT_TYPES } from './tree.mjs';
 import { holdsFlatOpc } from '../customxml/bindings.mjs';
 import { controlViewOf, isBoundBlockControl, type ContentControl } from './ContentControl.mjs';
@@ -22,6 +25,7 @@ import { commentReferencesIn } from './TrackedChange.mjs';
 import { queueRelationshipRemovals, relationshipIdsIn, type RelationshipRemovals } from './relationships.mjs';
 import type { Body } from './Body.mjs';
 
+const W15_NS = 'http://schemas.microsoft.com/office/word/2012/wordml';
 const P = 'org_docx4j_wml.P';
 const TBL = 'org_docx4j_wml.Tbl';
 const TR = 'org_docx4j_wml.Tr';
@@ -53,6 +57,23 @@ export const CONTAINER_KINDS: ReadonlySet<string> = new Set(['RepeatingSection',
 
 /** The kinds besides plain text whose value is their paragraph's text. */
 const VALUE_KINDS: ReadonlySet<string> = new Set(['DatePicker', 'DropDownList', 'ComboBox']);
+
+/** Every kind that shows its node's value, as docx4j-python's `VALUE_KINDS`: not a container, nor a picture. */
+const SHOWN_KINDS: ReadonlySet<string> = new Set(['RichText', 'PlainText', 'CheckBox', ...VALUE_KINDS]);
+
+/** Whether a `w:sdtPr` has a binding, `w:dataBinding` or Word 2013's `w15:dataBinding`. */
+function hasBinding(pr: wml.SdtPr | undefined): boolean {
+  return sdtProperty(pr, 'dataBinding') !== undefined || sdtProperty(pr, 'dataBinding', W15_NS) !== undefined;
+}
+
+/** The text of the node a control is bound to; undefined where none is resolved, the custom XML parts not loaded among the reasons. */
+function nodeTextOf(control: ContentControl): string | undefined {
+  try {
+    return control.xmlMapping.customXmlNode?.text;
+  } catch {
+    return undefined;   // the parts aren't parsed, or the XPath can't be evaluated
+  }
+}
 
 /** The rows and the cells a control holds itself, through the controls in it; of an `mc:AlternateContent`, the branch with most (docx4j's `rowsAndCells`). */
 function rowsAndCells(content: readonly Element[]): { rows: number; cells: number } {
@@ -177,13 +198,30 @@ export function isBoundAsText(control: ContentControl): boolean {
   if (sdtProperty(pr, 'dataBinding') === undefined) return false;
   const kind = sdtKindOf(pr);
   if (kind !== 'RichText' && kind !== 'PlainText') return false;
-  let node: { text: string } | undefined;
-  try {
-    node = control.xmlMapping.customXmlNode;
-  } catch {
-    node = undefined;   // the parts aren't parsed: the rule applies
-  }
-  return !(node && holdsFlatOpc(node.text));
+  return !holdsFlatOpc(nodeTextOf(control) ?? '');   // where the parts aren't parsed, the rule applies
+}
+
+/**
+ * Whether a control is bound by `w15:dataBinding`, Word's rich-text binding, to a node holding text (CR-002 section 75). Word
+ * shows that text in one paragraph, whatever the control held, and drops the rest without a word (the round
+ * core-ts-bound-kinds). A node holding a whole document, Flat OPC, is Word's own rich text and isn't this, nor is one not
+ * resolved, which can't be told from it; nor an explicit `w:richText`, which the binding leaves alone both ways.
+ */
+export function isW15BoundToText(control: ContentControl): boolean {
+  const pr = control.sdt.sdtPr;
+  if (sdtProperty(pr, 'dataBinding') !== undefined || sdtProperty(pr, 'dataBinding', W15_NS) === undefined) return false;
+  if (!SHOWN_KINDS.has(sdtKindOf(pr)) || sdtProperty(pr, 'richText') !== undefined || isPositionCondition(control)) return false;
+  const text = nodeTextOf(control);
+  return text !== undefined && !holdsFlatOpc(text);
+}
+
+/**
+ * The one cell a bound control is round, where that is a value's place: by `w:dataBinding`, whatever the control's kind, or a
+ * cell control's by `w15:dataBinding` to text; one of those round a table of one cell isn't filled (`leftShapeOf`).
+ */
+export function boundCellOf(control: ContentControl): wml.Tc | undefined {
+  const bound = sdtProperty(control.sdt.sdtPr, 'dataBinding') !== undefined || (control.form === 'Cell' && isW15BoundToText(control));
+  return bound ? valueCellOf(control) : undefined;
 }
 
 /**
@@ -202,7 +240,7 @@ export function isValueControl(control: ContentControl): boolean {
 /** The kinds besides plain text Word repairs a file for where one bound by `w:dataBinding` holds two paragraphs (the round core-ts-bound-kinds). */
 const HELD_KINDS: ReadonlySet<string> = new Set([...VALUE_KINDS, 'CheckBox']);
 
-/** The control with a `w:dataBinding`, of any kind, round this one cell, the cell a value's place. */
+/** The bound control round this one cell, the cell a value's place (`boundCellOf`). */
 export function boundCellControlOf(tc: object | undefined, body: Body): ContentControl | undefined {
   type Node = { TYPE_NAME?: string; PARENT?: Node };
   const cell = tc as Node | undefined;
@@ -212,9 +250,9 @@ export function boundCellControlOf(tc: object | undefined, body: Body): ContentC
   if (content?.TYPE_NAME === TR && content.PARENT?.TYPE_NAME === TBL) content = content.PARENT.PARENT;
   const sdt = content?.PARENT;
   if (sdt?.TYPE_NAME === undefined || !SDT_TYPES.has(sdt.TYPE_NAME)) return undefined;
-  if (sdtProperty((sdt as { sdtPr?: wml.SdtPr }).sdtPr, 'dataBinding') === undefined) return undefined;
+  if (!hasBinding((sdt as { sdtPr?: wml.SdtPr }).sdtPr)) return undefined;
   const control = viewOf(sdt, body);
-  return control && valueCellOf(control) === (tc as wml.Tc) ? control : undefined;
+  return control && boundCellOf(control) === (tc as wml.Tc) ? control : undefined;
 }
 
 /** The control Word holds to one paragraph whose blocks `holder` holds: a block control's content, or the cell one is round. */
@@ -230,37 +268,86 @@ export function valueControlOf(holder: object | undefined, body: Body): ContentC
 }
 
 /**
- * The control bound by `w:dataBinding` that Word holds to one paragraph, whatever its kind, whose blocks `holder` holds: one it
- * reads as plain text (`valueControlOf`), or a list, a combo box, a date or a check box (section 73). What would give it another
- * block is refused.
+ * The bound control Word holds to one paragraph, whatever its kind, whose blocks `holder` holds: one it reads as plain text
+ * (`valueControlOf`), a list, a combo box, a date or a check box (section 73), or one bound by `w15:dataBinding` to text, of
+ * which Word drops the rest (section 75). What would give it another block is refused.
  */
 export function heldControlOf(holder: object | undefined, body: Body): ContentControl | undefined {
   const value = valueControlOf(holder, body);
   if (value) return value;
   const owner = holder as { TYPE_NAME?: string; PARENT?: { TYPE_NAME?: string; sdtPr?: wml.SdtPr } } | undefined;
   const sdt = owner?.TYPE_NAME === 'org_docx4j_wml.SdtContentBlock' && owner.PARENT?.TYPE_NAME === 'org_docx4j_wml.SdtBlock' ? owner.PARENT : undefined;
-  const control = sdt ? (sdtProperty(sdt.sdtPr, 'dataBinding') !== undefined ? viewOf(sdt, body) : undefined) : boundCellControlOf(holder, body);
-  return control && HELD_KINDS.has(sdtKindOf(control.sdt.sdtPr)) && control.contentControls.length === 0 && !isPositionCondition(control) ? control : undefined;
+  const control = sdt ? (hasBinding(sdt.sdtPr) ? viewOf(sdt, body) : undefined) : boundCellControlOf(holder, body);
+  if (!control || control.contentControls.length > 0 || isPositionCondition(control)) return undefined;
+  if (isW15BoundToText(control)) return leftShapeOf(control) ? undefined : control;
+  return HELD_KINDS.has(sdtKindOf(control.sdt.sdtPr)) && sdtProperty(control.sdt.sdtPr, 'dataBinding') !== undefined ? control : undefined;
 }
 
 /**
  * The bound control whose one paragraph a Replace over all that `holder` holds writes in place (section 73): one Word holds
- * to a paragraph, but a check box, whose value isn't its text. One holding a table is replaced whole, by one paragraph.
+ * to a paragraph, a check box too, though its value isn't its text: tracked, a new paragraph would be its second (section 75).
+ * One holding a table is replaced whole, by one paragraph.
  */
 export function replacedInPlace(holder: object | undefined, body: Body): ContentControl | undefined {
   const control = heldControlOf(holder, body);
-  return control && sdtKindOf(control.sdt.sdtPr) !== 'CheckBox' && !holdsTable(childrenOf(holder!) ?? []) ? control : undefined;
+  return control && !holdsTable(childrenOf(holder!) ?? []) ? control : undefined;
 }
 
-/** The controls bound by `w:dataBinding` that hold `o`, the nearest first: those whose node a text write in it writes (CR-002 section 63, D7). */
+/** Whether a `w:sdt` value has a binding whose node a text write in it writes, by either element; a container's isn't. */
+export function writesItsNode(sdt: { sdtPr?: wml.SdtPr }): boolean {
+  return hasBinding(sdt.sdtPr) && !CONTAINER_KINDS.has(sdtKindOf(sdt.sdtPr));
+}
+
+/** The bound controls that hold `o`, the nearest first: those whose node a text write in it writes (CR-002 section 63, D7; section 75). */
 export function boundControlsAround(o: object | undefined, body: Body): ContentControl[] {
   const out: ContentControl[] = [];
   for (let at = o as { TYPE_NAME?: string; PARENT?: object; sdtPr?: wml.SdtPr } | undefined; at; at = at.PARENT as typeof at) {
-    if (at.TYPE_NAME === undefined || !SDT_TYPES.has(at.TYPE_NAME) || sdtProperty(at.sdtPr, 'dataBinding') === undefined) continue;
+    if (at.TYPE_NAME === undefined || !SDT_TYPES.has(at.TYPE_NAME) || !writesItsNode(at)) continue;
     const control = viewOf(at, body);
     if (control) out.push(control);
   }
   return out;
+}
+
+/**
+ * Whether a control is bound to a value, by either binding, so that Word shows the value in place of what it holds: not an
+ * OpenDoPE position condition, a container or a picture, nor one whose node holds a whole document, which may hold anything.
+ */
+export function isBoundToValue(control: ContentControl): boolean {
+  const pr = control.sdt.sdtPr;
+  if (!hasBinding(pr) || !SHOWN_KINDS.has(sdtKindOf(pr)) || isPositionCondition(control)) return false;
+  const text = nodeTextOf(control);
+  // a w15:dataBinding's node not resolved may hold a document
+  return text === undefined ? sdtProperty(pr, 'dataBinding') !== undefined : !holdsFlatOpc(text);
+}
+
+/** The innermost control bound to a value that `o` is, or is in; undefined for none. */
+export function valueBoundAround(o: object | undefined, body: Body): ContentControl | undefined {
+  for (let at = o as { TYPE_NAME?: string; PARENT?: object; sdtPr?: wml.SdtPr } | undefined; at; at = at.PARENT as typeof at) {
+    if (at.TYPE_NAME === undefined || !SDT_TYPES.has(at.TYPE_NAME) || !hasBinding(at.sdtPr)) continue;
+    const control = viewOf(at, body);
+    if (control && isBoundToValue(control)) return control;
+  }
+  return undefined;
+}
+
+/** Whether any of these items is a content control, or holds one, at any depth. */
+export function holdsControl(items: readonly Element[]): boolean {
+  let found = false;
+  for (const item of items) {
+    walkAll(item, (object) => { if (SDT_TYPES.has((object as { TYPE_NAME?: string }).TYPE_NAME ?? '')) found = true; },
+      (node) => { if (node.localName === 'sdt') found = true; });
+    if (found) return true;
+  }
+  return false;
+}
+
+/** Why a control can't go in one bound to a value, in words (the policy's rule 8; docx4j-python's rounds cr014-nc: `para-text`, `run-text`, `w15-para`). */
+export function nestedControlProblem(outer: ContentControl): string {
+  const w15 = sdtProperty(outer.sdt.sdtPr, 'dataBinding') === undefined;
+  return `this is inside a content control bound to custom XML (${outer.xmlMapping.xpath}), and Word shows the value in place of what one holds: it `
+    + `${w15 ? 'drops the inner control when it opens the file' : "can't open a file where one holds another control without repairing it, which deletes the inner one"} `
+    + '(CR-002 section 75); put the controls side by side, or remove the outer one\'s binding first (xmlMapping.delete())';
 }
 
 function viewOf(sdt: object, body: Body): ContentControl | undefined {
