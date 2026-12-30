@@ -4,7 +4,7 @@
 // w:del (round mathrev-w2, ECMA-376's CT_MathCtrlIns). The objects package keeps both since its 0.10.0 (its CR-025, regenerated
 // from docx4j c8c09a13d); before, the load skipped the w:del and its text. Neither view has what such a deletion holds; Accept
 // All and Reject All both take it away; each change resolves alone as docx4j's MathNestedRevisionTest and
-// MathStructureNestedRevisionTest have it, mirrored here (their LaTeX and MathML halves wait on CR-012 phase 5b's converters).
+// MathStructureNestedRevisionTest have it, mirrored here with their LaTeX halves (this package has no MathML converter).
 // The rounds are in test/math-revisions/: docx4j-76's mathrev-w1 and mathrev-w2 (each input, Word's save and Word's PDF), and
 // docx4j 17.3.10's listing, Accept All and Reject All of each (docx4j/, made by its MathRevProbes.java), each with a SHA-1
 // manifest.
@@ -15,7 +15,7 @@ import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { unzipSync } from 'fflate';
-import { WordprocessingMLPackage, Texts, PlainText } from '../dist/index.mjs';
+import { WordprocessingMLPackage, Texts, PlainText, OmmlToLatex } from '../dist/index.mjs';
 import { bytesEqual } from './helpers.mjs';
 
 // A part or a change is compared by identity, or by a string drawn from it, never by assert.equal on the object: a failing
@@ -141,6 +141,8 @@ test('CR-041, a math run: neither view has y, nor Office JS\'s text', async () =
     const text = await viewText(pkg, view);
     assert.ok(text.includes('x=+1') && !text.includes('y'), `${view}: ${text}`);
   }
+  const oMath = pkg.getMainDocumentPart().contents.body.content[0].value.content.find((o) => o.name.localPart === 'oMath').value;
+  assert.equal(new OmmlToLatex().convertOMath(oMath), 'x=+1');
 });
 
 // --- docx4j's MathStructureNestedRevisionTest (c8c09a13d) ---------------------------------------------------------------

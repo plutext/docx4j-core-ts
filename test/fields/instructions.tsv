@@ -1,0 +1,3000 @@
+IF "Hello*" == "a b" \* Upper "a no"	ERROR! UNKNOWN OP CODE FOR CONDITIONAL.	ERROR! UNKNOWN OP CODE FOR CONDITIONAL.
+ DOCPROPERTY money \* Caps	About €-180,000.55 Eur	About €-180,000.55 Eur
+ CREATEDATE \@ "yyyy" \* Upper	2024	2024
+DOCPROPERTY Category \@ "d 'de' MMMM" \* alphabetic 	␀	␀
+ CREATEDATE \@ "D MMMM YYYY" \* Upper 	3 September 2024	3 September 2024
+=((1.000>comma)	!Unexpected End of Formula	!Unexpected End of Formula
+COMPARE "a*" <> 5 "a yes" no	1	1
+SYMBOL -1 \f Arial 	###	###
+=neg= 1.000=words 	1	1
+ IF .5 = -1 \* Upper  \* MERGEFORMAT 	UPPER	UPPER
+SYMBOL 0x20AC \u	€	€
+ SYMBOL 8364	###	###
+ CREATEDATE \@ "dddd, d MMM yyyy" \* Upper 	Tuesday, 3 Sep 2024	Tuesday, 3 Sep 2024
+COMPARE "10" < ABC yes 	1	1
+ =12,34,567	!Syntax Error, ,	!Missing Operator
+DOCPROPERTY Nope 	Error! Unknown document property name.	Error! Unknown document property name.
+ =NOPE( 	!Syntax Error, )	!Syntax Error, )
+=12,34,567 \# ")%0% "	!Syntax Error, ,	!Missing Operator
+ IF "abc" = "a b" "a yes" "a no" 	a no	a no
+ =NOPE((3,4528+ x),COUNT(ABS(),NOT(neg;neg),TRUE = 7 <>PRODUCT(1) \# "$#,##0.00;-$#,##0.00;zero"	!Syntax Error, (	!Syntax Error, (
+SYMBOL 0xA9 \f Arial	©	©
+ COMPARE "Hello*" == 5 \* Upper no 	ERROR! UNKNOWN OP CODE FOR CONDITIONAL.	ERROR! UNKNOWN OP CODE FOR CONDITIONAL.
+ =+x1y 	!Undefined Bookmark, X1Y	!Undefined Bookmark, X1Y
+ REF neg \n \* Caps	␀	␀
+ IF 1,000 == nope yes "a no"	Error! Unknown op code for conditional.	Error! Unknown op code for conditional.
+=+1 000 + words-ROUND(1000000;1’234;12,34,567)<>FALSE() ^MOD(IF(words<=0.125),5.,(+greeting)	!Missing Operator	!Missing Operator
+ COMPARE 1,000 <= "*b*"  "a no"	0	0
+SYMBOL 169	©	©
+=2 \# "''%0.%"	%2.%	%2%
+REF FALSE	␀	␀
+ REF neg 	-2.5	-2.5
+ SYMBOL 169 \f Symbol 		
+=+big/1.000 =FALSE <= 50%>=MAX(1.5)< -99 \* Upper 	0	!Syntax Error, .
+CREATEDATE \@ "d 'de' MMMM" \* Upper 	3 de September	3 de September
+DOCPROPERTY Day	13/04/2013	13/04/2013
+=words	0	0
+ =+FALSE	0	0
+IF 1,000 < ABC \* Upper  		
+ =(12.345) 	12.345	12.345
+IF "*b*" <= .5   \* Caps		
+DOCPROPERTY Title 	The big title	The big title
+DOCPROPERTY Money \# ".00"	about €-180,000.55 EUR	-180
+=++-0.5%1 \# ".x ,) x" \* Roman 	!Missing Operator	!Syntax Error, .
+IF "abc" < "5" "a yes" "a no" 	a no	a no
+CREATEDATE \@ "dd.MM.yyyy HH:mm" \* Upper	03.09.2024 04:05	03.09.2024 04:05
+=0.0005 \# "#)"	 )	5)
+=1e3	!Missing Operator	!Missing Operator
+ =1000000 	1000000	1000000
+ REF greeting \n 	␀	␀
+=(+007^3,4528) 	␀	827,8555
+ =1.005	1.005	1.005
+ IF "a*" > "10" "a yes" "a no" 	a yes	a yes
+=5. = (SIGN( ^ SIGN()	!Missing Operator	!Syntax Error, .
+ CREATEDATE \@ "T" \* Upper 	␀	␀
+=1.5 <=-12.345 ^1,000 	1	!Syntax Error, .
+=-x- 0.0005>COUNT(1.005)+((99 ^1234567.891) \# "$###.00" 	!Unexpected End of Formula	!Unexpected End of Formula
+ SYMBOL 0xA9 \f Symbol		
+ IF -1 >= 1.5 yes "a no" 	a no	a no
+CREATEDATE \@ "T" \* Upper	␀	␀
+ CREATEDATE \@ "mm:ss" \* Upper	05:00	05:00
+ CREATEDATE \@ "h AM/PM" 	4 AM	4 AM
+QUOTE "2013-04-13T10:05:00" \* smallcaps 	2013-04-13t10:05:00	2013-04-13t10:05:00
+ CREATEDATE \@ "hh:mm tt" \* Upper	␀	␀
+IF greeting > "a?c"  no		
+COMPARE words == 10 "a yes" no \* Arabic	Error! Unknown op code for conditional.	Error! Unknown op code for conditional.
+ CREATEDATE \@ "d 'de' MMMM"	3 de September	3 de September
+QUOTE "31-12-2019 23:59" \@ "HH:mm:ss" 	23:59:00	23:59:00
+ IF 1.5 >= "a*" yes "a no"	a no	a no
+ =0.125 \# "$+,x" \* alphabetic 	␀	␀
+ COMPARE abc < nope "a yes" no 	1	1
+ REF _u \h	␀	␀
+ =MOD(	!Unexpected End of Formula	!Unexpected End of Formula
+ =-1,000 	-1,000	-1
+=99 <>(nope 	!Undefined Bookmark, NOPE	!Undefined Bookmark, NOPE
+ =ABS(12,34,567,MIN(.5<> 99999.995- MIN(,5;3;1e3),big ^ (12,34,567),1.005))	!Syntax Error, ,	!Syntax Error, ,
+=7 \* ROMAN 	7	7
+ =(3>= -x-+_u) 	!Undefined Bookmark, _U	!Undefined Bookmark, _U
+ IF "10" > 5.0 "a yes" no 	no	no
+=1 \* Lower 	1	1
+CREATEDATE \@ "D MMMM YYYY" \* Upper 	3 September 2024	3 September 2024
+ =0.0005 	0.0005	5
+ IF 5 <= abc "a yes" no 	a yes	a yes
+ SYMBOL 300 \f Arial	###	###
+ =AVERAGE( \# "0.00"	!Unexpected End of Formula	!Unexpected End of Formula
+IF x ! 10  	Error! Unknown op code for conditional.	Error! Unknown op code for conditional.
+DOCPROPERTY Nope \@ "T" \* Caps	Error! Unknown document property name.	Error! Unknown document property name.
+ DOCPROPERTY money \* ROMAN 	about €-180,000.55 EUR	about €-180,000.55 EUR
+IF abc > "abc" \* Upper "a no"	UPPER	UPPER
+ =7 \# "#"	7	7
+ IF "5" < 5 \* Upper  		
+DOCPROPERTY "Long Name" \# "'a'" \* Charformat	!Syntax Error	!Syntax Error
+=1’234 \* smallcaps 	1’234	1’234
+ =+99999.995 	99999.995	99.999.995
+ QUOTE "1,234.50" \@ "d. MMMM" \* Lower	1,234.50	1,234.50
+ =0.5	0.5	!Syntax Error, .
+=0 \* Roman	0	0
+CREATEDATE \@ "dddd, d MMM yyyy" \* Upper 	Tuesday, 3 Sep 2024	Tuesday, 3 Sep 2024
+ QUOTE "2020-01-02 03:04:05.678" \# "000-00-0000" 	!Syntax Error	!Syntax Error
+DOCPROPERTY Company \* FirstCap		
+ REF x \h \* Upper 	5	5
+ SYMBOL 0x20AC \f "Wingdings 2" 	###	###
+=1,000 	1,000	1
+ QUOTE "no number" \@ "MM"	no number	no number
+DOCPROPERTY Bytes \# "0.0x"	␀	␀
+CREATEDATE \@ "dd.MM.yyyy HH:mm" 	03.09.2024 04:05	03.09.2024 04:05
+CREATEDATE \@ "D MMMM YYYY"	3 September 2024	3 September 2024
+COMPARE 007 ! "" \* Upper no 	ERROR! UNKNOWN OP CODE FOR CONDITIONAL.	ERROR! UNKNOWN OP CODE FOR CONDITIONAL.
+ COMPARE greeting < 5.0  "a no" 	0	0
+ CREATEDATE \@ "MMM. yyyy"	Sep. 2024	Sep. 2024
+ IF ABC <> "abc" yes  \* Caps 	Yes	Yes
+CREATEDATE \@ "mm:ss" \* Upper	05:00	05:00
+ =3,4528 \* Charformat	34,528	3,4528
+ =3,4528 \# "0,00"	34,528	3,45
+ CREATEDATE \@ "dddd, d MMM yyyy"	Tuesday, 3 Sep 2024	Tuesday, 3 Sep 2024
+ COMPARE ABC >= "5" yes "a no" \* MERGEFORMAT	1	1
+IF "" == abc "a yes" 	Error! Unknown op code for conditional.	Error! Unknown op code for conditional.
+DOCPROPERTY Author \@ "M/d/yy" \* roman 	Error! Unknown document property name.	Error! Unknown document property name.
+SYMBOL 128 \u		
+ QUOTE "31/02/2020" \# "#,##0"	!Syntax Error	!Syntax Error
+ REF comma \h 	1,234.5	1,234.5
+IF .5 <= abc "a yes" "a no"	a yes	a yes
+DOCPROPERTY Pages	␀	␀
+DOCPROPERTY Category \* 	␀	␀
+=MIN( >=1,5>=5.<>7 > 1.005<= FALSE/neg-AND() \* Arabic 	!Syntax Error, >	!Syntax Error, >
+ QUOTE "31-12-2019 23:59" \@ "d MMMM yyyy" \* Lower 	31 december 2019	31 december 2019
+CREATEDATE \@ "hh:mm tt" \* Upper 	␀	␀
+=3,4528+big	1,269,095.89	1234567894,4528
+ IF "*b*" <= "Hello*" "a yes" no 	a yes	a yes
+ =1.000	1	1.000
+IF greeting <> "a b" yes no 	yes	yes
+ COMPARE x = "a?c" "a yes" no 	0	0
+REF comma \# "0%"	1234%	!Syntax Error
+ DOCPROPERTY Author	Error! Unknown document property name.	Error! Unknown document property name.
+=FALSE \# "#.##0,00" 	 .  000	   0,00
+=.5 > 0.125<> nope%PRODUCT(+12,345)<0.5 \# "0#kx)$"	!Undefined Bookmark, NOPE	!Syntax Error, .
+=(12.345) -big \* Arabic 	-1234555.546	-1.234.555.546
+ DOCPROPERTY Day \@ "T"	13/04/2013	13/04/2013
+ CREATEDATE \@ "d 'de' MMMM" 	3 de September	3 de September
+ QUOTE "5" \@ "dddd, d MMM yyyy"	5	5
+ CREATEDATE \@ "yyyy-MM-dd"	2024-09-03	2024-09-03
+=++50%<words <> (.5) \# "'a''a'k0-0'"	Error! Picture string contains unmatched quotes.	!Syntax Error, .
+CREATEDATE \@ "d 'de' MMMM"	3 de September	3 de September
+ =12,345 \* Lower 	12,345	12,345
+QUOTE "2013-04-13T10:05:00" \@ "mm:ss"	05:00	05:00
+ CREATEDATE \@ "dddd, d MMM yyyy" \* Upper	Tuesday, 3 Sep 2024	Tuesday, 3 Sep 2024
+ SYMBOL 0xA9 \f "Wingdings 2"		
+=007 	7	7
+IF ABC <> "a*" yes no	yes	yes
+=2.675	2.675	2.675
+REF nope \p \# "-k+%$.$%" \* Roman 	␀	␀
+REF big 	1234567.891	1234567.891
+=1234567.891 \# "$$x" 	␀	␀
+REF x \h \# "$#,##0.00;-$#,##0.00;zero" 	$   5.00	$5,  000
+ QUOTE "-0.75" \# "#.##0,00"	 -.75000	   -0,75
+SYMBOL 169 \f "Wingdings 2" 		
+ CREATEDATE \@ "h AM/PM" \* Upper 	4 AM	4 AM
+CREATEDATE \@ "d MMMM yyyy" \* Upper 	3 September 2024	3 September 2024
+DOCPROPERTY Company \# "#,##0" 		
+ REF words \h	abc	abc
+QUOTE "1234.5" \# "0 'units'"	1234 units	1234 units
+REF neg \h	-2.5	-2.5
+ =MIN(1.5,3)+ A1	␀	!Syntax Error, .
+COMPARE 10 ! 10 \* Upper "a no"	ERROR! UNKNOWN OP CODE FOR CONDITIONAL.	ERROR! UNKNOWN OP CODE FOR CONDITIONAL.
+COMPARE 10 == "abc"  "a no" \* Caps 	Error! Unknown Op Code For Conditional.	Error! Unknown Op Code For Conditional.
+DOCPROPERTY Money \* MERGEFORMAT	about €-180,000.55 EUR	about €-180,000.55 EUR
+ =99 	99	99
+ COMPARE .5 ! 5.0 "a yes" "a no" 	Error! Unknown op code for conditional.	Error! Unknown op code for conditional.
+COMPARE words ! 5.0 \* Upper  	ERROR! UNKNOWN OP CODE FOR CONDITIONAL.	ERROR! UNKNOWN OP CODE FOR CONDITIONAL.
+COMPARE 5.0 > words "a yes" no 	0	0
+QUOTE "-7" \# ",%%%" 	,%%%	,%%%
+QUOTE "Hello" \@ "HH:mm:ss" 	Hello	Hello
+=PRODUCT(NOPE(1,000);SIGN((1)%TRUE) 	!Syntax Error, 1	!Syntax Error, 1
+ IF "10" ! "a b" \* Upper no	ERROR! UNKNOWN OP CODE FOR CONDITIONAL.	ERROR! UNKNOWN OP CODE FOR CONDITIONAL.
+=3,4528 	34,528	3,4528
+ SYMBOL 129 \f Arial 	�	�
+ QUOTE "3 April 2013 14:05" 	3 April 2013 14:05	3 April 2013 14:05
+QUOTE "31-12-2019 23:59" 	31-12-2019 23:59	31-12-2019 23:59
+ QUOTE "31/02/2020" \# ".-00" 	!Syntax Error	!Syntax Error
+=comma \# "),,#’(.," \* Arabic 	)1,234(.,	␀
+ QUOTE "12 34" \@ "M/d/yy"	12 34	12 34
+=1234567.891 \# "(%- +’"	(% ’	(% ’
+ =TRUE(99999.995,-1.005+0.5/-words	!Zero Divide	!Syntax Error, ,
+=(-1.5) \# "$###.00" 	$  -1.50	!Syntax Error, .
+CREATEDATE \@ "mm:ss"	05:00	05:00
+REF big \# "#" \* Arabic 	1234568	1234567891
+=0.5 	0.5	!Syntax Error, .
+IF "5" > "a b" \* Upper  \* roman 	UPPER	UPPER
+ SYMBOL 0x20AC 	###	###
+ =1234567.891 	1234567.891	1.234.567.891
+ =1234567.891 \# "#.#"	1234567.9	1.234.567.891
+ SYMBOL 0xA9 \f Arial	©	©
+QUOTE "5" \@ "MM" 	5	5
+CREATEDATE \@ "d. MMMM"	3. September	3. September
+COMPARE "a b" == 5.0 "a yes" no	Error! Unknown op code for conditional.	Error! Unknown op code for conditional.
+ SYMBOL 169	©	©
+CREATEDATE \@ "MMM. yyyy"	Sep. 2024	Sep. 2024
+ CREATEDATE \@ "dd.MM.yyyy HH:mm" \* Upper	03.09.2024 04:05	03.09.2024 04:05
+QUOTE "31/02/2020"	31/02/2020	31/02/2020
+ IF "Hello*" > .5  no	no	no
+REF neg \h 	-2.5	-2.5
+ CREATEDATE \@ "M/d/yy" 	9/3/24	9/3/24
+IF "10" < "10" \* Upper no \* alphabetic	UPPER	UPPER
+ =1.000 \# "%" 	%	%
+ CREATEDATE \@ "dd.MM.yyyy HH:mm"	03.09.2024 04:05	03.09.2024 04:05
+IF 10 >= "a?c" yes no 	no	no
+IF words <= "Hello*"  "a no" \* 	Error! Switch argument not specified.	Error! Switch argument not specified.
+COMPARE "Hello*" <> x yes "a no" \* roman 	i	i
+ IF 1,000 == -1 "a yes"  	Error! Unknown op code for conditional.	Error! Unknown op code for conditional.
+ QUOTE "Hello" \* FirstCap	Hello	Hello
+=MAX(+1,000) \# "000-00-0000" 	000-00-1000	000-00-0001
+ =1,000	1,000	1
+CREATEDATE \@ "yyyy-MM-dd" \* Upper	2024-09-03	2024-09-03
+QUOTE "2013-04-13T10:05:00" \* FirstCap	2013-04-13t10:05:00	2013-04-13t10:05:00
+=0 \# " 'a'k'"	Error! Picture string contains unmatched quotes.	Error! Picture string contains unmatched quotes.
+ =3,4528 ^2 \* Caps 	1,192,182,784	11,9218
+ QUOTE "3 April 2013 14:05" \# "00000"	!Syntax Error	!Syntax Error
+ QUOTE "5" 	5	5
+ IF "5" ! abc yes no 	Error! Unknown op code for conditional.	Error! Unknown op code for conditional.
+ DOCPROPERTY Title \@ "dd.MM.yyyy HH:mm" 	The big title	The big title
+QUOTE "95.4" \@ "d. MMMM" 	95.4	95.4
+ =10 \# "0%("	10%(	10%(
+ =12,345	12,345	12,345
+ QUOTE "31/02/2020" \@ "yy" 	20	20
+SYMBOL 129 \f Arial 	�	�
+ CREATEDATE \@ "HH:mm:ss" \* Upper	04:05:00	04:05:00
+ =(x) 	5	5
+SYMBOL 300 \u 	Ĭ	Ĭ
+REF x \# "0 'units'" 	5 units	5 units
+ CREATEDATE \@ "yy" 	24	24
+ =((3)) 	3	3
+ IF 5 ! -1 \* Upper no 	ERROR! UNKNOWN OP CODE FOR CONDITIONAL.	ERROR! UNKNOWN OP CODE FOR CONDITIONAL.
+ CREATEDATE \@ "yyyy"	2024	2024
+ =3,4528	34,528	3,4528
+REF comma \p \# "#,##0.00" \* 	␀	␀
+CREATEDATE \@ "yy"	24	24
+ =1.005 	1.005	1.005
+QUOTE "2020-01-02 03:04:05.678" 	2020-01-02 03:04:05.678	2020-01-02 03:04:05.678
+QUOTE "-0.75" 	-0.75	-0.75
+ QUOTE "1234.5" \# "0()'a'’’;#" \* ROMAN 	1234()a’’	1234()a’’
+DOCPROPERTY Money \* Upper 	ABOUT €-180,000.55 EUR	ABOUT €-180,000.55 EUR
+=-FALSE+ 1,000 \* Upper 	1,000	1
+ QUOTE "31-12-2019 23:59" \@ "d MMMM yyyy" \* Caps 	31 December 2019	31 December 2019
+IF 5.0 < 1.5 "a yes" no 	no	no
+=SUM(+12.345) \# "#, "	12 	12345, 
+DOCPROPERTY Title \@ "hh:mm tt"	The big title	The big title
+ =1000000 \# "0,00"	1,000,000	1000000,00
+ =FALSE \# "00000"	00000	00000
+QUOTE "2020-01-02 03:04:05.678" \* ROMAN	2020-01-02 03:04:05.678	2020-01-02 03:04:05.678
+=words \# "$%- 0(k" 	$% 0(k	$% 0(k
+ QUOTE "1234.5" \* Upper 	1234.5	1234.5
+ =-+0.0005%--1234567.891	1234567.891	1.234.567.890,95
+CREATEDATE \@ "HH:mm:ss" \* Upper	04:05:00	04:05:00
+ DOCPROPERTY money \* Lower 	about €-180,000.55 eur	about €-180,000.55 eur
+DOCPROPERTY "Long Name" \# "0 'units'" \* smallcaps	!Syntax Error	!Syntax Error
+ =-1’234 	-1’234	-1’234
+QUOTE "2013-04-13" \@ "d 'de' MMMM"	13 de April	13 de April
+DOCPROPERTY Title \* ROMAN 	The big title	The big title
+QUOTE "1,234.50" \# "#,##0.00"	1,234.50	!Syntax Error
+ =10 \# ";)" \* Upper		
+IF 5.0 < greeting yes 	yes	yes
+ =big 	1234567.89	1234567891
+ =0.125 \* Charformat 	0.125	125
+CREATEDATE \@ "yyyy" \* Upper 	2024	2024
+DOCPROPERTY Money \@ "D MMMM YYYY" \* 	Error! Switch argument not specified.	Error! Switch argument not specified.
+ =1,000 \# " +''a'++"	Error! Picture string contains unmatched quotes.	Error! Picture string contains unmatched quotes.
+ =(0.0005) 	0.0005	5
+ DOCPROPERTY Company \# "0"		
+ SYMBOL 128 \f "Wingdings 2" 		
+=MIN() 	!Syntax Error, )	!Syntax Error, )
+REF words \* ROMAN	abc	abc
+ QUOTE "20200229" \@ "yy" \* Charformat 	20	20
+ =3,4528/ 10 	3,452.8	0,3453
+ =-1,000 \# "$#,##0.00;-$#,##0.00;zero" \* Caps 	$1,000.00	$1,  000
+ QUOTE "20200229"	20200229	20200229
+ SYMBOL 129 \f "Wingdings 2" 		
+QUOTE "€180,000.00 EUR"	€180,000.00 EUR	€180,000.00 EUR
+=--greeting+neg*50% \# "kx$$'"	Error! Picture string contains unmatched quotes.	Error! Picture string contains unmatched quotes.
+CREATEDATE \@ "h:mm am/pm" \* Upper	4:05 AM	4:05 AM
+DOCPROPERTY money \# "+k" 	-k	-k
+QUOTE "-0.75" \@ "hh:mm tt" \* Lower	-0.75	-0.75
+ QUOTE "95.4" \* ROMAN 	95.4	95.4
+QUOTE "0" \# "’)" 	’)	’)
+ =NOT() \# "000-00-0000" \* roman 	!Syntax Error, )	!Syntax Error, )
+ =x \# "k,’), " 	k,’), 	k,’), 
+DOCPROPERTY Company \# "+-" 		
+=+comma 	1234.5	0
+CREATEDATE \@ "HH:mm:ss" 	04:05:00	04:05:00
+CREATEDATE \@ "h:mm am/pm"	4:05 AM	4:05 AM
+=7 \# "0 'units'" 	7 units	7 units
+ =big \# "0 'units'"	1234568 units	1234567891 units
+=+-neg 	2.5	0
+ CREATEDATE \@ "MM"	09	09
+=1,000	1,000	1
+QUOTE "-7" 	-7	-7
+SYMBOL 65 \u 	A	A
+ SYMBOL 0x20AC \u	€	€
+ QUOTE "2020-01-02 03:04:05.678" \* Upper 	2020-01-02 03:04:05.678	2020-01-02 03:04:05.678
+REF TRUE \p \# "# ##0,00"	␀	␀
+=AVERAGE() \* Lower 	!Zero Divide	!Zero Divide
+ QUOTE "1,234.50" \@ "d MMMM yyyy"	1,234.50	1,234.50
+ REF x \h 	5	5
+=+big \# "0x'" \* Upper 	ERROR! PICTURE STRING CONTAINS UNMATCHED QUOTES.	ERROR! PICTURE STRING CONTAINS UNMATCHED QUOTES.
+REF big \h	1234567.891	1234567.891
+=1.005 	1.005	1.005
+ DOCPROPERTY "Long Name" \@ "h:mm am/pm"	hello WORLD again	hello WORLD again
+ =+x \# "#.#"	5	 5
+ DOCPROPERTY Day	13/04/2013	13/04/2013
+IF "a*" ! 10 \* Upper "a no"	ERROR! UNKNOWN OP CODE FOR CONDITIONAL.	ERROR! UNKNOWN OP CODE FOR CONDITIONAL.
+ COMPARE x <> "" \* Upper "a no" 	1	1
+ IF "a*" < 10  no \*  	Error! Switch argument not specified.	Error! Switch argument not specified.
+=0.0005-+(1234567.891) *3,4528 \# "0%"	-42627160140%	-4262716009%
+ DOCPROPERTY Day \* Upper 	13/04/2013	13/04/2013
+ SYMBOL 8364 \u	€	€
+ QUOTE "0" \# "+0.0;-0.0" 	0.0	00
+=99 \# "%,0);" 	%99)	␀
+DOCPROPERTY Day \@ "yy"	13	13
+=big	1234567.89	1234567891
+ =x \* ROMAN 	5	5
+ =neg 	-2.5	0
+CREATEDATE \@ "mm:ss" 	05:00	05:00
+CREATEDATE \@ "MMM. yyyy" 	Sep. 2024	Sep. 2024
+ CREATEDATE \@ "h:mm am/pm"	4:05 AM	4:05 AM
+QUOTE "13/04/2013" \@ "dd.MM.yyyy HH:mm" 	13.04.2013 00:00	13.04.2013 00:00
+ =(7) 	7	7
+=sum(1’234) 	1’234	1’234
+QUOTE "31/02/2020" 	31/02/2020	31/02/2020
+ QUOTE "1,234.50" \* Lower 	1,234.50	1,234.50
+ =1000000 \* ARABIC 	1000000	1000000
+ DOCPROPERTY "Long Name" \# "$###.00"	!Syntax Error	!Syntax Error
+ QUOTE "-7" \# "'0$'+#%"	0$-7%	0$-7%
+REF x \h	5	5
+ DOCPROPERTY Day \*  	Error! Switch argument not specified.	Error! Switch argument not specified.
+ =1’234	1’234	1’234
+ CREATEDATE \@ "yy" \* Upper	24	24
+ =(5.) 	!Syntax Error, .	!Syntax Error, .
+=1.5	1.5	!Syntax Error, .
+ SYMBOL 129 \f Arial	�	�
+ =0.0005 \# "$#,##0.00;-$#,##0.00;zero" \* FirstCap	$   0.00	$5,  000
+ QUOTE "13/04/2013"	13/04/2013	13/04/2013
+ QUOTE "0" \@ "dddd, d MMM yyyy" \* Arabic	0	0
+ =2.675 	2.675	2.675
+=7>= (+big) \# "#,##0" \* ROMAN 	   0	 ,  0
+QUOTE "13 Apr 2013"	13 Apr 2013	13 Apr 2013
+ =1000000 \# "#%"	1000000%	1000000%
+ =3,4528 \# "$###.00" \* 	Error! Switch argument not specified.	Error! Switch argument not specified.
+CREATEDATE \@ "h:mm am/pm" 	4:05 AM	4:05 AM
+SYMBOL 129 	�	�
+QUOTE "1234.5" \@ "d MMMM yyyy"	1234.5	1234.5
+IF "5" = "10" yes  \*  	Error! Switch argument not specified.	Error! Switch argument not specified.
+ CREATEDATE \@ "dd/MM/yy" \* Upper 	03/09/24	03/09/24
+ DOCPROPERTY "Long Name" \* ROMAN 	hello WORLD again	hello WORLD again
+IF x ! "5"  "a no" 	Error! Unknown op code for conditional.	Error! Unknown op code for conditional.
+IF x = 5 yes no	yes	yes
+ REF greeting \* alphabetic	Hello World	Hello World
+DOCPROPERTY Title \# "#.##0,00"	!Syntax Error	!Syntax Error
+ =sum(AVERAGE()- 1,5 >1>=2.675) \# "0"	!Zero Divide	!Zero Divide
+ QUOTE "-0.75" \# "0.00"	-0.75	-001
+=99 \* Roman	XCIX	XCIX
+ CREATEDATE \@ "ddd" \* Upper 	Tue	Tue
+ QUOTE "5" \* Upper	5	5
+SYMBOL 128 	€	€
+=PRODUCT((0.125 <_u<>99)) \* alphabetic	!Undefined Bookmark, _U	!Undefined Bookmark, _U
+=10	10	10
+ =AVERAGE() \# "+0.0;-0.0"	!Zero Divide	!Zero Divide
+=2.675 \* smallcaps 	2.675	2.675
+REF greeting \h \# "#.##0,00" \* smallcaps 	!Syntax Error	!Syntax Error
+ CREATEDATE \@ "dd/MM/yy"	03/09/24	03/09/24
+REF big \* smallcaps	1234567.891	1234567.891
+ REF greeting \h 	Hello World	Hello World
+QUOTE "95.4"	95.4	95.4
+=+TRUE \# "0.00" 	1.00	001
+QUOTE "31/02/2020" \@ "D MMMM YYYY"	2 March 2020	2 March 2020
+ CREATEDATE \@ "MM" \* Upper	09	09
+QUOTE "12 34" \@ "MM"	12 34	12 34
+CREATEDATE \@ "MMM. yyyy" \* Upper	Sep. 2024	Sep. 2024
+=0.0005 \# "#" 	 	5
+REF comma \# "#" 	1234	!Syntax Error
+=big 	1234567.89	1234567891
+ =50% 	0.5	0,5
+ =words \# "0.00"	0.00	000
+ REF x \# "$###.00" \* FirstCap 	$  5.00	$   05
+QUOTE "31-12-2019 23:59" \@ "M/d/yy"	12/31/19	12/31/19
+REF x 	5	5
+CREATEDATE \@ "dd/MM/yy" \* Upper 	03/09/24	03/09/24
+QUOTE "no number"	no number	no number
+ =(0) \# "#.##0,00" 	 .  000	   0,00
+ QUOTE "-0.75" 	-0.75	-0.75
+ COMPARE "Hello*" ! "a*" yes no \* FirstCap	Error! unknown op code for conditional.	Error! unknown op code for conditional.
+ =0.125	0.125	125
+QUOTE "Hello" \@ "dddd, d MMM yyyy" 	Hello	Hello
+QUOTE "31-12-2019 23:59" \* alphabetic	31-12-2019 23:59	31-12-2019 23:59
+ QUOTE "2020-01-02 03:04:05.678"	2020-01-02 03:04:05.678	2020-01-02 03:04:05.678
+SYMBOL 129 \f "Wingdings 2"		
+ =-0 <=big/(1.005*.5)>1 000 \* Lower 	!Missing Operator	!Syntax Error, .
+ =0.125 \# "k(.+"	k(.	k(.
+ =AND(MAX(-comma,x)-12,345) \# ",(" \* FirstCap 	,(	!Syntax Error, ,
+QUOTE "95.4" \@ "D MMMM YYYY"	95.4	95.4
+ QUOTE "13/04/2013" \@ "yyyy" 	2013	2013
+QUOTE "no number" \@ "dddd, d MMM yyyy"	no number	no number
+ SYMBOL 300 \u 	Ĭ	Ĭ
+ =neg \# "$###.00" 	$  -2.50	$   00
+=(99999.995) \# "000-00-0000"	000-10-0000	099-99-9995
+QUOTE "-7" \@ "dd/MM/yy"	-7	-7
+ CREATEDATE \@ "ddd" 	Tue	Tue
+ =comma	1234.5	0
+DOCPROPERTY "Long Name" \@ "h AM/PM"	hello WORLD again	hello WORLD again
+IF 1,000 <= ABC   \* 	Error! Switch argument not specified.	Error! Switch argument not specified.
+REF greeting	Hello World	Hello World
+ QUOTE "hello world" 	hello world	hello world
+=SUM(1,5<> SIGN(99)) \# "0.0x" \* FirstCap 	2.00	␀
+SYMBOL 65	A	A
+ =+99 	99	99
+DOCPROPERTY money \# "#,##0.00" 	-180,000.55	-180,00055
+ =words \# "’k0-’"	’k0’	’k0’
+ =1.5	1.5	!Syntax Error, .
+ REF greeting \# "$k'. +"	!Syntax Error	!Syntax Error
+ =((1.5)) 	1.5	!Syntax Error, .
+SYMBOL 129 \f Symbol 		
+ =(+99) \* Lower 	99	99
+=1000000 \# "0.0x" 	1000000.00	␀
+REF comma \h \# ")k(" \* Lower	)k(	!Syntax Error
+ QUOTE "99-1-2020"	99-1-2020	99-1-2020
+=comma 	1234.5	0
+=big \# ";(0x" \* Arabic 		
+CREATEDATE \@ "ddd" \* Upper 	Tue	Tue
+ =(MAX(ABS(12,345 %greeting,(x1y),+0.125),AVERAGE(x,007) = PRODUCT(1;0.5;5.) \# "’’-" \* MERGEFORMAT 	!Syntax Error, greeting	!Syntax Error, greeting
+ CREATEDATE \@ "ddd"	Tue	Tue
+ =OR(FALSE) *(OR(0)) \# "0,00" \* smallcaps	000	0,00
+IF 1,000 < -1 yes no \* Upper 	NO	NO
+=big \* MERGEFORMAT 	1234567.89	1234567891
+ =+99 \* Upper 	99	99
+=.5 \# "0.0x" 	0.50	!Syntax Error, .
+QUOTE "-7" \# "0k" 	-7k	-7k
+IF "abc" == "abc" yes 	Error! Unknown op code for conditional.	Error! Unknown op code for conditional.
+ DOCPROPERTY "Long Name" \@ "MM" 	hello WORLD again	hello WORLD again
+ =comma \* alphabetic 	1234.5	0
+ REF big	1234567.891	1234567.891
+ QUOTE "20200229" \@ "d 'de' MMMM" \* Upper	29 DE FEBRUARY	29 DE FEBRUARY
+CREATEDATE \@ "HH:mm:ss"	04:05:00	04:05:00
+=comma \# "-$0" 	$1234	$0
+REF greeting \h 	Hello World	Hello World
+QUOTE "2013-04-13T10:05:00" \* Lower	2013-04-13t10:05:00	2013-04-13t10:05:00
+QUOTE "1234.5" 	1234.5	1234.5
+ QUOTE "2013-04-13" \@ "hh:mm tt" \* alphabetic	2013-04-13	2013-04-13
+REF words \h	abc	abc
+ CREATEDATE \@ "dd/MM/yy" 	03/09/24	03/09/24
+=.5 \# "," 	,	!Syntax Error, .
+ SYMBOL 129 \u 		
+ CREATEDATE \@ "M/d/yy" \* Upper 	9/3/24	9/3/24
+ =0.5 \* Caps 	0.5	!Syntax Error, .
+=1.000 \# "#,##0.00;(#,##0.00)" \* alphabetic 	   1.00	1.000,  000
+=TRUE(big) \# "0%"	1%	1%
+=++12,345 	12,345	12,345
+CREATEDATE \@ "MM" 	09	09
+SYMBOL 65 \f Arial	A	A
+ QUOTE "1234.5"	1234.5	1234.5
+=1234567.891	1234567.891	1.234.567.891
+=12.345	12.345	12.345
+REF comma \h \# "+.))$k" 	.))$k	!Syntax Error
+=99999.995 	99999.995	99.999.995
+DOCPROPERTY money \# "# ##0,00" \* Charformat 	-1 80,001	  -180,00
+ QUOTE "2013-04-13T10:05:00" \* Upper	2013-04-13T10:05:00	2013-04-13T10:05:00
+ QUOTE "3 April 2013 14:05" \@ "yyyy-MM-dd" 	2013-04-03	2013-04-03
+ =(2) /50% 	4	4
+QUOTE "13 Apr 2013" \* Charformat	13 Apr 2013	13 Apr 2013
+ =-(1 000) <>A1 <=1 000< AND(,5;7 	!Syntax Error, 000	!Syntax Error, 000
+ REF comma	1,234.5	1,234.5
+CREATEDATE \@ "yy" 	24	24
+ QUOTE "hello world" \@ "HH:mm:ss" 	hello world	hello world
+=(1.005) \# "0%." 	1%.	1005%.
+=1,000 \# ";" 		
+=sum((+1.5)+ 0.125) \* smallcaps	1.625	!Syntax Error, .
+SYMBOL 128 \f Symbol		
+REF neg \# "$###.00" \* smallcaps 	$  -2.50	$   -02
+ =-nope \# "'" 	!Undefined Bookmark, NOPE	!Undefined Bookmark, NOPE
+=-neg> (words) \# "000-00-0000" 	000-00-0001	000-00-0000
+ SYMBOL 65	A	A
+SYMBOL 129 \u		
+=0.0005	0.0005	5
+QUOTE "5" \# ".%, #' " \* smallcaps 	Error! Picture String Contains Unmatched Quotes.	Error! Picture String Contains Unmatched Quotes.
+CREATEDATE \@ "h AM/PM" \* Upper 	4 AM	4 AM
+ =1.5 	1.5	!Syntax Error, .
+QUOTE "-7"	-7	-7
+ =-+1000000 \*  	Error! Switch argument not specified.	Error! Switch argument not specified.
+CREATEDATE \@ "yyyy-MM-dd"	2024-09-03	2024-09-03
+REF x \# "# ##0,00"	    005	    5,00
+=greeting \# " )’,-k%" \* Charformat 	 )’,k%	 )’,k%
+ =(comma>12.345>=+0) \# ".$%)" 	.$%)	.$%)
+COMPARE ABC < ""  no	0	0
+=neg	-2.5	0
+ =0.0005 \* Charformat	0.0005	5
+ =3,4528 \# "'a'0k+'a'" \* FirstCap	A34528ka	A3ka
+ QUOTE "0" \# "00'a',,'" 	Error! Picture string contains unmatched quotes.	Error! Picture string contains unmatched quotes.
+=1.000 \# "'a'  " \* MERGEFORMAT 	a  	a  
+REF greeting \# "# ##0,00" \* 	!Syntax Error	!Syntax Error
+ =words 	0	0
+ =1’234 >=0.5 \# "0%" 	1%	!Syntax Error, .
+ =MIN(x)	5	5
+ =0.5 \# "#.#" 	 .5	!Syntax Error, .
+ REF comma \h	1,234.5	1,234.5
+ COMPARE 1,000 <> nope  "a no" 	1	1
+ REF neg \h	-2.5	-2.5
+ =+((1))-1,000	-999	0
+CREATEDATE \@ "h AM/PM" \* Upper	4 AM	4 AM
+=99 \* roman	xcix	xcix
+ QUOTE "0" \# "#,##0.00;(#,##0.00)" \* Charformat 	   0.00	 ,  000
+=MOD(1,000,(12.345))	0.055	!Syntax Error, ,
+ SYMBOL 300 \f Symbol 	###	###
+ QUOTE "hello world" \@ "D MMMM YYYY"	hello world	hello world
+COMPARE 10 ! "a b" "a yes"  \* FirstCap	Error! unknown op code for conditional.	Error! unknown op code for conditional.
+COMPARE abc ! 1,000 yes  \* FirstCap	Error! unknown op code for conditional.	Error! unknown op code for conditional.
+=-0.0005 \* smallcaps 	-0.0005	-5
+QUOTE "5" \@ "yy" \*  	Error! Switch argument not specified.	Error! Switch argument not specified.
+CREATEDATE \@ "d. MMMM" \* Upper 	3. September	3. September
+QUOTE "12 34" \@ "yyyy"	12 34	12 34
+ =1’234 	1’234	1’234
+ =0.125 	0.125	125
+ =1234567.891 \# ")#;"	)1234568	)1234567891
+ =SIGN(COUNT((3,4528)+ ABS(A1)),(ROUND()),2.675>= DEFINED(-1.5,1234567.891>1’234) \# ","	␀	␀
+ =1.000 \# "#,##0" \* FirstCap	   1	1000,  0
+ QUOTE "-0.75" \# "k)'a'x;" \* Arabic 		
+=50% \# "#)" 	 )	 )
+ =1.005 \# "k" 	k	k
+ QUOTE "20200229" \@ "HH:mm:ss"	00:00:00	00:00:00
+SYMBOL 128 \u 		
+ =1.005 \# "0.00"	1.00	1.005
+QUOTE "no number" 	no number	no number
+ DOCPROPERTY Day \@ "dd/MM/yy" 	13/04/13	13/04/13
+QUOTE "31/02/2020" \* FirstCap 	31/02/2020	31/02/2020
+ =-PRODUCT(1000000,3) \* Caps	-3000000	-1000000,3
+ CREATEDATE \@ "M/d/yy" \* Upper	9/3/24	9/3/24
+QUOTE "5" \@ "yyyy" \* Roman 	V	V
+=50% \# "#" 	 	 
+ =007 \# "++;-$ ;" 		
+=neg 	-2.5	0
+ SYMBOL 128 \f Symbol 		
+ SYMBOL 65 \f "Wingdings 2" 		
+ QUOTE "2013-04-13" 	2013-04-13	2013-04-13
+=1234567.891 	1234567.891	1.234.567.891
+ =12,345 \# ".+.%),;"	..%),	..%),
+REF comma \h \# "0k%'-)%"	Error! Picture string contains unmatched quotes.	!Syntax Error
+SYMBOL 129 \u 		
+ =+comma*-0.5<words ^ 50%^0 \# "#,##0.00" \* ROMAN 	   1.00	!Syntax Error, .
+QUOTE "1,234.50" \# "0" \* Charformat 	1234	!Syntax Error
+IF abc == 10  no \* FirstCap 	Error! unknown op code for conditional.	Error! unknown op code for conditional.
+=greeting=(FALSE) \# "# ##0,00" \* Caps 	    001	    1,00
+=1234567.891 \# "0(" \* alphabetic	1234568(	1234567891(
+=(1>= 0.0005 >50%*0=2.675) \# "$#,##0.00;-$#,##0.00;zero"	zero	zero
+ QUOTE "13 Apr 2013" \@ "HH:mm:ss"	00:00:00	00:00:00
+ =10 \# "’.(’);" 	’.(’)	’.(’)
+CREATEDATE \@ "MM" \* Upper 	09	09
+=99999.995/10 	10000	9.999.999,5
+ COMPARE 10 == 10  no	Error! Unknown op code for conditional.	Error! Unknown op code for conditional.
+ QUOTE "2013-04-13T10:05:00" \@ "d 'de' MMMM" \* 	Error! Switch argument not specified.	Error! Switch argument not specified.
+ =2.675 \# "k"	k	k
+ =SUM() \# "00000" 	00000	00000
+=-PRODUCT()	-1	-1
+ SYMBOL 129 \u		
+ =3,4528 \# "#,##0.00" 	34,528.00	3,45280
+CREATEDATE \@ "M/d/yy" \* Upper 	9/3/24	9/3/24
+ CREATEDATE \@ "yyyy" 	2024	2024
+ QUOTE "0" \@ "MM"	0	0
+ =0.5 \# "$#,##0.00;-$#,##0.00;zero" 	$   0.50	!Syntax Error, .
+QUOTE "0" \@ "h AM/PM" 	0	0
+ =0 \# "#"	 	 
+=(99999.995) \# "0%" 	100000%	99999995%
+ =2 \# "#) ((%" \* Caps	2) ((%	2) ((%
+=-1,000	-1,000	-1
+QUOTE "no number" \# "’;%.,"	!Syntax Error	!Syntax Error
+=MIN(big) \# "%('a'("	%(a(	%(a(
+SYMBOL 129 \f "Wingdings 2" 		
+QUOTE "Hello" \@ "D MMMM YYYY" 	Hello	Hello
+=greeting \# "+0.0;-0.0"	0.0	00
+QUOTE "20200229" \@ "yy"	20	20
+ QUOTE "-7" \* ARABIC 	-7	-7
+ =neg \# "'a'k,;)-(0" \* MERGEFORMAT 	)(2	ak,
+ QUOTE "2020-01-02 03:04:05.678" \@ "HH:mm:ss"	03:04:05	03:04:05
+COMPARE "Hello*" <> "10" "a yes" "a no"	1	1
+IF "*b*" = ""   \* ROMAN 	ROMAN	ROMAN
+ DOCPROPERTY Day \# "0" \* Charformat 	13	13
+=1.005 \# "’;k"	’	’
+=1.005	1.005	1.005
+ REF comma \# ")k%#." \* Upper 	)K%1234.	!Syntax Error
+=(sum()) \# "$."	$.	$.
+QUOTE "0" \# "+0.0;-0.0" 	0.0	00
+REF comma 	1,234.5	1,234.5
+ QUOTE "95.4" 	95.4	95.4
+DOCPROPERTY Day \@ "D MMMM YYYY" 	13 April 2013	13 April 2013
+DOCPROPERTY Day \@ "d 'de' MMMM" \* alphabetic 	13 de April	13 de April
+ QUOTE "€180,000.00 EUR" \* Arabic 	€180,000.00 EUR	€180,000.00 EUR
+QUOTE "3 April 2013 14:05" \@ "d. MMMM" \* Charformat	3. April	3. April
+SYMBOL 300 \u	Ĭ	Ĭ
+=_u> x<> 5. >=big<=(x)=MAX()<,5 \# ")';k%#(" \* roman 	!Undefined Bookmark, _U	!Undefined Bookmark, _U
+ =1000000 \# ")-.’,'a')" \* Upper 	).’,A)	).’,A)
+IF x <> x   \* Lower 	lower	lower
+QUOTE "0" \@ "D MMMM YYYY"	0	0
+COMPARE x <> "a?c" yes no 	1	1
+=TRUE() \# "0.0x"	1.00	␀
+=words > 2 \# "# ##0,00"	    000	    0,00
+ DOCPROPERTY Day \# ".%’##k" 	.%13k	.%13k
+DOCPROPERTY Company \* 		
+=(-x) \# "000-00-0000" 	-000-00-0005	-000-00-0005
+ =2 	2	2
+ QUOTE "12 34" \@ "mm:ss"	12 34	12 34
+ QUOTE "13 Apr 2013"	13 Apr 2013	13 Apr 2013
+ QUOTE "31-12-2019 23:59" 	31-12-2019 23:59	31-12-2019 23:59
+=3,4528 \# "))#0" 	))34528	)) 3
+ =1,000 \# "0 'units'" \* alphabetic 	1000 units	1 units
+REF words \h \* Caps 	Abc	Abc
+=99999.995<--2.675> big \# "$#,##0.00;-$#,##0.00;zero"	zero	zero
+ =007 >= +words% +1<1000000 \# "#,##0" \* Caps	   1	1,  0
+=(TRUE) \* roman	i	i
+ =+2 \* MERGEFORMAT	2	2
+QUOTE "31/02/2020" \@ "dddd, d MMM yyyy" 	Monday, 2 Mar 2020	Monday, 2 Mar 2020
+ REF x \h \# "0 'units'" \* Upper	5 UNITS	5 UNITS
+REF greeting \# "#" 	!Syntax Error	!Syntax Error
+REF words \h 	abc	abc
+ QUOTE "€180,000.00 EUR" 	€180,000.00 EUR	€180,000.00 EUR
+QUOTE "2013-04-13" \@ "dddd, d MMM yyyy"	Saturday, 13 Apr 2013	Saturday, 13 Apr 2013
+ =0.125 \* FirstCap	0.125	125
+ CREATEDATE \@ "d. MMMM" 	3. September	3. September
+DOCPROPERTY Day \@ "MMM. yyyy"	Apr. 2013	Apr. 2013
+=1000000 	1000000	1000000
+DOCPROPERTY money \# "x’’.'x%x"	Error! Picture string contains unmatched quotes.	Error! Picture string contains unmatched quotes.
+QUOTE "€180,000.00 EUR" \* ROMAN	€180,000.00 EUR	€180,000.00 EUR
+ DOCPROPERTY Bytes \@ "d MMMM yyyy"	␀	␀
+QUOTE "95.4" \# "#,+" \* FirstCap 	95	95,
+QUOTE "no number" \* Upper 	NO NUMBER	NO NUMBER
+ COMPARE 10 >= 10 "a yes" "a no" \* Roman	I	I
+REF x \h \# "# ##0,00"	    005	    5,00
+ =big \# "0,00"	1,234,568	1234567891,00
+=1000000 \# "# ##0,00" 	1,0 00,000	1000 000,00
+ QUOTE "13 Apr 2013" \@ "h AM/PM" \* Arabic 	12 AM	12 AM
+ =3	3	3
+COMPARE 5.0 == ABC  "a no" \* FirstCap	Error! unknown op code for conditional.	Error! unknown op code for conditional.
+DOCPROPERTY Day \@ "yyyy"	2013	2013
+=NOPE(+7^ greeting +.5> 12,345 ^2.675 /_u,(SUM()<> 1.5 %1e3),INT(comma;007;1>=(12.345) > ROUND(big,ABS(,(TRUE)) \# "#%-++’')"	!Syntax Error, +	!Syntax Error, +
+ DOCPROPERTY "Long Name" \* 	Error! Switch argument not specified.	Error! Switch argument not specified.
+QUOTE "13 Apr 2013" 	13 Apr 2013	13 Apr 2013
+CREATEDATE \@ "yyyy-MM-dd" \* Upper 	2024-09-03	2024-09-03
+QUOTE "5" \# "# ##0,00" 	    005	    5,00
+=IF() \# "000-00-0000"	!Syntax Error, )	!Syntax Error, )
+ =3,4528 \# "#,##0.00"	34,528.00	3,45280
+=comma \# "," 	,	,
+=1.000 \# "0.00" 	1.00	1.000
+ =1000000 \* FirstCap 	1000000	1000000
+COMPARE "*b*" > -1 "a yes" no 	0	0
+ =INT(2.675) \# "(-) ’"	() ’	() ’
+QUOTE "20200229" \# "#,##0.00;(#,##0.00)"	20,200,229.00	20.200.229,  000
+ =007 -1.000 + 1.000%+1’234-1	1’239.01	250
+DOCPROPERTY Day \@ "M/d/yy"	4/13/13	4/13/13
+ IF greeting > 1,000 "a yes"  \*  	Error! Switch argument not specified.	Error! Switch argument not specified.
+=-99999.995 	-99999.995	-99.999.995
+ QUOTE "3 April 2013 14:05" \@ "d 'de' MMMM" 	3 de April	3 de April
+QUOTE "95.4" \# ".,;" \* Upper 	.,	.,
+COMPARE "5" == ABC yes no \* Caps 	Error! Unknown Op Code For Conditional.	Error! Unknown Op Code For Conditional.
+ QUOTE "20200229" \@ "d. MMMM"	29. February	29. February
+ QUOTE "2013-04-13T10:05:00" 	2013-04-13T10:05:00	2013-04-13T10:05:00
+=TRUE<sum() \# "# ##0,00" 	    000	    0,00
+ QUOTE "20200229" \# "'a''a'$’-- "	aa$’ 	aa$’ 
+ SYMBOL 65 \f "Wingdings 2"		
+=-0.5 	-0.5	!Syntax Error, .
+ QUOTE "95.4" \@ "d 'de' MMMM" \* Charformat 	95.4	95.4
+=0.5/12.345	0.041	!Syntax Error, .
+=neg \# "0"	-2	0
+ =1 000 	!Missing Operator	!Missing Operator
+ REF x \h \*  	Error! Switch argument not specified.	Error! Switch argument not specified.
+DOCPROPERTY Day \# "#,##0" 	  13	13,  0
+ =+-0.5-x \* ROMAN	-5.5	!Syntax Error, .
+=1.005 \# " %.'a'$0’'a'" 	 %.a$1a	 %.a$1’005a
+QUOTE "95.4" \@ "d 'de' MMMM" \* 	Error! Switch argument not specified.	Error! Switch argument not specified.
+ =neg \* FirstCap 	-2.5	0
+=+99999.995 	99999.995	99.999.995
+SYMBOL 129 \f Symbol		
+=PRODUCT() \# "-("	(	(
+ =99999.995 \* Caps 	99999.995	99.999.995
+ =++(2.675)%-7	-6.973	19,75
+=1.5 \# "#%" \* Charformat	2%	!Syntax Error, .
+=10 	10	10
+QUOTE "3 April 2013 14:05" \@ "T" 	3 April 2013 14:05	3 April 2013 14:05
+SYMBOL -1 \f "Wingdings 2" 	###	###
+ =2	2	2
+SYMBOL 128 \f "Wingdings 2"		
+QUOTE "13/04/2013"	13/04/2013	13/04/2013
+ QUOTE "2013-04-13T10:05:00"	2013-04-13T10:05:00	2013-04-13T10:05:00
+REF comma \# "#,##0.00"	1,234.50	!Syntax Error
+DOCPROPERTY Day \# " +"	 	 
+=+2.675 - big	-1234565.216	-1.234.565.216
+=-words \# "+0.0;-0.0"	0.0	00
+ DOCPROPERTY Money \* Upper	ABOUT €-180,000.55 EUR	ABOUT €-180,000.55 EUR
+ SYMBOL 128 \u 		
+ =(FALSE) \# "#,##0"	   0	 ,  0
+ =1	1	1
+=12,345 \# "-.’$"	.’$	.’$
+DOCPROPERTY Day \@ "MM" 	04	04
+ =50% \# "0 'units'"	0 units	0 units
+ =10	10	10
+QUOTE "20200229" \# "’" \* Caps 	’	’
+DOCPROPERTY Money \# "00000"	-180001	-00180
+ =0.0005*12,345	6.1725	61,725
+=12,345 \# "#-" \*  	Error! Switch argument not specified.	Error! Switch argument not specified.
+=12.345 \* alphabetic 	12.345	12.345
+=IF(TRUE(0,A1 +99999.995,+3,4528)%IF(A1>0.125,+(1000000 * ,5),(1e3))	␀	!Syntax Error, ,
+CREATEDATE \@ "d. MMMM" 	3. September	3. September
+REF big \h \# "k',(" \* Arabic 	Error! Picture string contains unmatched quotes.	Error! Picture string contains unmatched quotes.
+ QUOTE "31-12-2019 23:59" \@ "MMM. yyyy"	Dec. 2019	Dec. 2019
+ =(2) \# ",$-.++" \* Charformat	,$.	,$.
+=-sum() \# "#.##0,00"	 .  000	   0,00
+=1e3+ -comma< ROUND(greeting,(-1e3,+(0.5) \* roman	!Missing Operator	!Missing Operator
+DOCPROPERTY Day \# "'a';k"	a	a
+ =-.5 \# "0.00" 	-0.50	!Syntax Error, .
+ =(2)<> 12,345 \# ")#" 	)1	)1
+=1.005 \# "0%" \* alphabetic	1%	1005%
+=(words) \# ",+.0"	,.0	,0
+=(AVERAGE(1,5<nope)) \# "# ##0,00" 	!Undefined Bookmark, NOPE	!Undefined Bookmark, NOPE
+ =-2.675 	-2.675	-2.675
+=-7<= 1’234 \# " )$;x)0%"	 )$	 )$
+=12,345 \# "(#k'a')"	(12345ka)	(12ka)
+=12.345 \# "kk)," 	kk),	kk),
+=1.000 \# "#.##0,00" 	1.  000	1.000,00
+=1.5+(007) \# "$###.00"	$  8.50	!Syntax Error, .
+=(+(PRODUCT())) \# ".0-’'’-+"	Error! Picture string contains unmatched quotes.	Error! Picture string contains unmatched quotes.
+QUOTE "2013-04-13" \* FirstCap 	2013-04-13	2013-04-13
+=COUNT(0.5,1.5,3)	3	!Syntax Error, .
+QUOTE "2013-04-13"	2013-04-13	2013-04-13
+COMPARE "a b" > nope  	0	0
+ =007 \# "0.0x"	7.00	␀
+ REF comma \# "(;+'a'0’" 	(	!Syntax Error
+=big \# "%."	%.	%.
+=-TRUE \# "+kk#+(k)" 	-kk1(k)	-kk1(k)
+ DOCPROPERTY Money \# "#,##0"	-180,001	-180,001
+=COUNT(INT(nope>=1%12,345>=5.) \# "0"	!Undefined Bookmark, NOPE	!Undefined Bookmark, NOPE
+ QUOTE "1,234.50" \# "(#-" 	(1234	!Syntax Error
+QUOTE "31-12-2019 23:59" \@ "ddd" 	Tue	Tue
+ =12,345 	12,345	12,345
+QUOTE "95.4" \# "#" 	95	95
+=2.675 \* ROMAN	2.675	2.675
+=+2.675=(1,000<=1,5	!Syntax Error, ,	!Unexpected End of Formula
+SYMBOL 65 \f Symbol		
+=words \# "#,##0.00" 	   0.00	 ,  000
+ =COUNT() \# "00000" \* Lower	00000	00000
+ =3,4528 \# "#,##0.00;(#,##0.00)"	34,528.00	3,45280
+ QUOTE "2013-04-13" \# "$;0'-''a'," 	!Syntax Error	!Syntax Error
+QUOTE "2020-01-02 03:04:05.678" \@ "dddd, d MMM yyyy"	Thursday, 2 Jan 2020	Thursday, 2 Jan 2020
+=1.5 \# "(’(#;)+" 	(’(2	!Syntax Error, .
+=(3)	3	3
+ =sum() \# "%" 	%	%
+DOCPROPERTY Money \# "#.##0,00" \* Charformat 	-180,000.55000	 -180,00
+ COMPARE nope >= "*b*"  "a no" \* roman	i	i
+ QUOTE "-0.75" \* alphabetic	-0.75	-0.75
+ QUOTE "-7" \# "x'$+" \* Lower	error! picture string contains unmatched quotes.	error! picture string contains unmatched quotes.
+ =3 \* 	Error! Switch argument not specified.	Error! Switch argument not specified.
+ =INT(greeting) \# "0,00" \* Lower	000	0,00
+DOCPROPERTY Author \# "$#,##0.00;-$#,##0.00;zero" 	Error! Unknown document property name.	Error! Unknown document property name.
+=2.675 \# "0.0x" 	2.67	␀
+ IF 1,000 < 5   \* Caps	Caps	
+=-big	-1234567.89	-1234567891
+=(1’234)- 0.5<>.5 \# "#,##0.00;(#,##0.00)"	   1.00	!Syntax Error, .
+=-1000000	-1000000	-1000000
+ =sum( \* Charformat	!Unexpected End of Formula	!Unexpected End of Formula
+QUOTE "1234.5" \# "$(;"	$(	$(
+ QUOTE "31/02/2020" \@ "d 'de' MMMM"	2 de March	2 de March
+=3,4528> words \* Roman 	I	I
+ =12.345 \# " "	 	 
+QUOTE "5" \# "0.00" \*  	Error! Switch argument not specified.	Error! Switch argument not specified.
+ QUOTE "31/02/2020" 	31/02/2020	31/02/2020
+ =1.005 \# "#,##0.00"	   1.00	1.005,  000
+CREATEDATE \@ "MM"	09	09
+ =(1’234 + neg) \* Caps	1’231.5	1’234
+ =+-12.345^2.675>1 \# "#,##0" 	   0	 ,  0
+ =-12.345 \# "'x" \* Lower	error! picture string contains unmatched quotes.	error! picture string contains unmatched quotes.
+ =PRODUCT() \# "k0" \* Caps	K1	K1
+ SYMBOL 169 \f Arial 	©	©
+ IF "10" < "a?c"  "a no" \* Upper	A NO	A NO
+QUOTE "-0.75" \# "$., %"	$., %	$., %
+ =x+-(TRUE(1234567.891,7))	4	4
+ QUOTE "hello world" \@ "dd.MM.yyyy HH:mm" \* Charformat	hello world	hello world
+ =(greeting)< -1234567.891 \# "#,##0.00;(#,##0.00)" 	   0.00	 ,  000
+ =-words \# "# ##0,00"	    000	    0,00
+ =SIGN(1 000) \# "- "	!Syntax Error, 000	!Syntax Error, 000
+ QUOTE "5" \# "-%(" \* FirstCap	%(	%(
+ DOCPROPERTY money \# "0" \* smallcaps	-180001	-180
+QUOTE "2013-04-13T10:05:00" 	2013-04-13T10:05:00	2013-04-13T10:05:00
+ REF comma \h \# "#,##0.00;(#,##0.00)"	1,234.50	!Syntax Error
+ =PRODUCT(MAX(AND(1000000+comma),SUM())) \# "," 	,	!Syntax Error, ,
+QUOTE "no number" \* Caps	No Number	No Number
+ =big >=99999.995 \# "+0.0;-0.0"	1.0	01
+ =.5	0.5	!Syntax Error, .
+ QUOTE "-7" \# ".#$#;’)"	’)	’)
+DOCPROPERTY Money \@ "M/d/yy" \* smallcaps 	About €-180,000.55 Eur	About €-180,000.55 Eur
+ DOCPROPERTY Day \# "000-00-0000" \* Caps 	000-00-0013	000-00-0013
+DOCPROPERTY Category \# "(’;"	␀	␀
+ =2 \# "#,##0.00"	   2.00	2,  000
+QUOTE "13 Apr 2013" \@ "h:mm am/pm" \* smallcaps	12:00 Am	12:00 Am
+ =2 \# "'a'kk%)$#;"	akk%)$2	akk%)$2
+ =1.005= (99999.995) \# "(%)."	(%).	(%).
+DOCPROPERTY money \# "$#,##0.00;-$#,##0.00;zero" 	$180,000.55	$180,00055
+=+_u<> +2-.5<=12.345	!Undefined Bookmark, _U	!Undefined Bookmark, _U
+ =big \# "%'a'(" 	%a(	%a(
+=2	2	2
+=(+007<= 12.345-ABS(2.675)) \# ")" \* MERGEFORMAT 	)	)
+=+0.5=0 \# "’-+'a'+"	’a	!Syntax Error, .
+ =(3,4528) \# "$#,##0.00;-$#,##0.00;zero" 	$34,528.00	$3,45280
+ =1000000 /12.345	81004.455	81
+ =MIN() \# "0#.0 " 	!Syntax Error, )	!Syntax Error, )
+QUOTE "20200229" \# "#,##0.00;(#,##0.00)" \* Charformat	20,200,229.00	20.200.229,  000
+ REF x \h \# "0.00" 	5.00	005
+ QUOTE "-7" \# "#,##0.00;(#,##0.00)" 	(   7.00)	(7,  000)
+ =-3,4528 <>1e3+3>=comma*_u \# "-'a''a'.’" 	!Missing Operator	!Missing Operator
+SYMBOL 65 \f "Wingdings 2" 		
+ =1,000 \# "k($)(%'a'+" \* smallcaps 	K($)(%a	K($)(%a
+ =.5- 007 	-6.5	!Syntax Error, .
+ =ABS(	!Unexpected End of Formula	!Unexpected End of Formula
+QUOTE "2020-01-02 03:04:05.678" \@ "MMM. yyyy" 	Jan. 2020	Jan. 2020
+QUOTE "20200229" \# "+0.0;-0.0" \* ROMAN 	20200229.0	20.200.229
+QUOTE "13/04/2013" \@ "dd.MM.yyyy HH:mm"	13.04.2013 00:00	13.04.2013 00:00
+=greeting \# "$###.00" 	$   .00	$   00
+ =12.345	12.345	12.345
+=-neg-0.125 \* Upper 	2.375	-125
+ REF x \n \# ".’%$"	␀	␀
+ =12.345+ 12,345 	12,357.345	12.357,345
+ QUOTE "-7" \# ",'a'kx),'" 	Error! Picture string contains unmatched quotes.	Error! Picture string contains unmatched quotes.
+ QUOTE "5" \# "#,##0" 	   5	5,  0
+ QUOTE "3 April 2013 14:05"	3 April 2013 14:05	3 April 2013 14:05
+ IF greeting <> words  no	no	no
+ =1 \# "0 -#" 	0 -1	0 -1
+QUOTE "31-12-2019 23:59" \@ "hh:mm tt"	31-12-2019 23:59	31-12-2019 23:59
+ =1000000/1.5 	666666.7	!Syntax Error, .
+ =(12,345)+FALSE \# "0%" 	12345%	12%
+=-greeting 	0	0
+QUOTE "95.4" \# "$#,##0.00;-$#,##0.00;zero" 	$  95.40	$95,4 000
+=007>0.125-(1’234) \# "000-00-0000" \* smallcaps 	000-00-0001	000-00-0001
+ =sum(-007) 	-7	-7
+ QUOTE "1,234.50" \# "00000"	01234	!Syntax Error
+REF x \h \# "." \* Charformat 	.	.
+ =TRUE(99999.995)<>12,34,567- 1e3 -+x <1,5- 1.005 \# "%" \* smallcaps 	!Syntax Error, ,	!Missing Operator
+ =12.345 ^7	43695595.241	43.695.595.240.774.380.000.000.000.000
+ =0.0005 \# "+0.0;-0.0" 	0.0	05
+QUOTE "13/04/2013" \@ "d. MMMM"	13. April	13. April
+ QUOTE "Hello" \* Upper 	HELLO	HELLO
+ QUOTE "20200229" \# "000-00-0000" 	020-20-0229	020-20-0229
+ COMPARE 5.0 >= "abc"  "a no"	0	0
+QUOTE "20200229" \# "#.##0,00" 	20,200,229.  000	20.200.229,00
+ =.5 \# "0 'units'"	0 units	!Syntax Error, .
+ QUOTE "20200229" \# "k++-k" 	kk	kk
+ =(+(99)) \# "#.##0,00" 	99.  000	  99,00
+IF "10" ! -1   \* Lower	error! unknown op code for conditional.	error! unknown op code for conditional.
+QUOTE "2013-04-13" \@ "d MMMM yyyy"	13 April 2013	13 April 2013
+ REF words \p \# "x’,;’"	␀	␀
+=big \# "000-00-0000"	001-23-4568	1234-56-7891
+ =(007) \# "$###.00" \* alphabetic	$  7.00	$   07
+DOCPROPERTY money \# "0%" 	-180001%	-180%
+COMPARE "abc" = "a*"  	1	1
+ REF neg \# "000-00-0000" 	-000-00-0002	-000-00-0002
+=2 \# "%$''k ;" 	%$k 	%$k 
+=FALSE \# "0.00" 	0.00	000
+ =3,4528 \# "0 'units'" \* FirstCap	34528 units	3 units
+ =OR(-007<=INT(_u;big) =IF()/1.000-,5<=FALSE	!Undefined Bookmark, _U	!Undefined Bookmark, _U
+DOCPROPERTY Day \*  	Error! Switch argument not specified.	Error! Switch argument not specified.
+ =-50%	-0.5	-0,5
+QUOTE "1,234.50" \# "#,##0"	1,234	!Syntax Error
+ COMPARE 007 = 10 "a yes" no	0	0
+ QUOTE "13/04/2013" \@ "h AM/PM" \* Charformat	12 AM	12 AM
+ DOCPROPERTY Money \* smallcaps 	About €-180,000.55 Eur	About €-180,000.55 Eur
+ QUOTE "13/04/2013" \* alphabetic 	13/04/2013	13/04/2013
+ QUOTE "no number" \@ "mm:ss" \* smallcaps 	No Number	No Number
+=(12.345) +007 \# "$###.00"	$ 19.34	$12.352
+ SYMBOL 128 \u		
+=10 \* MERGEFORMAT 	10	10
+=.5 \# "#);+k)+'a'" \* FirstCap	 )	!Syntax Error, .
+ REF big \# "#,##0" 	1,234,568	1234567891,  0
+=(COUNT(neg) 	!Unexpected End of Formula	!Unexpected End of Formula
+ =(7) \# "(%" 	(%	(%
+=1,000= (99) \# ")" 	)	)
+DOCPROPERTY money \# "00000" \* smallcaps 	-180001	-00180
+QUOTE "3 April 2013 14:05" \@ "mm:ss" 	05:00	05:00
+REF words \* Caps	Abc	Abc
+ QUOTE "-7" \* Arabic	-7	-7
+QUOTE "1,234.50" \# "#k+))+ ,"	1234k)) ,	!Syntax Error
+=7 \# ",)" 	,)	,)
+QUOTE "20200229" \@ "yyyy-MM-dd"	2020-02-29	2020-02-29
+ REF A1 \# "'a'#$-(" \* Upper 	␀	␀
+=-1234567.891 ^1.000 \* FirstCap	-1234567.891	␀
+ =neg \# "0" 	-2	0
+ =.5 \# "0-0k#" 	0-0k 	!Syntax Error, .
+IF "abc" <> 10 yes "a no" 	yes	yes
+=TRUE \* Roman 	I	I
+ =1234567.891 \# ")$(+;),$" 	)$(	)$(
+REF x \* Roman	V	V
+=+1.005 \# "'a'%-" \* Charformat	a%	a%
+ =+SIGN(neg;AND()>=comma \* ARABIC 	!Syntax Error, ;	!Syntax Error, )
+=+3,4528 \# ",,,%,("	,,,%,(	,,,%,(
+QUOTE "13/04/2013" \@ "d. MMMM" 	13. April	13. April
+ =1234567.891 \# "%%#)#;)" 	%%123456)8	%%123456789)1
+ IF words >= "abc" \* Upper "a no" \* Lower		
+=0.125 \# "0.00"	0.12	125
+ REF big \# "'(,-;0)" \* smallcaps 	Error! Picture String Contains Unmatched Quotes.	Error! Picture String Contains Unmatched Quotes.
+ DOCPROPERTY Title 	The big title	The big title
+ QUOTE "95.4" \# "'a' #)()" \* Caps	A 95)()	A 95)()
+ =0.0005 \# "’;-$$,.%"	’	’
+=50% \# "0.00"	0.50	000
+ =-(greeting>=+1.5) \# "# ##0,00" 	    000	!Syntax Error, .
+ =99 >=0.125 \# "#.##0,00" \* Charformat	1.  000	   0,00
+ QUOTE "20200229" \@ "d. MMMM" 	29. February	29. February
+ IF "10" <> 5 \* Upper no \* alphabetic 		
+QUOTE "99-1-2020" \@ "mm:ss" 	00:00	00:00
+ =((-2.675)) \* ROMAN	-2.675	-2.675
+=12,345 \# "# ##0,00" 	  12,345	   12,35
+QUOTE "31/02/2020" \@ "D MMMM YYYY" \* FirstCap 	2 march 2020	2 march 2020
+ =-1,000 \# "%" 	%	%
+ REF x1y \h 	␀	␀
+ DOCPROPERTY money \# "#,##0" \* ROMAN 	-180,001	-180,001
+ =-+2.675/OR(1000000,3,words)* 50%	-1.338	!Syntax Error, ,
+ =COUNT() \# "0.0x"	0.00	␀
+ =TRUE(007) \# "+." 	.	.
+IF greeting < "10"   		
+ QUOTE "-7" \# "$###.00" \* ROMAN 	$  -7.00	$   -07
+QUOTE "-0.75" \# "# ##0,00" \* Caps	    -001	    -0,75
+ REF neg \h \# "+0.0;-0.0" \* Arabic	2.5	02
+ =-TRUE 	-1	-1
+DOCPROPERTY Pages \@ "hh:mm tt" 	␀	␀
+ DOCPROPERTY "Long Name" \@ "dd.MM.yyyy HH:mm" \* smallcaps	Hello World Again	Hello World Again
+=FALSE()-big	-1234567.89	-1234567891
+ IF "5" <= x "a yes" no \* Upper	A YES	A YES
+QUOTE "0" \# ",("	,(	,(
+=big \# "'x',"	x,	x,
+ QUOTE "20200229" 	20200229	20200229
+ QUOTE "-0.75" \# "," 	,	,
+ REF greeting \h \# "0%"	!Syntax Error	!Syntax Error
+DOCPROPERTY "Long Name" \@ "dd.MM.yyyy HH:mm" \* smallcaps	Hello World Again	Hello World Again
+DOCPROPERTY Title \* Upper 	THE BIG TITLE	THE BIG TITLE
+=3,4528-ABS(-neg)	34,525.5	3,4528
+=0.5 \# "kk'a',-" 	kka,	!Syntax Error, .
+ COMPARE .5 <= "5" "a yes" no \* 	Error! Switch argument not specified.	Error! Switch argument not specified.
+ =neg \# "00000" 	-00002	00000
+ REF x \# "#);("	5)	5)
+DOCPROPERTY Day \# "#.#" 	13	13
+ QUOTE "95.4" \# "#k#$"	9k5$	9k5$
+=PRODUCT() \# "+0.0;-0.0" \* alphabetic 	1.0	01
+QUOTE "99-1-2020" \@ "M/d/yy"	4/8/20	4/8/20
+ =-12,345 \* alphabetic 	-12,345	-12,345
+IF words == ""  "a no"	Error! Unknown op code for conditional.	Error! Unknown op code for conditional.
+ =-ABS(1’234) 	-1’234	-1’234
+ =10+comma- 99 \# "0" \* ARABIC	1146	-89
+ =10 \# "000-00-0000"	000-00-0010	000-00-0010
+ QUOTE "1234.5" \@ "d MMMM yyyy"	1234.5	1234.5
+=+(comma /big^0.0005)	1225.8726	0
+=1234567.891 \# "-%"	%	%
+REF big \h \# "(',.;+.+" 	Error! Picture string contains unmatched quotes.	Error! Picture string contains unmatched quotes.
+ QUOTE "20200229" \@ "yyyy"	2020	2020
+ =12.345 \# "# ##0,00" 	    012	12 345,00
+ QUOTE "2020-01-02 03:04:05.678" \@ "mm:ss"	04:05	04:05
+=-PRODUCT() \# "# ##0,00"	    -001	    -1,00
+ QUOTE "13 Apr 2013" \@ "yyyy"	2013	2013
+=FALSE \# "0%" 	0%	0%
+DOCPROPERTY Day \@ "HH:mm:ss" 	00:00:00	00:00:00
+ QUOTE "-0.75" \# "#,##0" \* Lower 	   -1	 -,750
+REF nope \p 	␀	␀
+ QUOTE "1,234.50" \# "0.0x" \* Lower	1234.50	!Syntax Error
+ =(1.005 = greeting^2=comma)--sum(12,34,567<=7,-TRUE,0 <>7) 	12	!Syntax Error, ,
+=((comma^ 99)/ -10)	-114187438956528880000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000	0
+QUOTE "3 April 2013 14:05" \@ "yyyy-MM-dd"	2013-04-03	2013-04-03
+ =1000000 \# "#%%+-" 	1000000%%	1000000%%
+ DOCPROPERTY Day \# "0.00" \* MERGEFORMAT 	13.00	013
+ =NOPE(0.0005;nope <>x> 3,4528% 1,5= x;(0.5 >=1>2.675))	!Syntax Error, 0	!Syntax Error, 0
+=99 \* roman 	xcix	xcix
+=(-1’234) 	-1’234	-1’234
+QUOTE "2013-04-13T10:05:00" \@ "MM" \* Arabic	04	04
+ QUOTE "20200229" \# " "	 	 
+QUOTE "1,234.50" \# "# ##0,00" 	   1,234	!Syntax Error
+DOCPROPERTY Money \# "k'0(#" 	Error! Picture string contains unmatched quotes.	Error! Picture string contains unmatched quotes.
+=0 \# "(;#0"	(	(
+ QUOTE "95.4" \# "0"	95	95
+ =(-greeting) \# "';'%+k0"	;%k0	;%k0
+DOCPROPERTY Day \@ "d MMMM yyyy" 	13 April 2013	13 April 2013
+ =1,000 \# "0.0x"	1000.00	␀
+REF TRUE \n \# "+ x(" \* smallcaps 	␀	␀
+QUOTE "2020-01-02 03:04:05.678" \@ "d. MMMM" \* FirstCap	2. january	2. january
+ QUOTE "13/04/2013" \@ "ddd" \* Charformat	Sat	Sat
+ =FALSE \# "(’'a'%()#"	(’a%() 	(’a%() 
+DOCPROPERTY Day \# "$###.00"	$ 13.00	$   13
+=(2.675) \# "’ k)%’" \* MERGEFORMAT	’ k)%’	’ k)%’
+ =12,345<>007%_u ^ 1.005* (PRODUCT(1,5,007) 	!Missing Operator	!Missing Operator
+QUOTE "99-1-2020"	99-1-2020	99-1-2020
+ =x \# "$#,##0.00;-$#,##0.00;zero" \* Lower	$   5.00	$5,  000
+ REF big \h \# "# ##0,00" 	1,2 34,568	1234567 891,00
+QUOTE "95.4" \# "00000"	00095	00095
+ =50% \# "0%" \* Caps	0%	0%
+=FALSE(5. % 007/ TRUE*1,000<=(12,34,567)	!Syntax Error, .	!Syntax Error, .
+QUOTE "-7" \# "',’"	Error! Picture string contains unmatched quotes.	Error! Picture string contains unmatched quotes.
+ DOCPROPERTY Money \# "."	.	.
+ DOCPROPERTY Money \# "0%" 	-180001%	-180%
+ =1 >1234567.891<> (AND(0.5,99))- .5 \# "$###.00" \* ROMAN 	$  1.00	!Syntax Error, .
+QUOTE "20200229" \@ "MM" \* alphabetic	02	02
+ COMPARE "*b*" >= abc yes no \*  	Error! Switch argument not specified.	Error! Switch argument not specified.
+=12,345 \* Arabic	12,345	12,345
+ =1.000 \# "#-.(" \* alphabetic	1.(	1000.(
+ =12,345 \# "#.##0,00"	12,345.  000	  12,35
+ COMPARE 10 > -1 yes  \* Roman	I	I
+=words \# "+0.0;-0.0" 	0.0	00
+=TRUE \* Roman	I	I
+ =INT(1.000)-1.5 \* Arabic	-0.5	!Syntax Error, .
+ QUOTE "1234.5" \# "#.##0,00" \* alphabetic	1,234.5 000	1.234,50
+=3,4528 \# "0.00" \* Arabic	34528.00	003
+=TRUE(.5) -0.125 \# "#,##0.00" 	   0.88	!Syntax Error, .
+QUOTE "20200229" \@ "dddd, d MMM yyyy" 	Saturday, 29 Feb 2020	Saturday, 29 Feb 2020
+QUOTE "13 Apr 2013" \@ "d. MMMM"	13. April	13. April
+ =12.345 \# "#'a'" 	12a	12345a
+ IF .5 = "10" \* Upper "a no"	UPPER	UPPER
+COMPARE 1,000 <> "*b*"   \* roman 	i	i
+ COMPARE 1,000 > "*b*"  "a no" \*  	Error! Switch argument not specified.	Error! Switch argument not specified.
+QUOTE "1234.5" \# "0.0x" 	1234.50	1234.5
+=0.0005= AND( 	!Unexpected End of Formula	!Unexpected End of Formula
+=x \# "#.##0,00" \* smallcaps 	5.  000	   5,00
+ =COUNT() \# "#,##0.00;(#,##0.00)" 	   0.00	 ,  000
+DOCPROPERTY Money \# "'+"	Error! Picture string contains unmatched quotes.	Error! Picture string contains unmatched quotes.
+QUOTE "20200229" \* Roman	20200229	20200229
+=(-FALSE(1000000 >= 0.5)) \# "0.0x"	0.00	!Syntax Error, .
+QUOTE "99-1-2020" \@ "dd/MM/yy" 	08/04/20	08/04/20
+ REF x \h \# "0%" \* ROMAN 	5%	5%
+ =1 000* MOD(	!Missing Operator	!Missing Operator
+ COMPARE "10" <= "a b" yes no \* 	Error! Switch argument not specified.	Error! Switch argument not specified.
+=0.5 \# "$###.00" 	$   .50	!Syntax Error, .
+=neg \# "0 'units'" 	-2 units	0 units
+ COMPARE 007 == words   \* Lower 	error! unknown op code for conditional.	error! unknown op code for conditional.
+=(COUNT(TRUE,12,34,567>=1,000 <> FALSE,IF(-99999.995,007,COUNT(1,000)))) 	4	!Syntax Error, ,
+ =1 \* roman	i	i
+ QUOTE "20200229" \# "kx#" \* MERGEFORMAT	20200229	20200229
+ QUOTE "0" \# ",+" \* smallcaps 	,	,
+ =-12,345 +1’234	-11,111	1’221,655
+QUOTE "3 April 2013 14:05"	3 April 2013 14:05	3 April 2013 14:05
+QUOTE "5" \# "k(%"	k(%	k(%
+DOCPROPERTY Company \@ "MM" 		
+=neg%+12,345 	12,344.98	12,345
+ =0 \# "000-00-0000"	000-00-0000	000-00-0000
+=7 \# "0.00"	7.00	007
+SYMBOL 169 \f Arial 	©	©
+=1.5 \# "0%" 	2%	!Syntax Error, .
+=12.345 \# "0’(#k$'a'" 	1(2k$a	12’34(5k$a
+=99999.995 \# "0.0x" 	99999.99	␀
+ =(-words) \# "#,##0.00;(#,##0.00)"	   0.00	 ,  000
+=(-1)	-1	-1
+ =-1234567.891 \* Lower 	-1234567.891	-1.234.567.891
+ DOCPROPERTY Nope \@ "MM" 	Error! Unknown document property name.	Error! Unknown document property name.
+QUOTE "-7" \# "%0#" \* MERGEFORMAT 	%-07	%-07
+ =neg \# "’##($ " 	 -2($ 	  ($ 
+ =-2.675	-2.675	-2.675
+ QUOTE "20200229" \@ "dddd, d MMM yyyy" 	Saturday, 29 Feb 2020	Saturday, 29 Feb 2020
+ =(1.5 	!Unexpected End of Formula	!Syntax Error, .
+ REF comma \h \# "#.#" 	1234.5	!Syntax Error
+COMPARE "10" < 007   \* roman 	i	i
+=99999.995 \# "0" 	100000	99999995
+=SUM(12.345) \# "#.##0,00" 	12.34500	12.345,00
+ =(2+ ,5/ 0.125 +.5 \* FirstCap	!Syntax Error, ,	!Syntax Error, .
+ =-AND(MAX(2)) \# "('a'0 %'a'+" 	(a1 %a-	(a1 %a-
+IF abc <> .5  "a no" \* smallcaps 	A No	A No
+=2.675 \# "#,##0" 	   3	2675,  0
+ IF "*b*" = "a?c" "a yes" "a no" 	a no	a no
+ DOCPROPERTY Day \@ "M/d/yy" \* Arabic 	4/13/13	4/13/13
+DOCPROPERTY money \@ "mm:ss" \* FirstCap	About €-180,000.55 eur	About €-180,000.55 eur
+ =(PRODUCT()) >= 0.125/x \# "$)-+’" 	$)’	$)’
+=+-x	-5	-5
+ IF "abc" < 5 "a yes" "a no"	a no	a no
+REF neg \# "$" \* Upper 	$	$
+ QUOTE "0" \# "#" \* Caps 		
+=SUM(MOD(greeting,_u)%words/comma,0,2.675 +2) \# "k;+"	!Undefined Bookmark, _U	!Syntax Error, ,
+DOCPROPERTY Day \# "0"	13	13
+ QUOTE "31/02/2020" \@ "MMM. yyyy" 	Mar. 2020	Mar. 2020
+ =x<=comma \# "’)(+" 	’)(	’)(
+=MIN(1’234,2.675,x) \# "+0.0;-0.0" 	2.7	!Syntax Error, .
+ REF TRUE \p \# ") " \* alphabetic 	␀	␀
+ =1<>greeting \# "$###.00"	$  1.00	$   01
+ =words <0.5 \# "00000" 	00001	!Syntax Error, .
+ QUOTE "13 Apr 2013" \@ "dd.MM.yyyy HH:mm"	13.04.2013 00:00	13.04.2013 00:00
+ =0.125 \# "'%%'a'+0'a'" \* Lower 	error! picture string contains unmatched quotes.	error! picture string contains unmatched quotes.
+REF x \# "+0.0;-0.0"	5.0	05
+QUOTE "13/04/2013" 	13/04/2013	13/04/2013
+QUOTE "1,234.50" \# "%'a'$" \* Charformat 	%a$	!Syntax Error
+ =neg >=(7 <=nope) *2 \# "+;($;%"	!Undefined Bookmark, NOPE	!Undefined Bookmark, NOPE
+QUOTE "-0.75" \# "0%" \* FirstCap 	-1%	-1%
+QUOTE "13/04/2013" \@ "dd/MM/yy" 	13/04/13	13/04/13
+=1,000 \# "k’ "	k’ 	k’ 
+IF "Hello*" <= 1.5   \* smallcaps 	Smallcaps	Smallcaps
+ IF 1,000 >= x "a yes" no	a yes	no
+=PRODUCT(0.5,SUM()>=(1’234)) \# "#.##0,00"	 .  000	!Syntax Error, .
+ DOCPROPERTY money \# "000-00-0000" 	-000-18-0001	-000-00-0180
+SYMBOL 0xA9 \f "Wingdings 2"		
+ =PRODUCT(-0.125)	-0.125	-125
+DOCPROPERTY Money \# ",'a'-%"	,a-%	,a-%
+ =3,4528 \# ")(’’-; " 	)(’’	)(’’
+=-words \# "0 'units'"	0 units	0 units
+ =+99999.995< PRODUCT(0.125;x1y>= ,5)>=(IF(2.675) \* ROMAN 	!Syntax Error, ;	!Undefined Bookmark, X1Y
+=(FALSE) \# "0 'units'" 	0 units	0 units
+DOCPROPERTY Day \# "000-00-0000"	000-00-0013	000-00-0013
+ =-(99999.995) 	-99999.995	-99.999.995
+ QUOTE "13/04/2013" \@ "d. MMMM"	13. April	13. April
+ COMPARE 1,000 < "Hello*"  no \* Roman	I	I
+=+(1.005>007) -7 	-7	-6
+ =0<> INT(2) \* Upper 	1	1
+DOCPROPERTY money \# "’" 	’	’
+ =comma \# "0 'units'" 	1234 units	0 units
+ QUOTE "99-1-2020" 	99-1-2020	99-1-2020
+ QUOTE "-7" \# "'a'.-%’" \* smallcaps	A.-%’	A.-%’
+ QUOTE "20200229" \# "%'a'%k"	%a%k	%a%k
+ COMPARE "a?c" <= .5 yes no \* ARABIC 	0	0
+=2 \# "0 'units'"	2 units	2 units
+=0.125 \# "000-00-0000" 	000-00-0000	000-00-0125
+ =+1.5 \# "'a'" \* Lower 	a	!Syntax Error, .
+ =50% \# "$$%%" \* MERGEFORMAT	$$%%	$$%%
+ REF comma \# "#,##0"	1,234	!Syntax Error
+ REF comma \# "#.#"	1234.5	!Syntax Error
+ =((-1.5=FALSE)) \# ")+,#." 	) .	!Syntax Error, .
+ IF 007 >= "abc" yes "a no"	a no	a no
+DOCPROPERTY Day \# "#,##0.00;(#,##0.00)" 	  13.00	13,  000
+ QUOTE "2020-01-02 03:04:05.678" \@ "dd/MM/yy"	02/01/20	02/01/20
+ =50% \# "$#,##0.00;-$#,##0.00;zero" 	$   0.50	$ ,5 000
+ =,5 \# "x" 	!Syntax Error, ,	␀
+ =((1000000)) \# "%) )" 	%) )	%) )
+=7 \# "0 'units'"	7 units	7 units
+ REF comma \# "0%"	1234%	!Syntax Error
+=comma>IF(x1y,(greeting))/NOPE(1.005 \# "'a','%+" 	!Undefined Bookmark, X1Y	!Undefined Bookmark, X1Y
+=1.5 \# "0.0x" 	1.50	!Syntax Error, .
+ =comma \# "# ##0,00" \* smallcaps 	   1,234	    0,00
+IF "" <> ""   \* Lower 	lower	lower
+=(-MAX(words<> 1234567.891,1’234-3,4528,12,34,567 /1))	-34’567	!Syntax Error, ’
+ QUOTE "0" \* Lower 	0	0
+ =+2.675 \# "$###.00"	$  2.67	$ 2.675
+QUOTE "-0.75" \# "00000" \* Charformat	-00001	-00001
+ =2.675 \# "#,##0" \* Caps 	   3	2675,  0
+ =-0.5 \# "#,##0.00;(#,##0.00)"	(   0.50)	!Syntax Error, .
+=12,345 \# ".;" 	.	.
+ =-TRUE(+2,99999.995/big /x/ 3,4528,ABS(nope)	!Undefined Bookmark, NOPE	!Syntax Error, .
+=((+2.675)) \# "0 'units'"	3 units	2675 units
+=0.5 \# "000-00-0000" 	000-00-0000	!Syntax Error, .
+ DOCPROPERTY Money \# "#.##0,00"	-180,000.55000	 -180,00
+ =1 \* roman 	i	i
+=0.5 \# "0 'units'" \* Caps	0 Units	!Syntax Error, .
+=-NOT(0.0005 %1,5>1e3,MAX(+big),10)	!Syntax Error, 1	!Syntax Error, 1
+ =-1.5	-1.5	!Syntax Error, .
+=+12.345	12.345	12.345
+=greeting \# "#,##0"	   0	 ,  0
+=99 \# "00000" \* Charformat 	00099	00099
+ =INT(neg) \* ARABIC 	-2	0
+DOCPROPERTY Day \# "'a'(("	a((	a((
+=AVERAGE(PRODUCT(PRODUCT(3,AND(_u),FALSE)),1e3,comma%_u- 0 >=(3*,5)	!Undefined Bookmark, _U	!Syntax Error, ,
+ IF abc <= "abc"  "a no" \* FirstCap 	A no	A no
+ =1,000 \# "$-;;"	$	$
+ =-1000000 	-1000000	-1000000
+ QUOTE "99-1-2020" \* Arabic	99-1-2020	99-1-2020
+=1000000 \* Arabic	1000000	1000000
+ =-neg<007<= INT(-12.345) \# "$###.00" 	$   .00	$   00
+=(+99999.995^ 99) -sum((1.000<comma),1 000,-99999.995 /7>=12,34,567) \* Caps	!Syntax Error, 000	!Syntax Error, ,
+QUOTE "-7" \# "+((k;(" 	(	(
+ =99999.995 = 1 \# "'a'(;k'a'k;'a'" 	a	a
+ QUOTE "20200229" \# "$###.00" \* Arabic	$20200229.00	$20.200.229
+=x+-7 <0.125<>0.125 \# "#,##0"	   1	1,  0
+=(x >=3,4528+FALSE>= -TRUE) \# "(" 	(	(
+QUOTE "20200229" \@ "D MMMM YYYY" \* Lower	29 february 2020	29 february 2020
+IF "Hello*" = "a b" yes no \* smallcaps	No	No
+ IF -1 <> 1.5  "a no" 	a no	a no
+=words \# ").#kk"	)kk	) kk
+DOCPROPERTY Day \@ "dd.MM.yyyy HH:mm" \* Lower 	13.04.2013 00:00	13.04.2013 00:00
+QUOTE "31/02/2020" \@ "HH:mm:ss"	00:00:00	00:00:00
+ QUOTE "13 Apr 2013" \* smallcaps	13 Apr 2013	13 Apr 2013
+ QUOTE "3 April 2013 14:05" \@ "dd/MM/yy"	03/04/13	03/04/13
+ =(big) \# "0" 	1234568	1234567891
+ =+TRUE \# ")"	)	)
+=1234567.891=(greeting) \# "$###.00" 	$   .00	$   00
+ =TRUE \# "'a'kkk " \* MERGEFORMAT	akkk 	akkk 
+ COMPARE words = 007 yes "a no" 	0	0
+ =((-words)%+.5>TRUE) \# "'a'#-;--$(" \* Lower 	a 	!Syntax Error, .
+QUOTE "31/02/2020" \@ "mm:ss" 	00:00	00:00
+DOCPROPERTY Money \# "0.0x" 	-180000.55	about €-180,000.55 EUR
+=SUM(+1000000/x <=-.5,(7)) \# "#.##0,00" 	7.  000	!Syntax Error, .
+ DOCPROPERTY "Long Name" \@ "T" \* Upper 	HELLO WORLD AGAIN	HELLO WORLD AGAIN
+ =PRODUCT() + x \# "0.00" \* FirstCap 	6.00	006
+DOCPROPERTY money \# "00000"	-180001	-00180
+=1,000 \# "$" 	$	$
+ =1234567.891 \# "$;"	$	$
+ =_u \* ROMAN	!Undefined Bookmark, _U	!Undefined Bookmark, _U
+QUOTE "5" \# "$"	$	$
+ QUOTE "2013-04-13" \@ "yy" \* roman	xiii	xiii
+ DOCPROPERTY Money \# "%%';" 	Error! Picture string contains unmatched quotes.	Error! Picture string contains unmatched quotes.
+=OR(1,000) \# "# ##0,00"	    001	    1,00
+ QUOTE "13 Apr 2013" \@ "h AM/PM" 	12 AM	12 AM
+ =big \# "00000" 	1234568	1234567891
+DOCPROPERTY Money \# "#’)#+#'a'" 	-180’0)0+1a	-1)8+0a
+=0.125 \# "00000" \* Charformat	00000	00125
+IF abc <= 007 yes "a no"	a no	a no
+ =12.345 \# "0."	12.	12.345
+DOCPROPERTY Day \@ "MMM. yyyy" \* smallcaps	Apr. 2013	Apr. 2013
+=-12.345 	-12.345	-12.345
+ QUOTE "13 Apr 2013" \@ "d MMMM yyyy"	13 April 2013	13 April 2013
+COMPARE nope = 007 "a yes" "a no" \* MERGEFORMAT 	0	0
+ =+--x ^ -TRUE 	0.2	0,2
+SYMBOL 8364	###	###
+=1.000 \# "0 'units'"	1 units	1000 units
+QUOTE "1234.5" \# "%'a'$0'a'" \* alphabetic 	%a$1234a	%a$1234a
+=2 \# " 00%"	 02%	 02%
+=2 \# "#,##0.00" 	   2.00	2,  000
+IF greeting < -1 yes no 	no	no
+QUOTE "Hello" \* Upper	HELLO	HELLO
+ =words \# ")()" 	)()	)()
+ QUOTE "31-12-2019 23:59" \@ "D MMMM YYYY" 	31 December 2019	31 December 2019
+QUOTE "13 Apr 2013" \@ "yyyy" 	2013	2013
+ DOCPROPERTY Day \# "0,00"	013	13,00
+IF "a*" <> .5  no	no	no
+=99999.995 \# "++(,'a'0"	(,a100000	(,a99999995
+=3,4528 \# "0-.’#" \* Arabic	34’528-	0-3
+REF big \# "0"	1234568	1234567891
+=(1’234) \# "("	(	(
+ QUOTE "20200229" \# "+0.0;-0.0" 	20200229.0	20.200.229
+ QUOTE "13/04/2013" \@ "MMM. yyyy" \* Lower 	apr. 2013	apr. 2013
+=(ROUND(1.005,words))=99999.995 = AND(words,0.5) <> +1 000 	!Missing Operator	!Syntax Error, ,
+REF x \# "0k(';')" \* Upper	5K(;)	5K(;)
+ IF -1 < "a b" "a yes" no \* Upper 	A YES	A YES
+ =0.0005 \# "$###.00" 	$   .00	$   05
+ =+(99999.995) \# "0,00" 	100,000	99999995,00
+=AVERAGE(1.005-0.5 /.5 -x) \# "0.00" 	-5.00	!Syntax Error, .
+=-words \# "# ##0,00" 	    000	    0,00
+ DOCPROPERTY Money \# "# ##0,00" \* Caps	-1 80,001	  -180,00
+DOCPROPERTY money \# "000-00-0000"	-000-18-0001	-000-00-0180
+=2 \# "(--’;k"	(’	(’
+=0.5 \# "0,00"	000	!Syntax Error, .
+ =1.5 \# "000-00-0000" 	000-00-0002	!Syntax Error, .
+ COMPARE 1,000 > "abc" \* Upper  	0	0
+=big \# "#,##0.00" \* FirstCap	1,234,567.89	1.234.567.891,  000
+ =AND(-3,4528>= 1<=3) \# "($;)" 	($	($
+=--1,000<1*99<=10 \# "000-00-0000" \* Upper 	000-00-0001	000-00-0001
+ =5.	!Missing Operator	!Syntax Error, .
+QUOTE "31/02/2020" \@ "yyyy-MM-dd" \* Arabic	2020-03-02	2020-03-02
+ QUOTE "31/02/2020" \@ "M/d/yy"	3/2/20	3/2/20
+ =50% \# "0(" \* Arabic 	0(	0(
+ =FALSE++-neg/99 	0.03	0
+=12.345 \# "#,##0" 	  12	12345,  0
+ REF big \# "’;,--+(" 	’	’
+ REF big \h \# "#,##0" 	1,234,568	1234567891,  0
+=(FALSE) \# ".00" \* FirstCap	.00	00
+ COMPARE words ! greeting "a yes" 	Error! Unknown op code for conditional.	Error! Unknown op code for conditional.
+ =3,4528 \# "0" 	34528	3
+=(.5>=comma) \# "+).’%;" 	).’%	!Syntax Error, .
+=words \# " ’" 	 ’	 ’
+DOCPROPERTY Money \# "000-00-0000" \* Upper	-000-18-0001	-000-00-0180
+ QUOTE "2020-01-02 03:04:05.678" \@ "yyyy" \* Upper	2020	2020
+ =IF((-nope)+INT((.5)) \# "(x+’’)+'" 	!Undefined Bookmark, NOPE	!Undefined Bookmark, NOPE
+=comma +1.000 \# "0," 	1,236	1000,
+QUOTE "99-1-2020" \@ "yyyy-MM-dd" \* FirstCap	2020-04-08	2020-04-08
+ =5. \# "$-+"	!Missing Operator	!Syntax Error, .
+=(10) \# ",(. $"	,(. $	,(. $
+ IF nope ! "" yes  \* FirstCap	Error! unknown op code for conditional.	Error! unknown op code for conditional.
+ =2.675* greeting-(greeting+ 12.345)>neg/ 50%>=3*neg \* Roman	I	I
+ =0.125* TRUE(words,1.005) \# "%+%#'a'+#" \* Caps 	%% A+	!Syntax Error, ,
+ =+.5 /+sum(007,0.0005 *1,000)	0.0667	!Syntax Error, .
+QUOTE "95.4" \# "000-00-0000" \* ROMAN	000-00-0095	000-00-0095
+ IF -1 < -1 yes no	no	no
+=3 \# "$"	$	$
+ =-AVERAGE(x) 	-5	-5
+ QUOTE "31-12-2019 23:59" \@ "d MMMM yyyy"	31 December 2019	31 December 2019
+ REF comma \# "0.0x" 	1234.50	!Syntax Error
+ =0.0005*-1.000 	-0.0005	-5.000
+ =(comma) \# ")"	)	)
+=-99	-99	-99
+ =-(SIGN(words < 007)) \# "$###.00" 	$  -1.00	$   -01
+ DOCPROPERTY Day \@ "MM"	04	04
+ =1e3 \# "#.##0,00"	!Missing Operator	!Missing Operator
+ IF "a?c" > 10 \* Upper no 		
+=-COUNT(99) +007 	6	6
+ REF big \h \# ",+.-#.'a'."	,.1234568.a.	,.1.234.567.891a.
+QUOTE "99-1-2020" \@ "d. MMMM" \* Arabic	8. April	8. April
+COMPARE "" > "abc"  "a no" 	0	0
+ =FALSE \# "0%" 	0%	0%
+ =99999.995 \# " (," \* Upper	 (,	 (,
+=NOT(+(3))^MAX(2.675,(neg,,5 >=FALSE<1 000^50% = 10 \* 	!Syntax Error, ,	!Syntax Error, ,
+QUOTE "2013-04-13T10:05:00" \@ "yyyy" \* Roman	MMXIII	MMXIII
+QUOTE "99-1-2020" \@ "yyyy-MM-dd" \* Charformat	2020-04-08	2020-04-08
+ QUOTE "2013-04-13" \@ "d 'de' MMMM" 	13 de April	13 de April
+ QUOTE "2013-04-13T10:05:00" \@ "ddd" 	Sat	Sat
+=+big \# "0%"	1234568%	1234567891%
+ QUOTE "20200229" \@ "D MMMM YYYY" 	29 February 2020	29 February 2020
+ =FALSE \# "%-+."	%.	%.
+IF 5 <> "Hello*" "a yes" "a no" \* FirstCap 	A yes	A yes
+IF nope >= 007 yes "a no" \* Upper 	YES	YES
+=7 \# " %"	 %	 %
+ =0.5 \# "0%"	0%	!Syntax Error, .
+ COMPARE 1.5 >= 1,000  "a no"	0	1
+=comma \# "$###.00" \* alphabetic	$1234.50	$   00
+=10 -AND()	!Syntax Error, )	!Syntax Error, )
+=0 \# "#'k'0;x"	 k0	 k0
+QUOTE "20200229" \@ "HH:mm:ss" 	00:00:00	00:00:00
+ =.5 \# "0,00"	000	!Syntax Error, .
+QUOTE "hello world" \@ "yy" \* smallcaps 	Hello World	Hello World
+ QUOTE "-0.75" \@ "h:mm am/pm" 	-0.75	-0.75
+ QUOTE "20200229" \@ "d MMMM yyyy"	29 February 2020	29 February 2020
+=1,000 \# "# ##0,00"	   1,000	    1,00
+ =-1000000 \# ".0;0();" \* Lower 	1000000()	1000000()
+=3,4528 \# "# ##0,00" 	  34,528	    3,45
+=3 \# "(%(kk" \* smallcaps 	(%(kk	(%(kk
+ DOCPROPERTY money \# "+0.0;-0.0" 	180000.5	180
+ COMPARE 1,000 < "Hello*" "a yes" "a no" \* smallcaps 	1	1
+ =12,345 \# "k)00)" 	k)12345)	k)12)
+QUOTE "3 April 2013 14:05" \@ "dd/MM/yy" \* FirstCap 	03/04/13	03/04/13
+ DOCPROPERTY Money \# "+0.0;-0.0"	180000.5	180
+IF "abc" = 5 yes "a no" \* FirstCap	A no	A no
+ =1’234 \# "0.0x"	1234.00	␀
+=(TRUE >=TRUE/1.000) \# "('a'"	(a	(a
+=-TRUE \* MERGEFORMAT	-1	-1
+ DOCPROPERTY Day \# "$0" 	$13	$13
+=((greeting))+ (greeting)-99999.995 \# "#.#"	-100000	-99.999.995
+=12,345 \# "000-00-0000" 	000-01-2345	000-00-0012
+ DOCPROPERTY Day \# "#.##0,00" \* smallcaps 	13.  000	  13,00
+=-10 	-10	-10
+ QUOTE "20200229" \# "$."	$.	$.
+ =1000000+2.675 \# "# ##0,00" 	1,0 00,003	1002 675,00
+QUOTE "2013-04-13" \@ "dd/MM/yy"	13/04/13	13/04/13
+COMPARE 007 > 5.0 yes 	1	1
+REF neg \h \# ";'a' ,$"	a ,$	a ,$
+ =99999.995 \# "#.##0,00" 	99,999.99500	99.999.995,00
+ =50% \# "0k)k’" 	0k)k’	0k)k’
+ QUOTE "1,234.50" \# "0 'units'" 	1234 units	!Syntax Error
+ =SIGN(1’234;+12,34,567<=99999.995)/ 50% \# "#.#" \* MERGEFORMAT 	!Syntax Error, ;	!Syntax Error, ,
+ =PRODUCT(x,7) \* MERGEFORMAT 	35	!Syntax Error, ,
+ QUOTE "-7" \# "'a' 0#" 	a -07	a -07
+=nope<>A1 \# "'-'+$k'a'" \* smallcaps 	!Undefined Bookmark, NOPE	!Undefined Bookmark, NOPE
+ QUOTE "2013-04-13T10:05:00" \@ "dddd, d MMM yyyy" 	Saturday, 13 Apr 2013	Saturday, 13 Apr 2013
+QUOTE "1,234.50" \# "0" \* roman	mccxxxiv	!Syntax Error
+=1.5 \# "- .(" 	 .(	!Syntax Error, .
+QUOTE "1234.5" \# ";.;..x" 		
+ DOCPROPERTY Company \@ "T"		
+IF 1,000 < 007   \* FirstCap 	Firstcap	
+QUOTE "99-1-2020" \@ "h AM/PM" 	12 AM	12 AM
+ QUOTE "99-1-2020" \@ "mm:ss" \* FirstCap	00:00	00:00
+ =007 \* Arabic	7	7
+ =+-+1,000	-1,000	-1
+QUOTE "hello world" \@ "mm:ss" \* smallcaps 	Hello World	Hello World
+=ROUND(SUM();2.675<= neg- neg;50%^A1<=FALSE) ^SIGN(words;2-12,345)<>(1 000) \# "+$k) "	!Syntax Error, ;	␀
+QUOTE "31/02/2020" \@ "yyyy-MM-dd" 	2020-03-02	2020-03-02
+ =(1,000) \# "# ##0,00" 	   1,000	    1,00
+=12,345 \# "'a')%'a'" 	a)%a	a)%a
+ =_u \# "$+. . ,%" \* ROMAN	!Undefined Bookmark, _U	!Undefined Bookmark, _U
+ =2 \# "0.00" 	2.00	002
+ =0.0005 \# ".00" 	.00	05
+=x \# "+0.0;-0.0"	5.0	05
+ QUOTE "5" \# ". 'a'k+ .%" 	. ak .%	. ak .%
+REF big \# ";+)0+0" \* alphabetic		
+=sum(-(+neg))	2.5	0
+QUOTE "3 April 2013 14:05" \# "0%"	!Syntax Error	!Syntax Error
+=12,345 \# "000-00-0000"	000-01-2345	000-00-0012
+=-x \# "#,##0" \* MERGEFORMAT	   -5	-5,  0
+=3,4528=AND(10) \# "0 'units'" \* smallcaps	0 Units	0 Units
+IF "a*" == 1,000 \* Upper 	ERROR! UNKNOWN OP CODE FOR CONDITIONAL.	ERROR! UNKNOWN OP CODE FOR CONDITIONAL.
+ =12.345 \# "#,##0.00" 	  12.35	12.345,  000
+ =1.005 \# "0%" 	1%	1005%
+=sum() \# ",,)’+k.’" \* MERGEFORMAT 	,,)’k.’	,,)’k.’
+ REF big \# "# ##0,00" 	1,2 34,568	1234567 891,00
+QUOTE "1,234.50" \# "00000" \* Charformat	01234	!Syntax Error
+ =0.5* MAX(FALSE())<>x1y/IF(0;12,34,567 \* alphabetic 	!Undefined Bookmark, X1Y	!Syntax Error, .
+=0 \# "+  #)"	   )	   )
+=SUM(-007) \# "%;% $$,"	% $$,	% $$,
+ =1000000 \# "#,##0"	1,000,000	1000000,  0
+=-1,000 \# "#.#" 	-1000	 -1
+IF 1.5 <= nope \* Upper "a no"		
+DOCPROPERTY Day \# ",%00(’;"	,%13(’	,%13(’
+ QUOTE "2013-04-13" \@ "MM"	04	04
+=big \# "000-00-0000" \* MERGEFORMAT 	001-23-4568	1234-56-7891
+=-(.5) 	-0.5	!Syntax Error, .
+ QUOTE "31/02/2020" \@ "ddd" 	Mon	Mon
+QUOTE "1234.5" \# "#'a'.'a'"	1234a.a	1234a.a
+ =NOPE(sum(1 000 < 2;ABS(words,7);1.005)<>(0>2.675),-ABS(0,2) >-1e3 \# "#" \*  	!Syntax Error, sum	!Syntax Error, sum
+=-99999.995	-99999.995	-99.999.995
+QUOTE "31/02/2020" \@ "yyyy" 	2020	2020
+=TRUE()*AVERAGE(-greeting > 12,34,567)	17,283.5	!Syntax Error, ,
+=1.000 \# "#,##0"	   1	1000,  0
+ =.5 \# "$,''," 	$,,	!Syntax Error, .
+ IF 5 ! greeting  no	Error! Unknown op code for conditional.	Error! Unknown op code for conditional.
+ QUOTE "0" \# "#,##0.00"	   0.00	 ,  000
+ =PRODUCT(3,4528) \# "k0k'a'"	k34528ka	k3ka
+QUOTE "0" \# "#k;"	 k	 k
+=-(0.125 /12.345) *12.345	-0.125	-125
+ DOCPROPERTY money \# "$#,##0.00;-$#,##0.00;zero"	$180,000.55	$180,00055
+=-2	-2	-2
+=(1,000<> IF(comma>=MAX(1000000,x1y,007),words) 	!Undefined Bookmark, X1Y	!Syntax Error, ,
+=0.125+ 2.675*+0.125	0.459	334.500
+ QUOTE "31-12-2019 23:59" \@ "dddd, d MMM yyyy" \* Arabic 	Tuesday, 31 Dec 2019	Tuesday, 31 Dec 2019
+ =007 <=IF(MIN(,5,nope,1 000)^ -NOT() \# "'a'$%(.0" \* Caps 	!Syntax Error, ,	!Syntax Error, ,
+ =1’234 \# "0" 	1234	1234
+=3,4528 \# "'a'." \* alphabetic 	a.	a.
+=(MIN(OR(TRUE ^ 7,MAX(greeting),99999.995>= words))) 	1	!Syntax Error, ,
+ =-1.000+ 1’234 \# "#"	1233	234
+DOCPROPERTY Day \# "#.##0,00"	13.  000	  13,00
+ =3,4528 \# "0%" 	34528%	3%
+=1,000 \# "#.##0,00" \* Caps	1,000.  000	   1,00
+ IF 007 <> words  no 	no	no
+QUOTE "20200229" \# ";%k" \* Charformat		
+ =(x -FALSE) \# ",," \* Charformat	,,	,,
+QUOTE "-7" \# "0,00" \* MERGEFORMAT 	-007	-7,00
+REF comma \h \# "0,00" 	1,234	!Syntax Error
+ =10 \# "0 'units'" \* Charformat	10 units	10 units
+DOCPROPERTY money \# "0%"	-180001%	-180%
+=.5<>1’234 \# "x#’';%’" \* Upper 	ERROR! PICTURE STRING CONTAINS UNMATCHED QUOTES.	!Syntax Error, .
+ IF 1.5 <> 1.5  "a no" 		
+ IF "*b*" >= "*b*" "a yes"  \* smallcaps	A Yes	A Yes
+ =((MAX(1.005))<> 007) \# "%#" \* Lower 	%1	%1
+ QUOTE "12 34" \@ "hh:mm tt"	12 34	12 34
+=ABS(+TRUE<=words+1,000*3) \# "’-0$-" \* Upper	’1$	’1$
+DOCPROPERTY Title \@ "d MMMM yyyy" \* smallcaps 	The Big Title	The Big Title
+=(DEFINED()<>(FALSE ^1.000) <> INT(NOT(0,1.005);TRUE())	!Syntax Error, )	!Syntax Error, )
+QUOTE "13 Apr 2013" \@ "yy" 	13	13
+=-3 \# "000-00-0000"	-000-00-0003	-000-00-0003
+=neg \# "0,00" 	-002	0,00
+DOCPROPERTY Money \# "$k- (" 	$k- (	$k- (
+ =1234567.891 \# "0" \* ARABIC	1234568	1234567891
+ DOCPROPERTY Nope \# "  %'a'" 	Error! Unknown document property name.	Error! Unknown document property name.
+ =greeting \# ";0(;$," 	$,	$,
+=AVERAGE(1234567.891) \# "0,00"	1,234,568	1234567891,00
+ =10*0 \# " ’;()."	 ’	 ’
+ IF 5 < "a b" yes "a no" \* Caps 	Yes	Yes
+ QUOTE "95.4" \# "00000"	00095	00095
+DOCPROPERTY money \@ "h:mm am/pm" 	about €-180,000.55 EUR	about €-180,000.55 EUR
+ DOCPROPERTY Day \# "+%%" \* FirstCap 	%%	%%
+=++12.345/0.125% -+(12.345) 	9863.655	-2.469
+=1234567.891^1 \# "000-00-0000" 	001-23-4568	1234-56-7891
+ REF x \h \* Roman 	V	V
+ =007 \# "00000"	00007	00007
+ =(-1000000)	-1000000	-1000000
+IF "*b*" = "a*"  no		
+ DOCPROPERTY money \@ "dd/MM/yy" \* Upper	ABOUT €-180,000.55 EUR	ABOUT €-180,000.55 EUR
+ =1’234 \# "0.00" 	1234.00	1.234
+ =neg \# " 0'a'"	 -2a	 0a
+ QUOTE "95.4" \# "000-00-0000" 	000-00-0095	000-00-0095
+QUOTE "31-12-2019 23:59" \@ "mm:ss"	59:00	59:00
+DOCPROPERTY money \# "#)$" 	-180001)$	-180)$
+ QUOTE "-7" \# "+%"	-%	-%
+ =(1.5) \# "%(+0+" \* Caps 	%(2	!Syntax Error, .
+IF 10 ! nope yes 	Error! Unknown op code for conditional.	Error! Unknown op code for conditional.
+ DOCPROPERTY money \# "#,##0.00;(#,##0.00)"	(180,000.55)	(180,00055)
+=1 \# "(,k((%’"	(,k((%’	(,k((%’
+ IF nope >= "" yes "a no" \* Caps	Yes	Yes
+ REF words \n \* roman	␀	␀
+ QUOTE "31-12-2019 23:59" \@ "HH:mm:ss"	23:59:00	23:59:00
+ =+-0.125 	-0.125	-125
+ =+++3,4528 \# ", "	, 	, 
+=+INT(12.345)<>SUM(0,1,000,.5) <=1 <=+50%+TRUE	1	!Syntax Error, ,
+ QUOTE "31-12-2019 23:59" \@ "yyyy" 	2019	2019
+ QUOTE "13/04/2013" \@ "MM" 	04	04
+ =2.675 \# "0,00" 	003	2675,00
+ REF neg \# "00000" \* ARABIC 	-2	-2
+ =(1.5)+1.005 	2.505	!Syntax Error, .
+DOCPROPERTY Bytes \# "k%'"	␀	␀
+=99 \# "#'" \* Lower 	error! picture string contains unmatched quotes.	error! picture string contains unmatched quotes.
+QUOTE "0" \# "00000"	00000	00000
+DOCPROPERTY Pages \# "0.0x"	␀	␀
+ =-3 	-3	-3
+ =-sum(0.0005 + 1,5*greeting)	-1.0005	-5
+ =-ABS((comma) <=1 000>(99999.995) \* Roman 	!Syntax Error, 000	!Syntax Error, 000
+REF big \h \# "0"	1234568	1234567891
+=(+comma) \# "'a';'a' " 	a	a
+ =PRODUCT(--7,TRUE,x) \# "0.00" 	35.00	!Syntax Error, ,
+ =(5.) %nope -SUM() 	!Syntax Error, .	!Syntax Error, .
+ DOCPROPERTY Money \# "0 'units'" \* ROMAN 	-180001 units	-180 units
+ =.5 \# ",$ 0%'a'kk"	,$ 0%akk	!Syntax Error, .
+QUOTE "20200229" \# "$###.00"	$20200229.00	$20.200.229
+ =+IF(+FALSE,(50%)/+nope	!Undefined Bookmark, NOPE	!Syntax Error, ,
+ =(1.5 ---99) 	-97.5	!Syntax Error, .
+ QUOTE "99-1-2020" \@ "MMM. yyyy" \* Charformat	Apr. 2020	Apr. 2020
+DOCPROPERTY "Long Name" \@ "D MMMM YYYY" \* Lower	hello world again	hello world again
+=(TRUE)> _u >AVERAGE(NOT();OR(greeting;10))* NOT() 	!Undefined Bookmark, _U	!Undefined Bookmark, _U
+=(12.345) \# "'a'0’'a'0’"	a1a2	a12’34a5
+ QUOTE "3 April 2013 14:05" \@ "h:mm am/pm" \* Lower	2:05 pm	2:05 pm
+=0.125 \# ")#k"	) k	)125k
+ DOCPROPERTY Money \# "0.0x" 	-180000.55	about €-180,000.55 EUR
+ IF 5 = "Hello*"  "a no" 		
+ IF -1 = "*b*"   \* smallcaps	Smallcaps	Smallcaps
+ QUOTE "2013-04-13T10:05:00" \* Caps	2013-04-13t10:05:00	2013-04-13t10:05:00
+ QUOTE "5" \# "+0.0;-0.0" 	5.0	05
+ QUOTE "31-12-2019 23:59" \@ "yy" \* Arabic 	19	19
+=+(big=1.5 >=3	!Unexpected End of Formula	!Syntax Error, .
+ =12.345 <= .5 \# "kk$--"	kk$	!Syntax Error, .
+DOCPROPERTY Title \* smallcaps 	The Big Title	The Big Title
+=TRUE() \# "$#,##0.00;-$#,##0.00;zero" 	$   1.00	$1,  000
+QUOTE "hello world" \* smallcaps	Hello World	Hello World
+=FALSE(FALSE,99) 	0	!Syntax Error, ,
+ =MAX(3) \# "0$’’+" 	3$’’	3$’’
+QUOTE "13 Apr 2013" \@ "h:mm am/pm" \* Lower	12:00 am	12:00 am
+ =-1.5 	-1.5	!Syntax Error, .
+ QUOTE "3 April 2013 14:05" \@ "yy" \* Arabic 	13	13
+ =2 \# ".)#"	.)2	.)2
+ QUOTE "13/04/2013" \@ "dddd, d MMM yyyy" 	Saturday, 13 Apr 2013	Saturday, 13 Apr 2013
+ =0.0005% 12,345 \# "0$''a')'a', " 	!Missing Operator	!Missing Operator
+QUOTE "no number" \@ "dddd, d MMM yyyy" \* FirstCap	No number	No number
+ QUOTE "2013-04-13T10:05:00" \@ "yy"	13	13
+ QUOTE "-0.75" \@ "h:mm am/pm"	-0.75	-0.75
+=greeting \# ",$" \* MERGEFORMAT	,$	,$
+ =2 \# "$###.00" 	$  2.00	$   02
+ IF "a b" <> "Hello*" "a yes" "a no" \* Caps 	A Yes	A Yes
+ QUOTE "2013-04-13T10:05:00" \@ "MM" \* alphabetic 	04	04
+=3 \# "#,##0.00;(#,##0.00)"	   3.00	3,  000
+DOCPROPERTY Nope \# ",0)"	Error! Unknown document property name.	Error! Unknown document property name.
+=.5 \# "#.#" 	 .5	!Syntax Error, .
+QUOTE "95.4" \# "-%'a'+’)" 	%a’)	%a’)
+DOCPROPERTY Money \# "#,##0.00" \* Caps	-180,000.55	-180,00055
+DOCPROPERTY money \# "+0.0;-0.0"	180000.5	180
+QUOTE "€180,000.00 EUR" \@ "D MMMM YYYY"	€180,000.00 EUR	€180,000.00 EUR
+ =1.5 \# "$###.00"	$  1.50	!Syntax Error, .
+ DOCPROPERTY Day \@ "MM" \* Arabic	04	04
+ =-12,345	-12,345	-12,345
+=comma \# ".'a'#%" 	.a1234%	.a %
+=+0.5 \# "0.00" 	0.50	!Syntax Error, .
+=neg \# "’%#-0 -("	’% -2 -(	’% -0 (
+=12,345--+1.000 	12,346	1.012,345
+ =(-neg) 	2.5	0
+REF neg \# ";%" 	%	%
+=(AVERAGE() \# "x$'a'k-)+" 	!Zero Divide	!Zero Divide
+=7 \# "0)(#%%##"	0)( %% 7	0)( %% 7
+=2.675 \# "#.#" 	2.7	2.675
+IF .5 == 1.5 yes 	Error! Unknown op code for conditional.	Error! Unknown op code for conditional.
+=50% \# "$#+-'a'. "	$ a. 	$ a. 
+ =-1,000	-1,000	-1
+=12.345 \# "0 'units'" 	12 units	12345 units
+ =-0.125 	-0.125	-125
+ =(1,5)	!Syntax Error, ,	1,5
+DOCPROPERTY Day \# "$$+" 	$$	$$
+ =3,4528 \# "$#,##0.00;-$#,##0.00;zero" 	$34,528.00	$3,45280
+ =12,345 \# "0.0x"	12345.00	␀
+ IF words <> 1.5 "a yes" "a no" \* FirstCap	A yes	A yes
+ DOCPROPERTY "Long Name" \* FirstCap 	Hello world again	Hello world again
+ COMPARE -1 > 007 \* Upper no	0	0
+QUOTE "0" \# "#.##0,00" \* Charformat 	 .  000	   0,00
+ =PRODUCT() ^FALSE((50%)) +(99) 	100	100
+ =FALSE \# "'a'+'a'"	aa	aa
+ =AND(+12,34,567) \# "# ##0,00"	    001	!Syntax Error, ,
+ =+7^ -TRUE(FALSE,1.5)	0.1	!Syntax Error, ,
+=12,345 \# "00(" 	12345(	12(
+ QUOTE "20200229" \# "#,##0.00" \* MERGEFORMAT	20,200,229.00	20.200.229,  000
+=3 \* alphabetic	3	3
+QUOTE "20200229" \# "." \* Lower	.	.
+ DOCPROPERTY Money \# "((00+"	((180001-	((180-
+QUOTE "-7" \# "'a'0+)’"	a7-)’	a7-)’
+ QUOTE "hello world" \@ "yy"	hello world	hello world
+=12.345 \# "# ##0,00"	    012	12 345,00
+=1.5 \# "#’k',x('" 	2k,x(	!Syntax Error, .
+ =--50% % -1.005 \# "#,##0"	   -1	-1004,995
+ DOCPROPERTY Day \@ "M/d/yy" \* Charformat	4/13/13	4/13/13
+ =99 \# "#,##0.00;(#,##0.00)"	  99.00	99,  000
+ IF 5 < "a*" "a yes" "a no" 	a yes	a yes
+ QUOTE "2013-04-13" \@ "dd/MM/yy"	13/04/13	13/04/13
+ REF neg \# "$###.00"	$  -2.50	$   -02
+REF comma \h \# "#,##0.00" 	1,234.50	!Syntax Error
+ =++3,4528 \# "#,##0.00" 	34,528.00	3,45280
+ REF greeting \n \* Charformat	␀	␀
+=+1.005 + 3,4528 \* Upper 	34,529.005	1.008,4528
+=1’234 \# "00000" 	01234	01234
+=2 \# ")-#)%"	)2)%	)2)%
+DOCPROPERTY Title \* Lower 	the big title	the big title
+=SUM(1234567.891= PRODUCT(.5 <(99)%1’234+12,345) \# "+" 	!Syntax Error, 1	!Syntax Error, .
+QUOTE "31/02/2020" \@ "yyyy-MM-dd"	2020-03-02	2020-03-02
+=(+TRUE<=AVERAGE(007)) \# "#.##0,00"	1.  000	   1,00
+ IF 5 <= abc  no 	no	no
+ =50% \# "#.#"	 .5	  
+=99 \# "-'a'"	a	a
+IF "10" < x  "a no" \* FirstCap 	A no	A no
+=(2.675 +0.5<=big >=0.125 \* Upper 	!Unexpected End of Formula	!Syntax Error, .
+ QUOTE "2020-01-02 03:04:05.678" \@ "h:mm am/pm"	3:04 AM	3:04 AM
+QUOTE "1234.5" \# "  $ " \* Charformat 	  $ 	  $ 
+=99 \# "'a'’;+#x)"	a’	a’
+ DOCPROPERTY Money \# "# ##0,00"	-1 80,001	  -180,00
+ =INT(sum((1’234);FALSE(DEFINED();greeting%99);x1y);_u;++0 <=1e3	!Syntax Error, ;	!Syntax Error, )
+ =FALSE^ (3,4528) \# "+k;)0" \* Charformat 	k	k
+=50% \# "$'a'%" 	$a%	$a%
+=1e3 \* smallcaps 	!Missing Operator	!Missing Operator
+=big \# "’"	’	’
+QUOTE "5" \# "$#0("	$ 5(	$ 5(
+ =-12,345 	-12,345	-12,345
+DOCPROPERTY Money \# "," 	,	,
+ =10 \# ",+’" \* ROMAN 	,’	,’
+=1234567.891 \# "0" 	1234568	1234567891
+ =MOD() +x< 1,5 =A1=big	!Syntax Error, )	!Syntax Error, )
+DOCPROPERTY "Long Name" \@ "yy" \* smallcaps 	Hello World Again	Hello World Again
+=(AND((neg),1,10)/1.005) \* Upper	0.995	!Syntax Error, ,
+ QUOTE "13/04/2013" \@ "ddd" \* ROMAN	Sat	Sat
+ =0 \# "%%;%,)" \* MERGEFORMAT 	%%	%%
+=50% \# " .%)% -%"	 .%)% %	 .%)% %
+ =1.5 \# "000-00-0000"	000-00-0002	!Syntax Error, .
+=PRODUCT() \# ",'a'%% 0k;"	,a%% 1k	,a%% 1k
+ REF big \p \# "0.00" 	␀	␀
+=0.5 \# "0.00"	0.50	!Syntax Error, .
+=x \# "0.00" 	5.00	005
+=99999.995 \# "#,##0.00"	99,999.99	99.999.995,  000
+REF x \h \# "+0.0;-0.0" 	5.0	05
+ =FALSE(1000000;1234567.891;7<=big >MAX()) * 3,4528 \* alphabetic	!Syntax Error, ;	!Syntax Error, )
+ REF comma \h \# "%;%'a'"	%	!Syntax Error
+REF neg \# "$###.00" 	$  -2.50	$   -02
+ =(7) \# "$###.00" \* alphabetic	$  7.00	$   07
+COMPARE "a b" > "abc"  "a no" 	0	0
+ QUOTE "2013-04-13T10:05:00" \@ "d 'de' MMMM" 	13 de April	13 de April
+=10 \# "$#,##0.00;-$#,##0.00;zero" 	$  10.00	$10,  000
+QUOTE "20200229" \# "’'a' " \* MERGEFORMAT 	’a 	’a 
+IF .5 <= "10" yes  \* smallcaps 	Yes	Yes
+DOCPROPERTY Day \@ "dd/MM/yy"	13/04/13	13/04/13
+ =1.000/(x) \# "'a'-(k" \* FirstCap 	A(k	A(k
+COMPARE "a?c" > abc "a yes" "a no" 	0	0
+QUOTE "1234.5" \# "#"	1234	1234
+ =(.5) \# "'x k'a'')"	x ka)	!Syntax Error, .
+ =12,345 \# "$+%" 	$%	$%
+ =0.5 --3 \* FirstCap	3.5	!Syntax Error, .
+DOCPROPERTY "Long Name" \# "$###.00"	!Syntax Error	!Syntax Error
+ =1,000 \# "0.00" 	1000.00	001
+ QUOTE "20200229" \# "$#,##0.00;-$#,##0.00;zero" 	$20,200,229.00	$20.200.229,  000
+DOCPROPERTY Money \# "+0.0;-0.0"	180000.5	180
+=(OR((FALSE),12.345)>12,34,567)	!Syntax Error, ,	!Syntax Error, ,
+=TRUE() \# "k0#0#" 	k0 01	k0 01
+ =big \# "k0;'a';" 	k1234568	k1234567891
+=FALSE \# ",-kk’k$."	,kk’k$.	,kk’k$.
+=neg ^SIGN((TRUE),50%^.5,1000000<=1.000 ^MOD() \# "0.00"	!Syntax Error, )	!Syntax Error, ,
+QUOTE "20200229" \@ "h:mm am/pm" 	12:00 AM	12:00 AM
+=TRUE \# "#.##0,00" 	1.  000	   1,00
+=-0.125 * 3 \# "#.#" 	 -.4	-375
+=1.000 \# "00000" \* Arabic 	00001	01000
+ =big \# "#.##0,00" \* Upper	1,234,567.89100	1.234.567.891,00
+QUOTE "31/02/2020" \@ "D MMMM YYYY" 	2 March 2020	2 March 2020
+ QUOTE "95.4" \# "’’'a'"	’’a	’’a
+ =10 - 1000000	-999990	-999990
+QUOTE "2013-04-13" \@ "dddd, d MMM yyyy" \* alphabetic	Saturday, 13 Apr 2013	Saturday, 13 Apr 2013
+ DOCPROPERTY Money \# "#,##0.00" 	-180,000.55	-180,00055
+ =MAX() >=DEFINED() \# "x"	!Syntax Error, )	!Syntax Error, )
+ =12,345 \# "0" \* Caps	12345	12
+ SYMBOL 300 \u	Ĭ	Ĭ
+DOCPROPERTY Day \@ "dd.MM.yyyy HH:mm"	13.04.2013 00:00	13.04.2013 00:00
+ DOCPROPERTY Bytes \# "'%"	␀	␀
+ IF "a*" <> abc "a yes" "a no" \* smallcaps	A Yes	A Yes
+ REF x \# ");+,%," \* Upper 	)	)
+REF greeting \h \* FirstCap 	Hello world	Hello world
+ =FALSE \# "#k)0k" 	 k)0k	 k)0k
+ =INT(+1 000 =+99%(x1y)	!Syntax Error, 000	!Syntax Error, 000
+QUOTE "0" \# ".#x'a'(.%" 	a(.%	0
+ IF abc > "abc"  no 		
+=3 \# "#,##0" 	   3	3,  0
+ QUOTE "-0.75" \# "#,##0.00" 	   -0.75	 -,75000
+QUOTE "2020-01-02 03:04:05.678" \@ "d. MMMM"	2. January	2. January
+ =0.125 \# "#%(0-("	 %(0(	12%(5(
+ =(2.675) \# "#,##0" 	   3	2675,  0
+ =SUM(big,12.345) 	1234580.236	!Syntax Error, ,
+ =+3 \* Roman 	III	III
+COMPARE "*b*" >= "abc" \* Upper 	0	0
+ REF x \# "$(’"	$(’	$(’
+QUOTE "20200229" \@ "M/d/yy" 	2/29/20	2/29/20
+ =0.125+ 1,000 	1,000.125	126
+DOCPROPERTY Bytes \* smallcaps 	␀	␀
+=+x \# "-)0+'a''a'(" 	)5aa(	)5aa(
+=-(AVERAGE((99999.995),+FALSE)) 	-49999.998	!Syntax Error, ,
+ QUOTE "2020-01-02 03:04:05.678" \@ "HH:mm:ss" 	03:04:05	03:04:05
+DOCPROPERTY Pages \# "+0.0;-0.0" \* roman 	␀	␀
+ =SUM(-(+0.5),12.345) \# "'a'$%%-%." 	a$%%%.	!Syntax Error, .
+=12.345-1.005	11.34	11.340
+=12.345 \# "$((#’" \* Caps	$((12	$((12’345
+ COMPARE 5.0 <= "*b*" "a yes"  	0	0
+ =2.675 \# "#’ 'a';()"	3 a	2’675 a
+=1’234 \# "0,00" 	1,234	1234,00
+ =COUNT(007,DEFINED(INT(_u,2.675) >0.0005;AVERAGE(5.)^0.125,(,5)) \# ")," 	!Syntax Error, (	!Syntax Error, ,
+=(1000000) \# "#,##0.00;(#,##0.00)" 	1,000,000.00	1.000.000,  000
+DOCPROPERTY Title \@ "hh:mm tt" \* Caps 	The Big Title	The Big Title
+ =0.125 \# "0’-,"	0,	125,
+ QUOTE "1234.5" \# " 0)0%"	 123)4%	 123)4%
+ REF TRUE \*  	␀	␀
+ DOCPROPERTY Day \@ "yyyy" 	2013	2013
+=TRUE \# "0 'units'"	1 units	1 units
+ DOCPROPERTY Money \# "0,00" 	-180,001	-180,00
+=DEFINED(_u;1234567.891= (comma);007)<>FALSE \# "#.##0,00"	!Syntax Error, ;	!Syntax Error, .
+=comma \# "#);0’+ " 	1234)	 )
+ =-0.0005 \# "#,##0.00;(#,##0.00)" 	(   0.00)	(5,  000)
+QUOTE "2013-04-13" \@ "d MMMM yyyy" 	13 April 2013	13 April 2013
+=7 \# "000-00-0000"	000-00-0007	000-00-0007
+ =-(+99% MOD(MAX(1.005<> neg,SUM(,words = 1.5 * 5. \# "0'a'k#" \* ARABIC 	!Syntax Error, MOD	!Syntax Error, MOD
+=-(FALSE) \# ".+"	.	.
+COMPARE "Hello*" <> ABC yes  \* Roman 	I	I
+ =(1,000<>+FALSE >=TRUE) \# " x;0+0('a'"	␀	␀
+QUOTE "0" \# "#,##0"	   0	 ,  0
+ QUOTE "95.4" \# "0,00" \* ROMAN	095	95,40
+ =---comma 	-1234.5	0
+ =-(1234567.891	!Unexpected End of Formula	!Unexpected End of Formula
+DOCPROPERTY Day \@ "yyyy-MM-dd"	2013-04-13	2013-04-13
+ =0.125 \# "#.##0,00" 	 .12500	 125,00
+QUOTE "2020-01-02 03:04:05.678" \@ "MMM. yyyy" \* FirstCap	Jan. 2020	Jan. 2020
+QUOTE "0" \# "’$" 	’$	’$
+ QUOTE "31-12-2019 23:59" \@ "dd.MM.yyyy HH:mm"	31.12.2019 23:59	31.12.2019 23:59
+=x1y \# "." \* roman 	!Undefined Bookmark, X1Y	!Undefined Bookmark, X1Y
+DOCPROPERTY money \# "#,##0" \* MERGEFORMAT 	-180,001	-180,001
+ QUOTE "-0.75" \# "#.##0,00" \* Caps 	 -.75000	   -0,75
+ DOCPROPERTY Day \@ "d. MMMM" \* FirstCap	13. april	13. april
+=007<=-1’234>0.0005*(FALSE>nope >TRUE >= 1234567.891) 	!Undefined Bookmark, NOPE	!Undefined Bookmark, NOPE
+=neg \# "0$,’"	-2$,’	0$,’
+ =neg \# "$###.00"	$  -2.50	$   00
+ =big^0.5 	1111.1	!Syntax Error, .
+ DOCPROPERTY Money \# "#.##0,00" 	-180,000.55000	 -180,00
+ QUOTE "13/04/2013" \@ "ddd"	Sat	Sat
+ QUOTE "20200229" \@ "yyyy-MM-dd"	2020-02-29	2020-02-29
+ QUOTE "no number" \* Upper	NO NUMBER	NO NUMBER
+DOCPROPERTY Money \# "0 'units'"	-180001 units	-180 units
+ DOCPROPERTY Nope \@ "dd.MM.yyyy HH:mm" \* Arabic	Error! Unknown document property name.	Error! Unknown document property name.
+ =10> TRUE-words \# "00000"	00001	00001
+=TRUE \# "$###.00"	$  1.00	$   01
+=(99999.995) \# "00000"	100000	99999995
+ IF 5.0 ! 1.5 "a yes"  \* Lower 	error! unknown op code for conditional.	error! unknown op code for conditional.
+=1234567.891 \# "),0" \* ROMAN 	)1,234,568	␀
+ =1 \# "+k,('a'" 	k,(a	k,(a
+=12,345 \# "#,##0.00" 	12,345.00	12,34500
+=+0.125 \# "#.##0,00" \* Caps 	 .12500	 125,00
+ QUOTE "20200229" \@ "yyyy" 	2020	2020
+ =(1234567.891) \# "+0.0;-0.0" 	1234567.9	1.234.567.891
+ =1’234 \# "$ )’)’,+"	$ )’)’,	$ )’)’,
+ =1 \# "$#,##0.00;-$#,##0.00;zero" \* Charformat 	$   1.00	$1,  000
+=3,4528 \# "00000"	34528	00003
+QUOTE "2013-04-13T10:05:00" \@ "mm:ss" 	05:00	05:00
+=+-comma 	-1234.5	0
+=-++MIN(99999.995,7,12.345)	-7	!Syntax Error, ,
+ DOCPROPERTY Day \# "0%" 	13%	13%
+ =-0.125 \# "(’(,;."	.	.
+=(INT(1234567.891)* 1000000 >comma >99999.995+greeting) \# "($,#;’"	($ 	($
+IF "a b" == "a b"  	Error! Unknown op code for conditional.	Error! Unknown op code for conditional.
+IF "Hello*" <> -1 "a yes"  \* FirstCap	A yes	A yes
+ =2 \# "0 'units'" \* Charformat 	2 units	2 units
+ REF x \# "+" \* Charformat		
+ =-+big/+1.000 	-1234567.891	-1.234.567,89
+ IF ABC > "" "a yes" "a no" \* smallcaps 	A Yes	A Yes
+=x \# "$#,##0.00;-$#,##0.00;zero" \* Lower	$   5.00	$5,  000
+ IF "a*" <= 007 "a yes" "a no" \* Caps 	A No	A No
+QUOTE "20200229" \# ")%k(’" \* ROMAN	)%k(’	)%k(’
+ =words<words <>(+words) \# "0 'a'"	0 a	0 a
+ QUOTE "20200229" \@ "dd/MM/yy" \* Lower 	29/02/20	29/02/20
+ =comma \# ",$#;" \* Arabic 	,$1234	,$ 
+=ROUND(PRODUCT();SIGN((2.675>= 99999.995;DEFINED(words;12,345;FALSE) <.5 >50%)) \* Upper	!Syntax Error, ;	!Syntax Error, ;
+ =OR(1,5) \# "##$" 	 1$	 1$
+ =99999.995 \# "#0 " 	100000 	99999995 
+ =0 \# "-$$,'a'.#"	$$,a	$$,a 
+=99 \# "#.##0,00" 	99.  000	  99,00
+=-+0.0005 \* FirstCap	-0.0005	-5
+ =++-(1.005) 	-1.005	-1.005
+ REF big \# ")k"	)k	)k
+QUOTE "95.4" \# "’0 #."	9 5.	9 5
+ =-COUNT(MOD(words;1’234) <(5.),MIN(FALSE(99999.995);TRUE/1,000;nope) \*  	!Syntax Error, ;	!Syntax Error, .
+QUOTE "99-1-2020" \@ "yyyy-MM-dd"	2020-04-08	2020-04-08
+DOCPROPERTY money \# "# ##0,00"	-1 80,001	  -180,00
+ COMPARE words < 5.0   	0	0
+=-3,4528 	-34,528	-3,4528
+=-comma	-1234.5	0
+ =(MIN(1,000 *(big))) 	1,234,567,891	1234567891
+=SIGN(-1e3 =(2.675,--ROUND(words))	!Syntax Error, e3	!Syntax Error, e3
+DOCPROPERTY "Long Name" \@ "dd.MM.yyyy HH:mm" \* Upper	HELLO WORLD AGAIN	HELLO WORLD AGAIN
+ =++++007 \# ".k'a'$," \* smallcaps 	.ka$,	.ka$,
+ QUOTE "-0.75" \# "#,##0.00"	   -0.75	 -,75000
+ QUOTE "95.4" \# "$;’(0$)x" \* Arabic 	$	$
+ =-1’234 \# "$;’('a'" \* Charformat 	’(a	’(a
+ IF ABC <= x yes  \* Caps 		
+ QUOTE "1,234.50" \# ");x" \* smallcaps 	)	!Syntax Error
+=0.0005 \# "-(.'a'0;#" \* Charformat	(.a0	(.a5
+=SUM()<>((2) > 0.125) \# "0,00" 	001	0,00
+DOCPROPERTY Pages \@ "MM" \* FirstCap	␀	␀
+=greeting- TRUE() \# "+0.0;-0.0" 	1.0	01
+IF .5 > abc yes no \* smallcaps	No	No
+ DOCPROPERTY Category \@ "MMM. yyyy" \* MERGEFORMAT	␀	␀
+=12.345<>.5	1	!Syntax Error, .
+ =.5 \# "#,##0.00" 	   0.50	!Syntax Error, .
+ IF 1,000 = 1,000 yes "a no" 	yes	yes
+ =1,000 \# ")k.)"	)k.)	)k.)
+DOCPROPERTY money \@ "dd/MM/yy" \* Upper 	ABOUT €-180,000.55 EUR	ABOUT €-180,000.55 EUR
+QUOTE "hello world" \* smallcaps 	Hello World	Hello World
+=1’234 \# "#.##0,00" 	1,234.  000	1.234,00
+ =+x \# "(++(,"	((,	((,
+ QUOTE "13 Apr 2013" \@ "d 'de' MMMM" \* Charformat	13 de April	13 de April
+QUOTE "20200229" \@ "dd.MM.yyyy HH:mm"	29.02.2020 00:00	29.02.2020 00:00
+ =-+1 000- words >0^ neg \# " 0k-" 	!Missing Operator	!Missing Operator
+ =(-12.345>=-PRODUCT()) \# "k$)" 	k$)	k$)
+ =x \# "k "	k 	k 
+=AVERAGE(99,12.345) 	55.673	!Syntax Error, .
+ =99999.995 \# "0%" \* ROMAN	100000%	99999995%
+=neg \* Caps	-2.5	0
+ IF "*b*" == 1,000 yes no \* FirstCap	Error! unknown op code for conditional.	Error! unknown op code for conditional.
+ =3 \# "00%)" 	03%)	03%)
+ =(12,345+ABS(12.345 /99))	12,345.125	137,042
+=-0.5 <>0.5 ^ words/ A1*+A1<=nope \# "#.#" \* smallcaps 	␀	!Syntax Error, .
+ DOCPROPERTY money \# "%" \* Charformat 	%	%
+ IF "abc" ! "10" yes  \* Lower 	error! unknown op code for conditional.	error! unknown op code for conditional.
+=7 \# "+0.0;-0.0" 	7.0	07
+=1234567.891 \# "#,##0"	1,234,568	1234567891,  0
+=+1 \# "#%)-"	1%)	1%)
+IF nope <> "Hello*" "a yes" "a no" 	a yes	a yes
+QUOTE "99-1-2020" \@ "mm:ss"	00:00	00:00
+ =1.005 \# ",+("	,(	,(
+=-1.000 \# "#,##0.00" 	   -1.00	-1.000,  000
+ =-comma	-1234.5	0
+=1.000>= (sum()) \# "0,00" 	001	1,00
+=1.005 \# ",’,$-" 	,’,$	,’,$
+ =+3^+0 *(1’234	!Unexpected End of Formula	!Unexpected End of Formula
+ =comma \# "0 'units'"	1234 units	0 units
+ DOCPROPERTY Day \# "0.00" \* ROMAN	13.00	013
+DOCPROPERTY Day \@ "D MMMM YYYY"	13 April 2013	13 April 2013
+ QUOTE "2013-04-13T10:05:00" \@ "d MMMM yyyy"	13 April 2013	13 April 2013
+ =x \# "$,k"	$,k	$,k
+ IF 007 > 1.5 "a yes" "a no"	a yes	a yes
+ =+1 \# "$###.00"	$  1.00	$   01
+=3 \# "'$.k;k$'" 	$.k;k$	$.k;k$
+QUOTE "31/02/2020" \@ "yy" 	20	20
+=neg \# ".,.’)#0" 	.,.’) -2	.,.’) 0
+=comma \# "$#;x;(.(" \* MERGEFORMAT	$1234	(.(
+QUOTE "99-1-2020" \# " 'a'+x'"	!Syntax Error	!Syntax Error
+QUOTE "20200229" \@ "d. MMMM"	29. February	29. February
+REF x \h \# "$#,##0.00;-$#,##0.00;zero"	$   5.00	$5,  000
+ =3,4528 \# "$k()’" 	$k()’	$k()’
+QUOTE "5" \* Roman 	V	V
+=((2.675/ 5.= 3)	!Syntax Error, .	!Syntax Error, .
+IF words == greeting  "a no" \* FirstCap	Error! unknown op code for conditional.	Error! unknown op code for conditional.
+ REF words \* Caps	Abc	Abc
+ REF comma \h \# "#.##0,00"	1,234.5 000	!Syntax Error
+ QUOTE "31-12-2019 23:59" \@ "h:mm am/pm" 	11:59 PM	11:59 PM
+ =2.675 \# "'a'#);x+#" \* Arabic	a3)	a2675)
+=neg \# "+'a'0" \* Upper 	-A2	A0
+=1,000 \# "00000" 	01000	00001
+ =99 \# "$###.00" 	$ 99.00	$   99
+ =7 \# "$###.00" \* FirstCap 	$  7.00	$   07
+DOCPROPERTY Day \@ "dd/MM/yy" \* Lower	13/04/13	13/04/13
+ =+99999.995 \# ",)$$;(x" 	,)$$	,)$$
+=99999.995 \# "000-00-0000" \* FirstCap 	000-10-0000	099-99-9995
+ =MOD(FALSE,3%2 = 1e3<=3<A1 +.5 <TRUE,PRODUCT(1,5,x1y,+(big)) 	!Syntax Error, 2	!Syntax Error, ,
+ QUOTE "2020-01-02 03:04:05.678" \@ "h:mm am/pm" 	3:04 AM	3:04 AM
+=ABS(nope)/x1y 	!Undefined Bookmark, NOPE	!Undefined Bookmark, NOPE
+ =12.345 \# "0%"	12%	12345%
+=0.125 \# "$###.00"	$   .12	$  125
+COMPARE "abc" <> "a*" "a yes" "a no" 	0	0
+DOCPROPERTY money \# ",(+%0k"	,(-%180001k	,(-%180k
+=(2) \# "’(’’.-'a'(" \* smallcaps 	’(’’.a(	’(’’.a(
+QUOTE "5" \# "# ##0,00"	    005	    5,00
+ DOCPROPERTY money \# "0)''#%(’"	-18000)1%(’	-18)0%(’
+ =comma \# "$,.k-)" 	$,.k)	$,.k)
+QUOTE "1234.5" \@ "hh:mm tt" \* Caps 	1234.5	1234.5
+=99999.995 \# "#,##0"	100,000	99999995,  0
+=(.5*0.5^greeting) \# ")k)( " 	)k)( 	!Syntax Error, .
+ COMPARE .5 <> 5.0 \* Upper "a no"	1	1
+QUOTE "2013-04-13T10:05:00" \@ "h:mm am/pm"	10:05 AM	10:05 AM
+ DOCPROPERTY Day \# "00000"	00013	00013
+ QUOTE "95.4" \# ",$(-$" \* Charformat	,$($	,$($
+DOCPROPERTY Title \* Lower	the big title	the big title
+=7< (1.5) ^2^x <>greeting \# "0 'units'" 	1 units	!Syntax Error, .
+COMPARE -1 == "a*"   	Error! Unknown op code for conditional.	Error! Unknown op code for conditional.
+=1.005 \# "0- 0" 	0- 1	100- 5
+ =big \# "’" 	’	’
+=+2 \# "#,##0" 	   2	2,  0
+=(0.0005) \# "+,-'a'0.-("	,a0.(	,a5(
+ =MIN(1.5* 1000000) \# "# ##0,00" 	1,5 00,000	!Syntax Error, .
+IF "a b" ! 1,000  no 	Error! Unknown op code for conditional.	Error! Unknown op code for conditional.
+=comma \# "#$(;%"	1234$(	 $(
+=+big \# "#,##0.00"	1,234,567.89	1.234.567.891,  000
+ DOCPROPERTY Day \@ "d. MMMM" 	13. April	13. April
+QUOTE "1234.5" \# "0%" \* MERGEFORMAT 	1234%	1234%
+QUOTE "99-1-2020" \@ "MMM. yyyy" 	Apr. 2020	Apr. 2020
+ =(-x1y <= 2.675)/(big^TRUE^1,5 %2.675) \# "$###.00" 	!Undefined Bookmark, X1Y	!Undefined Bookmark, X1Y
+QUOTE "-0.75" \# "$###.00" 	$   -.75	$   -01
+=0.5 \# ",'a')+," 	,a),	!Syntax Error, .
+ QUOTE "95.4" \# "$#,##0.00;-$#,##0.00;zero"	$  95.40	$95,4 000
+ REF big \h \# "0"	1234568	1234567891
+IF .5 <= "" yes "a no"	a no	a no
+ =7 \* Roman 	VII	VII
+ REF nope \n \# ".'a'' +'+" \* Arabic 	␀	␀
+QUOTE "1,234.50" \# "," \* MERGEFORMAT 	,	!Syntax Error
+=(PRODUCT()) \* roman	i	i
+ =AND(007;(1000000 - OR(99999.995) <>FALSE -99 	!Syntax Error, ;	!Unexpected End of Formula
+QUOTE "31-12-2019 23:59" \@ "HH:mm:ss"	23:59:00	23:59:00
+ DOCPROPERTY money \# "0 'units'"	-180001 units	-180 units
+ =12,345-99999.995 	-87,654.995	-99.999.982,655
+=x1y \* FirstCap	!Undefined Bookmark, X1Y	!Undefined Bookmark, X1Y
+ DOCPROPERTY "Long Name" \* smallcaps	Hello World Again	Hello World Again
+QUOTE "-0.75" \# "0 'units'" \* FirstCap	-1 units	-1 units
+=1’234>=COUNT() \# "0,00" 	001	1,00
+QUOTE "0" \# "00000" 	00000	00000
+=1,5* 2.675 /NOPE()-5. \# "+0.0;-0.0"	!Syntax Error, ,	!Syntax Error, )
+ =1,000 \# "$#,##0.00;-$#,##0.00;zero"	$1,000.00	$1,  000
+QUOTE "-0.75" \# ";-). 'a'#k" 	). a1k	). a1k
+=AVERAGE(OR((1e3),+nope,AVERAGE(TRUE;1000000),+1,-2 +(A1)) <= (++2) 	!Syntax Error, e3	!Syntax Error, e3
+=-3 \# "#.#"	-3	 -3
+=big \# ". k" 	. k	. k
+ =50% \# " 0%$k%)#" 	 0%$k%) 	 0%$k%) 
+ QUOTE "1,234.50" \# "," 	,	!Syntax Error
+ QUOTE "-7" \@ "HH:mm:ss" 	-7	-7
+QUOTE "31/02/2020" \@ "M/d/yy"	3/2/20	3/2/20
+ =+0.125- +0.0005 ^007 \# "+0.0;-0.0"	0.1	78.000
+ =AVERAGE(1,5,2.675) 	2.892	!Syntax Error, ,
+=PRODUCT(1,000+ 12.345 /3/greeting ^OR(12.345,1,5,greeting%5.,-MOD()) \* Lower	!Syntax Error, 5	!Syntax Error, ,
+QUOTE "2020-01-02 03:04:05.678" \@ "dd.MM.yyyy HH:mm" 	02.01.2020 03:04	02.01.2020 03:04
+ DOCPROPERTY Company \# " ;k" \* Arabic 		
+QUOTE "31/02/2020" \@ "yyyy-MM-dd" \* Arabic 	2020-03-02	2020-03-02
+=3 >5.>=(5.=10 /0.125<> 7< 0.0005^ MIN() \* roman 	!Missing Operator	!Syntax Error, .
+QUOTE "5" \* Roman	V	V
+=(+1’234) =words 	0	0
+ =1.005 \# "(’--"	(’	(’
+ =-3 \# "000-00-0000"	-000-00-0003	-000-00-0003
+DOCPROPERTY Money \# "0%" 	-180001%	-180%
+=PRODUCT(sum(x1y)> ABS(7,5.,1,000 >= +1 000<> 2.675) \* alphabetic	!Undefined Bookmark, X1Y	!Undefined Bookmark, X1Y
+=1.005 \# "000-00-0000" \* MERGEFORMAT 	000-00-0001	000-00-1005
+ QUOTE "5" \# "#.##0,00" \* Charformat	5.  000	   5,00
+QUOTE "13/04/2013" \@ "M/d/yy" \* FirstCap 	4/13/13	4/13/13
+ REF x \h \# "#.#"	5	 5
+QUOTE "20200229" \# " k"	 k	 k
+=12.345 \# "00000"	00012	12345
+REF x1y \p \* Roman 	␀	␀
+ =7 \* Roman	VII	VII
+DOCPROPERTY Money \# ")-'%," \* FirstCap 	Error! picture string contains unmatched quotes.	Error! picture string contains unmatched quotes.
+=((10)) \# "+0.0;-0.0" 	10.0	10
+DOCPROPERTY money \# ","	,	,
+ =comma \# "$0-0’." 	$1’23-4.	$0-0
+ COMPARE 1.5 < 1.5  	0	0
+DOCPROPERTY Day \@ "h AM/PM"	12 AM	12 AM
+ =+99999.995+2 \* Charformat 	100001.995	99.999.997
+DOCPROPERTY Day \@ "d. MMMM" \* FirstCap 	13. april	13. april
+ =0.5 /2.675 \# "+0.0;-0.0" 	0.2	!Syntax Error, .
+ =12.345= +big=IF() 	!Syntax Error, )	!Syntax Error, )
+=+x \# "0 'units'" 	5 units	5 units
+=greeting \# "+’(" \* Charformat	’(	’(
+ QUOTE "2020-01-02 03:04:05.678" \@ "yy" \* Roman 	XX	XX
+IF -1 >= abc yes no	no	no
+ QUOTE "0" \# "$#,##0.00;-$#,##0.00;zero" \* Charformat 	zero	zero
+ QUOTE "2013-04-13T10:05:00" \@ "dd.MM.yyyy HH:mm"	13.04.2013 10:05	13.04.2013 10:05
+ REF neg \# "(" 	(	(
+=(7) 	7	7
+=comma \# "#,##0.00;(#,##0.00)"	1,234.50	 ,  000
+ REF comma \h \# "#"	1234	!Syntax Error
+ =-7 \# "%-($"	%-($	%-($
+QUOTE "2020-01-02 03:04:05.678" \@ "mm:ss" 	04:05	04:05
+ COMPARE "Hello*" <= "5" "a yes" "a no" \* smallcaps 	0	0
+=+((99)) \# ".k'a'"	.ka	.ka
+ =10 \# ",," 	,,	,,
+ =+words \# "$k;%.), "	$k	$k
+=(0) \# "$ 0'a'.’"	$ 0a.’	$ 0a.’
+=ROUND(++MIN(12,345 \# "0.00"	!Unexpected End of Formula	!Unexpected End of Formula
+=1000000 \# ","	,	,
+ QUOTE "2020-01-02 03:04:05.678" \@ "dd.MM.yyyy HH:mm" 	02.01.2020 03:04	02.01.2020 03:04
+REF neg \h \# "$###.00" \* Arabic	$  -2.50	$   -02
+ QUOTE "99-1-2020" \@ "dd.MM.yyyy HH:mm"	08.04.2020 00:00	08.04.2020 00:00
+ QUOTE "2013-04-13" \@ "h AM/PM" 	12 AM	12 AM
+=1234567.891%+.5	12346.179	!Syntax Error, .
+ DOCPROPERTY Day \# "'a'-;% " 	a	a
+ =1,000 \# "0" 	1000	1
+ IF "a b" <= ABC  no		
+ =TRUE \# "$#,##0.00;-$#,##0.00;zero" 	$   1.00	$1,  000
+ =-7 \* Charformat 	-7	-7
+=AND((comma),words<=12,34,567,1,5^x) <> OR(.5;FALSE^0.5 \# " )," \* smallcaps 	!Syntax Error, ;	!Syntax Error, ,
+=3 \# ")(;)"	)(	)(
+ REF big \h \# "$#,##0.00;-$#,##0.00;zero"	$1,234,567.89	$1.234.567.891,  000
+ QUOTE "3 April 2013 14:05" \@ "MMM. yyyy" 	Apr. 2013	Apr. 2013
+REF x \h \* roman 	v	v
+ COMPARE x <= 5 "a yes"  	1	1
+QUOTE "95.4" \# "0.0x" \* ROMAN 	95.40	95.4
+=+1.5/2 \# " 0-+'a'" 	 1a	!Syntax Error, .
+=+words =(A1 \* smallcaps 	␀	␀
+ REF big \h \# "#.##0,00" 	1,234,567.89100	1.234.567.891,00
+ IF words <> "Hello*" \* Upper "a no" 		
+QUOTE "20200229" \# "#.##0,00"	20,200,229.  000	20.200.229,00
+=10 \# "# ##0,00" 	    010	   10,00
+ QUOTE "95.4" \# "#.##0,00" 	95.4 000	  95,40
+DOCPROPERTY Day \# "+0.0;-0.0" 	13.0	13
+QUOTE "3 April 2013 14:05" \@ "M/d/yy" \* ROMAN	4/3/13	4/3/13
+ QUOTE "-7" \@ "dd.MM.yyyy HH:mm"	-7	-7
+=sum(3,4528,1.005) \* Charformat	34,529.005	!Syntax Error, ,
+=7 \# "0,00" 	007	7,00
+REF comma \# "$#,##0.00;-$#,##0.00;zero" 	$1,234.50	!Syntax Error
+QUOTE "95.4" \# "0%" 	95%	95%
+ =+1000000 \# "0,00"	1,000,000	1000000,00
+=2.675 \# "'a',;(k"	a,	a,
+ QUOTE "3 April 2013 14:05" \@ "M/d/yy" \* Arabic 	4/3/13	4/3/13
+QUOTE "2020-01-02 03:04:05.678" \@ "h AM/PM" 	3 AM	3 AM
+=2* (3* 1 <= 1,000=_u \# "0 'units'"	!Undefined Bookmark, _U	!Undefined Bookmark, _U
+=1 000 ^ +PRODUCT(_u;nope;12,345 /12.345 \# "#"	!Missing Operator	!Missing Operator
+ QUOTE "-7" \# ",,’)" \* Charformat	,,’)	,,’)
+ =PRODUCT() \# "%)+k,;" 	%)k,	%)k,
+ =12.345 \# "+- 'a';)(+" \* alphabetic	 a	 a
+QUOTE "hello world" \@ "T" \* FirstCap	Hello world	Hello world
+=(12.345) \# "0.00"	12.35	12.345
+ DOCPROPERTY Money \# "'0%;$#'" 	0%;$#	0%;$#
+QUOTE "31/02/2020" \@ "yyyy-MM-dd" \* Charformat	2020-03-02	2020-03-02
+ QUOTE "1,234.50" \# "0.00" 	1234.50	!Syntax Error
+QUOTE "0" \# ".00" \* Caps 	.00	00
+ DOCPROPERTY Title \@ "d 'de' MMMM" \* Upper 	THE BIG TITLE	THE BIG TITLE
+ =-1+ neg 	-3.5	-1
+=comma \# "-(,+"	(,	(,
+=-big 	-1234567.89	-1234567891
+DOCPROPERTY money \@ "yyyy-MM-dd" \* alphabetic 	about €-180,000.55 EUR	about €-180,000.55 EUR
+ IF "*b*" >= 5 yes no \* FirstCap 	No	No
+ =1.005 \# ".-$((-,’" 	.$((,’	.$((,’
+ DOCPROPERTY Day \# "0" 	13	13
+ =comma \# "#" \* ROMAN	1234	 
+ QUOTE "0" \# "0 'units'"	0 units	0 units
+DOCPROPERTY Money \# "0" 	-180001	-180
+ =comma \# "+’,-"	’,	’,
+ =1,000 \# "#.##0,00" \* ROMAN 	1,000.  000	   1,00
+ QUOTE "3 April 2013 14:05" \* Lower	3 april 2013 14:05	3 april 2013 14:05
+ QUOTE "3 April 2013 14:05" \@ "M/d/yy" 	4/3/13	4/3/13
+ =1 \# "# ##0,00" 	    001	    1,00
+ DOCPROPERTY Day \# "0.00" \* alphabetic	13.00	013
+ QUOTE "0" \# "0%" 	0%	0%
+=3,4528 + 1	34,529	4,4528
+DOCPROPERTY Title \# "0 'units'"	!Syntax Error	!Syntax Error
+QUOTE "2013-04-13" \@ "dd.MM.yyyy HH:mm" \* smallcaps 	13.04.2013 00:00	13.04.2013 00:00
+=-0.5	-0.5	!Syntax Error, .
+=greeting-big	-1234567.89	-1234567891
+DOCPROPERTY Day \@ "h:mm am/pm" \* Lower 	12:00 am	12:00 am
+ =+big/1.000	1234567.891	1.234.567,89
+ =-1’234 \# "0,00"	-1,234	-1234,00
+ DOCPROPERTY Author \# "+0.0;-0.0" 	Error! Unknown document property name.	Error! Unknown document property name.
+ =2 \# "#%($.’"	2%($.’	2%($.’
+=+x \# "#,##0.00" 	   5.00	5,  000
+ REF big \h \# "0%" 	1234568%	1234567891%
+=1.5 \# "000-00-0000" 	000-00-0002	!Syntax Error, .
+=99 \# ", )k%(+k" \* Upper	, )K%(K	, )K%(K
+QUOTE "13 Apr 2013" \* ROMAN 	13 Apr 2013	13 Apr 2013
+QUOTE "20200229" \# "#,##0.00" 	20,200,229.00	20.200.229,  000
+ =+1’234 \# "((+k" 	((k	((k
+QUOTE "1234.5" \# "$"	$	$
+ =ABS(1,000 -sum(),5.)/12.345 \* Caps 	!Syntax Error, .	!Syntax Error, ,
+=12.345 \# "0(#,0" \* Charformat 	0(12	1234(5,0
+ QUOTE "-7" \# "%#.’x%)" \* Charformat	%-7%)	-7
+=1 \# "$#,##0.00;-$#,##0.00;zero" 	$   1.00	$1,  000
+QUOTE "31-12-2019 23:59" \# "((-" \* ARABIC 	!Syntax Error	!Syntax Error
+IF 5 ! 007  no	Error! Unknown op code for conditional.	Error! Unknown op code for conditional.
+=0.0005+neg \# "((0%())." 	((-2%()).	((5%()).
+QUOTE "31-12-2019 23:59" \@ "yyyy" \* ARABIC 	2019	2019
+=12.345 % 2.675+1’234= COUNT(007,1,000,A1)*1	!Missing Operator	!Missing Operator
+=1,000 \# "-(,)%( "	(,)%( 	(,)%( 
+=neg \# "00000" 	-00002	00000
+=SIGN(SIGN(1e3,x1y,2.675,0.5,1) 	!Syntax Error, e3	!Syntax Error, e3
+=_u \# "+#("	!Undefined Bookmark, _U	!Undefined Bookmark, _U
+=2.675 \# "# ##0,00" 	    003	2 675,00
+ QUOTE "3 April 2013 14:05" \@ "h:mm am/pm" 	2:05 PM	2:05 PM
+=greeting \# "$’,;("	$’,	$’,
+ =neg- 0.125 \* ROMAN 	-2.625	-125
+ DOCPROPERTY Money \# "0.0x" \* Lower 	-180000.55	about €-180,000.55 EUR
+QUOTE "1234.5" \# "-(;0'a'" \* Arabic 	(	(
+ QUOTE "2020-01-02 03:04:05.678" \@ "mm:ss" 	04:05	04:05
+ =MAX(AVERAGE(1.005)% 0.5 <5.^OR(),(1,000 %+0.125),INT()) \* smallcaps 	!Syntax Error, 0	!Syntax Error, 0
+ QUOTE "2013-04-13T10:05:00" \@ "yyyy" \* Upper	2013	2013
+ DOCPROPERTY Day \@ "M/d/yy" \* smallcaps	4/13/13	4/13/13
+=comma \# "#,##0.00"	1,234.50	 ,  000
+=comma \# "-)#'a'"	)1234a	) a
+REF x \h \# "-" \* FirstCap 		
+=+0.5>=ROUND() \*  	!Syntax Error, )	!Syntax Error, .
+ =greeting \# "000-00-0000"	000-00-0000	000-00-0000
+ =99+FALSE \# "$###.00"	$ 99.00	$   99
+=big \# "$#,##0.00;-$#,##0.00;zero"	$1,234,567.89	$1.234.567.891,  000
+ =(1.5)<=+12.345>= x	0	!Syntax Error, .
+ =007 \# "0 'units'"	7 units	7 units
+QUOTE "31-12-2019 23:59" \@ "mm:ss" \* Arabic	59:00	59:00
+ =x \* Roman	V	V
+ DOCPROPERTY money \# "#,##0.00;(#,##0.00)" \* Upper	(180,000.55)	(180,00055)
+ =1,000 \# "0.00"	1000.00	001
+ QUOTE "12 34" \# "0)(,"	!Syntax Error	!Syntax Error
+=-1.000 \# "( k" 	( k	( k
+=.5 \# "$#,##0.00;-$#,##0.00;zero" 	$   0.50	!Syntax Error, .
+ =comma \# ")),(#" \* Lower	)),(1234	)),( 
+=(007) \# "#,##0"	   7	7,  0
+IF abc <= 5.0 \* Upper "a no" \* Caps	UPPER	UPPER
+QUOTE "31-12-2019 23:59" \@ "MMM. yyyy"	Dec. 2019	Dec. 2019
+=++sum(0,0.5,FALSE)-(3) ^.5	-1.2	!Syntax Error, .
+ DOCPROPERTY Day \@ "d 'de' MMMM" \* FirstCap 	13 de april	13 de april
+QUOTE "3 April 2013 14:05" \@ "d. MMMM" \* alphabetic 	3. April	3. April
+QUOTE "0" \# "+0.0;-0.0"	0.0	00
+=12,34,567=SIGN(ABS(1e3,3),1,000) =ABS()<=0.125	!Syntax Error, ,	!Missing Operator
+=99999.995 \# "00000" \* MERGEFORMAT 	100000	99999995
+QUOTE "99-1-2020" \@ "dddd, d MMM yyyy" \* Upper	WEDNESDAY, 8 APR 2020	WEDNESDAY, 8 APR 2020
+COMPARE 5 < .5 yes no	0	0
+ =-99999.995 	-99999.995	-99.999.995
+ =50% /0.0005 \* Caps 	1000	0,1
+ =ABS((_u),greeting<> .5 ^ 0.0005 <(50%))	!Undefined Bookmark, _U	!Undefined Bookmark, _U
+=AVERAGE(+comma,2.675,x)	414.058	!Syntax Error, ,
+=FALSE*big \# "0"	0	0
+ DOCPROPERTY Money \# "$#,##0.00;-$#,##0.00;zero" \* Upper 	$180,000.55	$180,00055
+ =+1.5 \# "k)%"	k)%	!Syntax Error, .
+=1.5 \# "’k" \* smallcaps	’k	!Syntax Error, .
+QUOTE "hello world" \@ "d 'de' MMMM" \* FirstCap 	Hello world	Hello world
+DOCPROPERTY Day \@ "dd/MM/yy" 	13/04/13	13/04/13
+QUOTE "31-12-2019 23:59" \@ "mm:ss" \* Upper 	59:00	59:00
+=1.005 /0.5 	2.01	!Zero Divide
+ =ROUND((,5)-0.0005,comma +0.0005) ^+0.0005 \# ".) ; " 	!Syntax Error, ,	!Syntax Error, ,
+=+comma \# "0.0x" 	1234.50	␀
+ =TRUE \# "+0.0;-0.0"	1.0	01
+ =1.000 \# "0,00" \* Charformat 	001	1000,00
+DOCPROPERTY Day \# "# ##0,00"	    013	   13,00
+QUOTE "5" \# "000-00-0000" 	000-00-0005	000-00-0005
+ QUOTE "-7" \* Caps	-7	-7
+ DOCPROPERTY Day \# "0k(,;; ’" \* alphabetic	13k(,	13k(,
+ DOCPROPERTY Day \@ "D MMMM YYYY" \* MERGEFORMAT	13 April 2013	13 April 2013
+ =1.5 <> (x) \# "#0)" \* Caps	 1)	!Syntax Error, .
+ =(0.5^ +2+ SUM(+7;(12.345)) \* FirstCap	!Syntax Error, ;	!Syntax Error, .
+=10 \# "0.0x"	10.00	␀
+=10 \# "0 'units'" 	10 units	10 units
+=3,4528-007+ +0.125*2	34,521.25	246,4528
+=x \# "+--'a'-'" \* FirstCap 	Error! picture string contains unmatched quotes.	Error! picture string contains unmatched quotes.
+DOCPROPERTY Day \@ "d. MMMM"	13. April	13. April
+ =IF()	!Syntax Error, )	!Syntax Error, )
+ =3 \# "0 'units'"	3 units	3 units
+QUOTE "1,234.50" \# "0%" \* smallcaps	1234%	!Syntax Error
+ =-0.125 \# "0 'units'" 	-0 units	-125 units
+DOCPROPERTY Pages \@ "M/d/yy"	␀	␀
+=words >ABS(OR(A1;words;big;(99);-x)>1.005 \# "k,.#'.0)" 	␀	␀
+ =99999.995 \# "0 'units'"	100000 units	99999995 units
+QUOTE "3 April 2013 14:05" \@ "dd.MM.yyyy HH:mm" 	03.04.2013 14:05	03.04.2013 14:05
+ =99 \# "#,##0"	  99	99,  0
+COMPARE "a b" >= 1,000 "a yes" no	1	1
+=AVERAGE(1,000) \# "$#;(" 	$1000	$1
+ =MOD(12,34,567,MIN((NOT(1,000,1,000,comma),+TRUE(2,3,4528,0.125),1 000 - 1,5-NOPE(1e3,x1y,neg)),1,5) \* roman 	!Syntax Error, )	!Syntax Error, ,
+ REF x \# ".;,0-" 	.	.
+ =7- .5 \# "+0.0;-0.0"	6.5	!Syntax Error, .
+QUOTE "13 Apr 2013" \@ "M/d/yy"	4/13/13	4/13/13
+ QUOTE "20200229" \# "0 'units'"	20200229 units	20200229 units
+ QUOTE "Hello" \@ "yy"	Hello	Hello
+QUOTE "0" \# " 0'a')0" 	 0a)0	 0a)0
+=0.125 \# "0$’),"	0$’),	125$’),
+=big+3 \# "#,##0"	1,234,571	1234567894,  0
+=MOD() \# "'a'k " 	!Syntax Error, )	!Syntax Error, )
+QUOTE "0" \# " $%k"	 $%k	 $%k
+ REF comma \h \# "%$0 k#+,"	%$123 k4,	!Syntax Error
+ REF big \# "$###.00" 	$1234567.89	$1.234.567.891
+COMPARE 5 > "*b*" \* Upper  	1	1
+=0.0005 +99999.995 \# "-+% " 	% 	% 
+ =-99 \# "#(+"	99(-	99(-
+QUOTE "0" \# "0%" \* Caps	0%	0%
+=(+0.125^1000000^COUNT(_u;(+neg) \# "#.#"	!Undefined Bookmark, _U	!Undefined Bookmark, _U
+=neg \# "0.0x"	-2.50	␀
+=99 \# "# ##0,00" \* alphabetic 	    099	   99,00
+IF 5 = "5" yes "a no" \* Upper 	A NO	A NO
+=1.5 \# ".$0k" 	.$2k	!Syntax Error, .
+ =1,000 \# "#" 	1000	1
+ =1,5 <ROUND(+SIGN(),3)	!Syntax Error, ,	!Syntax Error, )
+ =99999.995-50%	99999.495	99.999.994,5
+DOCPROPERTY Money \# "0.00" 	-180000.55	-180
+ DOCPROPERTY Day \@ "h:mm am/pm" 	12:00 AM	12:00 AM
+ =+3 /FALSE(12,345)^ FALSE(1,5- TRUE%-,5;words <= x1y) 	!Syntax Error, ,	!Undefined Bookmark, X1Y
+QUOTE "1,234.50" \# "0 'units'"	1234 units	!Syntax Error
+=--2.675 \# "( 'a'" 	( a	( a
+ QUOTE "20200229" \# "# ##0,00" \* alphabetic 	20,2 00,229	20200 229,00
+ DOCPROPERTY Company \# "%)(+'" 		
+IF abc < 5 "a yes" "a no" \* Upper	A NO	A NO
+DOCPROPERTY money \# "#,##0.00" \* ROMAN	-180,000.55	-180,00055
+ =+12.345 \# "#,##0.00"	  12.35	12.345,  000
+QUOTE "31-12-2019 23:59" \@ "MM" \* Charformat 	12	12
+IF "a b" <> "a?c" "a yes" "a no" \* Upper	A YES	A YES
+=ROUND() 	!Syntax Error, )	!Syntax Error, )
+=neg \# "+0.0;-0.0" \* ROMAN	2.5	00
+ =0.0005 \# "0)"	0)	5)
+=2 \# "#,##0.00;(#,##0.00)" 	   2.00	2,  000
+ QUOTE "12 34" \@ "HH:mm:ss"	12 34	12 34
+ =TRUE \# "%+’."	%’.	%’.
+COMPARE .5 > "abc" \* Upper  	0	0
+ QUOTE "13/04/2013" \@ "yy" 	13	13
+ =(99)-TRUE 	98	98
+QUOTE "31-12-2019 23:59" \@ "dddd, d MMM yyyy"	Tuesday, 31 Dec 2019	Tuesday, 31 Dec 2019
+=1000000 \# "# ##0,00"	1,0 00,000	1000 000,00
+ IF "" == "a?c" yes "a no"	Error! Unknown op code for conditional.	Error! Unknown op code for conditional.
+DOCPROPERTY money \# ",-" 	,-	,-
+QUOTE "20200229" \# "%+;% " 	%	%
+REF comma \h \# "#.##0,00" 	1,234.5 000	!Syntax Error
+ =AVERAGE(SUM(-50% <0.0005),(DEFINED(.5,A1) -(x1y)	!Syntax Error, 5	!Syntax Error, ,
+ =+SUM() \# "))$k#"	))$k 	))$k 
+ IF "*b*" >= "Hello*" yes "a no"	a no	a no
+ =-1000000 \# "0%" 	-1000000%	-1000000%
+ QUOTE "2020-01-02 03:04:05.678" \@ "dd/MM/yy" 	02/01/20	02/01/20
+QUOTE "13/04/2013" \@ "h:mm am/pm"	12:00 AM	12:00 AM
+ =.5 \# ",+’$#'a' %"	,’$ a %	!Syntax Error, .
+ =(comma-+0.125/ .5 >1,000) 	1	!Syntax Error, .
+REF big \h \# "$k0," 	$k1,234,568	$k1234567891,
+ =FALSE(2) \# "$#,##0.00;-$#,##0.00;zero"	zero	zero
+ QUOTE "1234.5" \# "0%" 	1234%	1234%
+=1’234 \# " )%’k("	 )%’k(	 )%’k(
+ COMPARE "a?c" == 5.0  no	Error! Unknown op code for conditional.	Error! Unknown op code for conditional.
+QUOTE "5" \# "k"	k	k
+ DOCPROPERTY Day \@ "MMM. yyyy"	Apr. 2013	Apr. 2013
+ =-1,000 \# "#,##0.00;(#,##0.00)" \* Caps	(1,000.00)	(1,  000)
+=TRUE \# "’0'a'" 	1a	1a
+ IF nope ! nope \* Upper 	ERROR! UNKNOWN OP CODE FOR CONDITIONAL.	ERROR! UNKNOWN OP CODE FOR CONDITIONAL.
+ =SUM(1’234,SIGN(FALSE<99999.995))	1’235	!Syntax Error, ,
+=12,345 \# "$0.-’("	$12345.’(	$12’(
+QUOTE "13/04/2013" \@ "MMM. yyyy" 	Apr. 2013	Apr. 2013
+IF .5 > nope yes  		
+ IF .5 == "abc" \* Upper "a no" 	ERROR! UNKNOWN OP CODE FOR CONDITIONAL.	ERROR! UNKNOWN OP CODE FOR CONDITIONAL.
+ IF "" = "Hello*" "a yes" no \* Upper	NO	NO
+QUOTE "5" \# "’ +;%k-+" 	’ 	’ 
+QUOTE "13/04/2013" \@ "MMM. yyyy"	Apr. 2013	Apr. 2013
+ DOCPROPERTY Bytes \* roman 	␀	␀
+ =2.675 \# "#.#" 	2.7	2.675
+DOCPROPERTY money \# "'a'$#("	a$-180001(	a$-180(
+ =0.125 \# ".k(;%,"	.k(	.k(
+=PRODUCT( <>2.675 	!Syntax Error, <	!Syntax Error, <
+=x \# "# ##0,00"	    005	    5,00
+ DOCPROPERTY Day \# "0.00"	13.00	013
+IF 1.5 == "abc"  "a no" \* Lower	error! unknown op code for conditional.	error! unknown op code for conditional.
+=neg \# "-k-k"	-kk	kk
+ =1234567.891 \* Caps 	1234567.891	1.234.567.891
+QUOTE "2020-01-02 03:04:05.678" \@ "h AM/PM"	3 AM	3 AM
+ =2 \# "00000" \* Roman 	II	II
+ =greeting \# "-’+0'’'." 	’0’.	’0’.
+QUOTE "-0.75" \# "0 'units'" \* Charformat 	-1 units	-1 units
+QUOTE "2013-04-13" \@ "d 'de' MMMM" \* Caps	13 De April	13 De April
+=5.+ 1 000/ FALSE \# "#,##0.00;(#,##0.00)" 	!Missing Operator	!Syntax Error, .
+=TRUE>(1.000) \# ".00" \* ROMAN	.00	00
+QUOTE "2013-04-13" \@ "M/d/yy"	4/13/13	4/13/13
+ =7 \# "0,00"	007	7,00
+ =007 \# "00000" 	00007	00007
+=big \# "0 'units'"	1234568 units	1234567891 units
+QUOTE "1,234.50" \# "#.##0,00" 	1,234.5 000	!Syntax Error
+ =OR((0.5,1.000^1e3,(3))<> 1.005%2.675%SUM((2.675),5.< big,99 -12,345 \# "#,##0.00;(#,##0.00)"	!Syntax Error, ,	!Syntax Error, .
+ =INT(1.000,MOD(),0.125-12.345 =12,345	!Syntax Error, )	!Syntax Error, ,
+=1.000 \# ".-'a'%$$" 	.a%$$	.a%$$
+ =FALSE(NOPE(+ROUND(1234567.891,greeting,+TRUE(1.5,1’234)^1234567.891) \# "+0.0;-0.0" \* Upper 	!Syntax Error, +	!Syntax Error, +
+DOCPROPERTY Day \# "’"	’	’
+=+(x1y 	!Undefined Bookmark, X1Y	!Undefined Bookmark, X1Y
+ DOCPROPERTY money \# "#.##0,00" 	-180,000.55000	 -180,00
+ DOCPROPERTY money \# "-" 	-	-
+ =-1.000 +0.0005 \# "00000" 	-00001	-00995
+=2 <=greeting \# "$#,##0.00;-$#,##0.00;zero"	zero	zero
+=+AND(^PRODUCT(TRUE(99999.995;_u)	!Syntax Error, ^	!Syntax Error, ^
+ =((10))	10	10
+ =greeting \# ") +)$)’-" 	) )$)’	) )$)’
+QUOTE "0" \# ",’’#'a'"	 a	a
+=(2<>(50%)+big) \# ")%k(" 	)%k(	)%k(
+DOCPROPERTY Money \# "$-(" \* Caps 	$-(	$-(
+QUOTE "13 Apr 2013" \# ".00" \* FirstCap	!Syntax Error	!Syntax Error
+ =-words \# ".);" 	.)	.)
+QUOTE "2013-04-13" \@ "h:mm am/pm"	12:00 AM	12:00 AM
+ =(99999.995 > 3>=1.000<=FALSE^ x1y%1.000 > IF(-5. <=1,000)	!Undefined Bookmark, X1Y	!Undefined Bookmark, X1Y
+=2 \# "#.$#" 	2.$	 $2
+ =FALSE \# ".'') k" 	.) k	.) k
+IF "" = "a*" \* Upper "a no"	UPPER	UPPER
+ =10 \# ".  0"	.  10	.  10
+ =2.675 \# ",,-- " \* Caps 	,,	,,
+DOCPROPERTY money \# "#,##0.00;(#,##0.00)"	(180,000.55)	(180,00055)
+COMPARE "a*" <= -1 "a yes" no	0	0
+ =+1.005 \# ",k-, " 	,k, 	,k, 
+ =x \# "0%" \* Caps	5%	5%
+=3,4528 \# "$###.00" \* MERGEFORMAT	$34528.00	$   03
+=+PRODUCT(<> OR()	!Syntax Error, <	!Syntax Error, <
+QUOTE "-7" \# "#,##0.00;(#,##0.00)"	(   7.00)	(7,  000)
+REF comma \# ") "	) 	!Syntax Error
+ =sum((SIGN()<(0.125),2=SIGN(),DEFINED(1.5%(neg) 	!Syntax Error, )	!Syntax Error, )
+QUOTE "31-12-2019 23:59" \@ "d. MMMM" \* Caps 	31. December	31. December
+ =.5 \# "(#-;x"	( 	!Syntax Error, .
+=1’234 \# "% '$(" \* Upper 	ERROR! PICTURE STRING CONTAINS UNMATCHED QUOTES.	ERROR! PICTURE STRING CONTAINS UNMATCHED QUOTES.
+ =comma \# "k" \* MERGEFORMAT	k	k
+ IF 1,000 < ABC "a yes"  \* Upper	A YES	A YES
+ REF neg \h \# " 'a'’#k#" 	 a k-2	 a k-2
+ COMPARE "10" <> -1  no 	1	1
+ REF neg \h \# "# ##0,00" 	    -002	    -2,50
+ =greeting \# "0 0#,( 0"	0 0 ( 0	0 0 ,( 0
+QUOTE "1,234.50" \# "#+." \* Lower 	1234.	!Syntax Error
+=+TRUE>=sum( \# ",00+"	!Unexpected End of Formula	!Unexpected End of Formula
+ QUOTE "20200229" \# "0 'units'" \* FirstCap 	20200229 units	20200229 units
+ =1’234 \# "#,##0" 	1,234	1234,  0
+QUOTE "2013-04-13T10:05:00" \@ "dd.MM.yyyy HH:mm" \*  	Error! Switch argument not specified.	Error! Switch argument not specified.
+ QUOTE "95.4" \# "0.0x" 	95.40	95.4
+QUOTE "31-12-2019 23:59" \@ "h AM/PM"	11 PM	11 PM
+ =MAX(ABS(0 + A1)) >PRODUCT(x1y< 1000000 >1,000 >1,5 % (1000000) 	␀	␀
+ =3 \# ")(('a'" 	)((a	)((a
+=(words) \# "-$%" 	$%	$%
+=big \# "#,##0" 	1,234,568	1234567891,  0
+ QUOTE "31-12-2019 23:59" \@ "yy"	19	19
+=1234567.891 \# "0%"	1234568%	1234567891%
+=+(ROUND(words,FALSE,12,345)> (99) 	!Syntax Error, )	!Syntax Error, ,
+=12,345 \# "0.0x" \* FirstCap 	12345.00	␀
+IF x > 1.5 "a yes" "a no" \* FirstCap 	A yes	A yes
+=1000000 \# "0,00" \* Charformat 	1,000,000	1000000,00
+ =10 \* smallcaps 	10	10
+QUOTE "3 April 2013 14:05" \* Lower 	3 april 2013 14:05	3 april 2013 14:05
+=(big % +SUM(x,big,1,000))	1,247,918.57	!Syntax Error, ,
+ QUOTE "-7" \# "#,##0" \* ROMAN	   -7	-7,  0
+ IF 1,000 >= "5" yes "a no"	a no	a no
+ QUOTE "2013-04-13T10:05:00" \@ "M/d/yy"	4/13/13	4/13/13
+ =0.125 \# "#,##0.00" \* Lower	   0.12	125,  000
+=12,345* DEFINED(-TRUE) \* ARABIC 	!Syntax Error, TRUE	!Syntax Error, TRUE
+=-big \# ".% ''’ -"	.% ’ -	.% ’ -
+ IF "Hello*" >= abc   \* Arabic	Arabic	Arabic
+=greeting >comma+1000000>=MAX((1.5))<3,4528	1	!Syntax Error, .
+ =comma \# "$###.00"	$1234.50	$   00
+QUOTE "-0.75" \# "000-00-0000"	-000-00-0001	-000-00-0001
+ =10 \# "kk)" 	kk)	kk)
+IF "*b*" = "10" yes no \* Caps 	No	No
+ =(((1’234 *7))) \# "()''"	()	()
+ =(+x1y<>sum(greeting;2) * FALSE) \# "0 'units'" 	!Undefined Bookmark, X1Y	!Undefined Bookmark, X1Y
+ QUOTE "31/02/2020" \@ "dd.MM.yyyy HH:mm" 	02.03.2020 00:00	02.03.2020 00:00
+ =greeting \# ".00" 	.00	00
+ QUOTE "5" \# "+0.0;-0.0" \* Lower	5.0	05
+ QUOTE "-7" \# "$###.00" 	$  -7.00	$   -07
+=(ROUND(,5;nope)>=ROUND(1.000)	!Syntax Error, ,	!Undefined Bookmark, NOPE
+ =12,345 \# "$’)"	$’)	$’)
+ QUOTE "3 April 2013 14:05" \@ "dddd, d MMM yyyy"	Wednesday, 3 Apr 2013	Wednesday, 3 Apr 2013
+ =--+12,345+.5 	12,345.5	!Syntax Error, .
+ =greeting \# "0 'units'"	0 units	0 units
+DOCPROPERTY Day \@ "MMM. yyyy" \* Charformat 	Apr. 2013	Apr. 2013
+ IF "" >= "*b*" "a yes" "a no" \* Caps	A No	A No
+ =(+(1.005 /.5)) \* Upper 	2.01	!Syntax Error, .
+=99999.995 * 3,4528 \* MERGEFORMAT 	3,452,799,827.36	345.279.982,736
+ DOCPROPERTY Money \@ "HH:mm:ss" 	about €-180,000.55 EUR	about €-180,000.55 EUR
+=7 \* roman 	vii	vii
+ =(neg) \# "0%"	-2%	0%
+ =FALSE(neg) \# " $ "	 $ 	 $ 
+ =2.675 \# "0.00" \* Charformat	2.67	2.675
+ =IF(DEFINED();(1e3))	!Syntax Error, )	!Syntax Error, )
+ QUOTE "20200229" \# "(-."	(.	(.
+ =3 \# "$###.00"	$  3.00	$   03
+=12.345 \# "'a'0(" 	a12(	a12345(
+ DOCPROPERTY money \# "0k" 	-180001k	-180k
+ DOCPROPERTY money \# "$ " \* alphabetic	$ 	$ 
+REF words \h \# "%;(" 	!Syntax Error	!Syntax Error
+ =OR((7)) \# ")0'a')+ " 	)1a) 	)1a) 
+ QUOTE "20200229" \@ "d MMMM yyyy" 	29 February 2020	29 February 2020
+=--+50% <>(comma) -(0)<=words^1000000 \# "$’"	$’	$’
+=12.345 \# "0.00" 	12.35	12.345
+=-1.000=words>=5.>=words^(99)^ +7 \# "k-" 	!Missing Operator	!Syntax Error, .
+ =+7 \# "000-00-0000"	000-00-0007	000-00-0007
+QUOTE "31-12-2019 23:59" \@ "d 'de' MMMM" 	31 de December	31 de December
+DOCPROPERTY Title \@ "MM" \* Upper 	THE BIG TITLE	THE BIG TITLE
+=007 \# "0,00" 	007	7,00
+ =12,345 \# "#,##0.00"	12,345.00	12,34500
+=1.005 \# "0 'units'" \* ROMAN 	1 units	1005 units
+ =_u <=DEFINED()<> AND(x1y,3,50%) +1.005 \# "0%" 	!Undefined Bookmark, _U	!Undefined Bookmark, _U
+=0.5 \# "#,##0.00;(#,##0.00)"	   0.50	!Syntax Error, .
+=TRUE() \# "00000"	00001	00001
+=-12,345	-12,345	-12,345
+ =big \# "$%,'a'#;+" 	$%,a1234568	$%,a1234567891
+ =greeting \# "'a'$x;;0."	0.	0
+ QUOTE "20200229" \# "#,##0" \* ROMAN 	20,200,229	20200229,  0
+IF "a b" > "a?c" \* Upper  	UPPER	UPPER
+QUOTE "95.4" \# "0.00" \* smallcaps	95.40	095
+ =neg \# "#,##0" 	   -2	 ,  0
+=1 \# "# (.kk%" 	1 (.kk%	1 (.kk%
+ DOCPROPERTY Day \# ",k" 	,k	,k
+REF x \n \# "0" 	␀	␀
+ =1.5 \# "#,##0.00;(#,##0.00)" 	   1.50	!Syntax Error, .
+ DOCPROPERTY Day \# "’(’k,;$’" 	’(’k,	’(’k,
+ =1.005 \# "##,.;$,%" 	 1.	1.005,
+ QUOTE "-7" \# "#.##0,00"	-7.  000	   -7,00
+DOCPROPERTY Day \@ "yyyy-MM-dd" 	2013-04-13	2013-04-13
+=FALSE>=,5 \* Charformat 	!Syntax Error, ,	0
+ =1’234 \# "0"	1234	1234
+ =2.675 \# "0,00"	003	2675,00
+REF neg \# "000-00-0000" 	-000-00-0002	-000-00-0002
+ =007 \# "00000" \* Lower 	00007	00007
+DOCPROPERTY Day \@ "MM" \* Roman	IV	IV
+=comma/ x/(1’234)>=PRODUCT((+99),50%+FALSE =+3,4528,0.0005) \# "-.,;+x'a'" \* Upper	.,	!Syntax Error, ,
+=0.5- +12,345 \* Lower 	-12,344.5	!Syntax Error, .
+=INT(big,NOT(SUM(TRUE,+7,1-0.125),,5,+1 000>0,comma*+A1*INT(12,345,1.5,0)	!Syntax Error, ,	!Syntax Error, ,
+ QUOTE "99-1-2020" \@ "MMM. yyyy" 	Apr. 2020	Apr. 2020
+QUOTE "-7" \# "0%" \* Upper	-7%	-7%
+ =x \* roman 	v	v
+=big= 3 \# ")x),)" 	␀	␀
+ QUOTE "31-12-2019 23:59" \@ "ddd" \* alphabetic	Tue	Tue
+=1,000 \# "%’%" 	%’%	%’%
+ =0 \# "#,##0.00" \* FirstCap 	   0.00	 ,  000
+=(x) \# "00000" 	00005	00005
+=neg \# "000-00-0000"	-000-00-0002	000-00-0000
+ QUOTE "99-1-2020" \@ "d MMMM yyyy"	8 April 2020	8 April 2020
+QUOTE "3 April 2013 14:05" \* Upper	3 APRIL 2013 14:05	3 APRIL 2013 14:05
+ DOCPROPERTY Day \# "'a'#’'a'" \* Charformat 	a13a	a13a
+DOCPROPERTY "Long Name" \@ "M/d/yy" \* Upper 	HELLO WORLD AGAIN	HELLO WORLD AGAIN
+=1.005 ^+2.675	1.013	␀
+QUOTE "no number" \@ "yyyy" \* FirstCap	No number	No number
+QUOTE "95.4" \# "000-00-0000" 	000-00-0095	000-00-0095
+=PRODUCT( \# "00000" 	!Unexpected End of Formula	!Unexpected End of Formula
+ QUOTE "3 April 2013 14:05" \@ "dddd, d MMM yyyy" \* smallcaps	Wednesday, 3 Apr 2013	Wednesday, 3 Apr 2013
+ REF comma \# "0.00" \* Lower	1234.50	!Syntax Error
+ REF x \h \* roman	v	v
+QUOTE "2013-04-13T10:05:00" \@ "d MMMM yyyy" \* Lower 	13 april 2013	13 april 2013
+QUOTE "31/02/2020" \@ "M/d/yy" \* Caps 	3/2/20	3/2/20
+=007 \# "# ##0,00"	    007	    7,00
+ =-1.5 \* Charformat	-1.5	!Syntax Error, .
+QUOTE "Hello" \@ "D MMMM YYYY" \* Upper 	HELLO	HELLO
+ =99999.995-7	99992.995	99.999.988
+=1e3 \# ");%.k;$#" \* MERGEFORMAT	!Missing Operator	!Missing Operator
+=12.345 \# "000-00-0000" 	000-00-0012	000-01-2345
+ DOCPROPERTY Money \# "(#''a'" \* FirstCap	Error! picture string contains unmatched quotes.	Error! picture string contains unmatched quotes.
+REF comma \# "%)$'a''a'" 	%)$aa	!Syntax Error
+ QUOTE "95.4" \# "#,##0.00" 	  95.40	95,4 000
+=7 \# "00000"	00007	00007
+QUOTE "5" \# "00000" \* smallcaps 	00005	00005
+=+0.0005 	0.0005	5
+ =1.5 \# "0'a'’-#" \* Lower	0a-2	!Syntax Error, .
+=-1.5 	-1.5	!Syntax Error, .
+ QUOTE "1234.5" \# "0"	1234	1234
+=(IF())< ,5<=+A1<1,000 \* Caps 	!Syntax Error, )	!Syntax Error, )
+=(PRODUCT()) \# "%, ," 	%, ,	%, ,
+=PRODUCT(10,0.5,-0.0005) 	-0.0025	!Syntax Error, .
+QUOTE "1234.5" \# "' #)%'a')," \* Upper 	ERROR! PICTURE STRING CONTAINS UNMATCHED QUOTES.	ERROR! PICTURE STRING CONTAINS UNMATCHED QUOTES.
+ =(10) \# "0'a')" 	10a)	10a)
+ IF 007 >= x yes  \* Upper 	YES	YES
+=big \# "'a'#$"	a1234568$	a1234567891$
+ =1234567.891 \# ")"	)	)
+ =big^0.125 \# "'0)'a'')" 	0)a)	0)a)
+=TRUE(1000000) \# "#+ k#,#'a'"	 + k 1a	 + k1a
+ IF abc <= greeting   \* Caps 	Caps	Caps
+QUOTE "31-12-2019 23:59" \@ "h AM/PM" \* Caps 	11 Pm	11 Pm
+ QUOTE "95.4" \# "--'a'-, ." \* Arabic	a, .	a, .
+ QUOTE "2020-01-02 03:04:05.678" \@ "dd.MM.yyyy HH:mm"	02.01.2020 03:04	02.01.2020 03:04
+COMPARE 10 <> 1,000 \* Upper 	1	1
+=TRUE \# "’#k," \* Lower 	1k,	1k,
+ QUOTE "-7" \# "++%" 	-%	-%
+ =1000000 \# "’'a'-" \* Lower	’a	’a
+=(1234567.891 - SUM(10;1,5*0) \# "0 'units'"	!Syntax Error, ;	!Unexpected End of Formula
+ =SUM(12,345,1.5) \# "#,##0.00" 	12,346.50	!Syntax Error, ,
+=50% \# "$#,##0.00;-$#,##0.00;zero" 	$   0.50	$ ,5 000
+=(7) \# "+)0)+k"	)7)k	)7)k
+ QUOTE "99-1-2020" \@ "d MMMM yyyy" \* Caps	8 April 2020	8 April 2020
+ QUOTE "5" \# ".-%(,k" \* ROMAN 	.%(,k	.%(,k
+QUOTE "2020-01-02 03:04:05.678" \@ "HH:mm:ss" \* Charformat 	03:04:05	03:04:05
+ REF x \# "#,##0.00;(#,##0.00)" 	   5.00	5,  000
+ =x \# "# ##0,00"	    005	    5,00
+=.5 \# "#'',"	 ,	!Syntax Error, .
+=PRODUCT(MAX(1000000),_u<=-3,4528 -1,000) 	!Undefined Bookmark, _U	!Syntax Error, ,
+ DOCPROPERTY money \# "'a'" 	a	a
+=-0 \# " ($k0k.-"	 ($k0k.	 ($k0k.
+ REF x1y \n \# "#,##0" 	␀	␀
+ =-10 	-10	-10
+=-(OR(5.,2.675)) >= MOD(NOPE(1,5,1’234))%neg \* alphabetic 	!Syntax Error, .	!Syntax Error, .
+REF comma \h \# "%"	%	!Syntax Error
+ REF x \# "#,##0.00;(#,##0.00)"	   5.00	5,  000
+REF x \# "0,00" 	005	5,00
+ =MOD(007)+DEFINED(3,4528) 	!Syntax Error, )	!Syntax Error, )
+=SUM(1’234) \# " $#0" 	 $1234	 $1234
+ =AND(0.0005,(50%)) \# "k’%" 	k’%	!Syntax Error, ,
+ =+12,345 \# "0.00" \* Upper	12345.00	012
+ QUOTE "-0.75" \# ",'a''0;'" 	,a0;	,a0;
+DOCPROPERTY money \# "$###.00" 	$-180000.55	$  -180
+REF words \# "#,##0.00;(#,##0.00)" 	!Syntax Error	!Syntax Error
+REF neg \h \# "("	(	(
+ =2 \* roman 	ii	ii
+ =3,4528 \# "000-00-0000"	000-03-4528	000-00-0003
+ QUOTE "99-1-2020" \@ "M/d/yy"	4/8/20	4/8/20
+IF x >= abc yes "a no"	a no	a no
+REF big \# "#.##0,00" \* Caps	1,234,567.89100	1.234.567.891,00
+IF -1 > 007 \* Upper "a no" 	UPPER	UPPER
+=big \# "#.##0,00" 	1,234,567.89100	1.234.567.891,00
+QUOTE "95.4" \# ")$"	)$	)$
+ =sum() \# ".’)’+"	.’)’	.’)’
+=3 \# "k ;"	k 	k 
+ QUOTE "hello world" \@ "MMM. yyyy" 	hello world	hello world
+ QUOTE "5" \# "-$'a' " 	$a 	$a 
+DOCPROPERTY Day \@ "ddd" 	Sat	Sat
+DOCPROPERTY Pages \* Roman	␀	␀
+=greeting \# "k("	k(	k(
+ QUOTE "1,234.50" \# ",'a'+%( )’" 	,a%( )’	!Syntax Error
+QUOTE "hello world" \# "xx;k’" 	!Syntax Error	!Syntax Error
+REF big \h \# "%'a'.'#'"	%a.#	%a.#
+ =2 \# "0((0"	0((2	0((2
+=x \# "$#,##0.00;-$#,##0.00;zero"	$   5.00	$5,  000
+ QUOTE "Hello" \@ "d MMMM yyyy" 	Hello	Hello
+=1000000 \# "$#,##0.00;-$#,##0.00;zero" \* Arabic	$1,000,000.00	$1.000.000,  000
+ QUOTE "1234.5" \# "#.##0,00" \* Arabic 	1,234.5 000	1.234,50
+ =-1^1.5 \# "%’)'a'("	%’)a(	!Syntax Error, .
+ DOCPROPERTY Pages \* Lower	␀	␀
+=0>1.5 \# "%#"	% 	!Syntax Error, .
+IF 007 <> 007 "a yes" "a no"	a no	a no
+ =+99999.995%(nope>=neg \# "$###.00"	!Missing Operator	!Missing Operator
+ IF abc == 1.5 "a yes"  	Error! Unknown op code for conditional.	Error! Unknown op code for conditional.
+REF words \* FirstCap 	Abc	Abc
+IF abc <> "abc" "a yes" no	no	no
+QUOTE "99-1-2020" \@ "d. MMMM"	8. April	8. April
+DOCPROPERTY Title \@ "yyyy" \* Caps	The Big Title	The Big Title
+=(0.125) \# "+0.0;-0.0"	0.1	125
+ IF 10 >= "abc" yes "a no" \* smallcaps	A No	A No
+ =-(007)> 99 \# "--k.;" \* ROMAN	k.	k.
+ =5. % 7/50% \# "#.##0,00" \* MERGEFORMAT	!Missing Operator	!Syntax Error, .
+DOCPROPERTY Money \# "$(" \* Lower	$(	$(
+ =-x \* Roman	-5	-5
+REF comma \h \# "#.#"	1234.5	!Syntax Error
+IF nope >= 1,000  no \* Upper	NO	NO
+ COMPARE ABC == 007 \* Upper no \* Charformat 	ERROR! UNKNOWN OP CODE FOR CONDITIONAL.	ERROR! UNKNOWN OP CODE FOR CONDITIONAL.
+ DOCPROPERTY Money \# "’+" \* MERGEFORMAT	’-	’-
+ =FALSE-INT(3,4528) \# "$#,##0.00;-$#,##0.00;zero"	$34,528.00	$3,  000
+DOCPROPERTY Day \# "$;+#’+," 	$	$
+=99999.995 \# "00000" \* Lower	100000	99999995
+ =10 \# "#,##0"	  10	10,  0
+=2.675 \# "#,##0.00" 	   2.67	2.675,  000
+ COMPARE "5" == "10" \* Upper 	ERROR! UNKNOWN OP CODE FOR CONDITIONAL.	ERROR! UNKNOWN OP CODE FOR CONDITIONAL.
+ DOCPROPERTY money \# "$$x#; " 	 	 
+COMPARE "10" == words yes "a no" \* Lower	error! unknown op code for conditional.	error! unknown op code for conditional.
+=.5+1,000 	1,000.5	!Syntax Error, .
+ REF TRUE \h \# "0,00"	␀	␀
+ =((1,000) ^99) \# "$###.00" \* Caps 	$1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000.00	$   01
+=SUM(-3 +0.5,nope^ -big-(AVERAGE(A1;10;1.000) \# "."	!Undefined Bookmark, NOPE	!Syntax Error, .
+=(big) \# "'a'.,," 	a.,,	a.,,
+QUOTE "no number" \@ "dd.MM.yyyy HH:mm" \* FirstCap 	No number	No number
+=1’234- x 	1’229	1’229
+ =1.5 =A1 \* ARABIC	␀	!Syntax Error, .
+ =2 \# "0,00"	002	2,00
+REF neg \# "(#(;" 		
+REF A1 \h \# "-;$$'-;+" 	␀	␀
+QUOTE "20200229" \# ");("	)	)
+ =99 >=12,345 \# "#,##0" 	   0	1,  0
+ =+words \# "#k,%"	 k,%	 k,%
+ =10 \# "# ##0,00"	    010	   10,00
+ QUOTE "-0.75" \# "0" 	-1	-1
+ QUOTE "95.4" \# "# ##0,00" \* Charformat 	    095	   95,40
+ =0.0005 \# "+$$"	$$	$$
+=ROUND(-big;comma <> words)	!Syntax Error, ;	-1234567891
+ =50% \# ".%+"	.%	.%
+=comma \# "0" \* roman	mccxxxiv	0
+QUOTE "-7" \# "#,##0" 	   -7	-7,  0
+REF greeting \p \# "0%"	␀	␀
+ =99 \# "'a'#+'a'.(" 	a99a.(	a99a.(
+QUOTE "5" \# "00000"	00005	00005
+=big \# "# ’;#"	1234568 ’	1234567891 ’
+QUOTE "5" \# "00000" 	00005	00005
+ =x \# " (;" \* Caps	 (	 (
+ IF "" < 5.0  "a no" 	a no	a no
+ =sum(3,0.125) 	3.125	!Syntax Error, .
+=99999.995 \# "0%#;;"	10000%0	9999999%5
+QUOTE "1,234.50" \# "#.##0,00" \* Lower 	1,234.5 000	!Syntax Error
+ QUOTE "31-12-2019 23:59" \@ "D MMMM YYYY"	31 December 2019	31 December 2019
+ QUOTE "-7" \# "0.00" 	-7.00	-007
+ =10 \# "0 'units'"	10 units	10 units
+ QUOTE "5" \@ "HH:mm:ss" 	5	5
+QUOTE "5" \# "0'a'$0" 	0a$5	0a$5
+ =+0.5+PRODUCT(+99,1,000,(0.0005)) \# "0%" 	50%	!Syntax Error, .
+=1,000 \# "%k+)" \* MERGEFORMAT	%k)	%k)
+ QUOTE "95.4" \# ")k(.)’"	)k(.)’	)k(.)’
+ COMPARE "" >= nope "a yes" no	0	0
+REF greeting \p \# "$0'a''-"	␀	␀
+ DOCPROPERTY money \# "%-" 	%-	%-
+REF x \h \# "%;-'a'(# " 	%	%
+=neg \# "kk," 	kk,	kk,
+ =(-3,4528) \* ROMAN	-34,528	-3,4528
+=0.5 \# ".-))" 	.))	!Syntax Error, .
+ QUOTE "no number" \@ "dd.MM.yyyy HH:mm" \* Upper	NO NUMBER	NO NUMBER
+=-(12.345) \* Arabic	-12.345	-12.345
+ QUOTE "1234.5" \# ",- -" 	, 	, 
+ =comma \# "000-00-0000" 	000-00-1234	000-00-0000
+=ROUND(1 000^FALSE;ABS();+1000000>1e3)*PRODUCT(NOPE()) \# "0" 	!Syntax Error, 000	!Syntax Error, 000
+ =-1.005	-1.005	-1.005
+ =comma \# "$###.00" 	$1234.50	$   00
+ QUOTE "95.4" \# "#,##0"	  95	95,4 0
+COMPARE 1,000 >= 5 yes "a no" 	1	0
+QUOTE "1234.5" \# "00000"	01234	01234
+=10+(big) 	1234577.89	1234567901
+QUOTE "-7" \@ "hh:mm tt" \* Lower	-7	-7
+DOCPROPERTY Day \# "#,##0" \* smallcaps	  13	13,  0
+=1000000 \# "k)-)k0%" \* alphabetic 	k))k1000000%	k))k1000000%
+ =1’234 \# "+0.0;-0.0" 	1234.0	1.234
+=2.675-,5	!Syntax Error, ,	2.674,5
+=comma \# " ’;’'a'%.."	 ’	 ’
+=-(1,000) \# "$#,##0.00;-$#,##0.00;zero" 	$1,000.00	$1,  000
+ DOCPROPERTY Day \# "0 'units'"	13 units	13 units
+ QUOTE "1,234.50" \# "# k-." 	1234 k.	!Syntax Error
+ =1,000 \# "#" \* Upper 	1000	1
+REF big \# "$#,##0.00;-$#,##0.00;zero" 	$1,234,567.89	$1.234.567.891,  000
+=+(3) \# "#()''$" \* ROMAN 	3()$	3()$
+ DOCPROPERTY "Long Name" \# "#,##0.00" \* Lower	!Syntax Error	!Syntax Error
+ =1.5 \# "0,00" \* Lower	002	!Syntax Error, .
+=comma \# ",k;('a'’x;" \* smallcaps	,k	
+ =.5>= +MIN(MAX(2.675),+1.005) \# "k’(" 	k’(	!Syntax Error, .
+ REF comma \h \* smallcaps	1,234.5	1,234.5
+=(1.000<>comma>1.005>=10) \# "%%"	%%	%%
+ =comma \# "#,##0.00"	1,234.50	 ,  000
+QUOTE "3 April 2013 14:05" \@ "yyyy-MM-dd" \* Arabic 	2013-04-03	2013-04-03
+=0.125 \# "#'a' #"	 a  	12a 5
+ =+1.005- +12.345	-11.34	-11.340
+ QUOTE "99-1-2020" \@ "yyyy-MM-dd" \* MERGEFORMAT 	2020-04-08	2020-04-08
+ REF A1 \n \# "#.##0,00" 	␀	␀
+ =007 \# "('a'()" 	(a()	(a()
+ =1.000+007 	8	1.007
+=3,4528 \# "0%" 	34528%	3%
+DOCPROPERTY Pages \@ "hh:mm tt" \* MERGEFORMAT 	␀	␀
+ =words \# ",( #$$" \* Charformat 	,(  $$	,(  $$
+ QUOTE "95.4" \# "'a'-" \* Upper	A	A
+QUOTE "2013-04-13T10:05:00" \@ "MMM. yyyy" 	Apr. 2013	Apr. 2013
+IF .5 <> 5.0 \* Upper no \*  		
+ QUOTE "Hello" \@ "M/d/yy" \* Upper	HELLO	HELLO
+REF comma \h \# "0 'units'"	1234 units	!Syntax Error
+=(99) \# "#,##0.00"	  99.00	99,  000
+=(FALSE(INT(nope,12.345,50%))<1.5 \* 	!Undefined Bookmark, NOPE	!Undefined Bookmark, NOPE
+=1000000 -0.125 	999999.875	999.875
+QUOTE "31-12-2019 23:59" \@ "yyyy-MM-dd"	2019-12-31	2019-12-31
+=x \# "- 'a'k(-%" 	 ak(%	 ak(%
+=ROUND(x) \# ".($kx-,."	!Syntax Error, )	!Syntax Error, )
+ =1’234 \# "0 'units'"	1234 units	1234 units
+REF big \# "$###.00" 	$1234567.89	$1.234.567.891
+=MIN(-1000000 -0.0005* greeting) 	-1000000	-1.000.000
+=A1 % 50% <=-neg 	␀	␀
+COMPARE greeting == "5" "a yes" "a no" \* Lower	error! unknown op code for conditional.	error! unknown op code for conditional.
+ DOCPROPERTY Day \# "0 'units'" \* MERGEFORMAT	13 units	13 units
+QUOTE "1,234.50" \# "000-00-0000"	000-00-1234	!Syntax Error
+ =x \# "(’));%’" 	(’))	(’))
+DOCPROPERTY money \# "$#,##0.00;-$#,##0.00;zero" \* MERGEFORMAT	$180,000.55	$180,00055
+ =-007 \# "$###.00" \* FirstCap 	$  -7.00	$   -07
+ REF comma \# "0.00" 	1234.50	!Syntax Error
+ =1000000>= 10 \# "($k"	($k	($k
+ =99 \# "0.00" 	99.00	099
+ QUOTE "2013-04-13T10:05:00" \@ "HH:mm:ss" 	10:05:00	10:05:00
+ QUOTE "-7" \# "$#,##0.00;-$#,##0.00;zero"	$   7.00	$7,  000
+=MIN()=12.345 \# "#,##0.00"	!Syntax Error, )	!Syntax Error, )
+ DOCPROPERTY Pages \@ "dddd, d MMM yyyy" \* ROMAN	␀	␀
+ =3 \# "#,##0.00;(#,##0.00)" \* Lower 	   3.00	3,  000
+ QUOTE "31-12-2019 23:59" \@ "yyyy"	2019	2019
+ =(MIN(AVERAGE(0.5 * 3,4528,1 000,1’234 * 3,(12.345= x,5.) 	!Syntax Error, 000	!Syntax Error, .
+ =0.125 \# "0+,)-"	0,)	125,)
+ =12,345 \# "000-00-0000" 	000-01-2345	000-00-0012
+=SUM() \# "$#,##0.00;-$#,##0.00;zero" \* smallcaps	Zero	Zero
+ QUOTE "31-12-2019 23:59" \@ "MM" \* Charformat 	12	12
+ =(3) \# "$#%-"	$3%	$3%
+DOCPROPERTY money \# "''.;0'a'"	180001a	180a
+ =neg-7 	-9.5	-7
+IF "Hello*" > ""  "a no" 	a no	a no
+QUOTE "1,234.50" \# ",’"	,’	!Syntax Error
+=big-50% 	1234567.39	1234567890,5
+ =neg \# "$#,##0.00;-$#,##0.00;zero" 	$   2.50	zero
+ =TRUE \* Upper 	1	1
+=12,345 \# "00000" 	12345	00012
+=-2.675	-2.675	-2.675
+ =big \# "000-00-0000"	001-23-4568	1234-56-7891
+ =1,000 \# "k'#'0" \* ROMAN	k#1000	k#1
+ =12,345 =-50%<=.5 \# "+$’;" \* Lower	$’	!Syntax Error, .
+QUOTE "0" \# "k#’,%,"	k %,	k ,%,
+ =1’234 \# "0.0x" \* Caps 	1234.00	␀
+ =+-AVERAGE(2.675)-3 	-5.675	-2.678
+QUOTE "31/02/2020" \@ "M/d/yy" 	3/2/20	3/2/20
+REF neg \h \# ")''$-)" 	)$-)	)$-)
+ =big \# "$#,##0.00;-$#,##0.00;zero"	$1,234,567.89	$1.234.567.891,  000
+IF 5 >= nope \* Upper no \* Lower	UPPER	UPPER
+ =-1234567.891	-1234567.891	-1.234.567.891
+=1234567.891<= sum(1,5<=0<>1e3;(1234567.891> 12.345;+1000000 *nope)	!Syntax Error, e3	!Syntax Error, e3
+ REF big \h \*  	Error! Switch argument not specified.	Error! Switch argument not specified.
+REF nope \p \# "#,##0.00;(#,##0.00)"	␀	␀
+QUOTE "20200229" \@ "yyyy-MM-dd" \* Arabic 	2020-02-29	2020-02-29
+QUOTE "-7" \# "#,##0.00;(#,##0.00)" \* Caps	(   7.00)	(7,  000)
+DOCPROPERTY money \# "-;( .-$" \* MERGEFORMAT	( .$	( .$
+IF "10" < 10 "a yes" no	a yes	a yes
+ DOCPROPERTY Day \@ "d 'de' MMMM"	13 de April	13 de April
+REF neg \# "00000" 	-00002	-00002
+=3,4528 \# " );(0x#"	 )	 )
+REF TRUE \n \# "0 'units'" \* Upper	␀	␀
+ =3,4528 \# "0"	34528	3
+ =big \# "+0.0;-0.0"	1234567.9	1.234.567.891
+QUOTE "-7" \* alphabetic 	-7	-7
+QUOTE "3 April 2013 14:05" \@ "h AM/PM"	2 PM	2 PM
+QUOTE "-0.75" \# "#,##0"	   -1	 -,750
+ =FALSE() \# "k0(++("	k0((	k0((
+ QUOTE "5" \# "%;" \* alphabetic	%	%
+=,5 \# ".+" 	!Syntax Error, ,	.
+DOCPROPERTY money \# ")#$." \* MERGEFORMAT 	)-180001$.	)-180$.
+ =99 % +(x <>7) \# "+.’’)$" \* MERGEFORMAT 	.’’)$	.’’)$
+QUOTE "1234.5" \# "$ +##+" 	$ 1234	$ 1234
+ =comma \# "k'a'%"	ka%	ka%
+ =x1y ^007*COUNT(greeting,x1y) ^(1234567.891)>7 ^-nope/12.345<(1.000) - 1000000 % big \# "'a'"	!Undefined Bookmark, X1Y	!Undefined Bookmark, X1Y
+ REF comma \# "# ##0,00" 	   1,234	!Syntax Error
+QUOTE "3 April 2013 14:05" \@ "M/d/yy" 	4/3/13	4/3/13
+ =greeting \# ")%%" 	)%%	)%%
+=OR(INT(-2.675;0.0005+10)<> INT(AND(big;1));007) \# "%k% #’x" \*  	!Syntax Error, ;	!Syntax Error, )
+REF comma \# "$###.00" 	$1234.50	!Syntax Error
+ =neg \# "%$"	%$	%$
+=3<>007 \# "kk.).$0,"	kk.).$1	kk.).$1,
+DOCPROPERTY Day \@ "mm:ss"	00:00	00:00
+=comma^10 \# ".k+ " 	.k 	.k 
+QUOTE "99-1-2020" \@ "d. MMMM" 	8. April	8. April
+QUOTE "5" \* roman	v	v
+=2.675 \# "0.00"	2.67	2.675
+ =words > 2.675 \# "+’%'a',));" \* Upper	’%A,))	’%A,))
+ =1.5 \# "00000"	00002	!Syntax Error, .
+ QUOTE "20200229" \# "-$%.k#,'a'" 	$%.k20,200,229a	$%.k20200229,a
+ DOCPROPERTY Day \# "#,##0.00;(#,##0.00)"	  13.00	13,  000
+ =12,345 \# "(k" \* Upper	(K	(K
+ =2.675 \# "$###.00"	$  2.67	$ 2.675
+DOCPROPERTY Day \# "," 	,	,
+ =+SIGN(1 000>= 7+(TRUE),neg<=NOT(5.;1000000) 	!Syntax Error, 000	!Syntax Error, 000
+ =007 \# "$#,##0.00;-$#,##0.00;zero" 	$   7.00	$7,  000
+=2.675/3 	0.892	891,67
+=comma \# "#,##0" 	1,234	 ,  0
+ QUOTE "3 April 2013 14:05" \@ "d. MMMM"	3. April	3. April
+QUOTE "5" \# "#'a';%.'a'"	5a	5a
+QUOTE "31-12-2019 23:59" \@ "dd.MM.yyyy HH:mm" 	31.12.2019 23:59	31.12.2019 23:59
+ =1’234 \# "0,00" 	1,234	1234,00
+IF "a b" = greeting "a yes" no	no	no
+=12,345 \# "#,##0.00;(#,##0.00)"	12,345.00	12,34500
+ DOCPROPERTY Money \# "000-00-0000" 	-000-18-0001	-000-00-0180
+ REF A1 \* ROMAN	␀	␀
+QUOTE "1,234.50" \# "0,00" \* Arabic 	1,234	!Syntax Error
+ =1 \# " #" \* Charformat 	 1	 1
+QUOTE "1,234.50" \@ "hh:mm tt" 	1,234.50	1,234.50
+=3 \# "0 'units'"	3 units	3 units
+=ABS(1.000>007;1 000;SIGN(OR(,DEFINED(),+x1y))^(2) \# "#.#"	!Syntax Error, ;	!Syntax Error, 000
+ QUOTE "hello world" \* Upper	HELLO WORLD	HELLO WORLD
+DOCPROPERTY Money \# "'a'’-" 	a’-	a’-
+ DOCPROPERTY Day \@ "MM" 	04	04
+REF x \# "#,##0.00" 	   5.00	5,  000
+ =0.125 \# "#.#" 	 .1	125
+IF .5 = abc "a yes"  \* Arabic 		
+ QUOTE "31/02/2020" \@ "d. MMMM" 	2. March	2. March
+=(MIN(COUNT(99999.995)<=0.0005 >=greeting,12.345)) \# "k% "	k% 	!Syntax Error, ,
+=+1.5 \# "#,##0"	   2	!Syntax Error, .
+IF 10 >= "*b*" \* Upper no		
+ =1,000 \# "000-00-0000"	000-00-1000	000-00-0001
+ =(3+-+3,4528)	-34,525	-0,4528
+=007 \# "%’;("	%’	%’
+=1.005<= PRODUCT(big) -10 >= MAX(neg) 	1	1
+QUOTE "31/02/2020" \@ "MM" \* Upper	03	03
+DOCPROPERTY money \# "0 'units'" 	-180001 units	-180 units
+DOCPROPERTY Author \# ",x"	Error! Unknown document property name.	Error! Unknown document property name.
+DOCPROPERTY Day \@ "yyyy" 	2013	2013
+=-50% \# "#.##0,00" 	 -.5 000	   -0,50
+ =1234567.891 \# ").,;" \* Upper 	).,	).,
+ DOCPROPERTY Day \# "%0" \* smallcaps	%13	%13
+QUOTE "95.4" \# "0k" 	95k	95k
+ =7*((1000000)+1.000	!Unexpected End of Formula	!Unexpected End of Formula
+=-MAX(SIGN(comma)) %-MIN(TRUE) \# "0.0x" 	-1.01	␀
+COMPARE nope <= 1.5 \* Upper 	0	0
+=3 \* roman 	iii	iii
+=3,4528 \# "0 'units'" 	34528 units	3 units
+ =+greeting \# "(+%$(0" 	(%$(0	(%$(0
+ DOCPROPERTY Day \@ "d 'de' MMMM" 	13 de April	13 de April
+=1’234 \# "#,##0.00" 	1,234.00	1.234,  000
+ QUOTE "1,234.50" \# "$k0’" \* Lower	$k1’234	!Syntax Error
+ =big \# "$."	$.	$.
+ QUOTE "31-12-2019 23:59" \# "0-k-" 	!Syntax Error	!Syntax Error
+ QUOTE "5" \# "#k" 	5k	5k
+QUOTE "20200229" \@ "h:mm am/pm" \* MERGEFORMAT 	12:00 AM	12:00 AM
+ =-12.345	-12.345	-12.345
+ COMPARE 007 <> "" yes  	1	1
+ =(007) \# "-,("	,(	,(
+ =12,345 - 3 	12,342	9,345
+DOCPROPERTY Day \# "000-00-0000" 	000-00-0013	000-00-0013
+QUOTE "2020-01-02 03:04:05.678" \@ "dd.MM.yyyy HH:mm" \* alphabetic 	02.01.2020 03:04	02.01.2020 03:04
+COMPARE abc == ABC \* Upper no \* roman 	ERROR! UNKNOWN OP CODE FOR CONDITIONAL.	ERROR! UNKNOWN OP CODE FOR CONDITIONAL.
+=1.005 \# "'a'+'a'0%-" 	aa1%	aa1005%
+QUOTE "5" \# "%," 	%,	%,
+ =ROUND(comma) 	!Syntax Error, )	!Syntax Error, )
+ =12.345 \# "$###.00" 	$ 12.35	$12.345
+IF "5" > "a b"   \* smallcaps	Smallcaps	Smallcaps
+=3 \# "0 'units'" 	3 units	3 units
+=NOPE((neg)) <=-FALSE% x1y \# "# ##0,00" 	!Syntax Error, (	!Syntax Error, (
+=10 \# "#,##0.00;(#,##0.00)" 	  10.00	10,  000
+COMPARE words == -1 \* Upper "a no"	ERROR! UNKNOWN OP CODE FOR CONDITIONAL.	ERROR! UNKNOWN OP CODE FOR CONDITIONAL.
+=99999.995 \# "''a''a'’';,+"	aa’	aa’
+IF "" <> 10  no \* Upper 	NO	NO
+=FALSE \# ",+)k’;)" 	,)k’	,)k’
+COMPARE "a b" < greeting "a yes" no	0	0
+IF 1.5 <> "10" yes no 	yes	yes
+ QUOTE "-7" \# "0.00" \* alphabetic	-7.00	-007
+ =MOD(comma;AND(,5^99;10^99^ 0.5;++FALSE);++MOD() 	!Syntax Error, ;	!Syntax Error, .
+=x \# "’’, " 	’’, 	’’, 
+=-99 \* Charformat 	-99	-99
+ =7 \# "000-00-0000" \* Charformat	000-00-0007	000-00-0007
+=+TRUE(10) \# ",+k" 	,k	,k
+ =neg \# ".(0+ ." 	.(2- .	.(0 .
+QUOTE "13 Apr 2013" \# "0%" 	!Syntax Error	!Syntax Error
+=-1.5 \# "#.##0,00" 	-1.5 000	!Syntax Error, .
+ =(neg) \# "000-00-0000" 	-000-00-0002	000-00-0000
+=99 \# "0.00"	99.00	099
+ =0.5< MAX(2.675= words/ 50%+ 99999.995,SUM(TRUE%10)) \# "'a',kx" \* Charformat 	!Syntax Error, 10	!Syntax Error, .
+ QUOTE "13/04/2013" \@ "dd/MM/yy" 	13/04/13	13/04/13
+ =big \# "0 'units'" 	1234568 units	1234567891 units
+=-neg=1 000 <MAX(,5) \# ".00" 	!Missing Operator	!Missing Operator
+DOCPROPERTY Money \# "-" 	-	-
+QUOTE "1,234.50" \# "0.0x"	1234.50	!Syntax Error
+QUOTE "31-12-2019 23:59" \@ "MMM. yyyy" \* alphabetic	Dec. 2019	Dec. 2019
+COMPARE 5.0 ! "a?c" yes "a no" \* Lower 	error! unknown op code for conditional.	error! unknown op code for conditional.
+=FALSE=INT((neg)>= FALSE /1 000 	!Syntax Error, 000	!Syntax Error, 000
+ =FALSE \# "k0'a'.x#" \* MERGEFORMAT 	k0a	␀
+ REF x1y \* Charformat 	␀	␀
+ =(((x))) \# "00000" \* MERGEFORMAT 	00005	00005
+ =(3,4528) \# "0"	34528	3
+=0.0005 \# "$#,##0.00;-$#,##0.00;zero" 	$   0.00	$5,  000
+ =sum(99,3) 	102	99,3
+QUOTE "13 Apr 2013" \* FirstCap 	13 apr 2013	13 apr 2013
+ IF nope = "10" \* Upper 	UPPER	UPPER
+ =(FALSE()) 	0	0
+REF x \# "#,##0" 	   5	5,  0
+QUOTE "99-1-2020" \@ "M/d/yy" 	4/8/20	4/8/20
+=words \# "$ kk"	$ kk	$ kk
+ IF 5 > greeting yes "a no" \* Upper	A NO	A NO
+ DOCPROPERTY money \# "((("	(((	(((
+DOCPROPERTY Author \@ "M/d/yy" \* 	Error! Unknown document property name.	Error! Unknown document property name.
+REF neg \h \# ".."	..	..
+=PRODUCT(-x) 	-5	-5
+ =(7) \# "0.0x" 	7.00	␀
+ =OR(-1.5)^+12,345/+greeting <>12.345 / nope <> DEFINED()^words*OR(,5;1.5;0.5)	!Zero Divide	!Syntax Error, .
+=+1000000 \# "0.00"	1000000.00	1.000.000
+ IF "Hello*" = ABC   \* Arabic 	Arabic	Arabic
+ =0.0005 \# "  (+," 	  (,	  (,
+ =neg ^ --x 	-97.66	0
+ REF comma \h \# ".$('a'.;" \* MERGEFORMAT 	.$(a.	!Syntax Error
+=--1000000/3 \# "0.0x"	333333.33	␀
+=(10< 1000000<=TRUE(big,1,5,3,4528))^NOPE(comma) \* MERGEFORMAT 	!Syntax Error, comma	!Syntax Error, ,
+ =7 \# "'a'- ';';"	a ;	a ;
+ REF neg \h \# "#,##0.00" 	   -2.50	-2,5 000
+QUOTE "5" \# "("	(	(
+=0.0005/PRODUCT(10,_u +big * MIN(x;INT(2);12,345)=-1e3 - -7 \# "0.00" 	!Undefined Bookmark, _U	!Syntax Error, ,
+ =-10 \* FirstCap	-10	-10
+ =1’234 \# "#.##0,00" 	1,234.  000	1.234,00
+ IF "abc" == "a?c" \* Upper "a no"	ERROR! UNKNOWN OP CODE FOR CONDITIONAL.	ERROR! UNKNOWN OP CODE FOR CONDITIONAL.
+QUOTE "2013-04-13T10:05:00" \@ "h AM/PM" 	10 AM	10 AM
+=-0<greeting \# ".’;0,'a',%" 	.’	.’
+ =1,000 \# "'a'#,+.$;"	a1,000.$	a1,.$
+=(1.005) \# "'k)%.'" 	k)%.	k)%.
+DOCPROPERTY Author \# "00000"	Error! Unknown document property name.	Error! Unknown document property name.
+ =-3,4528 	-34,528	-3,4528
+IF "*b*" ! greeting \* Upper no \* MERGEFORMAT	ERROR! UNKNOWN OP CODE FOR CONDITIONAL.	ERROR! UNKNOWN OP CODE FOR CONDITIONAL.
+QUOTE "95.4" \# "000-00-0000"	000-00-0095	000-00-0095
+=2 \# "0.00"	2.00	002
+ QUOTE "31/02/2020" \@ "yyyy" \* roman 	mmxx	mmxx
+ =1234567.891 \# "0) ’%'a';." 	1234568) ’%a	1234567891) ’%a
+=-((x) <>nope>=nope) \# "( $+('x" 	!Undefined Bookmark, NOPE	!Undefined Bookmark, NOPE
+=1’234 \# "#,##0.00;(#,##0.00)"	1,234.00	1.234,  000
+ =(12,345) \# "#.##0,00" \* Lower	12,345.  000	  12,35
+QUOTE "0" \# "’,)." \* Upper	’,).	’,).
+=1 \# "('a';-" 	(a	(a
+=3 \# "0.0x" \* Caps	3.00	␀
+=+99999.995 \# "#,##0" 	100,000	99999995,  0
+DOCPROPERTY Day \# "$( "	$( 	$( 
+=TRUE^+0.5^(0.0005)<+TRUE \# "%%" \* ROMAN 	%%	!Syntax Error, .
+ =words/NOT()	!Syntax Error, )	!Syntax Error, )
+=1.005 + TRUE 	2.005	1.006
+ IF greeting <> words yes no 	yes	yes
+=3,4528^1.5 \* Caps	6,415,893.3	!Syntax Error, .
+QUOTE "2020-01-02 03:04:05.678" \@ "dd/MM/yy"	02/01/20	02/01/20
+ =nope> SIGN()% 3,4528 \# "0'-" 	!Undefined Bookmark, NOPE	!Undefined Bookmark, NOPE
+=1.5 \# "%(#-)."	%(2).	!Syntax Error, .
+=5. \* ARABIC	!Missing Operator	!Syntax Error, .
+ =+comma \# "%'a'%" \* FirstCap 	%a%	%a%
+REF comma \# "00000"	01234	!Syntax Error
+QUOTE "5" \@ "mm:ss" \* roman	v	v
+ REF neg \h \# "0.00" \* Lower	-2.50	-002
+ DOCPROPERTY Bytes \@ "yyyy" \* smallcaps	␀	␀
+=1.000 \# "$0.#("	$1(	$1.000(
+=.5 \# "0###" 	0   	!Syntax Error, .
+=MAX(3 \# ",)'a'.)"	!Unexpected End of Formula	!Unexpected End of Formula
+ =12,345 \# "000-00-0000"	000-01-2345	000-00-0012
+COMPARE "a?c" == "a?c"   	Error! Unknown op code for conditional.	Error! Unknown op code for conditional.
+REF big \# ".’’" 	.’’	.’’
+=(1,000) <>x- 3 <> 2.675 	1	1
+ =12.345 \# " (;"	 (	 (
+ QUOTE "31-12-2019 23:59" \@ "d. MMMM"	31. December	31. December
+=3 /2.675-2 \# "#.#" \* Arabic 	 -.9	 -2
+ =MOD(OR(),NOT(FALSE -neg;1 000;12.345,greeting %12,345>= 1e3)+ 2 \# "+0.0;-0.0"	!Syntax Error, )	!Syntax Error, )
+ =greeting \# "('a'$%"	(a$%	(a$%
+ =7 \# "# ##0,00" 	    007	    7,00
+=1’234 \# "x’)" \*  	␀	␀
+ QUOTE "31-12-2019 23:59" \@ "d 'de' MMMM"	31 de December	31 de December
+ =0.0005 \# "((" \* Caps	((	((
+=007 \# "0.0x" 	7.00	␀
+DOCPROPERTY money \# ".%.k" 	.%.k	.%.k
+=TRUE \# "%0,+%).#" 	%1+%)	%1,+%)
+=+,5 \* FirstCap 	!Syntax Error, ,	0,5
+=-99999.995 \# "#,##0" \* ROMAN 	-100,000	-99999995,  0
+ =SUM(12.345) \# "0 'units'" \* Arabic	12 units	12345 units
+ =neg%3 \# "$###.00" 	!Missing Operator	!Missing Operator
+=12.345 \# "# ##0,00" 	    012	12 345,00
+=(3) \# "$#,##0.00;-$#,##0.00;zero" 	$   3.00	$3,  000
+=x \# "0%" \* Lower 	5%	5%
+DOCPROPERTY Money \# "(" 	(	(
+=1e3 > +0.0005 ^TRUE > -+comma<> 1,000	!Missing Operator	!Missing Operator
+ QUOTE "31/02/2020" \@ "dd.MM.yyyy HH:mm"	02.03.2020 00:00	02.03.2020 00:00
+ DOCPROPERTY Day \@ "yyyy-MM-dd" 	2013-04-13	2013-04-13
+ =12,345 \# "0 'units'"	12345 units	12 units
+ =INT((0.125),(TRUE(comma)/,5^TRUE),-0.5* (.5))	!Syntax Error, ,	!Syntax Error, ,
+ QUOTE "95.4" \# "#,##0" \* ROMAN	  95	95,4 0
+ =1’234-MIN(+FALSE >=1,5) \# "x%$'’." \* FirstCap 	Error! picture string contains unmatched quotes.	Error! picture string contains unmatched quotes.
+ =PRODUCT( \# "000-00-0000" \* ARABIC 	!Unexpected End of Formula	!Unexpected End of Formula
+ =7 \# "000-00-0000"	000-00-0007	000-00-0007
+ QUOTE "3 April 2013 14:05" \@ "ddd"	Wed	Wed
+ =50% \# ".x + k’"	.5  k’	␀
+=-0 \* Lower 	0	0
+ =2.675 \# "0$$# " \* Arabic 	0$$3 	267$$5 
+ QUOTE "31/02/2020" \@ "dd.MM.yyyy HH:mm" \* smallcaps 	02.03.2020 00:00	02.03.2020 00:00
+ =((1’234)<> .5>=1.000) - (-99999.995) \# "#,##0" 	100,001	!Syntax Error, .
+ QUOTE "13 Apr 2013" \@ "d MMMM yyyy" \* Lower	13 april 2013	13 april 2013
+ =3,4528 \# "0.0x" 	34528.00	␀
+ IF 5.0 >= 5 \* Upper "a no"		
+=---3*3 \# ",kk%$k" \* smallcaps 	,kk%$k	,kk%$k
+ QUOTE "95.4" \# "x$)"	95.4	95.4
+=x \# "+0.0;-0.0" \* FirstCap	5.0	05
+=neg \# "#,##0" 	   -2	 ,  0
+COMPARE 1.5 <= "" yes "a no" 	0	0
+ =-comma \# "#,##0"	-1,234	 ,  0
+=10 \# "()." 	().	().
+IF 10 >= "abc" \* Upper "a no" \* ROMAN 	UPPER	UPPER
+=words \# " ,'a'k- , "	 ,ak , 	 ,ak , 
+ QUOTE "13 Apr 2013" \* Lower	13 apr 2013	13 apr 2013
+=SIGN(ABS(1 000 *50%<12.345;x) 	!Syntax Error, 000	!Syntax Error, 000
+ QUOTE "99-1-2020" \@ "d. MMMM" \* Upper	8. APRIL	8. APRIL
+=greeting \# " ."	 .	 .
+=0 \# "'a'$0.-0" 	a$0.-0	a$0-0
+ =12,345 \# "0%"	12345%	12%
+COMPARE .5 <> -1 "a yes" "a no" 	1	1
+ DOCPROPERTY money \# "’"	’	’
+=PRODUCT()< (greeting \* ROMAN 	!Unexpected End of Formula	!Unexpected End of Formula
+QUOTE "hello world" \* FirstCap	Hello world	Hello world
+ =-x \# "#,##0.00;(#,##0.00)"	(   5.00)	(5,  000)
+=x1y /+ABS() >=x1y 	!Undefined Bookmark, X1Y	!Undefined Bookmark, X1Y
+ QUOTE "31/02/2020" \@ "h AM/PM" \* smallcaps	12 Am	12 Am
+=TRUE*neg \# "#.##0,00"	-2.5 000	   0,00
+=((.5)+nope>= 12,34,567>comma	!Undefined Bookmark, NOPE	!Syntax Error, .
+ =10 *7 \* Charformat	70	70
+ =(NOPE(007,1) ^ 7 \# "000-00-0000" 	!Syntax Error, 007	!Syntax Error, 007
+ QUOTE "3 April 2013 14:05" \@ "HH:mm:ss"	14:05:00	14:05:00
+ QUOTE "31-12-2019 23:59" \@ "M/d/yy" 	12/31/19	12/31/19
+=+0.125 \# ")..)"	)..)	)..)
+=-IF(comma;PRODUCT((12,345)	!Syntax Error, ;	!Unexpected End of Formula
+ =(99>(99999.995)<NOPE(-0.5,nope>=2)) 	!Syntax Error, -	!Syntax Error, -
+=0 \# "0.%#" 	0.%	0% 
+ COMPARE "5" == greeting \* Upper "a no" \* Arabic 	ERROR! UNKNOWN OP CODE FOR CONDITIONAL.	ERROR! UNKNOWN OP CODE FOR CONDITIONAL.
+ =FALSE() \# "0 'units'" \* smallcaps	0 Units	0 Units
+DOCPROPERTY Money \# ",k’’ ; "	 	 
+ =SUM( \# ";#+" 	!Unexpected End of Formula	!Unexpected End of Formula
+ QUOTE "31-12-2019 23:59" \@ "yyyy-MM-dd"	2019-12-31	2019-12-31
+COMPARE "a*" > ABC   \* Charformat 	1	1
+ =(0)>2.675 - .5> +1.005 \# "+#'a''-,0," \* Upper	ERROR! PICTURE STRING CONTAINS UNMATCHED QUOTES.	!Syntax Error, .
+ IF "5" <> 5 yes  \* Upper 	YES	YES
+ =-12.345 	-12.345	-12.345
+=MIN(_u>= AVERAGE(IF(.5),MOD()) \# "k( ’’" 	!Undefined Bookmark, _U	!Undefined Bookmark, _U
+DOCPROPERTY Money \# "$###.00"	$-180000.55	$  -180
+ QUOTE "-7" \# "’#'a' (," 	-7a (,	-7a (,
+ IF nope ! .5  "a no" 	Error! Unknown op code for conditional.	Error! Unknown op code for conditional.
+ =99 \# "#,##0.00" \* Lower 	  99.00	99,  000
+=12.345 \# "0.0x" \* MERGEFORMAT 	12.35	␀
+ =+12.345 \# ").+(+ +"	).( 	).( 
+ =TRUE \# "%+ "	% 	% 
+ =.5 \# "'a'0));'" \* FirstCap 	Error! picture string contains unmatched quotes.	!Syntax Error, .
+QUOTE "1234.5" \# ",0'a'0" \* Caps	1,23a4	1234.5
+QUOTE "31-12-2019 23:59" \@ "yy" 	19	19
+ =(-12.345 <12.345 <>1 000) <=AND() \# "0)k ('a'" \* Charformat	!Syntax Error, 000	!Syntax Error, 000
+ =+_u > TRUE(1234567.891 ^99999.995) \* ARABIC	!Undefined Bookmark, _U	!Undefined Bookmark, _U
+ IF "Hello*" > "a b" "a yes" "a no" \* FirstCap	A no	A no
+=0.125 \# "#.#" 	 .1	125
+=-0.0005 	-0.0005	-5
+=99999.995+ (OR(.5,99)^MAX(x1y) >=-x1y	!Undefined Bookmark, X1Y	!Syntax Error, .
+=12.345 \# "0%"	12%	12345%
+ =99 \# "(,).," \* Arabic 	(,).,	(,).,
+ QUOTE "-0.75" \# "#,##0" 	   -1	 -,750
+=+99999.995 \# "000-00-0000" 	000-10-0000	099-99-9995
+ =neg \# "’(" 	’(	’(
+QUOTE "13/04/2013" \@ "h:mm am/pm" \* FirstCap 	12:00 am	12:00 am
+DOCPROPERTY Day \@ "h AM/PM" \* Lower	12 am	12 am
+=+greeting 	0	0
+ =.5 \# "0)-+’)0#"	0)-+)0 	!Syntax Error, .
+ =(sum((1,000 + big);,5=neg+ words>=5.;1,000/ TRUE/x =12,34,567) 	!Syntax Error, ;	!Syntax Error, .
+=+FALSE()>99999.995 \# " k" \* Upper 	 K	 K
+=99 -.5	98.5	!Syntax Error, .
+QUOTE "0" \# ".+0"	.0	.0
+=7 \# "#,##0" 	   7	7,  0
+ COMPARE greeting > "5" yes no 	1	1
+=99 \* Roman 	XCIX	XCIX
+QUOTE "-7" \# "000-00-0000"	-000-00-0007	-000-00-0007
+ DOCPROPERTY Money \# ",%%+" 	,%%-	,%%-
+ DOCPROPERTY Day \# "00000" 	00013	00013
+ =+(0.0005 /x)-3 	-2.9999	-2
+ =FALSE() \# "- .'a'$" 	 .a$	 .a$
+QUOTE "1,234.50" \# "00000" 	01234	!Syntax Error
+=1’234 \# "0" \* ARABIC 	1234	1234
+DOCPROPERTY Company \@ "dd.MM.yyyy HH:mm" 		
+QUOTE "95.4" \# "#k%0" \* FirstCap 	9k%5	9k%5
+=-3 	-3	-3
+=MOD(FALSE;7;_u) \# "%+(;.$" 	!Syntax Error, ;	!Undefined Bookmark, _U
+ =1000000 \# ")$" 	)$	)$
+=50%*comma \* alphabetic	617.25	0
+REF comma \# "0.0x" \* Caps	1234.50	!Syntax Error
+=+ABS(x1y+ROUND(50% *12.345,IF(words),,5)	!Undefined Bookmark, X1Y	!Undefined Bookmark, X1Y
+REF x \# "#.##0,00"	5.  000	   5,00
+ DOCPROPERTY Day \@ "h AM/PM" 	12 AM	12 AM
+QUOTE "99-1-2020" \@ "dd.MM.yyyy HH:mm" 	08.04.2020 00:00	08.04.2020 00:00
+ =FALSE() \# "'a')0"	a)0	a)0
+QUOTE "-7" \# "0'a', .0#"	-7a .0	-7a, 0
+ QUOTE "1,234.50" \@ "dd.MM.yyyy HH:mm"	1,234.50	1,234.50
+ QUOTE "2020-01-02 03:04:05.678" \@ "d. MMMM"	2. January	2. January
+ =99999.995 \# "0-k,%"	100000k,%	99999995k,%
+=,5-words* SUM(x- big)>=+1 000/ 12.345 \* FirstCap 	!Syntax Error, ,	!Missing Operator
+ =x<words \# "kkk"	kkk	kkk
+=+big \# "$###.00"	$1234567.89	$1.234.567.891
+ =007 \# "0%" 	7%	7%
+=007 \# ",.(.+)$" 	,.(.)$	,.(.)$
+ =,5<>0.125 % x^2.675*+1.000 	!Syntax Error, ,	!Missing Operator
+ =MOD(0.0005) \* FirstCap	!Syntax Error, )	!Syntax Error, )
+ =(10) \# "$###.00" \* Arabic	$ 10.00	$   10
+QUOTE "-7" \# "0.0x"	-7.00	-7
+ =TRUE \# ".,$%,(;"	.,$%,(	.,$%,(
+ =0 \# ")0.(# $"	)0.( $	)0(  $
+REF neg \h \# "0%" 	-2%	-2%
+ =--7 ^ 3,4528 <=1e3 =big >=(2) \# "# ##0,00"	!Missing Operator	!Missing Operator
+=12.345 \# "0" \* smallcaps	12	12345
+=greeting \# "00.;$00’"	00.	00
+QUOTE "5" \# " +-," \* alphabetic 	 ,	 ,
+ =(big) ^(0.0005)<>(2.675) >=2.675 \# "%'a') ." 	%a) .	%a) .
+=neg \# "0,00"	-002	0,00
+ DOCPROPERTY Company \@ "D MMMM YYYY"		
+ QUOTE "95.4" \# ", ,')" \* Lower 	error! picture string contains unmatched quotes.	error! picture string contains unmatched quotes.
+ =+0 \# "- ((%"	 ((%	 ((%
+=10 \# "$###.00" 	$ 10.00	$   10
+ QUOTE "20200229" \# "0.00"	20200229.00	20.200.229
+=(1.005) \# "'a');’0$" 	a)	a)
+REF neg \h \# "0" 	-2	-2
+COMPARE "a?c" >= 007  no 	1	1
+ =+INT(SIGN(greeting)) \# "’, -."	’, .	’, .
+ =+10 >=(12,345)<3 \# "##'a''a'#0" \*  	Error! Switch argument not specified.	Error! Switch argument not specified.
+QUOTE "-0.75" \# ")'a';k" 	k	k
+DOCPROPERTY money \# "k++#" 	k-180001	k-180
+=12.345 \* FirstCap	12.345	12.345
+ =SUM() \# "% .+$0" 	% .$0	% .$0
+ =-((99)) 	-99	-99
+ DOCPROPERTY Day \# " +;"	 	 
+=(1.5) \# "#.##0,00" 	1.5 000	!Syntax Error, .
+ =0.0005 >A1%greeting>=neg-1.000 	␀	␀

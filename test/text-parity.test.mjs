@@ -223,123 +223,45 @@ function joinedBody(b) {
   return { ...b, blocks: b.blocks.map(joined), ...(b.comments ? { comments: b.comments.map((c) => ({ ...c, ...(c.blocks ? { blocks: c.blocks.map(joined) } : {}) })) } : {}) };
 }
 
-// ------------------------------------------------------------------ what phase 5 and REQ-303 leave (CR-012 section 20)
+// ------------------------------------------------------------------ what phase 5 leaves (CR-012 sections 20 and 36)
 
 /**
  * The documents holding content that a statement this package doesn't implement yet governs, as the suite leaves
- * those statements pending (CR-012 sections 15.6 and 16.5): the same 20 documents section 16.5's Markdown sweep
- * found. Each flag sets aside only what its statement governs, on both sides, and the rest of the document is
- * compared:
- * - `math` (phase 5b, REQ-604): an equation's run text, LaTeX in docx4j and its `m:t` text here, masked;
- * - `latexOnly` (phase 5b): the blocks at these addresses, whole, for an equation whose original and accepted forms
- *   differ only in what the LaTeX shows, so that markup writes it as a deletion and an insertion in docx4j and as
- *   one run here, by the same rule over another text;
- * - `charts` and `smartart` (phase 5c, REQ-511), `altchunks` (phase 5e, REQ-513): the blocks docx4j reads at a
- *   `chart:`, `smartart:` or `altchunk:` address, which this package doesn't make, and every
- *   `altchunk.not_expanded` warning;
- * - `nestedFields` (phase 5a, REQ-506; docx4j CR-067 D4, in 17.3.5): the blocks at these addresses, where a nested
- *   field's stored result, which Word writes as `w:instrText` after its `separate`, is the nested field's result and an
- *   operand of the outer instruction in docx4j's block model, and part of the outer instruction here (the text agrees);
- * The plain text is compared with the equations masked, in each reading where nothing else set aside differs. Each
+ * those statements pending. Each flag sets aside only what its statement governs, on both sides, and the rest of the
+ * document is compared. Since section 36 one is left:
+ * - `charts` (phase 5c, REQ-511, on CR-009): the blocks docx4j reads at a `chart:` address, which this package doesn't make.
+ * The plain text is compared in each reading where nothing set aside differs. Each
  * flag must still set aside something that differs, in some reading, so that a phase arriving fails here and its
  * entries are removed.
  */
-const PROBE = { math: true, charts: true, smartart: true };
-const NESTED_FIELDS = ['body/61', 'body/113', 'body/114', 'body/115', 'body/116', 'body/117', 'body/122', 'body/126', 'body/127'];
+const PROBE = { charts: true };
 const PENDING = {
   'fixtures/charts/waterfall.json': { charts: true },
-  // the nested fields of docx4j CR-067's expression probe: F54, I29 to I33, S04, S08 and S09
-  'fixtures/fields/expr-probe-r1.json': { nestedFields: NESTED_FIELDS },
-  'fixtures/fields/expr-probe-r1-word365.json': { nestedFields: NESTED_FIELDS },
-  'fixtures/loadAndSave.json': { math: true, charts: true },
-  'fixtures/revisions/cr043/equations-accept-all.json': { math: true },
-  'fixtures/revisions/cr043/equations-reject-all.json': { math: true },
-  // body/12's accent: U+0305 deleted, U+203E inserted, over the same U
-  'fixtures/revisions/cr043/tracked-changes-equations.json': { math: true, latexOnly: ['body/12'] },
-  'fixtures/revisions/python/artefact8/8-tracked-changes.json': { math: true },
-  'fixtures/revisions/python/artefact8/8-word-accepted.json': { math: true },
-  'fixtures/revisions/python/artefact8/8-word-rejected.json': { math: true },
-  'text-extraction/revisions/core-ts/check57/57-fields-equations-word365.json': { math: true },
-  'text-extraction/revisions/core-ts/check57/57-fields-equations-word365-rejected.json': { math: true },
-  // the probe in its eight copies: phase 5's cases
+  'fixtures/loadAndSave.json': { charts: true },
+  // the probe in its eight copies
   'text-extraction/suite/extraction-probe.json': PROBE,
   'text-extraction/suite/extraction-probe.word-resave.json': PROBE,
-  'text-extraction/suite/phase0/extraction-probe.json': { ...PROBE, altchunks: true },
-  'text-extraction/suite/phase0/evidence/checked-52/extraction-probe.json': { ...PROBE, altchunks: true },
+  'text-extraction/suite/phase0/extraction-probe.json': PROBE,
+  'text-extraction/suite/phase0/evidence/checked-52/extraction-probe.json': PROBE,
   'text-extraction/suite/phase0/evidence/extraction-probe-r2-word-save.json': PROBE,
   'text-extraction/suite/phase0/evidence/extraction-probe-r3-word-save.json': PROBE,
-  'text-extraction/suite/phase0/evidence/extraction-probe-v1-rejected.json': { ...PROBE, altchunks: true },
+  'text-extraction/suite/phase0/evidence/extraction-probe-v1-rejected.json': PROBE,
   'text-extraction/suite/phase0/evidence/extraction-probe-v1-word-repaired.json': PROBE,
 };
 
-/** The flags that set blocks aside by their address's last segment, and the flags that set them aside by address. */
-const MARKERS = { charts: '/chart:', smartart: '/smartart:', altchunks: '/altchunk:' };
-const AT = ['latexOnly', 'nestedFields'];
-
-/** Every block, its cells' blocks and its comments' blocks, in order. */
-function allBlocks(body) {
-  const out = [];
-  const walk = (blocks) => {
-    for (const b of blocks) {
-      out.push(b);
-      for (const r of b.rows ?? []) for (const c of r.cells ?? []) walk(c.blocks ?? []);
-    }
-  };
-  walk(body.blocks);
-  for (const c of body.comments ?? []) walk(c.blocks ?? []);
-  return out;
-}
-
-/** A block with its equations' run text masked, deeply. */
-function maskMath(b) {
-  const m = { ...b };
-  if (b.runs) m.runs = b.runs.map((r) => (r.math ? { ...r, text: '<math>' } : r));
-  if (b.rows) m.rows = b.rows.map((row) => ({ ...row, ...(row.cells ? { cells: row.cells.map((c) => ({ ...c, ...(c.blocks ? { blocks: c.blocks.map(maskMath) } : {}) })) } : {}) }));
-  return m;
-}
-
-/** The plain text with each equation's run text, in order, masked. */
-function maskMathText(plainText, body) {
-  let out = plainText;
-  let from = 0;
-  for (const b of allBlocks(body)) {
-    for (const r of b.runs ?? []) {
-      if (!r.math || !r.text) continue;
-      const at = out.indexOf(r.text, from);
-      if (at < 0) continue;
-      out = out.slice(0, at) + '<math>' + out.slice(at + r.text.length);
-      from = at + '<math>'.length;
-    }
-  }
-  return out;
-}
+/** The flags, each by what is in the addresses of the blocks it sets aside. */
+const MARKERS = { charts: '/chart:' };
 
 /** One side's body with what `pending` sets aside taken out (`kept`), and what each flag took (`aside`). */
 function setAside(body, pending) {
-  const under = (address, at) => address === at || address.startsWith(`${at}/`);
   let blocks = body.blocks;
-  let warnings = body.warnings ?? [];
   const aside = {};
   for (const [flag, marker] of Object.entries(MARKERS)) {
     if (!pending[flag]) continue;
     aside[flag] = { blocks: blocks.filter((b) => b.address.includes(marker)) };
     blocks = blocks.filter((b) => !b.address.includes(marker));
   }
-  if (pending.altchunks) {
-    aside.altchunks.warnings = warnings.filter((w) => w.kind === 'altchunk.not_expanded');
-    warnings = warnings.filter((w) => w.kind !== 'altchunk.not_expanded');
-  }
-  for (const flag of AT) {
-    const addresses = pending[flag];
-    if (!addresses) continue;
-    const at = (address) => address !== undefined && addresses.some((a) => under(address, a));
-    aside[flag] = { blocks: blocks.filter((b) => at(b.address)), warnings: warnings.filter((w) => at(w.address)) };
-    blocks = blocks.filter((b) => !at(b.address));
-    warnings = warnings.filter((w) => !at(w.address));
-  }
   const kept = { ...body, blocks };
-  delete kept.warnings;
-  if (warnings.length > 0) kept.warnings = warnings;
   return { kept, aside };
 }
 
@@ -368,10 +290,8 @@ for (const name of goldens) {
     for (const [reading, { options }] of Object.entries(golden.readings)) {
       const result = await Texts.of(pkg, TextOptions.of(options));
       metadata ??= result.metadata;
-      const oursRaw = joinedBody(body(result));
-      const theirsRaw = joinedBody(goldenBody(golden, reading));
-      const oursWhole = oursRaw;
-      const theirsWhole = theirsRaw;
+      const oursWhole = joinedBody(body(result));
+      const theirsWhole = joinedBody(goldenBody(golden, reading));
       const { kept: ours, aside: oursAside } = setAside(oursWhole, pending);
       const { kept: theirs, aside: theirsAside } = setAside(theirsWhole, pending);
       const at = `${name} ${reading}`;
@@ -379,17 +299,10 @@ for (const name of goldens) {
       // what each flag set aside, and whether it differs in this reading
       const differs = Object.keys(theirsAside).filter((flag) => !isDeepStrictEqual(oursAside[flag], theirsAside[flag]));
       for (const flag of differs) needed.add(flag);
-      if (pending.math && !isDeepStrictEqual(ours.blocks, theirs.blocks)) needed.add('math');
-      const mask = (blocks) => (pending.math ? blocks.map(maskMath) : blocks);
 
-      if (differs.length === 0) {
-        const plain = (side, whole) => (pending.math ? maskMathText(side.plainText, whole) : side.plainText);
-        assert.equal(plain(ours, oursWhole), plain(theirs, theirsWhole), `${at}: the plain text`);
-      }
+      if (differs.length === 0) assert.equal(ours.plainText, theirs.plainText, `${at}: the plain text`);
       assert.deepStrictEqual(ours.blocks.map((b) => b.address), theirs.blocks.map((b) => b.address), `${at}: the blocks' addresses`);
-      const oursBlocks = mask(ours.blocks);
-      const theirsBlocks = mask(theirs.blocks);
-      oursBlocks.forEach((b, i) => assert.deepStrictEqual(b, theirsBlocks[i], `${at}: block ${b.address}`));
+      ours.blocks.forEach((b, i) => assert.deepStrictEqual(b, theirs.blocks[i], `${at}: block ${b.address}`));
       assert.deepStrictEqual(ours.comments, theirs.comments, `${at}: the comments`);
       assert.deepStrictEqual(ours.warnings, theirs.warnings, `${at}: the warnings`);
     }

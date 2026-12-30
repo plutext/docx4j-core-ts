@@ -1,0 +1,255 @@
+latex	x+y=2
+latex	P=\\frac{1}{2}\\rho AU^{3}
+latex	U_{i}^{3}
+latex	\\sqrt{2}
+latex	\\sqrt[3]{x+y}
+latex	\\sum_{i}A_{i}
+latex	\\sum_{i}A_{i}U_{i}^{3}
+latex	\\sum_{i}P(U_{i})
+latex	\\int_{0}^{1}x
+latex	(x+y)
+latex	P(U_{i})
+latex	\\left[x+y\\right]
+latex	\\text{site wind}
+latex	U_{\\mathrm{REWS}}
+latex	\\sin x
+latex	\\hat{x}
+latex	\\overline{AB}
+latex	\\boxed{\\text{a}\\to\\text{b}}
+latex	\\begin{aligned}x&=1 \\\\ y&=2\\end{aligned}
+latex	\\begin{matrix}a&b \\\\ c&d\\end{matrix}
+latex	\\begin{pmatrix}1&2 \\\\ 3&4\\end{pmatrix}
+latex	\\begin{bmatrix}x \\\\ y\\end{bmatrix}
+latex	\\begin{pmatrix}\\frac{1}{2}&0 \\\\ 0&U^{3}\\end{pmatrix}
+latex	\\underbrace{a+b}
+latex	\\underbrace{a+b}_{n}
+latex	\\overbrace{x+y}^{n}
+latex	\\underset{n}{X}
+latex	\\underset{n\\to\\infty}{\\max}
+latex	(\\frac{\\sum_{i}A_{i}U_{i}^{3}}{\\sum_{i}A_{i}})^{1/3}
+latex	P = \\frac12 \\rho A U^3
+latex	x \\leq y
+latex	a \\rightarrow b
+latex	\\left(x+y\\right)
+latex	(\\begin{matrix}1&2 \\\\ 3&4\\end{matrix})
+latex	\\left(\\begin{matrix}1&2 \\\\ 3&4\\end{matrix}\\right)
+latex	\\begin{align*}x &= 1 \\\\ y &= 2\\end{align*}
+latex	\\begin{aligned}x &= 1 \\\\\n\\end{aligned}
+latex	\\boxed{\\text{atmosphere}\\rightarrow\\text{site wind}}
+latex	\\bar U
+latex	\\vec{v}
+latex	\\dot q
+latex	\\underline{x+y}
+latex	\\begin{array}{cc}a & b\\end{array}
+latex	\\begin{aligned}x\\end{align}
+latex	a \\\\ b
+latex	\\begin{cases}0,&U<U_{ci} \\\\ P_{r},&U\\ge U_{co}\\end{cases}
+latex	U_{\\mathrm{model}}\\xrightarrow{g}U_{\\mathrm{site}}
+latex	{\\mathcal{I}}_{t}
+latex	\\mathbb{R}
+latex	a\\not\\Rightarrow b
+latex	\\left[\\frac{P}{P_{r}}\\middle|X\\right]
+latex	\\overset{?}{\\approx}
+latex	\\textbf{Predict before measuring.}
+latex	\\frac{dP}{dU}|_{U_{t}}
+latex	a\\iff b
+latex	U_\\mathrm{model}\n\\xrightarrow{g_1}\nU_\\mathrm{site}\n\\xrightarrow{g_2}\nU_\\mathrm{rotor}\n\\xrightarrow{f}\nP_\\mathrm{gross}\n\\xrightarrow{h}\nP_\\mathrm{observed}.
+latex	P(U)\n=\n\\begin{cases}\nP_r,&U_r\\le U<U_{co},\\\\\n0,&U\\ge U_{co}.\n\\end{cases}
+latex	P(U)=\n\\begin{cases}\n0,\n& U<U_{ci},\\\\\nP_r\n\\left(\n\\frac{U}{U_r}\n\\right)^3,\n& U_{ci}\\le U<U_r,\\\\\nP_r,\n& U_r\\le U<U_{co},\\\\\n0,\n& U\\ge U_{co}.\n\\end{cases}
+latex	U(z)\n=\n\\begin{cases}\nU_h(z/z_h)^{\\alpha_1},\n& z<z_h,\\\\\nU_h(z/z_h)^{\\alpha_2},\n& z\\ge z_h.\n\\end{cases}
+latex	\\Delta AEP\n\\approx\n\\sum_t\n\\frac{dP}{dU}\\bigg|_{U_t}\n\\Delta U_t\n\\Delta t.
+latex	A_t\n=\n\\begin{cases}\n1,&\\text{available},\\\\\n0,&\\text{unavailable}.\n\\end{cases}
+latex	e_{U,E}(t)\n=\ne_U(t)\n\\frac{dP}{dU}\\bigg|_{U_t}.
+latex	\\text{correct AEP}\n\\not\\Rightarrow\n\\text{correct model}.
+latex	a_\\mathrm{obs}\n\\stackrel{?}{\\approx}\na_\\mathrm{GWA}.
+latex	\\hat P(t+h\\mid\\mathcal I_t)
+latex	f(P_{t+h}\\mid\\mathcal I_t).
+latex	Y_t=\n\\begin{cases}\n1,&|\\Delta P_t|>100\\ \\mathrm{MW},\\\\\n0,&\\text{otherwise}.\n\\end{cases}
+latex	DM\n=\n\\frac{\n\\bar d\n}{\n\\sqrt{\\widehat{\\operatorname{Var}}(\\bar d)}\n}.
+latex	R(p)\n=\nE\n\\left[\n\\frac{\nP_\\mathrm{actual}\n}{\nP_\\mathrm{potential}\n}\n\\middle|\nRRP=p\n\\right].
+latex	E_\\mathrm{econ}\n=\n\\sum_{t\\in\\mathcal E}\n(\nP_\\mathrm{potential,t}\n-\nP_\\mathrm{actual,t}\n)\n\\Delta t.
+latex	\\mathcal E,\\mathcal N
+latex	SemiDispatchCap\n\\not\\Rightarrow\nNetworkCurtailment.
+latex	\\text{high resource}\n\\Longleftrightarrow\n\\text{potentially large downscaling need}.
+latex	CF(X)\n=\nE\n\\left[\n\\frac{P}{P_r}\n\\middle|\nX\n\\right].
+latex	El\\ Niño\n\\not\\Rightarrow\n\\text{one universal wind anomaly}.
+latex	\\mathbf X_t\n\\xrightarrow{g}\nU_{\\mathrm{rotor},t}\n\\xrightarrow{f}\nP_{\\mathrm{turbine},t}.
+latex	\\textbf{Model the causal chain separately, predict before measuring, and let independent evidence decide which corrections survive.}
+latex	q_\\mathrm{extra}\n=\nP[\nU_R^{LT}\n<\nU_{qmin}^C\n\\ \\text{or}\\ \nU_R^{LT}\n>\nU_{qmax}^C\n].
+latex	L_\\tau(y,q_\\tau)\n=\n\\begin{cases}\n\\tau(y-q_\\tau),\n& y\\ge q_\\tau,\\\\\n(1-\\tau)(q_\\tau-y),\n& y<q_\\tau.\n\\end{cases}
+latex	D_i(t)\n=\n\\begin{cases}\n1,&\\text{REZ }i\\text{ in drought},\\\\\n0,&\\text{otherwise}.\n\\end{cases}
+latex	\\mathrm{m\\,s^{-1}}.
+latex	{\\rm m\\,s^{-1}}.
+latex	\\begin{cases}P_r,&U_r\\le U<U_{co},\\\\0,&U\\ge U_{co}.\\end{cases}
+latex	U_\\mathrm{model}\\xrightarrow{g_1}U_\\mathrm{site}
+latex	\\mathcal I_t
+latex	\\mathbb R
+latex	\\frac{dP}{dU}\\bigg|_{U_t}
+latex	\\left[\\frac{P}{P_r}\\middle|X\\right]
+latex	a_\\mathrm{obs}\\stackrel{?}{\\approx}a_\\mathrm{GWA}
+latex	\\widehat{\\operatorname{Var}}(\\bar d)
+latex	U_{\\min}^C\n\\ \\text{or}\\ \nU_{\\max}^C
+latex	\\sum_i A_i U_i^3
+latex	\\sum_i = 1
+latex	P(U_i)
+latex	(x+y)^2
+latex	f(x
+latex	[0,1)
+latex	\\frac{a}{b}
+latex	\\frac12\\rho A U^3
+latex	x^2
+latex	A_i
+latex	U_i^3
+latex	\\sqrt{x}
+latex	\\sqrt[3]{x}
+latex	\\sum_i A_i
+latex	\\int_0^1 x
+latex	\\left( \\frac{a}{b} \\right)
+latex	\\left. x \\right|
+latex	U_{\\rm REWS}
+latex	\\mathrm{REWS}
+latex	\\rho\\rightarrow\\infty
+latex	\\{a\\}
+latex	a\\,b
+latex	a\\quad b
+latex	\\overbrace{x+y}
+latex	\\underset{0}{x}
+latex	U_{\\rm REWS}\n=\n\\left(\n\\frac{\\sum_i A_i U_i^3}\n     {\\sum_i A_i}\n\\right)^{1/3}
+latex	\\xcancel{x}
+latex	\\frac{a}
+omml	<m:r><m:t>a_b^c%d$e#f{g}&amp;h\\i</m:t></m:r>
+omml	<m:r><m:t>x′y z w v</m:t></m:r>
+omml	<m:r><m:t>a̸≠b∉c</m:t></m:r>
+omml	<m:r><m:t>αx β y</m:t></m:r>
+omml	<m:r><m:t>α1</m:t></m:r>
+omml	<m:r><m:t>≤≥≠→∞∅∧∨⟹⟺…</m:t></m:r>
+omml	<m:r><m:t> x </m:t></m:r>
+omml	<m:r><m:t> </m:t></m:r>
+omml	<m:r><m:t>  x  </m:t></m:r>
+omml	<m:r><m:t>é𝑥</m:t></m:r>
+omml	<m:r><m:t>α𝑥</m:t></m:r>
+omml	<m:r><m:t/></m:r>
+omml	<m:r><m:rPr><m:sty m:val="p"/></m:rPr></m:r>
+omml	
+omml	<m:r><m:rPr><m:nor/></m:rPr><m:t>a_b {c} \\ 50%</m:t></m:r>
+omml	<m:r><m:rPr><m:nor/></m:rPr><w:rPr><w:b/></w:rPr><m:t>bold</m:t></m:r>
+omml	<m:r><m:rPr><m:nor/></m:rPr><w:rPr><w:b w:val="0"/><w:i/></w:rPr><m:t>not bold</m:t></m:r>
+omml	<m:r><m:rPr><m:nor m:val="0"/></m:rPr><m:t>nor off</m:t></m:r>
+omml	<m:r><m:rPr><m:scr m:val="script"/></m:rPr><m:t>I_t</m:t></m:r>
+omml	<m:r><m:rPr><m:scr m:val="double-struck"/></m:rPr><m:t>R</m:t></m:r>
+omml	<m:r><m:rPr><m:scr m:val="fraktur"/></m:rPr><m:t>g</m:t></m:r>
+omml	<m:r><m:rPr><m:scr m:val="roman"/></m:rPr><m:t>x</m:t></m:r>
+omml	<m:r><m:rPr><m:scr m:val="sans-serif"/></m:rPr><m:t>x</m:t></m:r>
+omml	<m:r><m:rPr><m:scr/></m:rPr><m:t>x</m:t></m:r>
+omml	<m:r><m:rPr><m:sty m:val="p"/></m:rPr><m:t>sin</m:t></m:r><m:r><m:t>x</m:t></m:r>
+omml	<m:r><m:rPr><m:sty m:val="p"/></m:rPr><m:t>sinc</m:t></m:r>
+omml	<m:r><m:rPr><m:sty m:val="p"/></m:rPr><m:t>mod</m:t></m:r><m:r><m:t>2</m:t></m:r>
+omml	<m:r><m:rPr><m:sty m:val="b"/></m:rPr><m:t>v</m:t></m:r>
+omml	<m:r><m:rPr><m:sty m:val="i"/></m:rPr><m:t>AB</m:t></m:r>
+omml	<m:r><m:rPr><m:sty m:val="bi"/></m:rPr><m:t>xα</m:t></m:r>
+omml	<m:r><m:rPr><m:sty/></m:rPr><m:t>x</m:t></m:r>
+omml	<m:r><m:rPr><m:lit/></m:rPr><m:t>x</m:t></m:r>
+omml	<m:sSup><m:e><m:r><m:t>x</m:t></m:r></m:e><m:sup><m:r><m:t>2</m:t></m:r></m:sup></m:sSup>
+omml	<m:sSup><m:e><m:r><m:t>xy</m:t></m:r></m:e><m:sup><m:r><m:t>2</m:t></m:r></m:sup></m:sSup>
+omml	<m:sSup><m:e><m:r><m:t>α</m:t></m:r></m:e><m:sup><m:r><m:t>2</m:t></m:r></m:sup></m:sSup>
+omml	<m:sSup><m:e><m:r><m:t>_</m:t></m:r></m:e><m:sup><m:r><m:t>2</m:t></m:r></m:sup></m:sSup>
+omml	<m:sSup><m:e><m:r><m:rPr><m:sty m:val="p"/></m:rPr><m:t>x</m:t></m:r></m:e><m:sup><m:r><m:t>2</m:t></m:r></m:sup></m:sSup>
+omml	<m:sSup><m:e></m:e><m:sup><m:r><m:t>2</m:t></m:r></m:sup></m:sSup>
+omml	<m:sSup><m:e><m:r><m:t>x</m:t></m:r><m:r><m:t>y</m:t></m:r></m:e><m:sup></m:sup></m:sSup>
+omml	<m:sSup><m:e><m:sSup><m:e><m:r><m:t>x</m:t></m:r></m:e><m:sup><m:r><m:t>2</m:t></m:r></m:sup></m:sSup></m:e><m:sup><m:r><m:t>3</m:t></m:r></m:sup></m:sSup>
+omml	<m:sSup><m:e><m:d><m:e><m:r><m:t>a+b</m:t></m:r></m:e></m:d></m:e><m:sup><m:r><m:t>2</m:t></m:r></m:sup></m:sSup>
+omml	<m:sSup><m:e><m:r><m:t></m:t></m:r></m:e><m:sup><m:r><m:t>2</m:t></m:r></m:sup></m:sSup>
+omml	<m:sSup><m:e><m:r><m:rPr><m:nor/></m:rPr><m:t>s</m:t></m:r></m:e><m:sup><m:r><m:t>2</m:t></m:r></m:sup></m:sSup>
+omml	<m:sSup><m:e><m:r><m:t>𝑥</m:t></m:r></m:e><m:sup><m:r><m:t>2</m:t></m:r></m:sup></m:sSup>
+omml	<m:sSub><m:e><m:r><m:t>U</m:t></m:r></m:e><m:sub><m:r><m:t>i</m:t></m:r></m:sub></m:sSub>
+omml	<m:sSubSup><m:e><m:r><m:t>U</m:t></m:r></m:e><m:sub><m:r><m:t>i</m:t></m:r></m:sub><m:sup><m:r><m:t>3</m:t></m:r></m:sup></m:sSubSup>
+omml	<m:f><m:num><m:r><m:t>1</m:t></m:r></m:num><m:den><m:r><m:t>2</m:t></m:r></m:den></m:f>
+omml	<m:f><m:fPr><m:type m:val="lin"/></m:fPr><m:num/><m:den/></m:f>
+omml	<m:f><m:fPr><m:type m:val="noBar"/></m:fPr><m:num><m:r><m:t>n</m:t></m:r></m:num><m:den><m:r><m:t>k</m:t></m:r></m:den></m:f>
+omml	<m:rad><m:radPr><m:degHide m:val="1"/></m:radPr><m:deg/><m:e><m:r><m:t>2</m:t></m:r></m:e></m:rad>
+omml	<m:rad><m:radPr><m:degHide m:val="0"/></m:radPr><m:deg><m:r><m:t>3</m:t></m:r></m:deg><m:e><m:r><m:t>x</m:t></m:r></m:e></m:rad>
+omml	<m:rad><m:deg><m:r><m:t>3</m:t></m:r></m:deg><m:e><m:r><m:t>x</m:t></m:r></m:e></m:rad>
+omml	<m:rad><m:deg/><m:e><m:r><m:t>x</m:t></m:r></m:e></m:rad>
+omml	<m:nary><m:sub><m:r><m:t>0</m:t></m:r></m:sub><m:sup><m:r><m:t>1</m:t></m:r></m:sup><m:e><m:r><m:t>x</m:t></m:r></m:e></m:nary>
+omml	<m:nary><m:naryPr><m:chr m:val="∑"/></m:naryPr><m:sub><m:r><m:t>i</m:t></m:r></m:sub><m:sup></m:sup><m:e><m:r><m:t>A</m:t></m:r></m:e></m:nary>
+omml	<m:nary><m:naryPr><m:chr m:val="∑"/><m:supHide m:val="1"/></m:naryPr><m:sub><m:r><m:t>i</m:t></m:r></m:sub><m:sup></m:sup><m:e><m:r><m:t>A</m:t></m:r></m:e></m:nary>
+omml	<m:nary><m:naryPr><m:chr m:val="⋃"/><m:subHide m:val="1"/><m:supHide m:val="1"/></m:naryPr><m:sub></m:sub><m:sup></m:sup><m:e><m:r><m:t>A</m:t></m:r></m:e></m:nary>
+omml	<m:nary><m:naryPr><m:chr m:val="⨁"/></m:naryPr><m:sub></m:sub><m:sup></m:sup><m:e><m:r><m:t>A</m:t></m:r></m:e></m:nary>
+omml	<m:nary><m:naryPr><m:limLoc m:val="undOvr"/></m:naryPr><m:sub><m:r><m:t>0</m:t></m:r></m:sub><m:sup><m:r><m:t>1</m:t></m:r></m:sup><m:e></m:e></m:nary>
+omml	<m:nary><m:naryPr><m:chr m:val=""/></m:naryPr><m:sub></m:sub><m:sup></m:sup><m:e><m:r><m:t>A</m:t></m:r></m:e></m:nary>
+omml	<m:d><m:e><m:r><m:t>a</m:t></m:r></m:e></m:d>
+omml	<m:d><m:dPr><m:begChr m:val="["/><m:endChr m:val="]"/></m:dPr><m:e><m:r><m:t>a</m:t></m:r></m:e></m:d>
+omml	<m:d><m:dPr><m:begChr m:val="["/><m:endChr m:val=")"/></m:dPr><m:e><m:r><m:t>0,1</m:t></m:r></m:e></m:d>
+omml	<m:d><m:dPr><m:begChr m:val="{"/><m:endChr m:val=""/></m:dPr><m:e><m:r><m:t>a</m:t></m:r></m:e></m:d>
+omml	<m:d><m:dPr><m:begChr m:val=""/><m:endChr m:val="}"/></m:dPr><m:e><m:r><m:t>a</m:t></m:r></m:e></m:d>
+omml	<m:d><m:dPr><m:begChr m:val="|"/><m:endChr m:val="|"/></m:dPr><m:e><m:r><m:t>a</m:t></m:r></m:e></m:d>
+omml	<m:d><m:dPr><m:begChr m:val="∣"/><m:endChr m:val="∣"/></m:dPr><m:e><m:r><m:t>a</m:t></m:r></m:e></m:d>
+omml	<m:d><m:dPr><m:begChr m:val="‖"/><m:endChr m:val="‖"/></m:dPr><m:e><m:r><m:t>a</m:t></m:r></m:e></m:d>
+omml	<m:d><m:dPr><m:begChr m:val="⟨"/><m:sepChr m:val="|"/><m:endChr m:val="⟩"/></m:dPr><m:e><m:r><m:t>a</m:t></m:r></m:e><m:e><m:r><m:t>b</m:t></m:r></m:e></m:d>
+omml	<m:d><m:dPr><m:begChr m:val="⌊"/><m:endChr m:val="⌋"/></m:dPr><m:e><m:r><m:t>a</m:t></m:r></m:e></m:d>
+omml	<m:d><m:dPr><m:begChr m:val="⌈"/><m:endChr m:val="⌉"/></m:dPr><m:e><m:r><m:t>a</m:t></m:r></m:e></m:d>
+omml	<m:d><m:e><m:r><m:t>a</m:t></m:r></m:e><m:e><m:r><m:t>b</m:t></m:r></m:e></m:d>
+omml	<m:d><m:dPr><m:sepChr m:val=","/></m:dPr><m:e><m:r><m:t>a</m:t></m:r></m:e><m:e><m:r><m:t>b</m:t></m:r></m:e></m:d>
+omml	<m:d><m:dPr><m:begChr m:val="("/><m:sepChr m:val=","/><m:endChr m:val=")"/></m:dPr><m:e><m:r><m:t>a</m:t></m:r></m:e></m:d>
+omml	<m:d><m:dPr><m:begChr m:val="〈"/><m:endChr m:val="〉"/></m:dPr><m:e><m:r><m:t>a</m:t></m:r></m:e></m:d>
+omml	<m:d><m:e></m:e></m:d>
+omml	<m:d><m:dPr><m:begChr m:val="{"/><m:endChr m:val=""/></m:dPr><m:e><m:eqArr><m:e><m:r><m:t>0,&amp;x&lt;1</m:t></m:r></m:e><m:e><m:r><m:t>1,&amp;x≥1</m:t></m:r></m:e></m:eqArr></m:e></m:d>
+omml	<m:d><m:dPr><m:begChr m:val="{"/><m:endChr m:val="}"/></m:dPr><m:e><m:eqArr><m:e><m:r><m:t>a</m:t></m:r></m:e></m:eqArr></m:e></m:d>
+omml	<m:d><m:dPr><m:begChr m:val="{"/><m:sepChr m:val="|"/><m:endChr m:val=""/></m:dPr><m:e><m:eqArr><m:e><m:r><m:t>a</m:t></m:r></m:e></m:eqArr></m:e></m:d>
+omml	<m:d><m:e><m:m><m:mr><m:e><m:r><m:t>1</m:t></m:r></m:e><m:e><m:r><m:t>2</m:t></m:r></m:e></m:mr><m:mr><m:e><m:r><m:t>3</m:t></m:r></m:e><m:e><m:r><m:t>4</m:t></m:r></m:e></m:mr></m:m></m:e></m:d>
+omml	<m:d><m:dPr><m:begChr m:val="["/><m:endChr m:val="]"/></m:dPr><m:e><m:m><m:mr><m:e><m:r><m:t>x</m:t></m:r></m:e></m:mr><m:mr><m:e><m:r><m:t>y</m:t></m:r></m:e></m:mr></m:m></m:e></m:d>
+omml	<m:d><m:dPr><m:begChr m:val="|"/><m:endChr m:val="|"/></m:dPr><m:e><m:m><m:mr><m:e><m:r><m:t>a</m:t></m:r></m:e></m:mr></m:m></m:e></m:d>
+omml	<m:d><m:e><m:m><m:mr><m:e><m:r><m:t>a</m:t></m:r></m:e></m:mr></m:m><m:r><m:t>b</m:t></m:r></m:e></m:d>
+omml	<m:eqArr><m:e><m:r><m:t>x&amp;=1</m:t></m:r></m:e><m:e><m:r><m:t>y&amp;=2</m:t></m:r></m:e></m:eqArr>
+omml	<m:eqArr><m:e><m:d><m:e><m:r><m:t>a&amp;b</m:t></m:r></m:e></m:d></m:e></m:eqArr>
+omml	<m:m><m:mr><m:e><m:r><m:t>a&amp;b</m:t></m:r></m:e><m:e></m:e></m:mr><m:mr><m:e></m:e><m:e><m:r><m:t>d</m:t></m:r></m:e></m:mr></m:m>
+omml	<m:m/>
+omml	<m:eqArr/>
+omml	<m:groupChr><m:e><m:r><m:t>a+b</m:t></m:r></m:e></m:groupChr>
+omml	<m:groupChr><m:groupChrPr><m:chr m:val="⏞"/><m:pos m:val="top"/></m:groupChrPr><m:e><m:r><m:t>x</m:t></m:r></m:e></m:groupChr>
+omml	<m:groupChr><m:groupChrPr><m:chr m:val="→"/></m:groupChrPr><m:e><m:r><m:t>x</m:t></m:r></m:e></m:groupChr>
+omml	<m:groupChr><m:groupChrPr><m:chr m:val="︸"/></m:groupChrPr><m:e><m:r><m:t>x</m:t></m:r></m:e></m:groupChr>
+omml	<m:limLow><m:e><m:r><m:rPr><m:sty m:val="p"/></m:rPr><m:t>lim</m:t></m:r></m:e><m:lim><m:r><m:t>x→0</m:t></m:r></m:lim></m:limLow>
+omml	<m:limUpp><m:e><m:r><m:t>⟶</m:t></m:r></m:e><m:lim><m:r><m:t>g</m:t></m:r></m:lim></m:limUpp>
+omml	<m:limUpp><m:e><m:r><m:t>⟵</m:t></m:r></m:e><m:lim><m:r><m:t>g</m:t></m:r></m:lim></m:limUpp>
+omml	<m:limUpp><m:e><m:r><m:t>=</m:t></m:r></m:e><m:lim><m:r><m:t>?</m:t></m:r></m:lim></m:limUpp>
+omml	<m:borderBox><m:e><m:r><m:t>E=mc</m:t></m:r></m:e></m:borderBox>
+omml	<m:box><m:e><m:r><m:t>x</m:t></m:r></m:e></m:box>
+omml	<m:phant><m:e><m:r><m:t>x</m:t></m:r></m:e></m:phant>
+omml	<m:func><m:fName><m:r><m:t>cosech</m:t></m:r></m:fName><m:e><m:r><m:t>x</m:t></m:r></m:e></m:func>
+omml	<m:sPre><m:sub/><m:sup/><m:e><m:r><m:t>x</m:t></m:r></m:e></m:sPre>
+omml	<m:acc><m:accPr><m:chr m:val="&#x302;"/></m:accPr><m:e><m:r><m:t>x</m:t></m:r></m:e></m:acc>
+omml	<m:acc><m:accPr><m:chr m:val="&#x303;"/></m:accPr><m:e><m:r><m:t>x</m:t></m:r></m:e></m:acc>
+omml	<m:acc><m:accPr><m:chr m:val="&#x305;"/></m:accPr><m:e><m:r><m:t>x</m:t></m:r></m:e></m:acc>
+omml	<m:acc><m:accPr><m:chr m:val="&#x20d7;"/></m:accPr><m:e><m:r><m:t>x</m:t></m:r></m:e></m:acc>
+omml	<m:acc><m:accPr><m:chr m:val="&#x307;"/></m:accPr><m:e><m:r><m:t>x</m:t></m:r></m:e></m:acc>
+omml	<m:acc><m:accPr><m:chr m:val="&#x308;"/></m:accPr><m:e><m:r><m:t>x</m:t></m:r></m:e></m:acc>
+omml	<m:acc><m:accPr><m:chr m:val="&#x30c;"/></m:accPr><m:e><m:r><m:t>x</m:t></m:r></m:e></m:acc>
+omml	<m:acc><m:accPr><m:chr m:val="&#x306;"/></m:accPr><m:e><m:r><m:t>x</m:t></m:r></m:e></m:acc>
+omml	<m:acc><m:accPr><m:chr m:val="&#x301;"/></m:accPr><m:e><m:r><m:t>x</m:t></m:r></m:e></m:acc>
+omml	<m:acc><m:accPr><m:chr m:val="&#x300;"/></m:accPr><m:e><m:r><m:t>x</m:t></m:r></m:e></m:acc>
+omml	<m:acc><m:accPr><m:chr m:val="&#x332;"/></m:accPr><m:e><m:r><m:t>x</m:t></m:r></m:e></m:acc>
+omml	<m:acc><m:e><m:r><m:t>x</m:t></m:r></m:e></m:acc>
+omml	<m:acc><m:accPr/><m:e><m:r><m:t>x</m:t></m:r></m:e></m:acc>
+omml	<m:bar><m:barPr><m:pos m:val="top"/></m:barPr><m:e><m:r><m:t>AB</m:t></m:r></m:e></m:bar>
+omml	<m:bar><m:e><m:r><m:t>AB</m:t></m:r></m:e></m:bar>
+omml	<m:bar><m:barPr><m:pos m:val="bot"/></m:barPr><m:e><m:r><m:t>AB</m:t></m:r></m:e></m:bar>
+omml	<m:oMath><m:r><m:t>nested</m:t></m:r></m:oMath>
+omml	<m:r><w:br/><m:t>a</m:t><m:t>b</m:t></m:r>
+omml	<m:r><w:rPr><w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math"/></w:rPr><m:t>c</m:t></m:r>
+omml	<m:r><w:t>wt</w:t></m:r>
+omml	<m:r><m:t>a+</m:t></m:r><m:r><w:ins w:id="1" w:author="A" w:date="2026-01-01T00:00:00Z"><m:t>b</m:t></w:ins></m:r><m:r><w:del w:id="1" w:author="A" w:date="2026-01-01T00:00:00Z"><m:t>c</m:t></w:del></m:r>
+omml	<m:r><w:ins w:id="1" w:author="A" w:date="2026-01-01T00:00:00Z"><m:rPr><m:sty m:val="p"/></m:rPr><w:del w:id="1" w:author="A" w:date="2026-01-01T00:00:00Z"><m:t>x</m:t></w:del><m:t>y</m:t></w:ins></m:r>
+omml	<m:r><m:t>x=</m:t></m:r><w:del w:id="1" w:author="A" w:date="2026-01-01T00:00:00Z"><m:r><m:t>y</m:t></m:r></w:del><w:ins w:id="1" w:author="A" w:date="2026-01-01T00:00:00Z"><m:r><m:t>z</m:t></m:r></w:ins><w:moveTo w:id="1" w:author="A" w:date="2026-01-01T00:00:00Z"><m:r><m:t>p</m:t></m:r></w:moveTo><w:moveFrom w:id="1" w:author="A" w:date="2026-01-01T00:00:00Z"><m:r><m:t>q</m:t></m:r></w:moveFrom>
+omml	<m:sSup><m:e><m:r><w:del w:id="1" w:author="A" w:date="2026-01-01T00:00:00Z"><m:t>x</m:t></w:del></m:r></m:e><m:sup><m:r><m:t>2</m:t></m:r></m:sup></m:sSup>
+omml	<m:sSup><m:e><w:ins w:id="1" w:author="A" w:date="2026-01-01T00:00:00Z"><m:r><m:t>x</m:t></m:r></w:ins></m:e><m:sup><m:r><m:t>2</m:t></m:r></m:sup></m:sSup>
+omml	<m:sSup><m:e><w:del w:id="1" w:author="A" w:date="2026-01-01T00:00:00Z"><m:r><m:t>x</m:t></m:r></w:del></m:e><m:sup><m:r><m:t>2</m:t></m:r></m:sup></m:sSup>
+omml	<m:sSup><m:e><m:r><w:ins w:id="1" w:author="A" w:date="2026-01-01T00:00:00Z"><m:t>x</m:t></w:ins></m:r></m:e><m:sup><m:r><m:t>2</m:t></m:r></m:sup></m:sSup>
+omml	<m:r><m:t>x=</m:t></m:r><w:bookmarkStart w:id="1" w:name="eq"/><m:r><m:t>p</m:t></m:r><w:bookmarkEnd w:id="1"/><m:r><m:t>+</m:t></m:r><m:f><m:num><w:bookmarkStart w:id="1" w:name="eq"/><m:r><m:t>q</m:t></m:r><w:bookmarkEnd w:id="1"/></m:num><m:den><m:r><m:t>2</m:t></m:r></m:den></m:f>
+omml	<m:r><m:t>x=</m:t></m:r><w:moveFromRangeStart w:id="2" w:author="C" w:date="2026-01-01T00:00:00Z" w:name="move1"/><m:r><m:t>p</m:t></m:r><w:moveFromRangeEnd w:id="2"/><m:r><m:t>+</m:t></m:r><m:f><m:num><w:moveFromRangeStart w:id="2" w:author="C" w:date="2026-01-01T00:00:00Z" w:name="move1"/><m:r><m:t>q</m:t></m:r><w:moveFromRangeEnd w:id="2"/></m:num><m:den><m:r><m:t>2</m:t></m:r></m:den></m:f>
+omml	<m:r><m:t>x=</m:t></m:r><w:moveToRangeStart w:id="3" w:author="C" w:date="2026-01-01T00:00:00Z" w:name="move1"/><m:r><m:t>p</m:t></m:r><w:moveToRangeEnd w:id="3"/><m:r><m:t>+</m:t></m:r><m:f><m:num><w:moveToRangeStart w:id="3" w:author="C" w:date="2026-01-01T00:00:00Z" w:name="move1"/><m:r><m:t>q</m:t></m:r><w:moveToRangeEnd w:id="3"/></m:num><m:den><m:r><m:t>2</m:t></m:r></m:den></m:f>
+omml	<m:r><m:t>x=</m:t></m:r><w:commentRangeStart w:id="4"/><m:r><m:t>p</m:t></m:r><w:commentRangeEnd w:id="4"/><m:r><m:t>+</m:t></m:r><m:f><m:num><w:commentRangeStart w:id="4"/><m:r><m:t>q</m:t></m:r><w:commentRangeEnd w:id="4"/></m:num><m:den><m:r><m:t>2</m:t></m:r></m:den></m:f>
+omml	<m:r><m:t>x=</m:t></m:r><w:permStart w:id="5" w:edGrp="everyone"/><m:r><m:t>p</m:t></m:r><w:permEnd w:id="5"/><m:r><m:t>+</m:t></m:r><m:f><m:num><w:permStart w:id="5" w:edGrp="everyone"/><m:r><m:t>q</m:t></m:r><w:permEnd w:id="5"/></m:num><m:den><m:r><m:t>2</m:t></m:r></m:den></m:f>
+omml	<m:r><m:t>x=</m:t></m:r><w:proofErr w:type="spellStart"/><m:r><m:t>p</m:t></m:r><w:proofErr w:type="spellEnd"/><m:r><m:t>+</m:t></m:r><m:f><m:num><w:proofErr w:type="spellStart"/><m:r><m:t>q</m:t></m:r><w:proofErr w:type="spellEnd"/></m:num><m:den><m:r><m:t>2</m:t></m:r></m:den></m:f>
+omml	<m:r><m:t>x=</m:t></m:r><w:customXmlInsRangeStart w:id="6" w:author="C" w:date="2026-01-01T00:00:00Z"/><m:r><m:t>p</m:t></m:r><w:customXmlInsRangeEnd w:id="6"/><m:r><m:t>+</m:t></m:r><m:f><m:num><w:customXmlInsRangeStart w:id="6" w:author="C" w:date="2026-01-01T00:00:00Z"/><m:r><m:t>q</m:t></m:r><w:customXmlInsRangeEnd w:id="6"/></m:num><m:den><m:r><m:t>2</m:t></m:r></m:den></m:f>
+omml	<m:r><m:t>x=</m:t></m:r><w:customXmlMoveToRangeStart w:id="6" w:author="C" w:date="2026-01-01T00:00:00Z"/><m:r><m:t>p</m:t></m:r><w:customXmlMoveToRangeEnd w:id="6"/><m:r><m:t>+</m:t></m:r><m:f><m:num><w:customXmlMoveToRangeStart w:id="6" w:author="C" w:date="2026-01-01T00:00:00Z"/><m:r><m:t>q</m:t></m:r><w:customXmlMoveToRangeEnd w:id="6"/></m:num><m:den><m:r><m:t>2</m:t></m:r></m:den></m:f>

@@ -380,13 +380,14 @@ test('REQ-1001: every WD option name and value accepted; anything else refused; 
   for (const [name, value] of [['colour', 'red'], ['hidden', 'maybe'], ['fields', 'recalculate'], ['include', 'sidebars']]) {
     assert.throws(() => new TextOptions().set(name, value), (e) => e instanceof TextOptionError && e.message.includes('REQ-1001'), name);
   }
-  // implemented in phase 2
-  for (const [name, value] of [['metadata', 'true'], ['alt_text', 'true'], ['include', 'glossary'], ['tables', 'grid'], ['page_markers', 'true'], ['layout', 'indent']]) {
+  // implemented in phase 2, and in phase 5
+  for (const [name, value] of [['metadata', 'true'], ['alt_text', 'true'], ['include', 'glossary'], ['tables', 'grid'], ['page_markers', 'true'], ['layout', 'indent'],
+    ['fields', 'update'], ['math', 'latex'], ['smartart', 'false'], ['altchunks', 'false']]) {
     await Texts.of(probe, new TextOptions().set(name, value));
   }
   // not implemented: never (docx4j's two), and not yet (CR-012 phase 5)
   for (const [name, value, statement, reason] of [['math', 'unicodemath', 'REQ-604', 'never'], ['symbols', 'unicode', 'REQ-601', 'never'],
-    ['fields', 'update', 'REQ-506', 'phase 5a'], ['embedded', 'true', 'REQ-512', 'phase 5d']]) {
+    ['embedded', 'true', 'REQ-512', 'phase 5d']]) {
     await assert.rejects(Texts.of(probe, new TextOptions().set(name, value)), (e) => e instanceof TextOptionError && e.reason === 'not_implemented'
       && e.statement === statement && e.message.includes('REQ-1001') && e.message.includes(`${name}: ${value}`), `${name} (${reason})`);
   }
@@ -653,11 +654,11 @@ test('REQ-605: the listed format\'s headers, as ruled 18 October 2026', async ()
     '[table: listed format]\nTitle\na; a2\tb\n');
 });
 
-test('REQ-604, not yet LaTeX (CR-012 phase 5b): an equation is its m:t text inside the delimiters, the fallback REQ-604 names', async () => {
-  assert.equal(between(await text(probe), '$$MTH32', 'Case 33'), '$$MTH32_A+MTH32_B2$$\n');
+test('REQ-604: an equation is LaTeX inside the delimiters', async () => {
+  assert.equal(between(await text(probe), '$$MTH32', 'Case 33'), '$$MTH32\\_A+\\frac{MTH32\\_B}{2}$$\n');
   const inline = await miniDocx('<w:p><w:r><w:t xml:space="preserve">So </w:t></w:r><m:oMath><m:r><m:t>x</m:t></m:r>'
     + '<m:sSup><m:e><m:r><m:t>y</m:t></m:r></m:e><m:sup><m:r><m:t>2</m:t></m:r></m:sup></m:sSup></m:oMath></w:p>').load();
-  assert.equal(await text(inline), 'So $xy2$\n');
+  assert.equal(await text(inline), 'So $xy^{2}$\n');
 });
 
 test('REQ-515, REQ-801: the properties always in the metadata; in the text only under metadata: true, before the body; no statistics', async () => {
@@ -707,7 +708,7 @@ test('REQ-514, REQ-707: the default describer\'s alt text, else the name; nothin
   for (const b of (await Texts.of(probe)).blocks) assert.equal(b.decorative, false, b.text);
 });
 
-test('REQ-511, legacy WordArt: a one-paragraph text box after its anchor (charts and SmartArt are CR-012 phase 5c)', async () => {
+test('REQ-511, legacy WordArt: a one-paragraph text box after its anchor (a chart waits on CR-012 phase 5c)', async () => {
   const wordArt = (await Texts.of(probe)).blocks.find((b) => b.story === 'TEXT_BOX' && b.text === 'WA25_TEXTPATH');
   assert.ok(wordArt);
   assert.match(wordArt.address, /\/textbox:0\/0$/);

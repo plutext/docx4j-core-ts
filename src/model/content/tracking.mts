@@ -19,6 +19,7 @@ import type * as mce from '@docx4j/generated-objects-ts/modules/org_docx4j_mce';
 import type { Author } from './comments.mjs';
 
 import { wallClockIn, instantOf } from '../dateZone.mjs';
+import { zoneMinutes } from '../calendarText.mjs';
 
 /** Office JS `Word.ChangeTrackingMode`. */
 export type ChangeTrackingMode = 'Off' | 'TrackAll' | 'TrackMineOnly';
@@ -144,7 +145,7 @@ export function calendarOf(date: Date): wml.XmlCalendar {
 export function dateOf(cal: wml.XmlCalendar | undefined): Date | undefined {
   if (!cal || cal.year === undefined) return undefined;
   const ms = Date.UTC(cal.year, (cal.month ?? 1) - 1, cal.day ?? 1, cal.hour ?? 0, cal.minute ?? 0, cal.second ?? 0);
-  return new Date(ms - (cal.timezone ?? 0) * 60_000);
+  return new Date(ms - (zoneMinutes(cal) ?? 0) * 60_000);
 }
 
 /**
@@ -168,7 +169,7 @@ export function revisionDateOf(value: { date?: wml.XmlCalendar; dateUtc?: wml.Xm
   if (value.dateUtc?.year !== undefined) return dateOf(value.dateUtc);
   const cal = value.date;
   if (!cal || cal.year === undefined) return undefined;
-  if (cal.timezone !== undefined && cal.timezone !== 0) return dateOf(cal);
+  if (zoneMinutes(cal)) return dateOf(cal);
   return instantOf({ year: cal.year, month: cal.month ?? 1, day: cal.day ?? 1, hour: cal.hour ?? 0, minute: cal.minute ?? 0, second: cal.second ?? 0 }, zone);
 }
 
@@ -191,7 +192,7 @@ function clockOf(stamp: Stamp): { ms: number; timezone: number | undefined } | u
     return { ms: utcClock(Number(m[1]), Number(m[2]), Number(m[3]), Number(m[4] ?? 0), Number(m[5] ?? 0), Number(m[6] ?? 0)), timezone };
   }
   if (stamp.year === undefined) return undefined;
-  return { ms: utcClock(stamp.year, stamp.month ?? 1, stamp.day ?? 1, stamp.hour ?? 0, stamp.minute ?? 0, stamp.second ?? 0), timezone: stamp.timezone };
+  return { ms: utcClock(stamp.year, stamp.month ?? 1, stamp.day ?? 1, stamp.hour ?? 0, stamp.minute ?? 0, stamp.second ?? 0), timezone: zoneMinutes(stamp) };
 }
 
 function utcClock(year: number, month: number, day: number, hour: number, minute: number, second: number): number {

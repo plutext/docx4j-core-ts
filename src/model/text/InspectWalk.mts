@@ -2042,34 +2042,66 @@ export class InspectWalk {
   // --- fields -------------------------------------------------------------------------------------
 
   private walkFields(p: string, root: Element, needs: ReadonlySet<string>): void {
+    const items = iter(root, W, 'fldChar', W, 'instrText', W, 'delInstrText', W, 'fldSimple');
+    // the fields the story doesn't end: each end closes the last field still open (CR-012 section 36.9)
+    const noEnds = new Set<Element>();
+    const open: Element[] = [];
+    for (const e of items) {
+      if (!is(e, W, 'fldChar')) continue;
+      const t = w(e, 'fldCharType');
+      if (t === 'begin') open.push(e);
+      else if (t === 'end') open.pop();
+    }
+    for (const e of open) noEnds.add(e);
+
     const stack: { runs: Element[]; code: boolean }[] = [];
-    for (const e of iter(root, W, 'fldChar', W, 'instrText', W, 'delInstrText', W, 'fldSimple')) {
+    const unended: Element[][] = [];
+    let last: { runs: Element[]; code: boolean } | undefined;          // the last field with no end, while no other is open in it
+    const add = (runs: Element[], r: Element): void => {
+      if (runs[runs.length - 1] !== r) runs.push(r);
+    };
+    for (const e of items) {
       if (is(e, W, 'fldSimple')) {
         this.fieldFindings(p, this.at(e), undefined, '', undefined, w(e, 'instr') ?? '', plus(this.contextNeeds(e, root, needs), Needs.FIELD_CODES), e);
         continue;
       }
       if (is(e, W, 'fldChar')) {
         const t = w(e, 'fldCharType');
+        const field = stack[stack.length - 1] ?? last;
         if (t === 'begin') {
-          stack.push({ runs: [], code: true });
-        } else if (t === 'separate' && stack.length > 0) {
-          stack[stack.length - 1]!.code = false;
-        } else if (t === 'end' && stack.length > 0) {
-          const runs = stack.pop()!.runs;
-          if (runs.length > 0) {
-            const first = runs[0]!, last = runs[runs.length - 1]!;
-            const instr = runs.map(runText).join('');
-            const lastText = runText(last);
-            this.fieldFindings(p, this.at(first), 0, last !== first ? this.at(last) : '', codePointsOf(lastText).length,
-              instr, plus(this.contextNeeds(first, root, needs), Needs.FIELD_CODES), first);
+          const f = { runs: [], code: true };
+          if (noEnds.has(e)) {
+            last = f;
+            unended.push(f.runs);
+          } else {
+            stack.push(f);
           }
+        } else if (t === 'separate' && field) {
+          field.code = false;
+        } else if (t === 'end' && stack.length > 0) {
+          this.codeFindings(p, root, stack.pop()!.runs, needs);
         }
         continue;
       }
       const r = parent(e);
       if (r === undefined) continue;
-      for (const f of stack) if (f.code && (f.runs.length === 0 || f.runs[f.runs.length - 1] !== r)) f.runs.push(r);
+      if (stack.length === 0) {
+        if (last?.code) add(last.runs, r);
+      } else {
+        for (const f of stack) if (f.code) add(f.runs, r);
+      }
     }
+    // its own code is in the file all the same, an external one's too; the codes of the fields after it are no part of it
+    // (docx4j CR-046 section 13)
+    for (const runs of unended) this.codeFindings(p, root, runs, needs);
+  }
+
+  /** The findings of a complex field whose code is these runs. */
+  private codeFindings(p: string, root: Element, runs: readonly Element[], needs: ReadonlySet<string>): void {
+    if (runs.length === 0) return;
+    const first = runs[0]!, last = runs[runs.length - 1]!;
+    this.fieldFindings(p, this.at(first), 0, last !== first ? this.at(last) : '', codePointsOf(runText(last)).length, runs.map(runText).join(''),
+      plus(this.contextNeeds(first, root, needs), Needs.FIELD_CODES), first);
   }
 
   private fieldFindings(p: string, path: string, start: number | undefined, endPath: string, end: number | undefined, instr: string,
@@ -2746,11 +2778,14 @@ export class InspectWalk {
       return;
     }
     const holder = this.store.part(p);
-    if (holder !== undefined) this.run.loaded.set(holder, inner);
+    const store = new InspectStore(inner as unknown as ConstructorParameters<typeof InspectStore>[0], [...this.chain, p], this.run);
+    if (holder !== undefined) {
+      this.run.loaded.set(holder, inner);
+      this.run.stores.set(holder, store);
+    }
     const needs = new Set(this.baseNeeds);
     needs.add(need);
-    await new InspectWalk(new InspectStore(inner as unknown as ConstructorParameters<typeof InspectStore>[0], [...this.chain, p], this.run),
-      this.run, this.depth + 1, needs).walk();
+    await new InspectWalk(store, this.run, this.depth + 1, needs).walk();
   }
 
   // --- spreadsheets and presentations (inside a docx) -------------------------------------------------

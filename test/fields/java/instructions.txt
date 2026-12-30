@@ -1,0 +1,3000 @@
+IF "Hello*" == "a b" \* Upper "a no"
+ DOCPROPERTY money \* Caps
+ CREATEDATE \@ "yyyy" \* Upper
+DOCPROPERTY Category \@ "d 'de' MMMM" \* alphabetic 
+ CREATEDATE \@ "D MMMM YYYY" \* Upper 
+=((1.000>comma)
+COMPARE "a*" <> 5 "a yes" no
+SYMBOL -1 \f Arial 
+=neg= 1.000=words 
+ IF .5 = -1 \* Upper  \* MERGEFORMAT 
+SYMBOL 0x20AC \u
+ SYMBOL 8364
+ CREATEDATE \@ "dddd, d MMM yyyy" \* Upper 
+COMPARE "10" < ABC yes 
+ =12,34,567
+DOCPROPERTY Nope 
+ =NOPE( 
+=12,34,567 \# ")%0% "
+ IF "abc" = "a b" "a yes" "a no" 
+ =NOPE((3,4528+ x),COUNT(ABS(),NOT(neg;neg),TRUE = 7 <>PRODUCT(1) \# "$#,##0.00;-$#,##0.00;zero"
+SYMBOL 0xA9 \f Arial
+ COMPARE "Hello*" == 5 \* Upper no 
+ =+x1y 
+ REF neg \n \* Caps
+ IF 1,000 == nope yes "a no"
+=+1 000 + words-ROUND(1000000;1’234;12,34,567)<>FALSE() ^MOD(IF(words<=0.125),5.,(+greeting)
+ COMPARE 1,000 <= "*b*"  "a no"
+SYMBOL 169
+=2 \# "''%0.%"
+REF FALSE
+ REF neg 
+ SYMBOL 169 \f Symbol 
+=+big/1.000 =FALSE <= 50%>=MAX(1.5)< -99 \* Upper 
+CREATEDATE \@ "d 'de' MMMM" \* Upper 
+DOCPROPERTY Day
+=words
+ =+FALSE
+IF 1,000 < ABC \* Upper  
+ =(12.345) 
+IF "*b*" <= .5   \* Caps
+DOCPROPERTY Title 
+DOCPROPERTY Money \# ".00"
+=++-0.5%1 \# ".x ,) x" \* Roman 
+IF "abc" < "5" "a yes" "a no" 
+CREATEDATE \@ "dd.MM.yyyy HH:mm" \* Upper
+=0.0005 \# "#)"
+=1e3
+ =1000000 
+ REF greeting \n 
+=(+007^3,4528) 
+ =1.005
+ IF "a*" > "10" "a yes" "a no" 
+=5. = (SIGN( ^ SIGN()
+ CREATEDATE \@ "T" \* Upper 
+=1.5 <=-12.345 ^1,000 
+=-x- 0.0005>COUNT(1.005)+((99 ^1234567.891) \# "$###.00" 
+ SYMBOL 0xA9 \f Symbol
+ IF -1 >= 1.5 yes "a no" 
+CREATEDATE \@ "T" \* Upper
+ CREATEDATE \@ "mm:ss" \* Upper
+ CREATEDATE \@ "h AM/PM" 
+QUOTE "2013-04-13T10:05:00" \* smallcaps 
+ CREATEDATE \@ "hh:mm tt" \* Upper
+IF greeting > "a?c"  no
+COMPARE words == 10 "a yes" no \* Arabic
+ CREATEDATE \@ "d 'de' MMMM"
+QUOTE "31-12-2019 23:59" \@ "HH:mm:ss" 
+ IF 1.5 >= "a*" yes "a no"
+ =0.125 \# "$+,x" \* alphabetic 
+ COMPARE abc < nope "a yes" no 
+ REF _u \h
+ =MOD(
+ =-1,000 
+=99 <>(nope 
+ =ABS(12,34,567,MIN(.5<> 99999.995- MIN(,5;3;1e3),big ^ (12,34,567),1.005))
+=7 \* ROMAN 
+ =(3>= -x-+_u) 
+ IF "10" > 5.0 "a yes" no 
+=1 \* Lower 
+CREATEDATE \@ "D MMMM YYYY" \* Upper 
+ =0.0005 
+ IF 5 <= abc "a yes" no 
+ SYMBOL 300 \f Arial
+ =AVERAGE( \# "0.00"
+IF x ! 10  
+DOCPROPERTY Nope \@ "T" \* Caps
+ DOCPROPERTY money \* ROMAN 
+IF abc > "abc" \* Upper "a no"
+ =7 \# "#"
+ IF "5" < 5 \* Upper  
+DOCPROPERTY "Long Name" \# "'a'" \* Charformat
+=1’234 \* smallcaps 
+ =+99999.995 
+ QUOTE "1,234.50" \@ "d. MMMM" \* Lower
+ =0.5
+=0 \* Roman
+CREATEDATE \@ "dddd, d MMM yyyy" \* Upper 
+ QUOTE "2020-01-02 03:04:05.678" \# "000-00-0000" 
+DOCPROPERTY Company \* FirstCap
+ REF x \h \* Upper 
+ SYMBOL 0x20AC \f "Wingdings 2" 
+=1,000 
+ QUOTE "no number" \@ "MM"
+DOCPROPERTY Bytes \# "0.0x"
+CREATEDATE \@ "dd.MM.yyyy HH:mm" 
+CREATEDATE \@ "D MMMM YYYY"
+COMPARE 007 ! "" \* Upper no 
+ COMPARE greeting < 5.0  "a no" 
+ CREATEDATE \@ "MMM. yyyy"
+ IF ABC <> "abc" yes  \* Caps 
+CREATEDATE \@ "mm:ss" \* Upper
+ =3,4528 \* Charformat
+ =3,4528 \# "0,00"
+ CREATEDATE \@ "dddd, d MMM yyyy"
+ COMPARE ABC >= "5" yes "a no" \* MERGEFORMAT
+IF "" == abc "a yes" 
+DOCPROPERTY Author \@ "M/d/yy" \* roman 
+SYMBOL 128 \u
+ QUOTE "31/02/2020" \# "#,##0"
+ REF comma \h 
+IF .5 <= abc "a yes" "a no"
+DOCPROPERTY Pages
+DOCPROPERTY Category \* 
+=MIN( >=1,5>=5.<>7 > 1.005<= FALSE/neg-AND() \* Arabic 
+ QUOTE "31-12-2019 23:59" \@ "d MMMM yyyy" \* Lower 
+CREATEDATE \@ "hh:mm tt" \* Upper 
+=3,4528+big
+ IF "*b*" <= "Hello*" "a yes" no 
+ =1.000
+IF greeting <> "a b" yes no 
+ COMPARE x = "a?c" "a yes" no 
+REF comma \# "0%"
+ DOCPROPERTY Author
+=FALSE \# "#.##0,00" 
+=.5 > 0.125<> nope%PRODUCT(+12,345)<0.5 \# "0#kx)$"
+=(12.345) -big \* Arabic 
+ DOCPROPERTY Day \@ "T"
+ CREATEDATE \@ "d 'de' MMMM" 
+ QUOTE "5" \@ "dddd, d MMM yyyy"
+ CREATEDATE \@ "yyyy-MM-dd"
+=++50%<words <> (.5) \# "'a''a'k0-0'"
+CREATEDATE \@ "d 'de' MMMM"
+ =12,345 \* Lower 
+QUOTE "2013-04-13T10:05:00" \@ "mm:ss"
+ CREATEDATE \@ "dddd, d MMM yyyy" \* Upper
+ SYMBOL 0xA9 \f "Wingdings 2"
+=007 
+IF ABC <> "a*" yes no
+=2.675
+REF nope \p \# "-k+%$.$%" \* Roman 
+REF big 
+=1234567.891 \# "$$x" 
+REF x \h \# "$#,##0.00;-$#,##0.00;zero" 
+ QUOTE "-0.75" \# "#.##0,00"
+SYMBOL 169 \f "Wingdings 2" 
+ CREATEDATE \@ "h AM/PM" \* Upper 
+CREATEDATE \@ "d MMMM yyyy" \* Upper 
+DOCPROPERTY Company \# "#,##0" 
+ REF words \h
+QUOTE "1234.5" \# "0 'units'"
+REF neg \h
+ =MIN(1.5,3)+ A1
+COMPARE 10 ! 10 \* Upper "a no"
+COMPARE 10 == "abc"  "a no" \* Caps 
+DOCPROPERTY Money \* MERGEFORMAT
+ =99 
+ COMPARE .5 ! 5.0 "a yes" "a no" 
+COMPARE words ! 5.0 \* Upper  
+COMPARE 5.0 > words "a yes" no 
+QUOTE "-7" \# ",%%%" 
+QUOTE "Hello" \@ "HH:mm:ss" 
+=PRODUCT(NOPE(1,000);SIGN((1)%TRUE) 
+ IF "10" ! "a b" \* Upper no
+=3,4528 
+ SYMBOL 129 \f Arial 
+ QUOTE "3 April 2013 14:05" 
+QUOTE "31-12-2019 23:59" 
+ QUOTE "31/02/2020" \# ".-00" 
+=comma \# "),,#’(.," \* Arabic 
+ QUOTE "12 34" \@ "M/d/yy"
+=1234567.891 \# "(%- +’"
+ =TRUE(99999.995,-1.005+0.5/-words
+=(-1.5) \# "$###.00" 
+CREATEDATE \@ "mm:ss"
+REF big \# "#" \* Arabic 
+=0.5 
+IF "5" > "a b" \* Upper  \* roman 
+ SYMBOL 0x20AC 
+ =1234567.891 
+ =1234567.891 \# "#.#"
+ SYMBOL 0xA9 \f Arial
+QUOTE "5" \@ "MM" 
+CREATEDATE \@ "d. MMMM"
+COMPARE "a b" == 5.0 "a yes" no
+ SYMBOL 169
+CREATEDATE \@ "MMM. yyyy"
+ CREATEDATE \@ "dd.MM.yyyy HH:mm" \* Upper
+QUOTE "31/02/2020"
+ IF "Hello*" > .5  no
+REF neg \h 
+ CREATEDATE \@ "M/d/yy" 
+IF "10" < "10" \* Upper no \* alphabetic
+ =1.000 \# "%" 
+ CREATEDATE \@ "dd.MM.yyyy HH:mm"
+IF 10 >= "a?c" yes no 
+IF words <= "Hello*"  "a no" \* 
+COMPARE "Hello*" <> x yes "a no" \* roman 
+ IF 1,000 == -1 "a yes"  
+ QUOTE "Hello" \* FirstCap
+=MAX(+1,000) \# "000-00-0000" 
+ =1,000
+CREATEDATE \@ "yyyy-MM-dd" \* Upper
+QUOTE "2013-04-13T10:05:00" \* FirstCap
+=0 \# " 'a'k'"
+ =3,4528 ^2 \* Caps 
+ QUOTE "3 April 2013 14:05" \# "00000"
+ QUOTE "5" 
+ IF "5" ! abc yes no 
+ DOCPROPERTY Title \@ "dd.MM.yyyy HH:mm" 
+QUOTE "95.4" \@ "d. MMMM" 
+ =10 \# "0%("
+ =12,345
+ QUOTE "31/02/2020" \@ "yy" 
+SYMBOL 129 \f Arial 
+ CREATEDATE \@ "HH:mm:ss" \* Upper
+ =(x) 
+SYMBOL 300 \u 
+REF x \# "0 'units'" 
+ CREATEDATE \@ "yy" 
+ =((3)) 
+ IF 5 ! -1 \* Upper no 
+ CREATEDATE \@ "yyyy"
+ =3,4528
+REF comma \p \# "#,##0.00" \* 
+CREATEDATE \@ "yy"
+ =1.005 
+QUOTE "2020-01-02 03:04:05.678" 
+QUOTE "-0.75" 
+ QUOTE "1234.5" \# "0()'a'’’;#" \* ROMAN 
+DOCPROPERTY Money \* Upper 
+=-FALSE+ 1,000 \* Upper 
+ QUOTE "31-12-2019 23:59" \@ "d MMMM yyyy" \* Caps 
+IF 5.0 < 1.5 "a yes" no 
+=SUM(+12.345) \# "#, "
+DOCPROPERTY Title \@ "hh:mm tt"
+ =1000000 \# "0,00"
+ =FALSE \# "00000"
+QUOTE "2020-01-02 03:04:05.678" \* ROMAN
+=words \# "$%- 0(k" 
+ QUOTE "1234.5" \* Upper 
+ =-+0.0005%--1234567.891
+CREATEDATE \@ "HH:mm:ss" \* Upper
+ DOCPROPERTY money \* Lower 
+DOCPROPERTY "Long Name" \# "0 'units'" \* smallcaps
+ =-1’234 
+QUOTE "2013-04-13" \@ "d 'de' MMMM"
+DOCPROPERTY Title \* ROMAN 
+QUOTE "1,234.50" \# "#,##0.00"
+ =10 \# ";)" \* Upper
+IF 5.0 < greeting yes 
+ =big 
+ =0.125 \* Charformat 
+CREATEDATE \@ "yyyy" \* Upper 
+DOCPROPERTY Money \@ "D MMMM YYYY" \* 
+ =1,000 \# " +''a'++"
+ =(0.0005) 
+ DOCPROPERTY Company \# "0"
+ SYMBOL 128 \f "Wingdings 2" 
+=MIN() 
+REF words \* ROMAN
+ QUOTE "20200229" \@ "yy" \* Charformat 
+ =3,4528/ 10 
+ =-1,000 \# "$#,##0.00;-$#,##0.00;zero" \* Caps 
+ QUOTE "20200229"
+ SYMBOL 129 \f "Wingdings 2" 
+QUOTE "€180,000.00 EUR"
+=--greeting+neg*50% \# "kx$$'"
+CREATEDATE \@ "h:mm am/pm" \* Upper
+DOCPROPERTY money \# "+k" 
+QUOTE "-0.75" \@ "hh:mm tt" \* Lower
+ QUOTE "95.4" \* ROMAN 
+QUOTE "0" \# "’)" 
+ =NOT() \# "000-00-0000" \* roman 
+ =x \# "k,’), " 
+DOCPROPERTY Company \# "+-" 
+=+comma 
+CREATEDATE \@ "HH:mm:ss" 
+CREATEDATE \@ "h:mm am/pm"
+=7 \# "0 'units'" 
+ =big \# "0 'units'"
+=+-neg 
+ CREATEDATE \@ "MM"
+=1,000
+QUOTE "-7" 
+SYMBOL 65 \u 
+ SYMBOL 0x20AC \u
+ QUOTE "2020-01-02 03:04:05.678" \* Upper 
+REF TRUE \p \# "# ##0,00"
+=AVERAGE() \* Lower 
+ QUOTE "1,234.50" \@ "d MMMM yyyy"
+ REF x \h 
+=+big \# "0x'" \* Upper 
+REF big \h
+=1.005 
+ DOCPROPERTY "Long Name" \@ "h:mm am/pm"
+ =+x \# "#.#"
+ DOCPROPERTY Day
+IF "a*" ! 10 \* Upper "a no"
+ COMPARE x <> "" \* Upper "a no" 
+ IF "a*" < 10  no \*  
+=0.0005-+(1234567.891) *3,4528 \# "0%"
+ DOCPROPERTY Day \* Upper 
+ SYMBOL 8364 \u
+ QUOTE "0" \# "+0.0;-0.0" 
+=99 \# "%,0);" 
+DOCPROPERTY Day \@ "yy"
+=big
+ =x \* ROMAN 
+ =neg 
+CREATEDATE \@ "mm:ss" 
+CREATEDATE \@ "MMM. yyyy" 
+ CREATEDATE \@ "h:mm am/pm"
+QUOTE "13/04/2013" \@ "dd.MM.yyyy HH:mm" 
+ =(7) 
+=sum(1’234) 
+QUOTE "31/02/2020" 
+ QUOTE "1,234.50" \* Lower 
+ =1000000 \* ARABIC 
+ DOCPROPERTY "Long Name" \# "$###.00"
+ QUOTE "-7" \# "'0$'+#%"
+REF x \h
+ DOCPROPERTY Day \*  
+ =1’234
+ CREATEDATE \@ "yy" \* Upper
+ =(5.) 
+=1.5
+ SYMBOL 129 \f Arial
+ =0.0005 \# "$#,##0.00;-$#,##0.00;zero" \* FirstCap
+ QUOTE "13/04/2013"
+ QUOTE "0" \@ "dddd, d MMM yyyy" \* Arabic
+ =2.675 
+=7>= (+big) \# "#,##0" \* ROMAN 
+QUOTE "13 Apr 2013"
+ =1000000 \# "#%"
+ =3,4528 \# "$###.00" \* 
+CREATEDATE \@ "h:mm am/pm" 
+SYMBOL 129 
+QUOTE "1234.5" \@ "d MMMM yyyy"
+IF "5" = "10" yes  \*  
+ CREATEDATE \@ "dd/MM/yy" \* Upper 
+ DOCPROPERTY "Long Name" \* ROMAN 
+IF x ! "5"  "a no" 
+IF x = 5 yes no
+ REF greeting \* alphabetic
+DOCPROPERTY Title \# "#.##0,00"
+ =sum(AVERAGE()- 1,5 >1>=2.675) \# "0"
+ QUOTE "-0.75" \# "0.00"
+=99 \* Roman
+ CREATEDATE \@ "ddd" \* Upper 
+ QUOTE "5" \* Upper
+SYMBOL 128 
+=PRODUCT((0.125 <_u<>99)) \* alphabetic
+=10
+ =AVERAGE() \# "+0.0;-0.0"
+=2.675 \* smallcaps 
+REF greeting \h \# "#.##0,00" \* smallcaps 
+ CREATEDATE \@ "dd/MM/yy"
+REF big \* smallcaps
+ REF greeting \h 
+QUOTE "95.4"
+=+TRUE \# "0.00" 
+QUOTE "31/02/2020" \@ "D MMMM YYYY"
+ CREATEDATE \@ "MM" \* Upper
+QUOTE "12 34" \@ "MM"
+CREATEDATE \@ "MMM. yyyy" \* Upper
+=0.0005 \# "#" 
+REF comma \# "#" 
+=big 
+ =50% 
+ =words \# "0.00"
+ REF x \# "$###.00" \* FirstCap 
+QUOTE "31-12-2019 23:59" \@ "M/d/yy"
+REF x 
+CREATEDATE \@ "dd/MM/yy" \* Upper 
+QUOTE "no number"
+ =(0) \# "#.##0,00" 
+ QUOTE "-0.75" 
+ COMPARE "Hello*" ! "a*" yes no \* FirstCap
+ =0.125
+QUOTE "Hello" \@ "dddd, d MMM yyyy" 
+QUOTE "31-12-2019 23:59" \* alphabetic
+ QUOTE "2020-01-02 03:04:05.678"
+SYMBOL 129 \f "Wingdings 2"
+ =-0 <=big/(1.005*.5)>1 000 \* Lower 
+ =0.125 \# "k(.+"
+ =AND(MAX(-comma,x)-12,345) \# ",(" \* FirstCap 
+QUOTE "95.4" \@ "D MMMM YYYY"
+ QUOTE "13/04/2013" \@ "yyyy" 
+QUOTE "no number" \@ "dddd, d MMM yyyy"
+ SYMBOL 300 \u 
+ =neg \# "$###.00" 
+=(99999.995) \# "000-00-0000"
+QUOTE "-7" \@ "dd/MM/yy"
+ CREATEDATE \@ "ddd" 
+ =comma
+DOCPROPERTY "Long Name" \@ "h AM/PM"
+IF 1,000 <= ABC   \* 
+REF greeting
+ QUOTE "hello world" 
+=SUM(1,5<> SIGN(99)) \# "0.0x" \* FirstCap 
+SYMBOL 65
+ =+99 
+DOCPROPERTY money \# "#,##0.00" 
+ =words \# "’k0-’"
+ =1.5
+ REF greeting \# "$k'. +"
+ =((1.5)) 
+SYMBOL 129 \f Symbol 
+ =(+99) \* Lower 
+=1000000 \# "0.0x" 
+REF comma \h \# ")k(" \* Lower
+ QUOTE "99-1-2020"
+=comma 
+=big \# ";(0x" \* Arabic 
+CREATEDATE \@ "ddd" \* Upper 
+ =(MAX(ABS(12,345 %greeting,(x1y),+0.125),AVERAGE(x,007) = PRODUCT(1;0.5;5.) \# "’’-" \* MERGEFORMAT 
+ CREATEDATE \@ "ddd"
+ =OR(FALSE) *(OR(0)) \# "0,00" \* smallcaps
+IF 1,000 < -1 yes no \* Upper 
+=big \* MERGEFORMAT 
+ =+99 \* Upper 
+=.5 \# "0.0x" 
+QUOTE "-7" \# "0k" 
+IF "abc" == "abc" yes 
+ DOCPROPERTY "Long Name" \@ "MM" 
+ =comma \* alphabetic 
+ REF big
+ QUOTE "20200229" \@ "d 'de' MMMM" \* Upper
+CREATEDATE \@ "HH:mm:ss"
+=comma \# "-$0" 
+REF greeting \h 
+QUOTE "2013-04-13T10:05:00" \* Lower
+QUOTE "1234.5" 
+ QUOTE "2013-04-13" \@ "hh:mm tt" \* alphabetic
+REF words \h
+ CREATEDATE \@ "dd/MM/yy" 
+=.5 \# "," 
+ SYMBOL 129 \u 
+ CREATEDATE \@ "M/d/yy" \* Upper 
+ =0.5 \* Caps 
+=1.000 \# "#,##0.00;(#,##0.00)" \* alphabetic 
+=TRUE(big) \# "0%"
+=++12,345 
+CREATEDATE \@ "MM" 
+SYMBOL 65 \f Arial
+ QUOTE "1234.5"
+=1234567.891
+=12.345
+REF comma \h \# "+.))$k" 
+=99999.995 
+DOCPROPERTY money \# "# ##0,00" \* Charformat 
+ QUOTE "2013-04-13T10:05:00" \* Upper
+ QUOTE "3 April 2013 14:05" \@ "yyyy-MM-dd" 
+ =(2) /50% 
+QUOTE "13 Apr 2013" \* Charformat
+ =-(1 000) <>A1 <=1 000< AND(,5;7 
+ REF comma
+CREATEDATE \@ "yy" 
+ QUOTE "hello world" \@ "HH:mm:ss" 
+=(1.005) \# "0%." 
+=1,000 \# ";" 
+=sum((+1.5)+ 0.125) \* smallcaps
+SYMBOL 128 \f Symbol
+REF neg \# "$###.00" \* smallcaps 
+ =-nope \# "'" 
+=-neg> (words) \# "000-00-0000" 
+ SYMBOL 65
+SYMBOL 129 \u
+=0.0005
+QUOTE "5" \# ".%, #' " \* smallcaps 
+CREATEDATE \@ "h AM/PM" \* Upper 
+ =1.5 
+QUOTE "-7"
+ =-+1000000 \*  
+CREATEDATE \@ "yyyy-MM-dd"
+REF x \# "# ##0,00"
+=greeting \# " )’,-k%" \* Charformat 
+ =(comma>12.345>=+0) \# ".$%)" 
+COMPARE ABC < ""  no
+=neg
+ =0.0005 \* Charformat
+ =3,4528 \# "'a'0k+'a'" \* FirstCap
+ QUOTE "0" \# "00'a',,'" 
+=1.000 \# "'a'  " \* MERGEFORMAT 
+REF greeting \# "# ##0,00" \* 
+ =words 
+ =1’234 >=0.5 \# "0%" 
+ =MIN(x)
+ =0.5 \# "#.#" 
+ REF comma \h
+ COMPARE 1,000 <> nope  "a no" 
+ REF neg \h
+ =+((1))-1,000
+CREATEDATE \@ "h AM/PM" \* Upper
+=99 \* roman
+ QUOTE "0" \# "#,##0.00;(#,##0.00)" \* Charformat 
+=MOD(1,000,(12.345))
+ SYMBOL 300 \f Symbol 
+ QUOTE "hello world" \@ "D MMMM YYYY"
+COMPARE 10 ! "a b" "a yes"  \* FirstCap
+COMPARE abc ! 1,000 yes  \* FirstCap
+=-0.0005 \* smallcaps 
+QUOTE "5" \@ "yy" \*  
+CREATEDATE \@ "d. MMMM" \* Upper 
+QUOTE "12 34" \@ "yyyy"
+ =1’234 
+ =0.125 
+ =1234567.891 \# ")#;"
+ =SIGN(COUNT((3,4528)+ ABS(A1)),(ROUND()),2.675>= DEFINED(-1.5,1234567.891>1’234) \# ","
+ =1.000 \# "#,##0" \* FirstCap
+ QUOTE "-0.75" \# "k)'a'x;" \* Arabic 
+=50% \# "#)" 
+ =1.005 \# "k" 
+ QUOTE "20200229" \@ "HH:mm:ss"
+SYMBOL 128 \u 
+ =1.005 \# "0.00"
+QUOTE "no number" 
+ DOCPROPERTY Day \@ "dd/MM/yy" 
+QUOTE "31/02/2020" \* FirstCap 
+ =-PRODUCT(1000000,3) \* Caps
+ CREATEDATE \@ "M/d/yy" \* Upper
+QUOTE "5" \@ "yyyy" \* Roman 
+=50% \# "#" 
+ =007 \# "++;-$ ;" 
+=neg 
+ SYMBOL 128 \f Symbol 
+ SYMBOL 65 \f "Wingdings 2" 
+ QUOTE "2013-04-13" 
+=1234567.891 
+ =12,345 \# ".+.%),;"
+REF comma \h \# "0k%'-)%"
+SYMBOL 129 \u 
+ =+comma*-0.5<words ^ 50%^0 \# "#,##0.00" \* ROMAN 
+QUOTE "1,234.50" \# "0" \* Charformat 
+IF abc == 10  no \* FirstCap 
+=greeting=(FALSE) \# "# ##0,00" \* Caps 
+=1234567.891 \# "0(" \* alphabetic
+=(1>= 0.0005 >50%*0=2.675) \# "$#,##0.00;-$#,##0.00;zero"
+ QUOTE "13 Apr 2013" \@ "HH:mm:ss"
+ =10 \# "’.(’);" 
+CREATEDATE \@ "MM" \* Upper 
+=99999.995/10 
+ COMPARE 10 == 10  no
+ QUOTE "2013-04-13T10:05:00" \@ "d 'de' MMMM" \* 
+ =2.675 \# "k"
+ =SUM() \# "00000" 
+=-PRODUCT()
+ SYMBOL 129 \u
+ =3,4528 \# "#,##0.00" 
+CREATEDATE \@ "M/d/yy" \* Upper 
+ CREATEDATE \@ "yyyy" 
+ QUOTE "0" \@ "MM"
+ =0.5 \# "$#,##0.00;-$#,##0.00;zero" 
+QUOTE "0" \@ "h AM/PM" 
+ =0 \# "#"
+=(99999.995) \# "0%" 
+ =2 \# "#) ((%" \* Caps
+=-1,000
+QUOTE "no number" \# "’;%.,"
+=MIN(big) \# "%('a'("
+SYMBOL 129 \f "Wingdings 2" 
+QUOTE "Hello" \@ "D MMMM YYYY" 
+=greeting \# "+0.0;-0.0"
+QUOTE "20200229" \@ "yy"
+ QUOTE "-7" \* ARABIC 
+ =neg \# "'a'k,;)-(0" \* MERGEFORMAT 
+ QUOTE "2020-01-02 03:04:05.678" \@ "HH:mm:ss"
+COMPARE "Hello*" <> "10" "a yes" "a no"
+IF "*b*" = ""   \* ROMAN 
+ DOCPROPERTY Day \# "0" \* Charformat 
+=1.005 \# "’;k"
+=1.005
+ REF comma \# ")k%#." \* Upper 
+=(sum()) \# "$."
+QUOTE "0" \# "+0.0;-0.0" 
+REF comma 
+ QUOTE "95.4" 
+DOCPROPERTY Day \@ "D MMMM YYYY" 
+DOCPROPERTY Day \@ "d 'de' MMMM" \* alphabetic 
+ QUOTE "€180,000.00 EUR" \* Arabic 
+QUOTE "3 April 2013 14:05" \@ "d. MMMM" \* Charformat
+SYMBOL 300 \u
+=_u> x<> 5. >=big<=(x)=MAX()<,5 \# ")';k%#(" \* roman 
+ =1000000 \# ")-.’,'a')" \* Upper 
+IF x <> x   \* Lower 
+QUOTE "0" \@ "D MMMM YYYY"
+COMPARE x <> "a?c" yes no 
+=TRUE() \# "0.0x"
+=words > 2 \# "# ##0,00"
+ DOCPROPERTY Day \# ".%’##k" 
+DOCPROPERTY Company \* 
+=(-x) \# "000-00-0000" 
+ =2 
+ QUOTE "12 34" \@ "mm:ss"
+ QUOTE "13 Apr 2013"
+ QUOTE "31-12-2019 23:59" 
+=3,4528 \# "))#0" 
+ =1,000 \# "0 'units'" \* alphabetic 
+REF words \h \* Caps 
+=99999.995<--2.675> big \# "$#,##0.00;-$#,##0.00;zero"
+ =007 >= +words% +1<1000000 \# "#,##0" \* Caps
+=(TRUE) \* roman
+ =+2 \* MERGEFORMAT
+QUOTE "31/02/2020" \@ "dddd, d MMM yyyy" 
+ REF x \h \# "0 'units'" \* Upper
+REF greeting \# "#" 
+REF words \h 
+ QUOTE "€180,000.00 EUR" 
+QUOTE "2013-04-13" \@ "dddd, d MMM yyyy"
+ =0.125 \* FirstCap
+ CREATEDATE \@ "d. MMMM" 
+DOCPROPERTY Day \@ "MMM. yyyy"
+=1000000 
+DOCPROPERTY money \# "x’’.'x%x"
+QUOTE "€180,000.00 EUR" \* ROMAN
+ DOCPROPERTY Bytes \@ "d MMMM yyyy"
+QUOTE "95.4" \# "#,+" \* FirstCap 
+QUOTE "no number" \* Upper 
+ COMPARE 10 >= 10 "a yes" "a no" \* Roman
+REF x \h \# "# ##0,00"
+ =big \# "0,00"
+=1000000 \# "# ##0,00" 
+ QUOTE "13 Apr 2013" \@ "h AM/PM" \* Arabic 
+ =3
+COMPARE 5.0 == ABC  "a no" \* FirstCap
+DOCPROPERTY Day \@ "yyyy"
+=NOPE(+7^ greeting +.5> 12,345 ^2.675 /_u,(SUM()<> 1.5 %1e3),INT(comma;007;1>=(12.345) > ROUND(big,ABS(,(TRUE)) \# "#%-++’')"
+ DOCPROPERTY "Long Name" \* 
+QUOTE "13 Apr 2013" 
+CREATEDATE \@ "yyyy-MM-dd" \* Upper 
+QUOTE "5" \# "# ##0,00" 
+=IF() \# "000-00-0000"
+ =3,4528 \# "#,##0.00"
+=comma \# "," 
+=1.000 \# "0.00" 
+ =1000000 \* FirstCap 
+COMPARE "*b*" > -1 "a yes" no 
+ =INT(2.675) \# "(-) ’"
+QUOTE "20200229" \# "#,##0.00;(#,##0.00)"
+ =007 -1.000 + 1.000%+1’234-1
+DOCPROPERTY Day \@ "M/d/yy"
+ IF greeting > 1,000 "a yes"  \*  
+=-99999.995 
+ QUOTE "3 April 2013 14:05" \@ "d 'de' MMMM" 
+QUOTE "95.4" \# ".,;" \* Upper 
+COMPARE "5" == ABC yes no \* Caps 
+ QUOTE "20200229" \@ "d. MMMM"
+ QUOTE "2013-04-13T10:05:00" 
+=TRUE<sum() \# "# ##0,00" 
+ QUOTE "20200229" \# "'a''a'$’-- "
+ SYMBOL 65 \f "Wingdings 2"
+=-0.5 
+ QUOTE "95.4" \@ "d 'de' MMMM" \* Charformat 
+=0.5/12.345
+=neg \# "0"
+ =1 000 
+ REF x \h \*  
+DOCPROPERTY Day \# "#,##0" 
+ =+-0.5-x \* ROMAN
+=1.005 \# " %.'a'$0’'a'" 
+QUOTE "95.4" \@ "d 'de' MMMM" \* 
+ =neg \* FirstCap 
+=+99999.995 
+SYMBOL 129 \f Symbol
+=PRODUCT() \# "-("
+ =99999.995 \* Caps 
+ =++(2.675)%-7
+=1.5 \# "#%" \* Charformat
+=10 
+QUOTE "3 April 2013 14:05" \@ "T" 
+SYMBOL -1 \f "Wingdings 2" 
+ =2
+SYMBOL 128 \f "Wingdings 2"
+QUOTE "13/04/2013"
+ QUOTE "2013-04-13T10:05:00"
+REF comma \# "#,##0.00"
+DOCPROPERTY Day \# " +"
+=+2.675 - big
+=-words \# "+0.0;-0.0"
+ DOCPROPERTY Money \* Upper
+ SYMBOL 128 \u 
+ =(FALSE) \# "#,##0"
+ =1
+=12,345 \# "-.’$"
+DOCPROPERTY Day \@ "MM" 
+ =50% \# "0 'units'"
+ =10
+QUOTE "20200229" \# "’" \* Caps 
+DOCPROPERTY Money \# "00000"
+ =0.0005*12,345
+=12,345 \# "#-" \*  
+=12.345 \* alphabetic 
+=IF(TRUE(0,A1 +99999.995,+3,4528)%IF(A1>0.125,+(1000000 * ,5),(1e3))
+CREATEDATE \@ "d. MMMM" 
+REF big \h \# "k',(" \* Arabic 
+ QUOTE "31-12-2019 23:59" \@ "MMM. yyyy"
+ =(2) \# ",$-.++" \* Charformat
+=-sum() \# "#.##0,00"
+=1e3+ -comma< ROUND(greeting,(-1e3,+(0.5) \* roman
+DOCPROPERTY Day \# "'a';k"
+ =-.5 \# "0.00" 
+ =(2)<> 12,345 \# ")#" 
+=1.005 \# "0%" \* alphabetic
+=(words) \# ",+.0"
+=(AVERAGE(1,5<nope)) \# "# ##0,00" 
+ =-2.675 
+=-7<= 1’234 \# " )$;x)0%"
+=12,345 \# "(#k'a')"
+=12.345 \# "kk)," 
+=1.000 \# "#.##0,00" 
+=1.5+(007) \# "$###.00"
+=(+(PRODUCT())) \# ".0-’'’-+"
+QUOTE "2013-04-13" \* FirstCap 
+=COUNT(0.5,1.5,3)
+QUOTE "2013-04-13"
+COMPARE "a b" > nope  
+ =007 \# "0.0x"
+ REF comma \# "(;+'a'0’" 
+=big \# "%."
+=-TRUE \# "+kk#+(k)" 
+ DOCPROPERTY Money \# "#,##0"
+=COUNT(INT(nope>=1%12,345>=5.) \# "0"
+ QUOTE "1,234.50" \# "(#-" 
+QUOTE "31-12-2019 23:59" \@ "ddd" 
+ =12,345 
+QUOTE "95.4" \# "#" 
+=2.675 \* ROMAN
+=+2.675=(1,000<=1,5
+SYMBOL 65 \f Symbol
+=words \# "#,##0.00" 
+ =COUNT() \# "00000" \* Lower
+ =3,4528 \# "#,##0.00;(#,##0.00)"
+ QUOTE "2013-04-13" \# "$;0'-''a'," 
+QUOTE "2020-01-02 03:04:05.678" \@ "dddd, d MMM yyyy"
+=1.5 \# "(’(#;)+" 
+=(3)
+ =sum() \# "%" 
+DOCPROPERTY Money \# "#.##0,00" \* Charformat 
+ COMPARE nope >= "*b*"  "a no" \* roman
+ QUOTE "-0.75" \* alphabetic
+ QUOTE "-7" \# "x'$+" \* Lower
+ =3 \* 
+ =INT(greeting) \# "0,00" \* Lower
+DOCPROPERTY Author \# "$#,##0.00;-$#,##0.00;zero" 
+=2.675 \# "0.0x" 
+ IF 1,000 < 5   \* Caps
+=-big
+=(1’234)- 0.5<>.5 \# "#,##0.00;(#,##0.00)"
+=-1000000
+ =sum( \* Charformat
+QUOTE "1234.5" \# "$(;"
+ QUOTE "31/02/2020" \@ "d 'de' MMMM"
+=3,4528> words \* Roman 
+ =12.345 \# " "
+QUOTE "5" \# "0.00" \*  
+ QUOTE "31/02/2020" 
+ =1.005 \# "#,##0.00"
+CREATEDATE \@ "MM"
+ =(1’234 + neg) \* Caps
+ =+-12.345^2.675>1 \# "#,##0" 
+ =-12.345 \# "'x" \* Lower
+ =PRODUCT() \# "k0" \* Caps
+ SYMBOL 169 \f Arial 
+ IF "10" < "a?c"  "a no" \* Upper
+QUOTE "-0.75" \# "$., %"
+ =x+-(TRUE(1234567.891,7))
+ QUOTE "hello world" \@ "dd.MM.yyyy HH:mm" \* Charformat
+ =(greeting)< -1234567.891 \# "#,##0.00;(#,##0.00)" 
+ =-words \# "# ##0,00"
+ =SIGN(1 000) \# "- "
+ QUOTE "5" \# "-%(" \* FirstCap
+ DOCPROPERTY money \# "0" \* smallcaps
+QUOTE "2013-04-13T10:05:00" 
+ REF comma \h \# "#,##0.00;(#,##0.00)"
+ =PRODUCT(MAX(AND(1000000+comma),SUM())) \# "," 
+QUOTE "no number" \* Caps
+ =big >=99999.995 \# "+0.0;-0.0"
+ =.5
+ QUOTE "-7" \# ".#$#;’)"
+DOCPROPERTY Money \@ "M/d/yy" \* smallcaps 
+ DOCPROPERTY Day \# "000-00-0000" \* Caps 
+DOCPROPERTY Category \# "(’;"
+ =2 \# "#,##0.00"
+QUOTE "13 Apr 2013" \@ "h:mm am/pm" \* smallcaps
+ =2 \# "'a'kk%)$#;"
+ =1.005= (99999.995) \# "(%)."
+DOCPROPERTY money \# "$#,##0.00;-$#,##0.00;zero" 
+=+_u<> +2-.5<=12.345
+ =big \# "%'a'(" 
+=2
+=(+007<= 12.345-ABS(2.675)) \# ")" \* MERGEFORMAT 
+=+0.5=0 \# "’-+'a'+"
+ =(3,4528) \# "$#,##0.00;-$#,##0.00;zero" 
+ =1000000 /12.345
+ =MIN() \# "0#.0 " 
+QUOTE "20200229" \# "#,##0.00;(#,##0.00)" \* Charformat
+ REF x \h \# "0.00" 
+ QUOTE "-7" \# "#,##0.00;(#,##0.00)" 
+ =-3,4528 <>1e3+3>=comma*_u \# "-'a''a'.’" 
+SYMBOL 65 \f "Wingdings 2" 
+ =1,000 \# "k($)(%'a'+" \* smallcaps 
+ =.5- 007 
+ =ABS(
+QUOTE "2020-01-02 03:04:05.678" \@ "MMM. yyyy" 
+QUOTE "20200229" \# "+0.0;-0.0" \* ROMAN 
+QUOTE "13/04/2013" \@ "dd.MM.yyyy HH:mm"
+=greeting \# "$###.00" 
+ =12.345
+=-neg-0.125 \* Upper 
+ REF x \n \# ".’%$"
+ =12.345+ 12,345 
+ QUOTE "-7" \# ",'a'kx),'" 
+ QUOTE "5" \# "#,##0" 
+ QUOTE "3 April 2013 14:05"
+ IF greeting <> words  no
+ =1 \# "0 -#" 
+QUOTE "31-12-2019 23:59" \@ "hh:mm tt"
+ =1000000/1.5 
+ =(12,345)+FALSE \# "0%" 
+=-greeting 
+QUOTE "95.4" \# "$#,##0.00;-$#,##0.00;zero" 
+=007>0.125-(1’234) \# "000-00-0000" \* smallcaps 
+ =sum(-007) 
+ QUOTE "1,234.50" \# "00000"
+REF x \h \# "." \* Charformat 
+ =TRUE(99999.995)<>12,34,567- 1e3 -+x <1,5- 1.005 \# "%" \* smallcaps 
+ =12.345 ^7
+ =0.0005 \# "+0.0;-0.0" 
+QUOTE "13/04/2013" \@ "d. MMMM"
+ QUOTE "Hello" \* Upper 
+ QUOTE "20200229" \# "000-00-0000" 
+ COMPARE 5.0 >= "abc"  "a no"
+QUOTE "20200229" \# "#.##0,00" 
+ =.5 \# "0 'units'"
+ QUOTE "20200229" \# "k++-k" 
+ =(+(99)) \# "#.##0,00" 
+IF "10" ! -1   \* Lower
+QUOTE "2013-04-13" \@ "d MMMM yyyy"
+ REF words \p \# "x’,;’"
+=big \# "000-00-0000"
+ =(007) \# "$###.00" \* alphabetic
+DOCPROPERTY money \# "0%" 
+COMPARE "abc" = "a*"  
+ REF neg \# "000-00-0000" 
+=2 \# "%$''k ;" 
+=FALSE \# "0.00" 
+ =3,4528 \# "0 'units'" \* FirstCap
+ =OR(-007<=INT(_u;big) =IF()/1.000-,5<=FALSE
+DOCPROPERTY Day \*  
+ =-50%
+QUOTE "1,234.50" \# "#,##0"
+ COMPARE 007 = 10 "a yes" no
+ QUOTE "13/04/2013" \@ "h AM/PM" \* Charformat
+ DOCPROPERTY Money \* smallcaps 
+ QUOTE "13/04/2013" \* alphabetic 
+ QUOTE "no number" \@ "mm:ss" \* smallcaps 
+=(12.345) +007 \# "$###.00"
+ SYMBOL 128 \u
+=10 \* MERGEFORMAT 
+=.5 \# "#);+k)+'a'" \* FirstCap
+ REF big \# "#,##0" 
+=(COUNT(neg) 
+ =(7) \# "(%" 
+=1,000= (99) \# ")" 
+DOCPROPERTY money \# "00000" \* smallcaps 
+QUOTE "3 April 2013 14:05" \@ "mm:ss" 
+REF words \* Caps
+ QUOTE "-7" \* Arabic
+QUOTE "1,234.50" \# "#k+))+ ,"
+=7 \# ",)" 
+QUOTE "20200229" \@ "yyyy-MM-dd"
+ REF A1 \# "'a'#$-(" \* Upper 
+=-1234567.891 ^1.000 \* FirstCap
+ =neg \# "0" 
+ =.5 \# "0-0k#" 
+IF "abc" <> 10 yes "a no" 
+=TRUE \* Roman 
+ =1234567.891 \# ")$(+;),$" 
+REF x \* Roman
+=+1.005 \# "'a'%-" \* Charformat
+ =+SIGN(neg;AND()>=comma \* ARABIC 
+=+3,4528 \# ",,,%,("
+QUOTE "13/04/2013" \@ "d. MMMM" 
+ =1234567.891 \# "%%#)#;)" 
+ IF words >= "abc" \* Upper "a no" \* Lower
+=0.125 \# "0.00"
+ REF big \# "'(,-;0)" \* smallcaps 
+ DOCPROPERTY Title 
+ QUOTE "95.4" \# "'a' #)()" \* Caps
+ =0.0005 \# "’;-$$,.%"
+=50% \# "0.00"
+ =-(greeting>=+1.5) \# "# ##0,00" 
+ =99 >=0.125 \# "#.##0,00" \* Charformat
+ QUOTE "20200229" \@ "d. MMMM" 
+ IF "10" <> 5 \* Upper no \* alphabetic 
+QUOTE "99-1-2020" \@ "mm:ss" 
+ =((-2.675)) \* ROMAN
+=12,345 \# "# ##0,00" 
+QUOTE "31/02/2020" \@ "D MMMM YYYY" \* FirstCap 
+ =-1,000 \# "%" 
+ REF x1y \h 
+ DOCPROPERTY money \# "#,##0" \* ROMAN 
+ =-+2.675/OR(1000000,3,words)* 50%
+ =COUNT() \# "0.0x"
+ =TRUE(007) \# "+." 
+IF greeting < "10"   
+ QUOTE "-7" \# "$###.00" \* ROMAN 
+QUOTE "-0.75" \# "# ##0,00" \* Caps
+ REF neg \h \# "+0.0;-0.0" \* Arabic
+ =-TRUE 
+DOCPROPERTY Pages \@ "hh:mm tt" 
+ DOCPROPERTY "Long Name" \@ "dd.MM.yyyy HH:mm" \* smallcaps
+=FALSE()-big
+ IF "5" <= x "a yes" no \* Upper
+QUOTE "0" \# ",("
+=big \# "'x',"
+ QUOTE "20200229" 
+ QUOTE "-0.75" \# "," 
+ REF greeting \h \# "0%"
+DOCPROPERTY "Long Name" \@ "dd.MM.yyyy HH:mm" \* smallcaps
+DOCPROPERTY Title \* Upper 
+=3,4528-ABS(-neg)
+=0.5 \# "kk'a',-" 
+ COMPARE .5 <= "5" "a yes" no \* 
+ =neg \# "00000" 
+ REF x \# "#);("
+DOCPROPERTY Day \# "#.#" 
+ QUOTE "95.4" \# "#k#$"
+=PRODUCT() \# "+0.0;-0.0" \* alphabetic 
+QUOTE "99-1-2020" \@ "M/d/yy"
+ =-12,345 \* alphabetic 
+IF words == ""  "a no"
+ =-ABS(1’234) 
+ =10+comma- 99 \# "0" \* ARABIC
+ =10 \# "000-00-0000"
+ QUOTE "1234.5" \@ "d MMMM yyyy"
+=+(comma /big^0.0005)
+=1234567.891 \# "-%"
+REF big \h \# "(',.;+.+" 
+ QUOTE "20200229" \@ "yyyy"
+ =12.345 \# "# ##0,00" 
+ QUOTE "2020-01-02 03:04:05.678" \@ "mm:ss"
+=-PRODUCT() \# "# ##0,00"
+ QUOTE "13 Apr 2013" \@ "yyyy"
+=FALSE \# "0%" 
+DOCPROPERTY Day \@ "HH:mm:ss" 
+ QUOTE "-0.75" \# "#,##0" \* Lower 
+REF nope \p 
+ QUOTE "1,234.50" \# "0.0x" \* Lower
+ =(1.005 = greeting^2=comma)--sum(12,34,567<=7,-TRUE,0 <>7) 
+=((comma^ 99)/ -10)
+QUOTE "3 April 2013 14:05" \@ "yyyy-MM-dd"
+ =1000000 \# "#%%+-" 
+ DOCPROPERTY Day \# "0.00" \* MERGEFORMAT 
+ =NOPE(0.0005;nope <>x> 3,4528% 1,5= x;(0.5 >=1>2.675))
+=99 \* roman 
+=(-1’234) 
+QUOTE "2013-04-13T10:05:00" \@ "MM" \* Arabic
+ QUOTE "20200229" \# " "
+QUOTE "1,234.50" \# "# ##0,00" 
+DOCPROPERTY Money \# "k'0(#" 
+=0 \# "(;#0"
+ QUOTE "95.4" \# "0"
+ =(-greeting) \# "';'%+k0"
+DOCPROPERTY Day \@ "d MMMM yyyy" 
+ =1,000 \# "0.0x"
+REF TRUE \n \# "+ x(" \* smallcaps 
+QUOTE "2020-01-02 03:04:05.678" \@ "d. MMMM" \* FirstCap
+ QUOTE "13/04/2013" \@ "ddd" \* Charformat
+ =FALSE \# "(’'a'%()#"
+DOCPROPERTY Day \# "$###.00"
+=(2.675) \# "’ k)%’" \* MERGEFORMAT
+ =12,345<>007%_u ^ 1.005* (PRODUCT(1,5,007) 
+QUOTE "99-1-2020"
+ =x \# "$#,##0.00;-$#,##0.00;zero" \* Lower
+ REF big \h \# "# ##0,00" 
+QUOTE "95.4" \# "00000"
+ =50% \# "0%" \* Caps
+=FALSE(5. % 007/ TRUE*1,000<=(12,34,567)
+QUOTE "-7" \# "',’"
+ DOCPROPERTY Money \# "."
+ DOCPROPERTY Money \# "0%" 
+ =1 >1234567.891<> (AND(0.5,99))- .5 \# "$###.00" \* ROMAN 
+QUOTE "20200229" \@ "MM" \* alphabetic
+ COMPARE "*b*" >= abc yes no \*  
+=12,345 \* Arabic
+ =1.000 \# "#-.(" \* alphabetic
+ =12,345 \# "#.##0,00"
+ COMPARE 10 > -1 yes  \* Roman
+=words \# "+0.0;-0.0" 
+=TRUE \* Roman
+ =INT(1.000)-1.5 \* Arabic
+ QUOTE "1234.5" \# "#.##0,00" \* alphabetic
+=3,4528 \# "0.00" \* Arabic
+=TRUE(.5) -0.125 \# "#,##0.00" 
+QUOTE "20200229" \@ "dddd, d MMM yyyy" 
+QUOTE "13 Apr 2013" \@ "d. MMMM"
+ =12.345 \# "#'a'" 
+ IF .5 = "10" \* Upper "a no"
+COMPARE 1,000 <> "*b*"   \* roman 
+ COMPARE 1,000 > "*b*"  "a no" \*  
+QUOTE "1234.5" \# "0.0x" 
+=0.0005= AND( 
+=x \# "#.##0,00" \* smallcaps 
+ =COUNT() \# "#,##0.00;(#,##0.00)" 
+DOCPROPERTY Money \# "'+"
+QUOTE "20200229" \* Roman
+=(-FALSE(1000000 >= 0.5)) \# "0.0x"
+QUOTE "99-1-2020" \@ "dd/MM/yy" 
+ REF x \h \# "0%" \* ROMAN 
+ =1 000* MOD(
+ COMPARE "10" <= "a b" yes no \* 
+=0.5 \# "$###.00" 
+=neg \# "0 'units'" 
+ COMPARE 007 == words   \* Lower 
+=(COUNT(TRUE,12,34,567>=1,000 <> FALSE,IF(-99999.995,007,COUNT(1,000)))) 
+ =1 \* roman
+ QUOTE "20200229" \# "kx#" \* MERGEFORMAT
+ QUOTE "0" \# ",+" \* smallcaps 
+ =-12,345 +1’234
+QUOTE "3 April 2013 14:05"
+QUOTE "5" \# "k(%"
+DOCPROPERTY Company \@ "MM" 
+=neg%+12,345 
+ =0 \# "000-00-0000"
+=7 \# "0.00"
+SYMBOL 169 \f Arial 
+=1.5 \# "0%" 
+=12.345 \# "0’(#k$'a'" 
+=99999.995 \# "0.0x" 
+ =(-words) \# "#,##0.00;(#,##0.00)"
+=(-1)
+ =-1234567.891 \* Lower 
+ DOCPROPERTY Nope \@ "MM" 
+QUOTE "-7" \# "%0#" \* MERGEFORMAT 
+ =neg \# "’##($ " 
+ =-2.675
+ QUOTE "20200229" \@ "dddd, d MMM yyyy" 
+ =(1.5 
+ REF comma \h \# "#.#" 
+COMPARE "10" < 007   \* roman 
+=99999.995 \# "0" 
+=SUM(12.345) \# "#.##0,00" 
+ =(2+ ,5/ 0.125 +.5 \* FirstCap
+ =-AND(MAX(2)) \# "('a'0 %'a'+" 
+IF abc <> .5  "a no" \* smallcaps 
+=2.675 \# "#,##0" 
+ IF "*b*" = "a?c" "a yes" "a no" 
+ DOCPROPERTY Day \@ "M/d/yy" \* Arabic 
+DOCPROPERTY money \@ "mm:ss" \* FirstCap
+ =(PRODUCT()) >= 0.125/x \# "$)-+’" 
+=+-x
+ IF "abc" < 5 "a yes" "a no"
+REF neg \# "$" \* Upper 
+ QUOTE "0" \# "#" \* Caps 
+=SUM(MOD(greeting,_u)%words/comma,0,2.675 +2) \# "k;+"
+DOCPROPERTY Day \# "0"
+ QUOTE "31/02/2020" \@ "MMM. yyyy" 
+ =x<=comma \# "’)(+" 
+=MIN(1’234,2.675,x) \# "+0.0;-0.0" 
+ REF TRUE \p \# ") " \* alphabetic 
+ =1<>greeting \# "$###.00"
+ =words <0.5 \# "00000" 
+ QUOTE "13 Apr 2013" \@ "dd.MM.yyyy HH:mm"
+ =0.125 \# "'%%'a'+0'a'" \* Lower 
+REF x \# "+0.0;-0.0"
+QUOTE "13/04/2013" 
+QUOTE "1,234.50" \# "%'a'$" \* Charformat 
+ =neg >=(7 <=nope) *2 \# "+;($;%"
+QUOTE "-0.75" \# "0%" \* FirstCap 
+QUOTE "13/04/2013" \@ "dd/MM/yy" 
+=1,000 \# "k’ "
+IF "Hello*" <= 1.5   \* smallcaps 
+ IF 1,000 >= x "a yes" no
+=PRODUCT(0.5,SUM()>=(1’234)) \# "#.##0,00"
+ DOCPROPERTY money \# "000-00-0000" 
+SYMBOL 0xA9 \f "Wingdings 2"
+ =PRODUCT(-0.125)
+DOCPROPERTY Money \# ",'a'-%"
+ =3,4528 \# ")(’’-; " 
+=-words \# "0 'units'"
+ =+99999.995< PRODUCT(0.125;x1y>= ,5)>=(IF(2.675) \* ROMAN 
+=(FALSE) \# "0 'units'" 
+DOCPROPERTY Day \# "000-00-0000"
+ =-(99999.995) 
+ QUOTE "13/04/2013" \@ "d. MMMM"
+ COMPARE 1,000 < "Hello*"  no \* Roman
+=+(1.005>007) -7 
+ =0<> INT(2) \* Upper 
+DOCPROPERTY money \# "’" 
+ =comma \# "0 'units'" 
+ QUOTE "99-1-2020" 
+ QUOTE "-7" \# "'a'.-%’" \* smallcaps
+ QUOTE "20200229" \# "%'a'%k"
+ COMPARE "a?c" <= .5 yes no \* ARABIC 
+=2 \# "0 'units'"
+=0.125 \# "000-00-0000" 
+ =+1.5 \# "'a'" \* Lower 
+ =50% \# "$$%%" \* MERGEFORMAT
+ REF comma \# "#,##0"
+ REF comma \# "#.#"
+ =((-1.5=FALSE)) \# ")+,#." 
+ IF 007 >= "abc" yes "a no"
+DOCPROPERTY Day \# "#,##0.00;(#,##0.00)" 
+ QUOTE "2020-01-02 03:04:05.678" \@ "dd/MM/yy"
+ =50% \# "$#,##0.00;-$#,##0.00;zero" 
+ =,5 \# "x" 
+ =((1000000)) \# "%) )" 
+=7 \# "0 'units'"
+ REF comma \# "0%"
+=comma>IF(x1y,(greeting))/NOPE(1.005 \# "'a','%+" 
+=1.5 \# "0.0x" 
+ =comma \# "# ##0,00" \* smallcaps 
+IF "" <> ""   \* Lower 
+=(-MAX(words<> 1234567.891,1’234-3,4528,12,34,567 /1))
+ QUOTE "0" \* Lower 
+ =+2.675 \# "$###.00"
+QUOTE "-0.75" \# "00000" \* Charformat
+ =2.675 \# "#,##0" \* Caps 
+ =-0.5 \# "#,##0.00;(#,##0.00)"
+=12,345 \# ".;" 
+ =-TRUE(+2,99999.995/big /x/ 3,4528,ABS(nope)
+=((+2.675)) \# "0 'units'"
+=0.5 \# "000-00-0000" 
+ DOCPROPERTY Money \# "#.##0,00"
+ =1 \* roman 
+=0.5 \# "0 'units'" \* Caps
+=-NOT(0.0005 %1,5>1e3,MAX(+big),10)
+ =-1.5
+=+12.345
+=greeting \# "#,##0"
+=99 \# "00000" \* Charformat 
+ =INT(neg) \* ARABIC 
+DOCPROPERTY Day \# "'a'(("
+=AVERAGE(PRODUCT(PRODUCT(3,AND(_u),FALSE)),1e3,comma%_u- 0 >=(3*,5)
+ IF abc <= "abc"  "a no" \* FirstCap 
+ =1,000 \# "$-;;"
+ =-1000000 
+ QUOTE "99-1-2020" \* Arabic
+=1000000 \* Arabic
+ =-neg<007<= INT(-12.345) \# "$###.00" 
+=(+99999.995^ 99) -sum((1.000<comma),1 000,-99999.995 /7>=12,34,567) \* Caps
+QUOTE "-7" \# "+((k;(" 
+ =99999.995 = 1 \# "'a'(;k'a'k;'a'" 
+ QUOTE "20200229" \# "$###.00" \* Arabic
+=x+-7 <0.125<>0.125 \# "#,##0"
+=(x >=3,4528+FALSE>= -TRUE) \# "(" 
+QUOTE "20200229" \@ "D MMMM YYYY" \* Lower
+IF "Hello*" = "a b" yes no \* smallcaps
+ IF -1 <> 1.5  "a no" 
+=words \# ").#kk"
+DOCPROPERTY Day \@ "dd.MM.yyyy HH:mm" \* Lower 
+QUOTE "31/02/2020" \@ "HH:mm:ss"
+ QUOTE "13 Apr 2013" \* smallcaps
+ QUOTE "3 April 2013 14:05" \@ "dd/MM/yy"
+ =(big) \# "0" 
+ =+TRUE \# ")"
+=1234567.891=(greeting) \# "$###.00" 
+ =TRUE \# "'a'kkk " \* MERGEFORMAT
+ COMPARE words = 007 yes "a no" 
+ =((-words)%+.5>TRUE) \# "'a'#-;--$(" \* Lower 
+QUOTE "31/02/2020" \@ "mm:ss" 
+DOCPROPERTY Money \# "0.0x" 
+=SUM(+1000000/x <=-.5,(7)) \# "#.##0,00" 
+ DOCPROPERTY "Long Name" \@ "T" \* Upper 
+ =PRODUCT() + x \# "0.00" \* FirstCap 
+DOCPROPERTY money \# "00000"
+=1,000 \# "$" 
+ =1234567.891 \# "$;"
+ =_u \* ROMAN
+QUOTE "5" \# "$"
+ QUOTE "2013-04-13" \@ "yy" \* roman
+ DOCPROPERTY Money \# "%%';" 
+=OR(1,000) \# "# ##0,00"
+ QUOTE "13 Apr 2013" \@ "h AM/PM" 
+ =big \# "00000" 
+DOCPROPERTY Money \# "#’)#+#'a'" 
+=0.125 \# "00000" \* Charformat
+IF abc <= 007 yes "a no"
+ =12.345 \# "0."
+DOCPROPERTY Day \@ "MMM. yyyy" \* smallcaps
+=-12.345 
+ QUOTE "13 Apr 2013" \@ "d MMMM yyyy"
+COMPARE nope = 007 "a yes" "a no" \* MERGEFORMAT 
+ =+--x ^ -TRUE 
+SYMBOL 8364
+=1.000 \# "0 'units'"
+QUOTE "1234.5" \# "%'a'$0'a'" \* alphabetic 
+=2 \# " 00%"
+=2 \# "#,##0.00" 
+IF greeting < -1 yes no 
+QUOTE "Hello" \* Upper
+ =words \# ")()" 
+ QUOTE "31-12-2019 23:59" \@ "D MMMM YYYY" 
+QUOTE "13 Apr 2013" \@ "yyyy" 
+ DOCPROPERTY Day \# "0,00"
+IF "a*" <> .5  no
+=99999.995 \# "++(,'a'0"
+=3,4528 \# "0-.’#" \* Arabic
+REF big \# "0"
+=(1’234) \# "("
+ QUOTE "20200229" \# "+0.0;-0.0" 
+ QUOTE "13/04/2013" \@ "MMM. yyyy" \* Lower 
+=(ROUND(1.005,words))=99999.995 = AND(words,0.5) <> +1 000 
+REF x \# "0k(';')" \* Upper
+ IF -1 < "a b" "a yes" no \* Upper 
+ =0.0005 \# "$###.00" 
+ =+(99999.995) \# "0,00" 
+=AVERAGE(1.005-0.5 /.5 -x) \# "0.00" 
+=-words \# "# ##0,00" 
+ DOCPROPERTY Money \# "# ##0,00" \* Caps
+DOCPROPERTY money \# "000-00-0000"
+=2 \# "(--’;k"
+=0.5 \# "0,00"
+ =1.5 \# "000-00-0000" 
+ COMPARE 1,000 > "abc" \* Upper  
+=big \# "#,##0.00" \* FirstCap
+ =AND(-3,4528>= 1<=3) \# "($;)" 
+=--1,000<1*99<=10 \# "000-00-0000" \* Upper 
+ =5.
+QUOTE "31/02/2020" \@ "yyyy-MM-dd" \* Arabic
+ QUOTE "31/02/2020" \@ "M/d/yy"
+ =50% \# "0(" \* Arabic 
+ =FALSE++-neg/99 
+=12.345 \# "#,##0" 
+ REF big \# "’;,--+(" 
+ REF big \h \# "#,##0" 
+=(FALSE) \# ".00" \* FirstCap
+ COMPARE words ! greeting "a yes" 
+ =3,4528 \# "0" 
+=(.5>=comma) \# "+).’%;" 
+=words \# " ’" 
+DOCPROPERTY Money \# "000-00-0000" \* Upper
+ QUOTE "2020-01-02 03:04:05.678" \@ "yyyy" \* Upper
+ =IF((-nope)+INT((.5)) \# "(x+’’)+'" 
+=comma +1.000 \# "0," 
+QUOTE "99-1-2020" \@ "yyyy-MM-dd" \* FirstCap
+ =5. \# "$-+"
+=(10) \# ",(. $"
+ IF nope ! "" yes  \* FirstCap
+ =2.675* greeting-(greeting+ 12.345)>neg/ 50%>=3*neg \* Roman
+ =0.125* TRUE(words,1.005) \# "%+%#'a'+#" \* Caps 
+ =+.5 /+sum(007,0.0005 *1,000)
+QUOTE "95.4" \# "000-00-0000" \* ROMAN
+ IF -1 < -1 yes no
+=3 \# "$"
+ =-AVERAGE(x) 
+ QUOTE "31-12-2019 23:59" \@ "d MMMM yyyy"
+ REF comma \# "0.0x" 
+ =0.0005*-1.000 
+ =(comma) \# ")"
+=-99
+ =-(SIGN(words < 007)) \# "$###.00" 
+ DOCPROPERTY Day \@ "MM"
+ =1e3 \# "#.##0,00"
+ IF "a?c" > 10 \* Upper no 
+=-COUNT(99) +007 
+ REF big \h \# ",+.-#.'a'."
+QUOTE "99-1-2020" \@ "d. MMMM" \* Arabic
+COMPARE "" > "abc"  "a no" 
+ =FALSE \# "0%" 
+ =99999.995 \# " (," \* Upper
+=NOT(+(3))^MAX(2.675,(neg,,5 >=FALSE<1 000^50% = 10 \* 
+QUOTE "2013-04-13T10:05:00" \@ "yyyy" \* Roman
+QUOTE "99-1-2020" \@ "yyyy-MM-dd" \* Charformat
+ QUOTE "2013-04-13" \@ "d 'de' MMMM" 
+ QUOTE "2013-04-13T10:05:00" \@ "ddd" 
+=+big \# "0%"
+ QUOTE "20200229" \@ "D MMMM YYYY" 
+ =FALSE \# "%-+."
+IF 5 <> "Hello*" "a yes" "a no" \* FirstCap 
+IF nope >= 007 yes "a no" \* Upper 
+=7 \# " %"
+ =0.5 \# "0%"
+ COMPARE 1.5 >= 1,000  "a no"
+=comma \# "$###.00" \* alphabetic
+=10 -AND()
+=0 \# "#'k'0;x"
+QUOTE "20200229" \@ "HH:mm:ss" 
+ =.5 \# "0,00"
+QUOTE "hello world" \@ "yy" \* smallcaps 
+ QUOTE "-0.75" \@ "h:mm am/pm" 
+ QUOTE "20200229" \@ "d MMMM yyyy"
+=1,000 \# "# ##0,00"
+ =-1000000 \# ".0;0();" \* Lower 
+=3,4528 \# "# ##0,00" 
+=3 \# "(%(kk" \* smallcaps 
+ DOCPROPERTY money \# "+0.0;-0.0" 
+ COMPARE 1,000 < "Hello*" "a yes" "a no" \* smallcaps 
+ =12,345 \# "k)00)" 
+QUOTE "3 April 2013 14:05" \@ "dd/MM/yy" \* FirstCap 
+ DOCPROPERTY Money \# "+0.0;-0.0"
+IF "abc" = 5 yes "a no" \* FirstCap
+ =1’234 \# "0.0x"
+=(TRUE >=TRUE/1.000) \# "('a'"
+=-TRUE \* MERGEFORMAT
+ DOCPROPERTY Day \# "$0" 
+=((greeting))+ (greeting)-99999.995 \# "#.#"
+=12,345 \# "000-00-0000" 
+ DOCPROPERTY Day \# "#.##0,00" \* smallcaps 
+=-10 
+ QUOTE "20200229" \# "$."
+ =1000000+2.675 \# "# ##0,00" 
+QUOTE "2013-04-13" \@ "dd/MM/yy"
+COMPARE 007 > 5.0 yes 
+REF neg \h \# ";'a' ,$"
+ =99999.995 \# "#.##0,00" 
+ =50% \# "0k)k’" 
+ QUOTE "1,234.50" \# "0 'units'" 
+ =SIGN(1’234;+12,34,567<=99999.995)/ 50% \# "#.#" \* MERGEFORMAT 
+ =PRODUCT(x,7) \* MERGEFORMAT 
+ QUOTE "-7" \# "'a' 0#" 
+=nope<>A1 \# "'-'+$k'a'" \* smallcaps 
+ QUOTE "2013-04-13T10:05:00" \@ "dddd, d MMM yyyy" 
+QUOTE "1,234.50" \# "0" \* roman
+=1.5 \# "- .(" 
+QUOTE "1234.5" \# ";.;..x" 
+ DOCPROPERTY Company \@ "T"
+IF 1,000 < 007   \* FirstCap 
+QUOTE "99-1-2020" \@ "h AM/PM" 
+ QUOTE "99-1-2020" \@ "mm:ss" \* FirstCap
+ =007 \* Arabic
+ =+-+1,000
+QUOTE "hello world" \@ "mm:ss" \* smallcaps 
+=ROUND(SUM();2.675<= neg- neg;50%^A1<=FALSE) ^SIGN(words;2-12,345)<>(1 000) \# "+$k) "
+QUOTE "31/02/2020" \@ "yyyy-MM-dd" 
+ =(1,000) \# "# ##0,00" 
+=12,345 \# "'a')%'a'" 
+ =_u \# "$+. . ,%" \* ROMAN
+ =2 \# "0.00" 
+ =0.0005 \# ".00" 
+=x \# "+0.0;-0.0"
+ QUOTE "5" \# ". 'a'k+ .%" 
+REF big \# ";+)0+0" \* alphabetic
+=sum(-(+neg))
+QUOTE "3 April 2013 14:05" \# "0%"
+=12,345 \# "000-00-0000"
+=-x \# "#,##0" \* MERGEFORMAT
+=3,4528=AND(10) \# "0 'units'" \* smallcaps
+IF "a*" == 1,000 \* Upper 
+ =12.345 \# "#,##0.00" 
+ =1.005 \# "0%" 
+=sum() \# ",,)’+k.’" \* MERGEFORMAT 
+ REF big \# "# ##0,00" 
+QUOTE "1,234.50" \# "00000" \* Charformat
+ =0.5* MAX(FALSE())<>x1y/IF(0;12,34,567 \* alphabetic 
+=0 \# "+  #)"
+=SUM(-007) \# "%;% $$,"
+ =1000000 \# "#,##0"
+=-1,000 \# "#.#" 
+IF 1.5 <= nope \* Upper "a no"
+DOCPROPERTY Day \# ",%00(’;"
+ QUOTE "2013-04-13" \@ "MM"
+=big \# "000-00-0000" \* MERGEFORMAT 
+=-(.5) 
+ QUOTE "31/02/2020" \@ "ddd" 
+QUOTE "1234.5" \# "#'a'.'a'"
+ =NOPE(sum(1 000 < 2;ABS(words,7);1.005)<>(0>2.675),-ABS(0,2) >-1e3 \# "#" \*  
+=-99999.995
+QUOTE "31/02/2020" \@ "yyyy" 
+=TRUE()*AVERAGE(-greeting > 12,34,567)
+=1.000 \# "#,##0"
+ =.5 \# "$,''," 
+ IF 5 ! greeting  no
+ QUOTE "0" \# "#,##0.00"
+ =PRODUCT(3,4528) \# "k0k'a'"
+QUOTE "0" \# "#k;"
+=-(0.125 /12.345) *12.345
+ DOCPROPERTY money \# "$#,##0.00;-$#,##0.00;zero"
+=-2
+=(1,000<> IF(comma>=MAX(1000000,x1y,007),words) 
+=0.125+ 2.675*+0.125
+ QUOTE "31-12-2019 23:59" \@ "dddd, d MMM yyyy" \* Arabic 
+ =007 <=IF(MIN(,5,nope,1 000)^ -NOT() \# "'a'$%(.0" \* Caps 
+ =1’234 \# "0" 
+=3,4528 \# "'a'." \* alphabetic 
+=(MIN(OR(TRUE ^ 7,MAX(greeting),99999.995>= words))) 
+ =-1.000+ 1’234 \# "#"
+DOCPROPERTY Day \# "#.##0,00"
+ =3,4528 \# "0%" 
+=1,000 \# "#.##0,00" \* Caps
+ IF 007 <> words  no 
+QUOTE "20200229" \# ";%k" \* Charformat
+ =(x -FALSE) \# ",," \* Charformat
+QUOTE "-7" \# "0,00" \* MERGEFORMAT 
+REF comma \h \# "0,00" 
+ =10 \# "0 'units'" \* Charformat
+DOCPROPERTY money \# "0%"
+=.5<>1’234 \# "x#’';%’" \* Upper 
+ IF 1.5 <> 1.5  "a no" 
+ IF "*b*" >= "*b*" "a yes"  \* smallcaps
+ =((MAX(1.005))<> 007) \# "%#" \* Lower 
+ QUOTE "12 34" \@ "hh:mm tt"
+=ABS(+TRUE<=words+1,000*3) \# "’-0$-" \* Upper
+DOCPROPERTY Title \@ "d MMMM yyyy" \* smallcaps 
+=(DEFINED()<>(FALSE ^1.000) <> INT(NOT(0,1.005);TRUE())
+QUOTE "13 Apr 2013" \@ "yy" 
+=-3 \# "000-00-0000"
+=neg \# "0,00" 
+DOCPROPERTY Money \# "$k- (" 
+ =1234567.891 \# "0" \* ARABIC
+ DOCPROPERTY Nope \# "  %'a'" 
+ =greeting \# ";0(;$," 
+=AVERAGE(1234567.891) \# "0,00"
+ =10*0 \# " ’;()."
+ IF 5 < "a b" yes "a no" \* Caps 
+ QUOTE "95.4" \# "00000"
+DOCPROPERTY money \@ "h:mm am/pm" 
+ DOCPROPERTY Day \# "+%%" \* FirstCap 
+=++12.345/0.125% -+(12.345) 
+=1234567.891^1 \# "000-00-0000" 
+ REF x \h \* Roman 
+ =007 \# "00000"
+ =(-1000000)
+IF "*b*" = "a*"  no
+ DOCPROPERTY money \@ "dd/MM/yy" \* Upper
+ =1’234 \# "0.00" 
+ =neg \# " 0'a'"
+ QUOTE "95.4" \# "000-00-0000" 
+QUOTE "31-12-2019 23:59" \@ "mm:ss"
+DOCPROPERTY money \# "#)$" 
+ QUOTE "-7" \# "+%"
+ =(1.5) \# "%(+0+" \* Caps 
+IF 10 ! nope yes 
+ DOCPROPERTY money \# "#,##0.00;(#,##0.00)"
+=1 \# "(,k((%’"
+ IF nope >= "" yes "a no" \* Caps
+ REF words \n \* roman
+ QUOTE "31-12-2019 23:59" \@ "HH:mm:ss"
+ =+-0.125 
+ =+++3,4528 \# ", "
+=+INT(12.345)<>SUM(0,1,000,.5) <=1 <=+50%+TRUE
+ QUOTE "31-12-2019 23:59" \@ "yyyy" 
+ QUOTE "13/04/2013" \@ "MM" 
+ =2.675 \# "0,00" 
+ REF neg \# "00000" \* ARABIC 
+ =(1.5)+1.005 
+DOCPROPERTY Bytes \# "k%'"
+=99 \# "#'" \* Lower 
+QUOTE "0" \# "00000"
+DOCPROPERTY Pages \# "0.0x"
+ =-3 
+ =-sum(0.0005 + 1,5*greeting)
+ =-ABS((comma) <=1 000>(99999.995) \* Roman 
+REF big \h \# "0"
+=(+comma) \# "'a';'a' " 
+ =PRODUCT(--7,TRUE,x) \# "0.00" 
+ =(5.) %nope -SUM() 
+ DOCPROPERTY Money \# "0 'units'" \* ROMAN 
+ =.5 \# ",$ 0%'a'kk"
+QUOTE "20200229" \# "$###.00"
+ =+IF(+FALSE,(50%)/+nope
+ =(1.5 ---99) 
+ QUOTE "99-1-2020" \@ "MMM. yyyy" \* Charformat
+DOCPROPERTY "Long Name" \@ "D MMMM YYYY" \* Lower
+=(TRUE)> _u >AVERAGE(NOT();OR(greeting;10))* NOT() 
+=(12.345) \# "'a'0’'a'0’"
+ QUOTE "3 April 2013 14:05" \@ "h:mm am/pm" \* Lower
+=0.125 \# ")#k"
+ DOCPROPERTY Money \# "0.0x" 
+ IF 5 = "Hello*"  "a no" 
+ IF -1 = "*b*"   \* smallcaps
+ QUOTE "2013-04-13T10:05:00" \* Caps
+ QUOTE "5" \# "+0.0;-0.0" 
+ QUOTE "31-12-2019 23:59" \@ "yy" \* Arabic 
+=+(big=1.5 >=3
+ =12.345 <= .5 \# "kk$--"
+DOCPROPERTY Title \* smallcaps 
+=TRUE() \# "$#,##0.00;-$#,##0.00;zero" 
+QUOTE "hello world" \* smallcaps
+=FALSE(FALSE,99) 
+ =MAX(3) \# "0$’’+" 
+QUOTE "13 Apr 2013" \@ "h:mm am/pm" \* Lower
+ =-1.5 
+ QUOTE "3 April 2013 14:05" \@ "yy" \* Arabic 
+ =2 \# ".)#"
+ QUOTE "13/04/2013" \@ "dddd, d MMM yyyy" 
+ =0.0005% 12,345 \# "0$''a')'a', " 
+QUOTE "no number" \@ "dddd, d MMM yyyy" \* FirstCap
+ QUOTE "2013-04-13T10:05:00" \@ "yy"
+ QUOTE "-0.75" \@ "h:mm am/pm"
+=greeting \# ",$" \* MERGEFORMAT
+ =2 \# "$###.00" 
+ IF "a b" <> "Hello*" "a yes" "a no" \* Caps 
+ QUOTE "2013-04-13T10:05:00" \@ "MM" \* alphabetic 
+=3 \# "#,##0.00;(#,##0.00)"
+DOCPROPERTY Nope \# ",0)"
+=.5 \# "#.#" 
+QUOTE "95.4" \# "-%'a'+’)" 
+DOCPROPERTY Money \# "#,##0.00" \* Caps
+DOCPROPERTY money \# "+0.0;-0.0"
+QUOTE "€180,000.00 EUR" \@ "D MMMM YYYY"
+ =1.5 \# "$###.00"
+ DOCPROPERTY Day \@ "MM" \* Arabic
+ =-12,345
+=comma \# ".'a'#%" 
+=+0.5 \# "0.00" 
+=neg \# "’%#-0 -("
+=12,345--+1.000 
+ =(-neg) 
+REF neg \# ";%" 
+=(AVERAGE() \# "x$'a'k-)+" 
+=7 \# "0)(#%%##"
+=2.675 \# "#.#" 
+IF .5 == 1.5 yes 
+=50% \# "$#+-'a'. "
+ =-1,000
+=12.345 \# "0 'units'" 
+ =-0.125 
+ =(1,5)
+DOCPROPERTY Day \# "$$+" 
+ =3,4528 \# "$#,##0.00;-$#,##0.00;zero" 
+ =12,345 \# "0.0x"
+ IF words <> 1.5 "a yes" "a no" \* FirstCap
+ DOCPROPERTY "Long Name" \* FirstCap 
+ COMPARE -1 > 007 \* Upper no
+QUOTE "0" \# "#.##0,00" \* Charformat 
+ =PRODUCT() ^FALSE((50%)) +(99) 
+ =FALSE \# "'a'+'a'"
+ =AND(+12,34,567) \# "# ##0,00"
+ =+7^ -TRUE(FALSE,1.5)
+=12,345 \# "00(" 
+ QUOTE "20200229" \# "#,##0.00" \* MERGEFORMAT
+=3 \* alphabetic
+QUOTE "20200229" \# "." \* Lower
+ DOCPROPERTY Money \# "((00+"
+QUOTE "-7" \# "'a'0+)’"
+ QUOTE "hello world" \@ "yy"
+=12.345 \# "# ##0,00"
+=1.5 \# "#’k',x('" 
+ =--50% % -1.005 \# "#,##0"
+ DOCPROPERTY Day \@ "M/d/yy" \* Charformat
+ =99 \# "#,##0.00;(#,##0.00)"
+ IF 5 < "a*" "a yes" "a no" 
+ QUOTE "2013-04-13" \@ "dd/MM/yy"
+ REF neg \# "$###.00"
+REF comma \h \# "#,##0.00" 
+ =++3,4528 \# "#,##0.00" 
+ REF greeting \n \* Charformat
+=+1.005 + 3,4528 \* Upper 
+=1’234 \# "00000" 
+=2 \# ")-#)%"
+DOCPROPERTY Title \* Lower 
+=SUM(1234567.891= PRODUCT(.5 <(99)%1’234+12,345) \# "+" 
+QUOTE "31/02/2020" \@ "yyyy-MM-dd"
+=(+TRUE<=AVERAGE(007)) \# "#.##0,00"
+ IF 5 <= abc  no 
+ =50% \# "#.#"
+=99 \# "-'a'"
+IF "10" < x  "a no" \* FirstCap 
+=(2.675 +0.5<=big >=0.125 \* Upper 
+ QUOTE "2020-01-02 03:04:05.678" \@ "h:mm am/pm"
+QUOTE "1234.5" \# "  $ " \* Charformat 
+=99 \# "'a'’;+#x)"
+ DOCPROPERTY Money \# "# ##0,00"
+ =INT(sum((1’234);FALSE(DEFINED();greeting%99);x1y);_u;++0 <=1e3
+ =FALSE^ (3,4528) \# "+k;)0" \* Charformat 
+=50% \# "$'a'%" 
+=1e3 \* smallcaps 
+=big \# "’"
+QUOTE "5" \# "$#0("
+ =-12,345 
+DOCPROPERTY Money \# "," 
+ =10 \# ",+’" \* ROMAN 
+=1234567.891 \# "0" 
+ =MOD() +x< 1,5 =A1=big
+DOCPROPERTY "Long Name" \@ "yy" \* smallcaps 
+=(AND((neg),1,10)/1.005) \* Upper
+ QUOTE "13/04/2013" \@ "ddd" \* ROMAN
+ =0 \# "%%;%,)" \* MERGEFORMAT 
+=50% \# " .%)% -%"
+ =1.5 \# "000-00-0000"
+=PRODUCT() \# ",'a'%% 0k;"
+ REF big \p \# "0.00" 
+=0.5 \# "0.00"
+=x \# "0.00" 
+=99999.995 \# "#,##0.00"
+REF x \h \# "+0.0;-0.0" 
+ =FALSE(1000000;1234567.891;7<=big >MAX()) * 3,4528 \* alphabetic
+ REF comma \h \# "%;%'a'"
+REF neg \# "$###.00" 
+ =(7) \# "$###.00" \* alphabetic
+COMPARE "a b" > "abc"  "a no" 
+ QUOTE "2013-04-13T10:05:00" \@ "d 'de' MMMM" 
+=10 \# "$#,##0.00;-$#,##0.00;zero" 
+QUOTE "20200229" \# "’'a' " \* MERGEFORMAT 
+IF .5 <= "10" yes  \* smallcaps 
+DOCPROPERTY Day \@ "dd/MM/yy"
+ =1.000/(x) \# "'a'-(k" \* FirstCap 
+COMPARE "a?c" > abc "a yes" "a no" 
+QUOTE "1234.5" \# "#"
+ =(.5) \# "'x k'a'')"
+ =12,345 \# "$+%" 
+ =0.5 --3 \* FirstCap
+DOCPROPERTY "Long Name" \# "$###.00"
+ =1,000 \# "0.00" 
+ QUOTE "20200229" \# "$#,##0.00;-$#,##0.00;zero" 
+DOCPROPERTY Money \# "+0.0;-0.0"
+=(OR((FALSE),12.345)>12,34,567)
+=TRUE() \# "k0#0#" 
+ =big \# "k0;'a';" 
+=FALSE \# ",-kk’k$."
+=neg ^SIGN((TRUE),50%^.5,1000000<=1.000 ^MOD() \# "0.00"
+QUOTE "20200229" \@ "h:mm am/pm" 
+=TRUE \# "#.##0,00" 
+=-0.125 * 3 \# "#.#" 
+=1.000 \# "00000" \* Arabic 
+ =big \# "#.##0,00" \* Upper
+QUOTE "31/02/2020" \@ "D MMMM YYYY" 
+ QUOTE "95.4" \# "’’'a'"
+ =10 - 1000000
+QUOTE "2013-04-13" \@ "dddd, d MMM yyyy" \* alphabetic
+ DOCPROPERTY Money \# "#,##0.00" 
+ =MAX() >=DEFINED() \# "x"
+ =12,345 \# "0" \* Caps
+ SYMBOL 300 \u
+DOCPROPERTY Day \@ "dd.MM.yyyy HH:mm"
+ DOCPROPERTY Bytes \# "'%"
+ IF "a*" <> abc "a yes" "a no" \* smallcaps
+ REF x \# ");+,%," \* Upper 
+REF greeting \h \* FirstCap 
+ =FALSE \# "#k)0k" 
+ =INT(+1 000 =+99%(x1y)
+QUOTE "0" \# ".#x'a'(.%" 
+ IF abc > "abc"  no 
+=3 \# "#,##0" 
+ QUOTE "-0.75" \# "#,##0.00" 
+QUOTE "2020-01-02 03:04:05.678" \@ "d. MMMM"
+ =0.125 \# "#%(0-("
+ =(2.675) \# "#,##0" 
+ =SUM(big,12.345) 
+ =+3 \* Roman 
+COMPARE "*b*" >= "abc" \* Upper 
+ REF x \# "$(’"
+QUOTE "20200229" \@ "M/d/yy" 
+ =0.125+ 1,000 
+DOCPROPERTY Bytes \* smallcaps 
+=+x \# "-)0+'a''a'(" 
+=-(AVERAGE((99999.995),+FALSE)) 
+ QUOTE "2020-01-02 03:04:05.678" \@ "HH:mm:ss" 
+DOCPROPERTY Pages \# "+0.0;-0.0" \* roman 
+ =SUM(-(+0.5),12.345) \# "'a'$%%-%." 
+=12.345-1.005
+=12.345 \# "$((#’" \* Caps
+ COMPARE 5.0 <= "*b*" "a yes"  
+ =2.675 \# "#’ 'a';()"
+=1’234 \# "0,00" 
+ =COUNT(007,DEFINED(INT(_u,2.675) >0.0005;AVERAGE(5.)^0.125,(,5)) \# ")," 
+=(1000000) \# "#,##0.00;(#,##0.00)" 
+DOCPROPERTY Title \@ "hh:mm tt" \* Caps 
+ =0.125 \# "0’-,"
+ QUOTE "1234.5" \# " 0)0%"
+ REF TRUE \*  
+ DOCPROPERTY Day \@ "yyyy" 
+=TRUE \# "0 'units'"
+ DOCPROPERTY Money \# "0,00" 
+=DEFINED(_u;1234567.891= (comma);007)<>FALSE \# "#.##0,00"
+=comma \# "#);0’+ " 
+ =-0.0005 \# "#,##0.00;(#,##0.00)" 
+QUOTE "2013-04-13" \@ "d MMMM yyyy" 
+=7 \# "000-00-0000"
+ =-(+99% MOD(MAX(1.005<> neg,SUM(,words = 1.5 * 5. \# "0'a'k#" \* ARABIC 
+=-(FALSE) \# ".+"
+COMPARE "Hello*" <> ABC yes  \* Roman 
+ =(1,000<>+FALSE >=TRUE) \# " x;0+0('a'"
+QUOTE "0" \# "#,##0"
+ QUOTE "95.4" \# "0,00" \* ROMAN
+ =---comma 
+ =-(1234567.891
+DOCPROPERTY Day \@ "yyyy-MM-dd"
+ =0.125 \# "#.##0,00" 
+QUOTE "2020-01-02 03:04:05.678" \@ "MMM. yyyy" \* FirstCap
+QUOTE "0" \# "’$" 
+ QUOTE "31-12-2019 23:59" \@ "dd.MM.yyyy HH:mm"
+=x1y \# "." \* roman 
+DOCPROPERTY money \# "#,##0" \* MERGEFORMAT 
+ QUOTE "-0.75" \# "#.##0,00" \* Caps 
+ DOCPROPERTY Day \@ "d. MMMM" \* FirstCap
+=007<=-1’234>0.0005*(FALSE>nope >TRUE >= 1234567.891) 
+=neg \# "0$,’"
+ =neg \# "$###.00"
+ =big^0.5 
+ DOCPROPERTY Money \# "#.##0,00" 
+ QUOTE "13/04/2013" \@ "ddd"
+ QUOTE "20200229" \@ "yyyy-MM-dd"
+ QUOTE "no number" \* Upper
+DOCPROPERTY Money \# "0 'units'"
+ DOCPROPERTY Nope \@ "dd.MM.yyyy HH:mm" \* Arabic
+ =10> TRUE-words \# "00000"
+=TRUE \# "$###.00"
+=(99999.995) \# "00000"
+ IF 5.0 ! 1.5 "a yes"  \* Lower 
+=1234567.891 \# "),0" \* ROMAN 
+ =1 \# "+k,('a'" 
+=12,345 \# "#,##0.00" 
+=+0.125 \# "#.##0,00" \* Caps 
+ QUOTE "20200229" \@ "yyyy" 
+ =(1234567.891) \# "+0.0;-0.0" 
+ =1’234 \# "$ )’)’,+"
+ =1 \# "$#,##0.00;-$#,##0.00;zero" \* Charformat 
+=3,4528 \# "00000"
+QUOTE "2013-04-13T10:05:00" \@ "mm:ss" 
+=+-comma 
+=-++MIN(99999.995,7,12.345)
+ DOCPROPERTY Day \# "0%" 
+ =-0.125 \# "(’(,;."
+=(INT(1234567.891)* 1000000 >comma >99999.995+greeting) \# "($,#;’"
+IF "a b" == "a b"  
+IF "Hello*" <> -1 "a yes"  \* FirstCap
+ =2 \# "0 'units'" \* Charformat 
+ REF x \# "+" \* Charformat
+ =-+big/+1.000 
+ IF ABC > "" "a yes" "a no" \* smallcaps 
+=x \# "$#,##0.00;-$#,##0.00;zero" \* Lower
+ IF "a*" <= 007 "a yes" "a no" \* Caps 
+QUOTE "20200229" \# ")%k(’" \* ROMAN
+ =words<words <>(+words) \# "0 'a'"
+ QUOTE "20200229" \@ "dd/MM/yy" \* Lower 
+ =comma \# ",$#;" \* Arabic 
+=ROUND(PRODUCT();SIGN((2.675>= 99999.995;DEFINED(words;12,345;FALSE) <.5 >50%)) \* Upper
+ =OR(1,5) \# "##$" 
+ =99999.995 \# "#0 " 
+ =0 \# "-$$,'a'.#"
+=99 \# "#.##0,00" 
+=-+0.0005 \* FirstCap
+ =++-(1.005) 
+ REF big \# ")k"
+QUOTE "95.4" \# "’0 #."
+ =-COUNT(MOD(words;1’234) <(5.),MIN(FALSE(99999.995);TRUE/1,000;nope) \*  
+QUOTE "99-1-2020" \@ "yyyy-MM-dd"
+DOCPROPERTY money \# "# ##0,00"
+ COMPARE words < 5.0   
+=-3,4528 
+=-comma
+ =(MIN(1,000 *(big))) 
+=SIGN(-1e3 =(2.675,--ROUND(words))
+DOCPROPERTY "Long Name" \@ "dd.MM.yyyy HH:mm" \* Upper
+ =++++007 \# ".k'a'$," \* smallcaps 
+ QUOTE "-0.75" \# "#,##0.00"
+ QUOTE "95.4" \# "$;’(0$)x" \* Arabic 
+ =-1’234 \# "$;’('a'" \* Charformat 
+ IF ABC <= x yes  \* Caps 
+ QUOTE "1,234.50" \# ");x" \* smallcaps 
+=0.0005 \# "-(.'a'0;#" \* Charformat
+=SUM()<>((2) > 0.125) \# "0,00" 
+DOCPROPERTY Pages \@ "MM" \* FirstCap
+=greeting- TRUE() \# "+0.0;-0.0" 
+IF .5 > abc yes no \* smallcaps
+ DOCPROPERTY Category \@ "MMM. yyyy" \* MERGEFORMAT
+=12.345<>.5
+ =.5 \# "#,##0.00" 
+ IF 1,000 = 1,000 yes "a no" 
+ =1,000 \# ")k.)"
+DOCPROPERTY money \@ "dd/MM/yy" \* Upper 
+QUOTE "hello world" \* smallcaps 
+=1’234 \# "#.##0,00" 
+ =+x \# "(++(,"
+ QUOTE "13 Apr 2013" \@ "d 'de' MMMM" \* Charformat
+QUOTE "20200229" \@ "dd.MM.yyyy HH:mm"
+ =-+1 000- words >0^ neg \# " 0k-" 
+ =(-12.345>=-PRODUCT()) \# "k$)" 
+ =x \# "k "
+=AVERAGE(99,12.345) 
+ =99999.995 \# "0%" \* ROMAN
+=neg \* Caps
+ IF "*b*" == 1,000 yes no \* FirstCap
+ =3 \# "00%)" 
+ =(12,345+ABS(12.345 /99))
+=-0.5 <>0.5 ^ words/ A1*+A1<=nope \# "#.#" \* smallcaps 
+ DOCPROPERTY money \# "%" \* Charformat 
+ IF "abc" ! "10" yes  \* Lower 
+=7 \# "+0.0;-0.0" 
+=1234567.891 \# "#,##0"
+=+1 \# "#%)-"
+IF nope <> "Hello*" "a yes" "a no" 
+QUOTE "99-1-2020" \@ "mm:ss"
+ =1.005 \# ",+("
+=-1.000 \# "#,##0.00" 
+ =-comma
+=1.000>= (sum()) \# "0,00" 
+=1.005 \# ",’,$-" 
+ =+3^+0 *(1’234
+ =comma \# "0 'units'"
+ DOCPROPERTY Day \# "0.00" \* ROMAN
+DOCPROPERTY Day \@ "D MMMM YYYY"
+ QUOTE "2013-04-13T10:05:00" \@ "d MMMM yyyy"
+ =x \# "$,k"
+ IF 007 > 1.5 "a yes" "a no"
+ =+1 \# "$###.00"
+=3 \# "'$.k;k$'" 
+QUOTE "31/02/2020" \@ "yy" 
+=neg \# ".,.’)#0" 
+=comma \# "$#;x;(.(" \* MERGEFORMAT
+QUOTE "99-1-2020" \# " 'a'+x'"
+QUOTE "20200229" \@ "d. MMMM"
+REF x \h \# "$#,##0.00;-$#,##0.00;zero"
+ =3,4528 \# "$k()’" 
+QUOTE "5" \* Roman 
+=((2.675/ 5.= 3)
+IF words == greeting  "a no" \* FirstCap
+ REF words \* Caps
+ REF comma \h \# "#.##0,00"
+ QUOTE "31-12-2019 23:59" \@ "h:mm am/pm" 
+ =2.675 \# "'a'#);x+#" \* Arabic
+=neg \# "+'a'0" \* Upper 
+=1,000 \# "00000" 
+ =99 \# "$###.00" 
+ =7 \# "$###.00" \* FirstCap 
+DOCPROPERTY Day \@ "dd/MM/yy" \* Lower
+ =+99999.995 \# ",)$$;(x" 
+=99999.995 \# "000-00-0000" \* FirstCap 
+ =MOD(FALSE,3%2 = 1e3<=3<A1 +.5 <TRUE,PRODUCT(1,5,x1y,+(big)) 
+ QUOTE "2020-01-02 03:04:05.678" \@ "h:mm am/pm" 
+=ABS(nope)/x1y 
+ =12.345 \# "0%"
+=0.125 \# "$###.00"
+COMPARE "abc" <> "a*" "a yes" "a no" 
+DOCPROPERTY money \# ",(+%0k"
+=(2) \# "’(’’.-'a'(" \* smallcaps 
+QUOTE "5" \# "# ##0,00"
+ DOCPROPERTY money \# "0)''#%(’"
+ =comma \# "$,.k-)" 
+QUOTE "1234.5" \@ "hh:mm tt" \* Caps 
+=99999.995 \# "#,##0"
+=(.5*0.5^greeting) \# ")k)( " 
+ COMPARE .5 <> 5.0 \* Upper "a no"
+QUOTE "2013-04-13T10:05:00" \@ "h:mm am/pm"
+ DOCPROPERTY Day \# "00000"
+ QUOTE "95.4" \# ",$(-$" \* Charformat
+DOCPROPERTY Title \* Lower
+=7< (1.5) ^2^x <>greeting \# "0 'units'" 
+COMPARE -1 == "a*"   
+=1.005 \# "0- 0" 
+ =big \# "’" 
+=+2 \# "#,##0" 
+=(0.0005) \# "+,-'a'0.-("
+ =MIN(1.5* 1000000) \# "# ##0,00" 
+IF "a b" ! 1,000  no 
+=comma \# "#$(;%"
+=+big \# "#,##0.00"
+ DOCPROPERTY Day \@ "d. MMMM" 
+QUOTE "1234.5" \# "0%" \* MERGEFORMAT 
+QUOTE "99-1-2020" \@ "MMM. yyyy" 
+ =(-x1y <= 2.675)/(big^TRUE^1,5 %2.675) \# "$###.00" 
+QUOTE "-0.75" \# "$###.00" 
+=0.5 \# ",'a')+," 
+ QUOTE "95.4" \# "$#,##0.00;-$#,##0.00;zero"
+ REF big \h \# "0"
+IF .5 <= "" yes "a no"
+ =7 \* Roman 
+ REF nope \n \# ".'a'' +'+" \* Arabic 
+QUOTE "1,234.50" \# "," \* MERGEFORMAT 
+=(PRODUCT()) \* roman
+ =AND(007;(1000000 - OR(99999.995) <>FALSE -99 
+QUOTE "31-12-2019 23:59" \@ "HH:mm:ss"
+ DOCPROPERTY money \# "0 'units'"
+ =12,345-99999.995 
+=x1y \* FirstCap
+ DOCPROPERTY "Long Name" \* smallcaps
+QUOTE "-0.75" \# "0 'units'" \* FirstCap
+=1’234>=COUNT() \# "0,00" 
+QUOTE "0" \# "00000" 
+=1,5* 2.675 /NOPE()-5. \# "+0.0;-0.0"
+ =1,000 \# "$#,##0.00;-$#,##0.00;zero"
+QUOTE "-0.75" \# ";-). 'a'#k" 
+=AVERAGE(OR((1e3),+nope,AVERAGE(TRUE;1000000),+1,-2 +(A1)) <= (++2) 
+=-3 \# "#.#"
+=big \# ". k" 
+ =50% \# " 0%$k%)#" 
+ QUOTE "1,234.50" \# "," 
+ QUOTE "-7" \@ "HH:mm:ss" 
+QUOTE "31/02/2020" \@ "M/d/yy"
+ =+0.125- +0.0005 ^007 \# "+0.0;-0.0"
+ =AVERAGE(1,5,2.675) 
+=PRODUCT(1,000+ 12.345 /3/greeting ^OR(12.345,1,5,greeting%5.,-MOD()) \* Lower
+QUOTE "2020-01-02 03:04:05.678" \@ "dd.MM.yyyy HH:mm" 
+ DOCPROPERTY Company \# " ;k" \* Arabic 
+QUOTE "31/02/2020" \@ "yyyy-MM-dd" \* Arabic 
+=3 >5.>=(5.=10 /0.125<> 7< 0.0005^ MIN() \* roman 
+QUOTE "5" \* Roman
+=(+1’234) =words 
+ =1.005 \# "(’--"
+ =-3 \# "000-00-0000"
+DOCPROPERTY Money \# "0%" 
+=PRODUCT(sum(x1y)> ABS(7,5.,1,000 >= +1 000<> 2.675) \* alphabetic
+=1.005 \# "000-00-0000" \* MERGEFORMAT 
+ QUOTE "5" \# "#.##0,00" \* Charformat
+QUOTE "13/04/2013" \@ "M/d/yy" \* FirstCap 
+ REF x \h \# "#.#"
+QUOTE "20200229" \# " k"
+=12.345 \# "00000"
+REF x1y \p \* Roman 
+ =7 \* Roman
+DOCPROPERTY Money \# ")-'%," \* FirstCap 
+=((10)) \# "+0.0;-0.0" 
+DOCPROPERTY money \# ","
+ =comma \# "$0-0’." 
+ COMPARE 1.5 < 1.5  
+DOCPROPERTY Day \@ "h AM/PM"
+ =+99999.995+2 \* Charformat 
+DOCPROPERTY Day \@ "d. MMMM" \* FirstCap 
+ =0.5 /2.675 \# "+0.0;-0.0" 
+ =12.345= +big=IF() 
+=+x \# "0 'units'" 
+=greeting \# "+’(" \* Charformat
+ QUOTE "2020-01-02 03:04:05.678" \@ "yy" \* Roman 
+IF -1 >= abc yes no
+ QUOTE "0" \# "$#,##0.00;-$#,##0.00;zero" \* Charformat 
+ QUOTE "2013-04-13T10:05:00" \@ "dd.MM.yyyy HH:mm"
+ REF neg \# "(" 
+=(7) 
+=comma \# "#,##0.00;(#,##0.00)"
+ REF comma \h \# "#"
+ =-7 \# "%-($"
+QUOTE "2020-01-02 03:04:05.678" \@ "mm:ss" 
+ COMPARE "Hello*" <= "5" "a yes" "a no" \* smallcaps 
+=+((99)) \# ".k'a'"
+ =10 \# ",," 
+ =+words \# "$k;%.), "
+=(0) \# "$ 0'a'.’"
+=ROUND(++MIN(12,345 \# "0.00"
+=1000000 \# ","
+ QUOTE "2020-01-02 03:04:05.678" \@ "dd.MM.yyyy HH:mm" 
+REF neg \h \# "$###.00" \* Arabic
+ QUOTE "99-1-2020" \@ "dd.MM.yyyy HH:mm"
+ QUOTE "2013-04-13" \@ "h AM/PM" 
+=1234567.891%+.5
+ DOCPROPERTY Day \# "'a'-;% " 
+ =1,000 \# "0" 
+ IF "a b" <= ABC  no
+ =TRUE \# "$#,##0.00;-$#,##0.00;zero" 
+ =-7 \* Charformat 
+=AND((comma),words<=12,34,567,1,5^x) <> OR(.5;FALSE^0.5 \# " )," \* smallcaps 
+=3 \# ")(;)"
+ REF big \h \# "$#,##0.00;-$#,##0.00;zero"
+ QUOTE "3 April 2013 14:05" \@ "MMM. yyyy" 
+REF x \h \* roman 
+ COMPARE x <= 5 "a yes"  
+QUOTE "95.4" \# "0.0x" \* ROMAN 
+=+1.5/2 \# " 0-+'a'" 
+=+words =(A1 \* smallcaps 
+ REF big \h \# "#.##0,00" 
+ IF words <> "Hello*" \* Upper "a no" 
+QUOTE "20200229" \# "#.##0,00"
+=10 \# "# ##0,00" 
+ QUOTE "95.4" \# "#.##0,00" 
+DOCPROPERTY Day \# "+0.0;-0.0" 
+QUOTE "3 April 2013 14:05" \@ "M/d/yy" \* ROMAN
+ QUOTE "-7" \@ "dd.MM.yyyy HH:mm"
+=sum(3,4528,1.005) \* Charformat
+=7 \# "0,00" 
+REF comma \# "$#,##0.00;-$#,##0.00;zero" 
+QUOTE "95.4" \# "0%" 
+ =+1000000 \# "0,00"
+=2.675 \# "'a',;(k"
+ QUOTE "3 April 2013 14:05" \@ "M/d/yy" \* Arabic 
+QUOTE "2020-01-02 03:04:05.678" \@ "h AM/PM" 
+=2* (3* 1 <= 1,000=_u \# "0 'units'"
+=1 000 ^ +PRODUCT(_u;nope;12,345 /12.345 \# "#"
+ QUOTE "-7" \# ",,’)" \* Charformat
+ =PRODUCT() \# "%)+k,;" 
+ =12.345 \# "+- 'a';)(+" \* alphabetic
+QUOTE "hello world" \@ "T" \* FirstCap
+=(12.345) \# "0.00"
+ DOCPROPERTY Money \# "'0%;$#'" 
+QUOTE "31/02/2020" \@ "yyyy-MM-dd" \* Charformat
+ QUOTE "1,234.50" \# "0.00" 
+QUOTE "0" \# ".00" \* Caps 
+ DOCPROPERTY Title \@ "d 'de' MMMM" \* Upper 
+ =-1+ neg 
+=comma \# "-(,+"
+=-big 
+DOCPROPERTY money \@ "yyyy-MM-dd" \* alphabetic 
+ IF "*b*" >= 5 yes no \* FirstCap 
+ =1.005 \# ".-$((-,’" 
+ DOCPROPERTY Day \# "0" 
+ =comma \# "#" \* ROMAN
+ QUOTE "0" \# "0 'units'"
+DOCPROPERTY Money \# "0" 
+ =comma \# "+’,-"
+ =1,000 \# "#.##0,00" \* ROMAN 
+ QUOTE "3 April 2013 14:05" \* Lower
+ QUOTE "3 April 2013 14:05" \@ "M/d/yy" 
+ =1 \# "# ##0,00" 
+ DOCPROPERTY Day \# "0.00" \* alphabetic
+ QUOTE "0" \# "0%" 
+=3,4528 + 1
+DOCPROPERTY Title \# "0 'units'"
+QUOTE "2013-04-13" \@ "dd.MM.yyyy HH:mm" \* smallcaps 
+=-0.5
+=greeting-big
+DOCPROPERTY Day \@ "h:mm am/pm" \* Lower 
+ =+big/1.000
+ =-1’234 \# "0,00"
+ DOCPROPERTY Author \# "+0.0;-0.0" 
+ =2 \# "#%($.’"
+=+x \# "#,##0.00" 
+ REF big \h \# "0%" 
+=1.5 \# "000-00-0000" 
+=99 \# ", )k%(+k" \* Upper
+QUOTE "13 Apr 2013" \* ROMAN 
+QUOTE "20200229" \# "#,##0.00" 
+ =+1’234 \# "((+k" 
+QUOTE "1234.5" \# "$"
+ =ABS(1,000 -sum(),5.)/12.345 \* Caps 
+=12.345 \# "0(#,0" \* Charformat 
+ QUOTE "-7" \# "%#.’x%)" \* Charformat
+=1 \# "$#,##0.00;-$#,##0.00;zero" 
+QUOTE "31-12-2019 23:59" \# "((-" \* ARABIC 
+IF 5 ! 007  no
+=0.0005+neg \# "((0%())." 
+QUOTE "31-12-2019 23:59" \@ "yyyy" \* ARABIC 
+=12.345 % 2.675+1’234= COUNT(007,1,000,A1)*1
+=1,000 \# "-(,)%( "
+=neg \# "00000" 
+=SIGN(SIGN(1e3,x1y,2.675,0.5,1) 
+=_u \# "+#("
+=2.675 \# "# ##0,00" 
+ QUOTE "3 April 2013 14:05" \@ "h:mm am/pm" 
+=greeting \# "$’,;("
+ =neg- 0.125 \* ROMAN 
+ DOCPROPERTY Money \# "0.0x" \* Lower 
+QUOTE "1234.5" \# "-(;0'a'" \* Arabic 
+ QUOTE "2020-01-02 03:04:05.678" \@ "mm:ss" 
+ =MAX(AVERAGE(1.005)% 0.5 <5.^OR(),(1,000 %+0.125),INT()) \* smallcaps 
+ QUOTE "2013-04-13T10:05:00" \@ "yyyy" \* Upper
+ DOCPROPERTY Day \@ "M/d/yy" \* smallcaps
+=comma \# "#,##0.00"
+=comma \# "-)#'a'"
+REF x \h \# "-" \* FirstCap 
+=+0.5>=ROUND() \*  
+ =greeting \# "000-00-0000"
+ =99+FALSE \# "$###.00"
+=big \# "$#,##0.00;-$#,##0.00;zero"
+ =(1.5)<=+12.345>= x
+ =007 \# "0 'units'"
+QUOTE "31-12-2019 23:59" \@ "mm:ss" \* Arabic
+ =x \* Roman
+ DOCPROPERTY money \# "#,##0.00;(#,##0.00)" \* Upper
+ =1,000 \# "0.00"
+ QUOTE "12 34" \# "0)(,"
+=-1.000 \# "( k" 
+=.5 \# "$#,##0.00;-$#,##0.00;zero" 
+ =comma \# ")),(#" \* Lower
+=(007) \# "#,##0"
+IF abc <= 5.0 \* Upper "a no" \* Caps
+QUOTE "31-12-2019 23:59" \@ "MMM. yyyy"
+=++sum(0,0.5,FALSE)-(3) ^.5
+ DOCPROPERTY Day \@ "d 'de' MMMM" \* FirstCap 
+QUOTE "3 April 2013 14:05" \@ "d. MMMM" \* alphabetic 
+QUOTE "0" \# "+0.0;-0.0"
+=12,34,567=SIGN(ABS(1e3,3),1,000) =ABS()<=0.125
+=99999.995 \# "00000" \* MERGEFORMAT 
+QUOTE "99-1-2020" \@ "dddd, d MMM yyyy" \* Upper
+COMPARE 5 < .5 yes no
+ =-99999.995 
+ =50% /0.0005 \* Caps 
+ =ABS((_u),greeting<> .5 ^ 0.0005 <(50%))
+=AVERAGE(+comma,2.675,x)
+=FALSE*big \# "0"
+ DOCPROPERTY Money \# "$#,##0.00;-$#,##0.00;zero" \* Upper 
+ =+1.5 \# "k)%"
+=1.5 \# "’k" \* smallcaps
+QUOTE "hello world" \@ "d 'de' MMMM" \* FirstCap 
+DOCPROPERTY Day \@ "dd/MM/yy" 
+QUOTE "31-12-2019 23:59" \@ "mm:ss" \* Upper 
+=1.005 /0.5 
+ =ROUND((,5)-0.0005,comma +0.0005) ^+0.0005 \# ".) ; " 
+=+comma \# "0.0x" 
+ =TRUE \# "+0.0;-0.0"
+ =1.000 \# "0,00" \* Charformat 
+DOCPROPERTY Day \# "# ##0,00"
+QUOTE "5" \# "000-00-0000" 
+ QUOTE "-7" \* Caps
+ DOCPROPERTY Day \# "0k(,;; ’" \* alphabetic
+ DOCPROPERTY Day \@ "D MMMM YYYY" \* MERGEFORMAT
+ =1.5 <> (x) \# "#0)" \* Caps
+ =(0.5^ +2+ SUM(+7;(12.345)) \* FirstCap
+=10 \# "0.0x"
+=10 \# "0 'units'" 
+=3,4528-007+ +0.125*2
+=x \# "+--'a'-'" \* FirstCap 
+DOCPROPERTY Day \@ "d. MMMM"
+ =IF()
+ =3 \# "0 'units'"
+QUOTE "1,234.50" \# "0%" \* smallcaps
+ =-0.125 \# "0 'units'" 
+DOCPROPERTY Pages \@ "M/d/yy"
+=words >ABS(OR(A1;words;big;(99);-x)>1.005 \# "k,.#'.0)" 
+ =99999.995 \# "0 'units'"
+QUOTE "3 April 2013 14:05" \@ "dd.MM.yyyy HH:mm" 
+ =99 \# "#,##0"
+COMPARE "a b" >= 1,000 "a yes" no
+=AVERAGE(1,000) \# "$#;(" 
+ =MOD(12,34,567,MIN((NOT(1,000,1,000,comma),+TRUE(2,3,4528,0.125),1 000 - 1,5-NOPE(1e3,x1y,neg)),1,5) \* roman 
+ REF x \# ".;,0-" 
+ =7- .5 \# "+0.0;-0.0"
+QUOTE "13 Apr 2013" \@ "M/d/yy"
+ QUOTE "20200229" \# "0 'units'"
+ QUOTE "Hello" \@ "yy"
+QUOTE "0" \# " 0'a')0" 
+=0.125 \# "0$’),"
+=big+3 \# "#,##0"
+=MOD() \# "'a'k " 
+QUOTE "0" \# " $%k"
+ REF comma \h \# "%$0 k#+,"
+ REF big \# "$###.00" 
+COMPARE 5 > "*b*" \* Upper  
+=0.0005 +99999.995 \# "-+% " 
+ =-99 \# "#(+"
+QUOTE "0" \# "0%" \* Caps
+=(+0.125^1000000^COUNT(_u;(+neg) \# "#.#"
+=neg \# "0.0x"
+=99 \# "# ##0,00" \* alphabetic 
+IF 5 = "5" yes "a no" \* Upper 
+=1.5 \# ".$0k" 
+ =1,000 \# "#" 
+ =1,5 <ROUND(+SIGN(),3)
+ =99999.995-50%
+DOCPROPERTY Money \# "0.00" 
+ DOCPROPERTY Day \@ "h:mm am/pm" 
+ =+3 /FALSE(12,345)^ FALSE(1,5- TRUE%-,5;words <= x1y) 
+QUOTE "1,234.50" \# "0 'units'"
+=--2.675 \# "( 'a'" 
+ QUOTE "20200229" \# "# ##0,00" \* alphabetic 
+ DOCPROPERTY Company \# "%)(+'" 
+IF abc < 5 "a yes" "a no" \* Upper
+DOCPROPERTY money \# "#,##0.00" \* ROMAN
+ =+12.345 \# "#,##0.00"
+QUOTE "31-12-2019 23:59" \@ "MM" \* Charformat 
+IF "a b" <> "a?c" "a yes" "a no" \* Upper
+=ROUND() 
+=neg \# "+0.0;-0.0" \* ROMAN
+ =0.0005 \# "0)"
+=2 \# "#,##0.00;(#,##0.00)" 
+ QUOTE "12 34" \@ "HH:mm:ss"
+ =TRUE \# "%+’."
+COMPARE .5 > "abc" \* Upper  
+ QUOTE "13/04/2013" \@ "yy" 
+ =(99)-TRUE 
+QUOTE "31-12-2019 23:59" \@ "dddd, d MMM yyyy"
+=1000000 \# "# ##0,00"
+ IF "" == "a?c" yes "a no"
+DOCPROPERTY money \# ",-" 
+QUOTE "20200229" \# "%+;% " 
+REF comma \h \# "#.##0,00" 
+ =AVERAGE(SUM(-50% <0.0005),(DEFINED(.5,A1) -(x1y)
+ =+SUM() \# "))$k#"
+ IF "*b*" >= "Hello*" yes "a no"
+ =-1000000 \# "0%" 
+ QUOTE "2020-01-02 03:04:05.678" \@ "dd/MM/yy" 
+QUOTE "13/04/2013" \@ "h:mm am/pm"
+ =.5 \# ",+’$#'a' %"
+ =(comma-+0.125/ .5 >1,000) 
+REF big \h \# "$k0," 
+ =FALSE(2) \# "$#,##0.00;-$#,##0.00;zero"
+ QUOTE "1234.5" \# "0%" 
+=1’234 \# " )%’k("
+ COMPARE "a?c" == 5.0  no
+QUOTE "5" \# "k"
+ DOCPROPERTY Day \@ "MMM. yyyy"
+ =-1,000 \# "#,##0.00;(#,##0.00)" \* Caps
+=TRUE \# "’0'a'" 
+ IF nope ! nope \* Upper 
+ =SUM(1’234,SIGN(FALSE<99999.995))
+=12,345 \# "$0.-’("
+QUOTE "13/04/2013" \@ "MMM. yyyy" 
+IF .5 > nope yes  
+ IF .5 == "abc" \* Upper "a no" 
+ IF "" = "Hello*" "a yes" no \* Upper
+QUOTE "5" \# "’ +;%k-+" 
+QUOTE "13/04/2013" \@ "MMM. yyyy"
+ DOCPROPERTY Bytes \* roman 
+ =2.675 \# "#.#" 
+DOCPROPERTY money \# "'a'$#("
+ =0.125 \# ".k(;%,"
+=PRODUCT( <>2.675 
+=x \# "# ##0,00"
+ DOCPROPERTY Day \# "0.00"
+IF 1.5 == "abc"  "a no" \* Lower
+=neg \# "-k-k"
+ =1234567.891 \* Caps 
+QUOTE "2020-01-02 03:04:05.678" \@ "h AM/PM"
+ =2 \# "00000" \* Roman 
+ =greeting \# "-’+0'’'." 
+QUOTE "-0.75" \# "0 'units'" \* Charformat 
+QUOTE "2013-04-13" \@ "d 'de' MMMM" \* Caps
+=5.+ 1 000/ FALSE \# "#,##0.00;(#,##0.00)" 
+=TRUE>(1.000) \# ".00" \* ROMAN
+QUOTE "2013-04-13" \@ "M/d/yy"
+ =7 \# "0,00"
+ =007 \# "00000" 
+=big \# "0 'units'"
+QUOTE "1,234.50" \# "#.##0,00" 
+ =OR((0.5,1.000^1e3,(3))<> 1.005%2.675%SUM((2.675),5.< big,99 -12,345 \# "#,##0.00;(#,##0.00)"
+ =INT(1.000,MOD(),0.125-12.345 =12,345
+=1.000 \# ".-'a'%$$" 
+ =FALSE(NOPE(+ROUND(1234567.891,greeting,+TRUE(1.5,1’234)^1234567.891) \# "+0.0;-0.0" \* Upper 
+DOCPROPERTY Day \# "’"
+=+(x1y 
+ DOCPROPERTY money \# "#.##0,00" 
+ DOCPROPERTY money \# "-" 
+ =-1.000 +0.0005 \# "00000" 
+=2 <=greeting \# "$#,##0.00;-$#,##0.00;zero"
+=+AND(^PRODUCT(TRUE(99999.995;_u)
+ =((10))
+ =greeting \# ") +)$)’-" 
+QUOTE "0" \# ",’’#'a'"
+=(2<>(50%)+big) \# ")%k(" 
+DOCPROPERTY Money \# "$-(" \* Caps 
+QUOTE "13 Apr 2013" \# ".00" \* FirstCap
+ =-words \# ".);" 
+QUOTE "2013-04-13" \@ "h:mm am/pm"
+ =(99999.995 > 3>=1.000<=FALSE^ x1y%1.000 > IF(-5. <=1,000)
+=2 \# "#.$#" 
+ =FALSE \# ".'') k" 
+IF "" = "a*" \* Upper "a no"
+ =10 \# ".  0"
+ =2.675 \# ",,-- " \* Caps 
+DOCPROPERTY money \# "#,##0.00;(#,##0.00)"
+COMPARE "a*" <= -1 "a yes" no
+ =+1.005 \# ",k-, " 
+ =x \# "0%" \* Caps
+=3,4528 \# "$###.00" \* MERGEFORMAT
+=+PRODUCT(<> OR()
+QUOTE "-7" \# "#,##0.00;(#,##0.00)"
+REF comma \# ") "
+ =sum((SIGN()<(0.125),2=SIGN(),DEFINED(1.5%(neg) 
+QUOTE "31-12-2019 23:59" \@ "d. MMMM" \* Caps 
+ =.5 \# "(#-;x"
+=1’234 \# "% '$(" \* Upper 
+ =comma \# "k" \* MERGEFORMAT
+ IF 1,000 < ABC "a yes"  \* Upper
+ REF neg \h \# " 'a'’#k#" 
+ COMPARE "10" <> -1  no 
+ REF neg \h \# "# ##0,00" 
+ =greeting \# "0 0#,( 0"
+QUOTE "1,234.50" \# "#+." \* Lower 
+=+TRUE>=sum( \# ",00+"
+ QUOTE "20200229" \# "0 'units'" \* FirstCap 
+ =1’234 \# "#,##0" 
+QUOTE "2013-04-13T10:05:00" \@ "dd.MM.yyyy HH:mm" \*  
+ QUOTE "95.4" \# "0.0x" 
+QUOTE "31-12-2019 23:59" \@ "h AM/PM"
+ =MAX(ABS(0 + A1)) >PRODUCT(x1y< 1000000 >1,000 >1,5 % (1000000) 
+ =3 \# ")(('a'" 
+=(words) \# "-$%" 
+=big \# "#,##0" 
+ QUOTE "31-12-2019 23:59" \@ "yy"
+=1234567.891 \# "0%"
+=+(ROUND(words,FALSE,12,345)> (99) 
+=12,345 \# "0.0x" \* FirstCap 
+IF x > 1.5 "a yes" "a no" \* FirstCap 
+=1000000 \# "0,00" \* Charformat 
+ =10 \* smallcaps 
+QUOTE "3 April 2013 14:05" \* Lower 
+=(big % +SUM(x,big,1,000))
+ QUOTE "-7" \# "#,##0" \* ROMAN
+ IF 1,000 >= "5" yes "a no"
+ QUOTE "2013-04-13T10:05:00" \@ "M/d/yy"
+ =0.125 \# "#,##0.00" \* Lower
+=12,345* DEFINED(-TRUE) \* ARABIC 
+=-big \# ".% ''’ -"
+ IF "Hello*" >= abc   \* Arabic
+=greeting >comma+1000000>=MAX((1.5))<3,4528
+ =comma \# "$###.00"
+QUOTE "-0.75" \# "000-00-0000"
+ =10 \# "kk)" 
+IF "*b*" = "10" yes no \* Caps 
+ =(((1’234 *7))) \# "()''"
+ =(+x1y<>sum(greeting;2) * FALSE) \# "0 'units'" 
+ QUOTE "31/02/2020" \@ "dd.MM.yyyy HH:mm" 
+ =greeting \# ".00" 
+ QUOTE "5" \# "+0.0;-0.0" \* Lower
+ QUOTE "-7" \# "$###.00" 
+=(ROUND(,5;nope)>=ROUND(1.000)
+ =12,345 \# "$’)"
+ QUOTE "3 April 2013 14:05" \@ "dddd, d MMM yyyy"
+ =--+12,345+.5 
+ =greeting \# "0 'units'"
+DOCPROPERTY Day \@ "MMM. yyyy" \* Charformat 
+ IF "" >= "*b*" "a yes" "a no" \* Caps
+ =(+(1.005 /.5)) \* Upper 
+=99999.995 * 3,4528 \* MERGEFORMAT 
+ DOCPROPERTY Money \@ "HH:mm:ss" 
+=7 \* roman 
+ =(neg) \# "0%"
+ =FALSE(neg) \# " $ "
+ =2.675 \# "0.00" \* Charformat
+ =IF(DEFINED();(1e3))
+ QUOTE "20200229" \# "(-."
+ =3 \# "$###.00"
+=12.345 \# "'a'0(" 
+ DOCPROPERTY money \# "0k" 
+ DOCPROPERTY money \# "$ " \* alphabetic
+REF words \h \# "%;(" 
+ =OR((7)) \# ")0'a')+ " 
+ QUOTE "20200229" \@ "d MMMM yyyy" 
+=--+50% <>(comma) -(0)<=words^1000000 \# "$’"
+=12.345 \# "0.00" 
+=-1.000=words>=5.>=words^(99)^ +7 \# "k-" 
+ =+7 \# "000-00-0000"
+QUOTE "31-12-2019 23:59" \@ "d 'de' MMMM" 
+DOCPROPERTY Title \@ "MM" \* Upper 
+=007 \# "0,00" 
+ =12,345 \# "#,##0.00"
+=1.005 \# "0 'units'" \* ROMAN 
+ =_u <=DEFINED()<> AND(x1y,3,50%) +1.005 \# "0%" 
+=0.5 \# "#,##0.00;(#,##0.00)"
+=TRUE() \# "00000"
+=-12,345
+ =big \# "$%,'a'#;+" 
+ =greeting \# "'a'$x;;0."
+ QUOTE "20200229" \# "#,##0" \* ROMAN 
+IF "a b" > "a?c" \* Upper  
+QUOTE "95.4" \# "0.00" \* smallcaps
+ =neg \# "#,##0" 
+=1 \# "# (.kk%" 
+ DOCPROPERTY Day \# ",k" 
+REF x \n \# "0" 
+ =1.5 \# "#,##0.00;(#,##0.00)" 
+ DOCPROPERTY Day \# "’(’k,;$’" 
+ =1.005 \# "##,.;$,%" 
+ QUOTE "-7" \# "#.##0,00"
+DOCPROPERTY Day \@ "yyyy-MM-dd" 
+=FALSE>=,5 \* Charformat 
+ =1’234 \# "0"
+ =2.675 \# "0,00"
+REF neg \# "000-00-0000" 
+ =007 \# "00000" \* Lower 
+DOCPROPERTY Day \@ "MM" \* Roman
+=comma/ x/(1’234)>=PRODUCT((+99),50%+FALSE =+3,4528,0.0005) \# "-.,;+x'a'" \* Upper
+=0.5- +12,345 \* Lower 
+=INT(big,NOT(SUM(TRUE,+7,1-0.125),,5,+1 000>0,comma*+A1*INT(12,345,1.5,0)
+ QUOTE "99-1-2020" \@ "MMM. yyyy" 
+QUOTE "-7" \# "0%" \* Upper
+ =x \* roman 
+=big= 3 \# ")x),)" 
+ QUOTE "31-12-2019 23:59" \@ "ddd" \* alphabetic
+=1,000 \# "%’%" 
+ =0 \# "#,##0.00" \* FirstCap 
+=(x) \# "00000" 
+=neg \# "000-00-0000"
+ QUOTE "99-1-2020" \@ "d MMMM yyyy"
+QUOTE "3 April 2013 14:05" \* Upper
+ DOCPROPERTY Day \# "'a'#’'a'" \* Charformat 
+DOCPROPERTY "Long Name" \@ "M/d/yy" \* Upper 
+=1.005 ^+2.675
+QUOTE "no number" \@ "yyyy" \* FirstCap
+QUOTE "95.4" \# "000-00-0000" 
+=PRODUCT( \# "00000" 
+ QUOTE "3 April 2013 14:05" \@ "dddd, d MMM yyyy" \* smallcaps
+ REF comma \# "0.00" \* Lower
+ REF x \h \* roman
+QUOTE "2013-04-13T10:05:00" \@ "d MMMM yyyy" \* Lower 
+QUOTE "31/02/2020" \@ "M/d/yy" \* Caps 
+=007 \# "# ##0,00"
+ =-1.5 \* Charformat
+QUOTE "Hello" \@ "D MMMM YYYY" \* Upper 
+ =99999.995-7
+=1e3 \# ");%.k;$#" \* MERGEFORMAT
+=12.345 \# "000-00-0000" 
+ DOCPROPERTY Money \# "(#''a'" \* FirstCap
+REF comma \# "%)$'a''a'" 
+ QUOTE "95.4" \# "#,##0.00" 
+=7 \# "00000"
+QUOTE "5" \# "00000" \* smallcaps 
+=+0.0005 
+ =1.5 \# "0'a'’-#" \* Lower
+=-1.5 
+ QUOTE "1234.5" \# "0"
+=(IF())< ,5<=+A1<1,000 \* Caps 
+=(PRODUCT()) \# "%, ," 
+=PRODUCT(10,0.5,-0.0005) 
+QUOTE "1234.5" \# "' #)%'a')," \* Upper 
+ =(10) \# "0'a')" 
+ IF 007 >= x yes  \* Upper 
+=big \# "'a'#$"
+ =1234567.891 \# ")"
+ =big^0.125 \# "'0)'a'')" 
+=TRUE(1000000) \# "#+ k#,#'a'"
+ IF abc <= greeting   \* Caps 
+QUOTE "31-12-2019 23:59" \@ "h AM/PM" \* Caps 
+ QUOTE "95.4" \# "--'a'-, ." \* Arabic
+ QUOTE "2020-01-02 03:04:05.678" \@ "dd.MM.yyyy HH:mm"
+COMPARE 10 <> 1,000 \* Upper 
+=TRUE \# "’#k," \* Lower 
+ QUOTE "-7" \# "++%" 
+ =1000000 \# "’'a'-" \* Lower
+=(1234567.891 - SUM(10;1,5*0) \# "0 'units'"
+ =SUM(12,345,1.5) \# "#,##0.00" 
+=50% \# "$#,##0.00;-$#,##0.00;zero" 
+=(7) \# "+)0)+k"
+ QUOTE "99-1-2020" \@ "d MMMM yyyy" \* Caps
+ QUOTE "5" \# ".-%(,k" \* ROMAN 
+QUOTE "2020-01-02 03:04:05.678" \@ "HH:mm:ss" \* Charformat 
+ REF x \# "#,##0.00;(#,##0.00)" 
+ =x \# "# ##0,00"
+=.5 \# "#'',"
+=PRODUCT(MAX(1000000),_u<=-3,4528 -1,000) 
+ DOCPROPERTY money \# "'a'" 
+=-0 \# " ($k0k.-"
+ REF x1y \n \# "#,##0" 
+ =-10 
+=-(OR(5.,2.675)) >= MOD(NOPE(1,5,1’234))%neg \* alphabetic 
+REF comma \h \# "%"
+ REF x \# "#,##0.00;(#,##0.00)"
+REF x \# "0,00" 
+ =MOD(007)+DEFINED(3,4528) 
+=SUM(1’234) \# " $#0" 
+ =AND(0.0005,(50%)) \# "k’%" 
+ =+12,345 \# "0.00" \* Upper
+ QUOTE "-0.75" \# ",'a''0;'" 
+DOCPROPERTY money \# "$###.00" 
+REF words \# "#,##0.00;(#,##0.00)" 
+REF neg \h \# "("
+ =2 \* roman 
+ =3,4528 \# "000-00-0000"
+ QUOTE "99-1-2020" \@ "M/d/yy"
+IF x >= abc yes "a no"
+REF big \# "#.##0,00" \* Caps
+IF -1 > 007 \* Upper "a no" 
+=big \# "#.##0,00" 
+QUOTE "95.4" \# ")$"
+ =sum() \# ".’)’+"
+=3 \# "k ;"
+ QUOTE "hello world" \@ "MMM. yyyy" 
+ QUOTE "5" \# "-$'a' " 
+DOCPROPERTY Day \@ "ddd" 
+DOCPROPERTY Pages \* Roman
+=greeting \# "k("
+ QUOTE "1,234.50" \# ",'a'+%( )’" 
+QUOTE "hello world" \# "xx;k’" 
+REF big \h \# "%'a'.'#'"
+ =2 \# "0((0"
+=x \# "$#,##0.00;-$#,##0.00;zero"
+ QUOTE "Hello" \@ "d MMMM yyyy" 
+=1000000 \# "$#,##0.00;-$#,##0.00;zero" \* Arabic
+ QUOTE "1234.5" \# "#.##0,00" \* Arabic 
+ =-1^1.5 \# "%’)'a'("
+ DOCPROPERTY Pages \* Lower
+=0>1.5 \# "%#"
+IF 007 <> 007 "a yes" "a no"
+ =+99999.995%(nope>=neg \# "$###.00"
+ IF abc == 1.5 "a yes"  
+REF words \* FirstCap 
+IF abc <> "abc" "a yes" no
+QUOTE "99-1-2020" \@ "d. MMMM"
+DOCPROPERTY Title \@ "yyyy" \* Caps
+=(0.125) \# "+0.0;-0.0"
+ IF 10 >= "abc" yes "a no" \* smallcaps
+ =-(007)> 99 \# "--k.;" \* ROMAN
+ =5. % 7/50% \# "#.##0,00" \* MERGEFORMAT
+DOCPROPERTY Money \# "$(" \* Lower
+ =-x \* Roman
+REF comma \h \# "#.#"
+IF nope >= 1,000  no \* Upper
+ COMPARE ABC == 007 \* Upper no \* Charformat 
+ DOCPROPERTY Money \# "’+" \* MERGEFORMAT
+ =FALSE-INT(3,4528) \# "$#,##0.00;-$#,##0.00;zero"
+DOCPROPERTY Day \# "$;+#’+," 
+=99999.995 \# "00000" \* Lower
+ =10 \# "#,##0"
+=2.675 \# "#,##0.00" 
+ COMPARE "5" == "10" \* Upper 
+ DOCPROPERTY money \# "$$x#; " 
+COMPARE "10" == words yes "a no" \* Lower
+=.5+1,000 
+ REF TRUE \h \# "0,00"
+ =((1,000) ^99) \# "$###.00" \* Caps 
+=SUM(-3 +0.5,nope^ -big-(AVERAGE(A1;10;1.000) \# "."
+=(big) \# "'a'.,," 
+QUOTE "no number" \@ "dd.MM.yyyy HH:mm" \* FirstCap 
+=1’234- x 
+ =1.5 =A1 \* ARABIC
+ =2 \# "0,00"
+REF neg \# "(#(;" 
+REF A1 \h \# "-;$$'-;+" 
+QUOTE "20200229" \# ");("
+ =99 >=12,345 \# "#,##0" 
+ =+words \# "#k,%"
+ =10 \# "# ##0,00"
+ QUOTE "-0.75" \# "0" 
+ QUOTE "95.4" \# "# ##0,00" \* Charformat 
+ =0.0005 \# "+$$"
+=ROUND(-big;comma <> words)
+ =50% \# ".%+"
+=comma \# "0" \* roman
+QUOTE "-7" \# "#,##0" 
+REF greeting \p \# "0%"
+ =99 \# "'a'#+'a'.(" 
+QUOTE "5" \# "00000"
+=big \# "# ’;#"
+QUOTE "5" \# "00000" 
+ =x \# " (;" \* Caps
+ IF "" < 5.0  "a no" 
+ =sum(3,0.125) 
+=99999.995 \# "0%#;;"
+QUOTE "1,234.50" \# "#.##0,00" \* Lower 
+ QUOTE "31-12-2019 23:59" \@ "D MMMM YYYY"
+ QUOTE "-7" \# "0.00" 
+ =10 \# "0 'units'"
+ QUOTE "5" \@ "HH:mm:ss" 
+QUOTE "5" \# "0'a'$0" 
+ =+0.5+PRODUCT(+99,1,000,(0.0005)) \# "0%" 
+=1,000 \# "%k+)" \* MERGEFORMAT
+ QUOTE "95.4" \# ")k(.)’"
+ COMPARE "" >= nope "a yes" no
+REF greeting \p \# "$0'a''-"
+ DOCPROPERTY money \# "%-" 
+REF x \h \# "%;-'a'(# " 
+=neg \# "kk," 
+ =(-3,4528) \* ROMAN
+=0.5 \# ".-))" 
+ QUOTE "no number" \@ "dd.MM.yyyy HH:mm" \* Upper
+=-(12.345) \* Arabic
+ QUOTE "1234.5" \# ",- -" 
+ =comma \# "000-00-0000" 
+=ROUND(1 000^FALSE;ABS();+1000000>1e3)*PRODUCT(NOPE()) \# "0" 
+ =-1.005
+ =comma \# "$###.00" 
+ QUOTE "95.4" \# "#,##0"
+COMPARE 1,000 >= 5 yes "a no" 
+QUOTE "1234.5" \# "00000"
+=10+(big) 
+QUOTE "-7" \@ "hh:mm tt" \* Lower
+DOCPROPERTY Day \# "#,##0" \* smallcaps
+=1000000 \# "k)-)k0%" \* alphabetic 
+ =1’234 \# "+0.0;-0.0" 
+=2.675-,5
+=comma \# " ’;’'a'%.."
+=-(1,000) \# "$#,##0.00;-$#,##0.00;zero" 
+ DOCPROPERTY Day \# "0 'units'"
+ QUOTE "1,234.50" \# "# k-." 
+ =1,000 \# "#" \* Upper 
+REF big \# "$#,##0.00;-$#,##0.00;zero" 
+=+(3) \# "#()''$" \* ROMAN 
+ DOCPROPERTY "Long Name" \# "#,##0.00" \* Lower
+ =1.5 \# "0,00" \* Lower
+=comma \# ",k;('a'’x;" \* smallcaps
+ =.5>= +MIN(MAX(2.675),+1.005) \# "k’(" 
+ REF comma \h \* smallcaps
+=(1.000<>comma>1.005>=10) \# "%%"
+ =comma \# "#,##0.00"
+QUOTE "3 April 2013 14:05" \@ "yyyy-MM-dd" \* Arabic 
+=0.125 \# "#'a' #"
+ =+1.005- +12.345
+ QUOTE "99-1-2020" \@ "yyyy-MM-dd" \* MERGEFORMAT 
+ REF A1 \n \# "#.##0,00" 
+ =007 \# "('a'()" 
+ =1.000+007 
+=3,4528 \# "0%" 
+DOCPROPERTY Pages \@ "hh:mm tt" \* MERGEFORMAT 
+ =words \# ",( #$$" \* Charformat 
+ QUOTE "95.4" \# "'a'-" \* Upper
+QUOTE "2013-04-13T10:05:00" \@ "MMM. yyyy" 
+IF .5 <> 5.0 \* Upper no \*  
+ QUOTE "Hello" \@ "M/d/yy" \* Upper
+REF comma \h \# "0 'units'"
+=(99) \# "#,##0.00"
+=(FALSE(INT(nope,12.345,50%))<1.5 \* 
+=1000000 -0.125 
+QUOTE "31-12-2019 23:59" \@ "yyyy-MM-dd"
+=x \# "- 'a'k(-%" 
+=ROUND(x) \# ".($kx-,."
+ =1’234 \# "0 'units'"
+REF big \# "$###.00" 
+=MIN(-1000000 -0.0005* greeting) 
+=A1 % 50% <=-neg 
+COMPARE greeting == "5" "a yes" "a no" \* Lower
+ DOCPROPERTY Day \# "0 'units'" \* MERGEFORMAT
+QUOTE "1,234.50" \# "000-00-0000"
+ =x \# "(’));%’" 
+DOCPROPERTY money \# "$#,##0.00;-$#,##0.00;zero" \* MERGEFORMAT
+ =-007 \# "$###.00" \* FirstCap 
+ REF comma \# "0.00" 
+ =1000000>= 10 \# "($k"
+ =99 \# "0.00" 
+ QUOTE "2013-04-13T10:05:00" \@ "HH:mm:ss" 
+ QUOTE "-7" \# "$#,##0.00;-$#,##0.00;zero"
+=MIN()=12.345 \# "#,##0.00"
+ DOCPROPERTY Pages \@ "dddd, d MMM yyyy" \* ROMAN
+ =3 \# "#,##0.00;(#,##0.00)" \* Lower 
+ QUOTE "31-12-2019 23:59" \@ "yyyy"
+ =(MIN(AVERAGE(0.5 * 3,4528,1 000,1’234 * 3,(12.345= x,5.) 
+ =0.125 \# "0+,)-"
+ =12,345 \# "000-00-0000" 
+=SUM() \# "$#,##0.00;-$#,##0.00;zero" \* smallcaps
+ QUOTE "31-12-2019 23:59" \@ "MM" \* Charformat 
+ =(3) \# "$#%-"
+DOCPROPERTY money \# "''.;0'a'"
+ =neg-7 
+IF "Hello*" > ""  "a no" 
+QUOTE "1,234.50" \# ",’"
+=big-50% 
+ =neg \# "$#,##0.00;-$#,##0.00;zero" 
+ =TRUE \* Upper 
+=12,345 \# "00000" 
+=-2.675
+ =big \# "000-00-0000"
+ =1,000 \# "k'#'0" \* ROMAN
+ =12,345 =-50%<=.5 \# "+$’;" \* Lower
+QUOTE "0" \# "k#’,%,"
+ =1’234 \# "0.0x" \* Caps 
+ =+-AVERAGE(2.675)-3 
+QUOTE "31/02/2020" \@ "M/d/yy" 
+REF neg \h \# ")''$-)" 
+ =big \# "$#,##0.00;-$#,##0.00;zero"
+IF 5 >= nope \* Upper no \* Lower
+ =-1234567.891
+=1234567.891<= sum(1,5<=0<>1e3;(1234567.891> 12.345;+1000000 *nope)
+ REF big \h \*  
+REF nope \p \# "#,##0.00;(#,##0.00)"
+QUOTE "20200229" \@ "yyyy-MM-dd" \* Arabic 
+QUOTE "-7" \# "#,##0.00;(#,##0.00)" \* Caps
+DOCPROPERTY money \# "-;( .-$" \* MERGEFORMAT
+IF "10" < 10 "a yes" no
+ DOCPROPERTY Day \@ "d 'de' MMMM"
+REF neg \# "00000" 
+=3,4528 \# " );(0x#"
+REF TRUE \n \# "0 'units'" \* Upper
+ =3,4528 \# "0"
+ =big \# "+0.0;-0.0"
+QUOTE "-7" \* alphabetic 
+QUOTE "3 April 2013 14:05" \@ "h AM/PM"
+QUOTE "-0.75" \# "#,##0"
+ =FALSE() \# "k0(++("
+ QUOTE "5" \# "%;" \* alphabetic
+=,5 \# ".+" 
+DOCPROPERTY money \# ")#$." \* MERGEFORMAT 
+ =99 % +(x <>7) \# "+.’’)$" \* MERGEFORMAT 
+QUOTE "1234.5" \# "$ +##+" 
+ =comma \# "k'a'%"
+ =x1y ^007*COUNT(greeting,x1y) ^(1234567.891)>7 ^-nope/12.345<(1.000) - 1000000 % big \# "'a'"
+ REF comma \# "# ##0,00" 
+QUOTE "3 April 2013 14:05" \@ "M/d/yy" 
+ =greeting \# ")%%" 
+=OR(INT(-2.675;0.0005+10)<> INT(AND(big;1));007) \# "%k% #’x" \*  
+REF comma \# "$###.00" 
+ =neg \# "%$"
+=3<>007 \# "kk.).$0,"
+DOCPROPERTY Day \@ "mm:ss"
+=comma^10 \# ".k+ " 
+QUOTE "99-1-2020" \@ "d. MMMM" 
+QUOTE "5" \* roman
+=2.675 \# "0.00"
+ =words > 2.675 \# "+’%'a',));" \* Upper
+ =1.5 \# "00000"
+ QUOTE "20200229" \# "-$%.k#,'a'" 
+ DOCPROPERTY Day \# "#,##0.00;(#,##0.00)"
+ =12,345 \# "(k" \* Upper
+ =2.675 \# "$###.00"
+DOCPROPERTY Day \# "," 
+ =+SIGN(1 000>= 7+(TRUE),neg<=NOT(5.;1000000) 
+ =007 \# "$#,##0.00;-$#,##0.00;zero" 
+=2.675/3 
+=comma \# "#,##0" 
+ QUOTE "3 April 2013 14:05" \@ "d. MMMM"
+QUOTE "5" \# "#'a';%.'a'"
+QUOTE "31-12-2019 23:59" \@ "dd.MM.yyyy HH:mm" 
+ =1’234 \# "0,00" 
+IF "a b" = greeting "a yes" no
+=12,345 \# "#,##0.00;(#,##0.00)"
+ DOCPROPERTY Money \# "000-00-0000" 
+ REF A1 \* ROMAN
+QUOTE "1,234.50" \# "0,00" \* Arabic 
+ =1 \# " #" \* Charformat 
+QUOTE "1,234.50" \@ "hh:mm tt" 
+=3 \# "0 'units'"
+=ABS(1.000>007;1 000;SIGN(OR(,DEFINED(),+x1y))^(2) \# "#.#"
+ QUOTE "hello world" \* Upper
+DOCPROPERTY Money \# "'a'’-" 
+ DOCPROPERTY Day \@ "MM" 
+REF x \# "#,##0.00" 
+ =0.125 \# "#.#" 
+IF .5 = abc "a yes"  \* Arabic 
+ QUOTE "31/02/2020" \@ "d. MMMM" 
+=(MIN(COUNT(99999.995)<=0.0005 >=greeting,12.345)) \# "k% "
+=+1.5 \# "#,##0"
+IF 10 >= "*b*" \* Upper no
+ =1,000 \# "000-00-0000"
+ =(3+-+3,4528)
+=007 \# "%’;("
+=1.005<= PRODUCT(big) -10 >= MAX(neg) 
+QUOTE "31/02/2020" \@ "MM" \* Upper
+DOCPROPERTY money \# "0 'units'" 
+DOCPROPERTY Author \# ",x"
+DOCPROPERTY Day \@ "yyyy" 
+=-50% \# "#.##0,00" 
+ =1234567.891 \# ").,;" \* Upper 
+ DOCPROPERTY Day \# "%0" \* smallcaps
+QUOTE "95.4" \# "0k" 
+ =7*((1000000)+1.000
+=-MAX(SIGN(comma)) %-MIN(TRUE) \# "0.0x" 
+COMPARE nope <= 1.5 \* Upper 
+=3 \* roman 
+=3,4528 \# "0 'units'" 
+ =+greeting \# "(+%$(0" 
+ DOCPROPERTY Day \@ "d 'de' MMMM" 
+=1’234 \# "#,##0.00" 
+ QUOTE "1,234.50" \# "$k0’" \* Lower
+ =big \# "$."
+ QUOTE "31-12-2019 23:59" \# "0-k-" 
+ QUOTE "5" \# "#k" 
+QUOTE "20200229" \@ "h:mm am/pm" \* MERGEFORMAT 
+ =-12.345
+ COMPARE 007 <> "" yes  
+ =(007) \# "-,("
+ =12,345 - 3 
+DOCPROPERTY Day \# "000-00-0000" 
+QUOTE "2020-01-02 03:04:05.678" \@ "dd.MM.yyyy HH:mm" \* alphabetic 
+COMPARE abc == ABC \* Upper no \* roman 
+=1.005 \# "'a'+'a'0%-" 
+QUOTE "5" \# "%," 
+ =ROUND(comma) 
+ =12.345 \# "$###.00" 
+IF "5" > "a b"   \* smallcaps
+=3 \# "0 'units'" 
+=NOPE((neg)) <=-FALSE% x1y \# "# ##0,00" 
+=10 \# "#,##0.00;(#,##0.00)" 
+COMPARE words == -1 \* Upper "a no"
+=99999.995 \# "''a''a'’';,+"
+IF "" <> 10  no \* Upper 
+=FALSE \# ",+)k’;)" 
+COMPARE "a b" < greeting "a yes" no
+IF 1.5 <> "10" yes no 
+ QUOTE "-7" \# "0.00" \* alphabetic
+ =MOD(comma;AND(,5^99;10^99^ 0.5;++FALSE);++MOD() 
+=x \# "’’, " 
+=-99 \* Charformat 
+ =7 \# "000-00-0000" \* Charformat
+=+TRUE(10) \# ",+k" 
+ =neg \# ".(0+ ." 
+QUOTE "13 Apr 2013" \# "0%" 
+=-1.5 \# "#.##0,00" 
+ =(neg) \# "000-00-0000" 
+=99 \# "0.00"
+ =0.5< MAX(2.675= words/ 50%+ 99999.995,SUM(TRUE%10)) \# "'a',kx" \* Charformat 
+ QUOTE "13/04/2013" \@ "dd/MM/yy" 
+ =big \# "0 'units'" 
+=-neg=1 000 <MAX(,5) \# ".00" 
+DOCPROPERTY Money \# "-" 
+QUOTE "1,234.50" \# "0.0x"
+QUOTE "31-12-2019 23:59" \@ "MMM. yyyy" \* alphabetic
+COMPARE 5.0 ! "a?c" yes "a no" \* Lower 
+=FALSE=INT((neg)>= FALSE /1 000 
+ =FALSE \# "k0'a'.x#" \* MERGEFORMAT 
+ REF x1y \* Charformat 
+ =(((x))) \# "00000" \* MERGEFORMAT 
+ =(3,4528) \# "0"
+=0.0005 \# "$#,##0.00;-$#,##0.00;zero" 
+ =sum(99,3) 
+QUOTE "13 Apr 2013" \* FirstCap 
+ IF nope = "10" \* Upper 
+ =(FALSE()) 
+REF x \# "#,##0" 
+QUOTE "99-1-2020" \@ "M/d/yy" 
+=words \# "$ kk"
+ IF 5 > greeting yes "a no" \* Upper
+ DOCPROPERTY money \# "((("
+DOCPROPERTY Author \@ "M/d/yy" \* 
+REF neg \h \# ".."
+=PRODUCT(-x) 
+ =(7) \# "0.0x" 
+ =OR(-1.5)^+12,345/+greeting <>12.345 / nope <> DEFINED()^words*OR(,5;1.5;0.5)
+=+1000000 \# "0.00"
+ IF "Hello*" = ABC   \* Arabic 
+ =0.0005 \# "  (+," 
+ =neg ^ --x 
+ REF comma \h \# ".$('a'.;" \* MERGEFORMAT 
+=--1000000/3 \# "0.0x"
+=(10< 1000000<=TRUE(big,1,5,3,4528))^NOPE(comma) \* MERGEFORMAT 
+ =7 \# "'a'- ';';"
+ REF neg \h \# "#,##0.00" 
+QUOTE "5" \# "("
+=0.0005/PRODUCT(10,_u +big * MIN(x;INT(2);12,345)=-1e3 - -7 \# "0.00" 
+ =-10 \* FirstCap
+ =1’234 \# "#.##0,00" 
+ IF "abc" == "a?c" \* Upper "a no"
+QUOTE "2013-04-13T10:05:00" \@ "h AM/PM" 
+=-0<greeting \# ".’;0,'a',%" 
+ =1,000 \# "'a'#,+.$;"
+=(1.005) \# "'k)%.'" 
+DOCPROPERTY Author \# "00000"
+ =-3,4528 
+IF "*b*" ! greeting \* Upper no \* MERGEFORMAT
+QUOTE "95.4" \# "000-00-0000"
+=2 \# "0.00"
+ QUOTE "31/02/2020" \@ "yyyy" \* roman 
+ =1234567.891 \# "0) ’%'a';." 
+=-((x) <>nope>=nope) \# "( $+('x" 
+=1’234 \# "#,##0.00;(#,##0.00)"
+ =(12,345) \# "#.##0,00" \* Lower
+QUOTE "0" \# "’,)." \* Upper
+=1 \# "('a';-" 
+=3 \# "0.0x" \* Caps
+=+99999.995 \# "#,##0" 
+DOCPROPERTY Day \# "$( "
+=TRUE^+0.5^(0.0005)<+TRUE \# "%%" \* ROMAN 
+ =words/NOT()
+=1.005 + TRUE 
+ IF greeting <> words yes no 
+=3,4528^1.5 \* Caps
+QUOTE "2020-01-02 03:04:05.678" \@ "dd/MM/yy"
+ =nope> SIGN()% 3,4528 \# "0'-" 
+=1.5 \# "%(#-)."
+=5. \* ARABIC
+ =+comma \# "%'a'%" \* FirstCap 
+REF comma \# "00000"
+QUOTE "5" \@ "mm:ss" \* roman
+ REF neg \h \# "0.00" \* Lower
+ DOCPROPERTY Bytes \@ "yyyy" \* smallcaps
+=1.000 \# "$0.#("
+=.5 \# "0###" 
+=MAX(3 \# ",)'a'.)"
+ =12,345 \# "000-00-0000"
+COMPARE "a?c" == "a?c"   
+REF big \# ".’’" 
+=(1,000) <>x- 3 <> 2.675 
+ =12.345 \# " (;"
+ QUOTE "31-12-2019 23:59" \@ "d. MMMM"
+=3 /2.675-2 \# "#.#" \* Arabic 
+ =MOD(OR(),NOT(FALSE -neg;1 000;12.345,greeting %12,345>= 1e3)+ 2 \# "+0.0;-0.0"
+ =greeting \# "('a'$%"
+ =7 \# "# ##0,00" 
+=1’234 \# "x’)" \*  
+ QUOTE "31-12-2019 23:59" \@ "d 'de' MMMM"
+ =0.0005 \# "((" \* Caps
+=007 \# "0.0x" 
+DOCPROPERTY money \# ".%.k" 
+=TRUE \# "%0,+%).#" 
+=+,5 \* FirstCap 
+=-99999.995 \# "#,##0" \* ROMAN 
+ =SUM(12.345) \# "0 'units'" \* Arabic
+ =neg%3 \# "$###.00" 
+=12.345 \# "# ##0,00" 
+=(3) \# "$#,##0.00;-$#,##0.00;zero" 
+=x \# "0%" \* Lower 
+DOCPROPERTY Money \# "(" 
+=1e3 > +0.0005 ^TRUE > -+comma<> 1,000
+ QUOTE "31/02/2020" \@ "dd.MM.yyyy HH:mm"
+ DOCPROPERTY Day \@ "yyyy-MM-dd" 
+ =12,345 \# "0 'units'"
+ =INT((0.125),(TRUE(comma)/,5^TRUE),-0.5* (.5))
+ QUOTE "95.4" \# "#,##0" \* ROMAN
+ =1’234-MIN(+FALSE >=1,5) \# "x%$'’." \* FirstCap 
+ =PRODUCT( \# "000-00-0000" \* ARABIC 
+ =7 \# "000-00-0000"
+ QUOTE "3 April 2013 14:05" \@ "ddd"
+ =50% \# ".x + k’"
+=-0 \* Lower 
+ =2.675 \# "0$$# " \* Arabic 
+ QUOTE "31/02/2020" \@ "dd.MM.yyyy HH:mm" \* smallcaps 
+ =((1’234)<> .5>=1.000) - (-99999.995) \# "#,##0" 
+ QUOTE "13 Apr 2013" \@ "d MMMM yyyy" \* Lower
+ =3,4528 \# "0.0x" 
+ IF 5.0 >= 5 \* Upper "a no"
+=---3*3 \# ",kk%$k" \* smallcaps 
+ QUOTE "95.4" \# "x$)"
+=x \# "+0.0;-0.0" \* FirstCap
+=neg \# "#,##0" 
+COMPARE 1.5 <= "" yes "a no" 
+ =-comma \# "#,##0"
+=10 \# "()." 
+IF 10 >= "abc" \* Upper "a no" \* ROMAN 
+=words \# " ,'a'k- , "
+ QUOTE "13 Apr 2013" \* Lower
+=SIGN(ABS(1 000 *50%<12.345;x) 
+ QUOTE "99-1-2020" \@ "d. MMMM" \* Upper
+=greeting \# " ."
+=0 \# "'a'$0.-0" 
+ =12,345 \# "0%"
+COMPARE .5 <> -1 "a yes" "a no" 
+ DOCPROPERTY money \# "’"
+=PRODUCT()< (greeting \* ROMAN 
+QUOTE "hello world" \* FirstCap
+ =-x \# "#,##0.00;(#,##0.00)"
+=x1y /+ABS() >=x1y 
+ QUOTE "31/02/2020" \@ "h AM/PM" \* smallcaps
+=TRUE*neg \# "#.##0,00"
+=((.5)+nope>= 12,34,567>comma
+ =10 *7 \* Charformat
+ =(NOPE(007,1) ^ 7 \# "000-00-0000" 
+ QUOTE "3 April 2013 14:05" \@ "HH:mm:ss"
+ QUOTE "31-12-2019 23:59" \@ "M/d/yy" 
+=+0.125 \# ")..)"
+=-IF(comma;PRODUCT((12,345)
+ =(99>(99999.995)<NOPE(-0.5,nope>=2)) 
+=0 \# "0.%#" 
+ COMPARE "5" == greeting \* Upper "a no" \* Arabic 
+ =FALSE() \# "0 'units'" \* smallcaps
+DOCPROPERTY Money \# ",k’’ ; "
+ =SUM( \# ";#+" 
+ QUOTE "31-12-2019 23:59" \@ "yyyy-MM-dd"
+COMPARE "a*" > ABC   \* Charformat 
+ =(0)>2.675 - .5> +1.005 \# "+#'a''-,0," \* Upper
+ IF "5" <> 5 yes  \* Upper 
+ =-12.345 
+=MIN(_u>= AVERAGE(IF(.5),MOD()) \# "k( ’’" 
+DOCPROPERTY Money \# "$###.00"
+ QUOTE "-7" \# "’#'a' (," 
+ IF nope ! .5  "a no" 
+ =99 \# "#,##0.00" \* Lower 
+=12.345 \# "0.0x" \* MERGEFORMAT 
+ =+12.345 \# ").+(+ +"
+ =TRUE \# "%+ "
+ =.5 \# "'a'0));'" \* FirstCap 
+QUOTE "1234.5" \# ",0'a'0" \* Caps
+QUOTE "31-12-2019 23:59" \@ "yy" 
+ =(-12.345 <12.345 <>1 000) <=AND() \# "0)k ('a'" \* Charformat
+ =+_u > TRUE(1234567.891 ^99999.995) \* ARABIC
+ IF "Hello*" > "a b" "a yes" "a no" \* FirstCap
+=0.125 \# "#.#" 
+=-0.0005 
+=99999.995+ (OR(.5,99)^MAX(x1y) >=-x1y
+=12.345 \# "0%"
+ =99 \# "(,).," \* Arabic 
+ QUOTE "-0.75" \# "#,##0" 
+=+99999.995 \# "000-00-0000" 
+ =neg \# "’(" 
+QUOTE "13/04/2013" \@ "h:mm am/pm" \* FirstCap 
+DOCPROPERTY Day \@ "h AM/PM" \* Lower
+=+greeting 
+ =.5 \# "0)-+’)0#"
+ =(sum((1,000 + big);,5=neg+ words>=5.;1,000/ TRUE/x =12,34,567) 
+=+FALSE()>99999.995 \# " k" \* Upper 
+=99 -.5
+QUOTE "0" \# ".+0"
+=7 \# "#,##0" 
+ COMPARE greeting > "5" yes no 
+=99 \* Roman 
+QUOTE "-7" \# "000-00-0000"
+ DOCPROPERTY Money \# ",%%+" 
+ DOCPROPERTY Day \# "00000" 
+ =+(0.0005 /x)-3 
+ =FALSE() \# "- .'a'$" 
+QUOTE "1,234.50" \# "00000" 
+=1’234 \# "0" \* ARABIC 
+DOCPROPERTY Company \@ "dd.MM.yyyy HH:mm" 
+QUOTE "95.4" \# "#k%0" \* FirstCap 
+=-3 
+=MOD(FALSE;7;_u) \# "%+(;.$" 
+ =1000000 \# ")$" 
+=50%*comma \* alphabetic
+REF comma \# "0.0x" \* Caps
+=+ABS(x1y+ROUND(50% *12.345,IF(words),,5)
+REF x \# "#.##0,00"
+ DOCPROPERTY Day \@ "h AM/PM" 
+QUOTE "99-1-2020" \@ "dd.MM.yyyy HH:mm" 
+ =FALSE() \# "'a')0"
+QUOTE "-7" \# "0'a', .0#"
+ QUOTE "1,234.50" \@ "dd.MM.yyyy HH:mm"
+ QUOTE "2020-01-02 03:04:05.678" \@ "d. MMMM"
+ =99999.995 \# "0-k,%"
+=,5-words* SUM(x- big)>=+1 000/ 12.345 \* FirstCap 
+ =x<words \# "kkk"
+=+big \# "$###.00"
+ =007 \# "0%" 
+=007 \# ",.(.+)$" 
+ =,5<>0.125 % x^2.675*+1.000 
+ =MOD(0.0005) \* FirstCap
+ =(10) \# "$###.00" \* Arabic
+QUOTE "-7" \# "0.0x"
+ =TRUE \# ".,$%,(;"
+ =0 \# ")0.(# $"
+REF neg \h \# "0%" 
+ =--7 ^ 3,4528 <=1e3 =big >=(2) \# "# ##0,00"
+=12.345 \# "0" \* smallcaps
+=greeting \# "00.;$00’"
+QUOTE "5" \# " +-," \* alphabetic 
+ =(big) ^(0.0005)<>(2.675) >=2.675 \# "%'a') ." 
+=neg \# "0,00"
+ DOCPROPERTY Company \@ "D MMMM YYYY"
+ QUOTE "95.4" \# ", ,')" \* Lower 
+ =+0 \# "- ((%"
+=10 \# "$###.00" 
+ QUOTE "20200229" \# "0.00"
+=(1.005) \# "'a');’0$" 
+REF neg \h \# "0" 
+COMPARE "a?c" >= 007  no 
+ =+INT(SIGN(greeting)) \# "’, -."
+ =+10 >=(12,345)<3 \# "##'a''a'#0" \*  
+QUOTE "-0.75" \# ")'a';k" 
+DOCPROPERTY money \# "k++#" 
+=12.345 \* FirstCap
+ =SUM() \# "% .+$0" 
+ =-((99)) 
+ DOCPROPERTY Day \# " +;"
+=(1.5) \# "#.##0,00" 
+ =0.0005 >A1%greeting>=neg-1.000 

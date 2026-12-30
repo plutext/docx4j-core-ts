@@ -3,6 +3,7 @@
 // model (`body/3/textbox:0/1` is the second block of the first text box body/3 anchors).
 import type * as wml from '@docx4j/generated-objects-ts/modules/org_docx4j_wml';
 import type * as mce from '@docx4j/generated-objects-ts/modules/org_docx4j_mce';
+import { noEnds, storyItemsOf } from '../fields/mainStory.mjs';
 import { segmentsOf, selectedBranchOf, isElement, ALTERNATE_CONTENT, type HiddenRuns } from './tree.mjs';
 
 /** A text box a paragraph anchors: its `w:txbxContent`, or legacy WordArt's string, which has no paragraphs. */
@@ -14,7 +15,7 @@ export interface AnchoredBox {
 /**
  * The text boxes a paragraph anchors, in the order the text model numbers them (`textbox:0`, `textbox:1`):
  * the drawings, VML pictures and kept `mc:AlternateContent` its runs hold in the accepted view, a hidden
- * run's and a field code's left out, each walked as the text model's `anchored` walks it. In a drawing or a
+ * run's and a field code's left out (not what follows a field with no end, CR-012 section 36.9), each walked as the text model's `anchored` walks it. In a drawing or a
  * shape every `w:txbxContent` (the selected branch of an element, not entered further), and legacy WordArt
  * (a `v:shape` with a `v:textpath` string); nothing in a chart, SmartArt, a picture or an embedded object.
  *
@@ -23,8 +24,10 @@ export interface AnchoredBox {
  */
 export function textBoxesOf(p: wml.P, hidden?: HiddenRuns): AnchoredBox[] {
   const out: AnchoredBox[] = [];
-  // the fields open where the walk is, each true while in its code (from its begin to its separate)
-  const fields: boolean[] = [];
+  // the fields open where the walk is, each with whether it is in its code (from its begin to its separate)
+  const fields: { begin: object; code: boolean }[] = [];
+  let unended: Set<object> | undefined;
+  const inCode = (): boolean => fields.some((f) => f.code && !(unended ??= noEnds(storyItemsOf(p) ?? [{ value: p } as never], true)).has(f.begin));
   segmentsOf(p, {
     hidden,
     visit: (item, _at, _owner, run) => {
@@ -32,13 +35,13 @@ export function textBoxesOf(p: wml.P, hidden?: HiddenRuns): AnchoredBox[] {
       const name = item.name.localPart;
       if (name === 'fldChar') {
         const type = (item.value as wml.FldChar).fldCharType;
-        if (type === 'begin') fields.push(true);
-        else if (type === 'separate') { if (fields.length > 0) fields[fields.length - 1] = false; }
+        if (type === 'begin') fields.push({ begin: item.value as object, code: true });
+        else if (type === 'separate') { if (fields.length > 0) fields[fields.length - 1]!.code = false; }
         else if (type === 'end') fields.pop();
         return;
       }
       const drawn = name === 'drawing' || name === 'pict' || name === 'object' || (item.value as { TYPE_NAME?: string }).TYPE_NAME === ALTERNATE_CONTENT;
-      if (!drawn || fields.includes(true) || hidden?.(run.element.value) === true) return;
+      if (!drawn || inCode() || hidden?.(run.element.value) === true) return;
       boxesIn(item.value, out, 0);
     },
   });

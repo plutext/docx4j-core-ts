@@ -70,7 +70,10 @@ setOutlineReader(async (body: Body, options: unknown, context: unknown, blocks?:
   nameJoinedTables(await readOutline(body, options, context, blocks), body));
 
 async function readOutline(body: Body, options: unknown, context: unknown, blocks?: readonly number[]): Promise<Outline> {
-  const o = optionsOf(options as TextOptionsInit | TextOptions | undefined);
+  // the outline lists what an address reaches: a chunk's paragraphs and SmartArt's lines are none of the body's (CR-012 section 36)
+  const o = optionsOf(options as TextOptionsInit | TextOptions | undefined).copy();
+  o.altchunks = false;
+  o.smartart = false;
   const pkg = body.package_ as unknown;
   const kind = storyOf(body.prefix);
   if (!isPackage(pkg)) {

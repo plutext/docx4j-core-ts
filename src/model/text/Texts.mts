@@ -60,10 +60,13 @@ function isPackage(value: unknown): value is TextPackage {
  *   included, and the glossary, last, under `include: glossary`; hidden text excluded; placeholders
  *   included; a bound control's value from its custom XML part; images' descriptions by an
  *   `ImageDescriber`; the document properties in the metadata.
+ * - **fields**: a field's stored result, or under `fields: update` the result Word's update would give it
+ *   (REQ-506); equations are LaTeX (REQ-604), and SmartArt and a plain-text or WordprocessingML `altChunk` are
+ *   read at their place (REQ-511, REQ-513; CR-012 section 36).
  *
- * **Not yet** (CR-012 section 5): `fields: update` and `embedded: true` are refused (REQ-1001); an equation
- * is its text inside `$...$`, not LaTeX (phase 5b); a chart or SmartArt contributes nothing (5c); an
- * `altChunk` is not expanded and raises `altchunk.not_expanded` (5e).
+ * **Not yet** (CR-012 section 36.8): `embedded: true` is refused (REQ-1001); a chart contributes nothing (phase
+ * 5c, on CR-009); an HTML, XHTML, MHT or RTF `altChunk` is not expanded and raises `altchunk.not_expanded`, there
+ * being no reader for one here.
  *
  * **The package is never changed** (REQ-204): every part is read with `readContents()`, the live tree where
  * the part is unmarshalled and a private one where it is not, so a save afterwards is byte for byte where it
@@ -213,7 +216,7 @@ export async function contextFor(pkg: TextPackage, given: TextContext | undefine
       'view', 'REQ-401', 'invalid');
   }
   context.view = o.view;
-  if (o.includes.has('glossary')) await context.trees.readGlossary();
+  await context.trees.prepare(o);
   return context;
 }
 

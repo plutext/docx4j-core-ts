@@ -211,6 +211,16 @@ docx4j's `text-labels-and-struck.docx`, copied unedited at docx4j `0a0b8e703` wi
 kind of bullet, a numbered heading whose level is followed by a space, and text struck by hand, by a style and in revisions.
 `labels-and-struck.test.mjs` holds its text and Markdown to docx4j's, and builds its other documents in memory from it.
 
+## Fields computed (`fields/`, CR-012 section 36)
+
+docx4j's field probes with what Word 365 showed for them, docx4j's answers for 3,000 field codes and for the 99 committed
+documents holding a field it computes, and the Java that made both. Its own `README.md` says how, `SHA1SUMS` what each file is.
+`fields.test.mjs` reads them. The expression probe is in `fixtures/fields/`.
+
+## Equations as LaTeX (`latex/`, CR-012 section 36)
+
+docx4j's LaTeX for 250 equations, and the Java that made it. `omml-to-latex.test.mjs` reads it.
+
 ## Linked controls, read (`bound-reading/`, CR-012 section 27)
 
 Documents whose content controls are linked to custom XML, with what Word 365 showed: eight of the portfolio's probes with Word's

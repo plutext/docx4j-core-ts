@@ -126,6 +126,8 @@ export class InspectRun {
   readonly undecided: InspectEntry[] = [];
   /** A package read one level down, by the part that holds it. */
   readonly loaded = new Map<Part, unknown>();
+  /** Each such package's store, by the same part: its parts' trees, which the text model reads for the addresses (D7). */
+  readonly stores = new Map<Part, InspectStore>();
   /** The packages being walked, outermost first: on a global stop, what each has not inspected is listed. */
   readonly walking: InspectStore[] = [];
 

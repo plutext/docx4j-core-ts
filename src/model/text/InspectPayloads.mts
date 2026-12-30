@@ -3,6 +3,7 @@
 // tag scanner (this package has no HTML reader, CR-036 D6: docx4j's reading without jsoup); an MHT chunk's HTML parts;
 // and a zip payload's entries decompressed once, counted against the budgets, before the package is loaded.
 import { Unzip, UnzipInflate } from 'fflate';
+import { decodeWindows1252 } from './codePages.mjs';
 import { InspectPayloadLimit, InspectStop, type InspectPayload } from './InspectRun.mjs';
 
 /** What a chunk's markup holds. */
@@ -134,10 +135,10 @@ function latin1(data: Uint8Array, from = 0, to = data.length): string {
  * The decoder a label names, as an HTML reader takes it (the windows-1252 labels as windows-1252); undefined for a label
  * the runtime does not know, or a UTF-16 or UTF-32 one, which bytes read as ASCII cannot be in (docx4j `HtmlChunks.charset`).
  */
-export function charsetDecoder(label: string | undefined): TextDecoder | undefined {
+export function charsetDecoder(label: string | undefined): { decode(bytes: Uint8Array): string } | undefined {
   if (label === undefined) return undefined;
   const l = label.trim().toLowerCase();
-  if (WINDOWS_1252.has(l)) return new TextDecoder('windows-1252');
+  if (WINDOWS_1252.has(l)) return { decode: decodeWindows1252 };
   try {
     const d = new TextDecoder(l);
     return d.encoding.startsWith('utf-16') || d.encoding.startsWith('utf-32') ? undefined : d;
@@ -163,7 +164,7 @@ export function decode(data: Uint8Array): string {
   try {
     return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(data);
   } catch {
-    return new TextDecoder('windows-1252').decode(data);
+    return decodeWindows1252(data);
   }
 }
 

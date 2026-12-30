@@ -1,0 +1,22 @@
+# Fields computed (`fields: update`, CR-012 phase 5a)
+
+What `test/fields.test.mjs` holds the text model's computed fields to. `SHA1SUMS` says what each file is.
+
+- **`probes/`**: docx4j's field probes, copied unedited from `docx4j-core-tests/src/test/resources/fields/` at docx4j `4f78b9c15`
+  (Apache-2.0), with what Word 365 showed for them: Word's text saves (`*-word365.txt`), the results typed from Word's screen
+  (`cr067-phase1/results.txt`), and each field's result under a Windows regional format (`cr089-at/word-*.txt`; its `README.txt`
+  says which is which). The expression probe and Word's save of it are in `../fixtures/fields/`.
+- **`instructions.tsv`**: 3,000 field codes, made at random (formulas, comparisons, pictures, switches, references, properties,
+  symbols and dates, well formed and not), each with docx4j's answer in a document whose decimal symbol is `.` and in one whose
+  decimal symbol is `,`. `␀` is no answer: the field keeps its stored result. `symbols-point.docx` and `symbols-comma.docx` are the
+  two documents (`build.mjs` writes them); the bookmarks are in `java/FieldCases.java`. Left out of the 60,000 cases it was drawn
+  from: a number format (`\* Roman`, `\* ARABIC`) of a value that is no number, where docx4j writes `1`; a formula that comes to infinity;
+  and one of 19 digits, whose last three differ.
+- **`readings.tsv`**: docx4j's text model under `fields: update` on every document under `test/` that is committed, or is a probe
+  here, and holds a field it computes: 99 documents, the three views, each block that holds a field with its text and its fields.
+
+Both were made against docx4j `4f78b9c15` in UTC and en-US, docx4j-core on the class path:
+
+    javac -cp <docx4j> -d <classes> java/*.java
+    java -Duser.timezone=UTC -Duser.language=en -Duser.country=US -cp <classes>:<docx4j> FieldCases java/instructions.txt . instructions.tsv
+    java -Duser.timezone=UTC -Duser.language=en -Duser.country=US -cp <classes>:<docx4j> FieldReadings readings.tsv .. <list of documents, relative to test/>

@@ -23,6 +23,14 @@ import { CORE_PROPERTIES_STOREITEMID, EXTENDED_PROPERTIES_STOREITEMID, StoreItem
 import { parseXml, decodeXmlText } from '../../xml/dom.mjs';
 import { walk } from '@docx4j/generated-objects-ts/builders/wml';
 import type { NoteType } from './TextResult.mjs';
+import type { TextOptions } from './TextOptions.mjs';
+import type * as diagram from '@docx4j/generated-objects-ts/modules/org_docx4j_dml_diagram';
+import { DiagramDataPart } from '../../parts/dml/index.mjs';
+import { AlternativeFormatInputPart } from '../../parts/BinaryPart.mjs';
+import { readChunk } from './altChunks.mjs';
+import { calendarText } from '../calendarText.mjs';
+import type { DocumentPropertiesParts } from '../fields/documentProperties.mjs';
+import type { FieldContext } from '../fields/FieldContext.mjs';
 
 /** As much of a `WordprocessingMLPackage` as a reading uses, so that this module does not import the package. */
 export interface TextPackage {
@@ -49,6 +57,8 @@ export interface TextPackage {
   readonly missingParts?: readonly { readonly partName: string; readonly detail: string }[];
   /** The options it was loaded with, `repair` among them (REQ-207). */
   readonly loadOptions?: { readonly repair?: 'refuse' | 'word' | 'all' };
+  /** The zone an instant is shown in (CR-018), undefined for the runtime's. */
+  readonly dateTimeZone?: string | undefined;
   /** What the load repaired (REQ-207's `repaired`, CR-031). */
   readonly repaired?: 'none' | 'word' | 'own';
 }
@@ -108,6 +118,15 @@ export function storiesOf(part: unknown, root: string, tree: unknown, pkg: unkno
   }
 }
 
+/** A package read one level down (REQ-512, REQ-513), as an inspection read it: the package, and its parts' trees. */
+export interface NestedReading {
+  readonly pkg: unknown;
+  readonly contentsOf: (part: { readonly partName: { readonly name: string } }) => unknown;
+}
+
+/** An `altChunk` read for its expansion (REQ-513): its lines, or the context of the package it holds; undefined where it is not expanded. */
+export type ReadChunk = { readonly lines: readonly string[] } | { readonly context: TextContext } | undefined;
+
 /**
  * The trees one reading walks, each read **privately** where its part was not unmarshalled
  * (`XmlPart.readContents`), so that reading a document costs no part its byte-for-byte round trip
@@ -128,11 +147,19 @@ export class PackageTrees {
   /** Each header and footer part related from the main document part, with its content. */
   readonly headersAndFooters = new Map<Part, wml.Hdr | wml.Ftr>();
   glossary: { part: Part; tree: wml.GlossaryDocument } | undefined;
+  /** Each SmartArt data part a story names, with its content, undefined where it could not be read (REQ-511; `prepare`). */
+  readonly diagrams = new Map<Part, diagram.CTDataModel | undefined>();
+  /** Each `altChunk` part a story names, read for its expansion (REQ-513; `prepare`). */
+  readonly chunks = new Map<Part, ReadChunk>();
+  /** In a reading one level down, the main document part that could not be read: `content.not_read`, and no text (REQ-512). */
+  unreadMain: Part | undefined;
   /** Each story part that could not be read, with the reason: a reading taking it raises `content.not_read` (REQ-801). */
   readonly unreadable = new Map<Part, unknown>();
   settings: wml.CTSettings | undefined;
   /** The document properties under `core`, `app` and `custom` (REQ-515). */
   properties: Record<string, unknown> | undefined;
+  /** The properties parts themselves, which a field reads (REQ-506). */
+  propertiesParts: DocumentPropertiesParts = {};
   /** The resolver, where the package has a styles part that can be read (docx4j makes none without one). */
   resolver: PropertyResolver | undefined;
   /**
@@ -168,10 +195,14 @@ export class PackageTrees {
    */
   private contentsOf: ((part: { readonly partName: { readonly name: string } }) => unknown) | undefined;
 
+  /** @internal An inspection's own reading of a package one level down, by the part holding it (docx4j `Extractor.packages`). */
+  nestedReadingOf: ((part: Part) => NestedReading | undefined) | undefined;
+
   private constructor(readonly pkg: TextPackage | undefined) {}
 
   /** The trees of a package. `contentsOf` is internal (CR-036's record). */
-  static async read(pkg: TextPackage, contentsOf?: (part: { readonly partName: { readonly name: string } }) => unknown): Promise<PackageTrees> {
+  static async read(pkg: TextPackage, contentsOf?: (part: { readonly partName: { readonly name: string } }) => unknown,
+    nested = false): Promise<PackageTrees> {
     const trees = new PackageTrees(pkg);
     trees.contentsOf = contentsOf;
     let main: MainLike | undefined;
@@ -181,7 +212,13 @@ export class PackageTrees {
       main = undefined;
     }
     if (main) {
-      trees.main = { part: main, document: await trees.contents(main) };
+      try {
+        trees.main = { part: main, document: await trees.contents(main) };
+      } catch (e) {
+        if (!nested) throw e;
+        trees.unreadMain = main;                                       // one level down it contributes nothing and is said (REQ-512)
+        return trees;
+      }
       await trees.readStylesAndNumbering(pkg, main);
       trees.settings = await trees.readOrNote(main.documentSettingsPart, 'settings');
       const footnotes = await trees.readStory(main.footnotesPart);
@@ -197,7 +234,12 @@ export class PackageTrees {
         if (content) trees.headersAndFooters.set(part, content);
       }
     }
-    trees.properties = await properties(pkg, (part, role) => trees.readOrNote(part, role));
+    trees.propertiesParts = {
+      core: await trees.readOrNote(pkg.docPropsCorePart, 'core'),
+      app: await trees.readOrNote(pkg.docPropsExtendedPart, 'app'),
+      custom: await trees.readOrNote(pkg.docPropsCustomPart, 'custom'),
+    };
+    trees.properties = properties(trees.propertiesParts);
     await trees.readStores(pkg);
     return trees;
   }
@@ -343,6 +385,47 @@ export class PackageTrees {
     if (this.glossary || !part) return;
     const tree = await this.readStory(part);
     if (tree) this.glossary = { part, tree };
+  }
+
+  /**
+   * What a reading under these options takes besides the stories, read before the walk begins: the glossary where it is
+   * included; each SmartArt data part (REQ-511) and each `altChunk` (REQ-513) a story part names, a chunk's package read
+   * and prepared one level down, its own chunks not (`nested`). Each once, however many readings the trees serve.
+   */
+  async prepare(options: TextOptions, nested = false): Promise<void> {
+    if (options.includes.has('glossary')) await this.readGlossary();
+    const chunks = options.altchunks && !nested;
+    if (!options.smartart && !chunks) return;
+    const hosts = [this.main?.part, ...this.headersAndFooters.keys(), this.footnotes?.part, this.endnotes?.part, this.comments?.part, this.glossary?.part];
+    for (const host of hosts as (Part | undefined)[]) {
+      const rels = host?.getRelationshipsPart(false);
+      for (const rel of rels?.relationships.relationship ?? []) {
+        const part = rels!.getPart(rel);
+        if (options.smartart && part instanceof DiagramDataPart && !this.diagrams.has(part)) {
+          let model: diagram.CTDataModel | undefined;
+          try {
+            model = await this.contents<diagram.CTDataModel>(part);
+          } catch {
+            model = undefined;
+          }
+          this.diagrams.set(part, model);
+        } else if (chunks && part instanceof AlternativeFormatInputPart) {
+          if (!this.chunks.has(part)) this.chunks.set(part, await this.chunk(part));
+          const read = this.chunks.get(part);
+          if (read !== undefined && 'context' in read) await read.context.trees.prepare(options, true);
+        }
+      }
+    }
+  }
+
+  /** An `altChunk` read for its expansion: undefined where it is not expanded, a package of another kind among them. */
+  private async chunk(part: AlternativeFormatInputPart): Promise<ReadChunk> {
+    const inspected = this.nestedReadingOf?.(part);
+    const content = inspected !== undefined ? inspected : await readChunk(part);
+    if (content === undefined || 'lines' in content) return content;
+    const pkg = content.pkg as TextPackage;
+    if (typeof pkg.getMainDocumentPart !== 'function' || typeof pkg.getPropertyResolver !== 'function') return undefined;
+    return { context: new TextContext(await PackageTrees.read(pkg, inspected?.contentsOf, true)) };
   }
 
   /** A part's contents: `readContents()`, or the tree `contentsOf` gives for it. */
@@ -512,7 +595,7 @@ export class PackageTrees {
 
 /**
  * What a story needs from the rest of the document (CR-012 section 4.4): the note references' order, for
- * `[n]`; the numbering states per story, for list labels and `value`; the bookmarks, for `fields: update`;
+ * `[n]`; the numbering states per story, for list labels and `value`; the fields' bookmarks and counters, for `fields: update`;
  * and, made once, each view's plan of what Accept All or Reject All would leave. A call given a context
  * uses it and adds to it, so that the editor's calls over one part at a time, in the order the
  * specification reads the stories (REQ-501), number the notes and count the lists as one reading of the
@@ -532,8 +615,10 @@ export class TextContext {
   readonly numberingStates = new NumberingStates();
   /** The `w:lastRenderedPageBreak`s of the main story so far (REQ-708). */
   pageMarkers = 0;
-  /** The bookmarks' text, by lower-cased name (REQ-506's REF, CR-012 phase 5a). */
-  readonly bookmarks = new Map<string, string>();
+  /** The fields recomputed under `fields: update` (REQ-506): their bookmarks and counters, made as the first is met (`fieldsOver`). */
+  fields: FieldContext | undefined;
+  /** The one `fields` is a fork of, with the bookmarks' texts of a first reading of the document, made once; shared with siblings. */
+  private firstFields: { made?: FieldContext } = {};
   /** Whether the main story has been read under this context, which numbers the notes. */
   mainRead = false;
   /**
@@ -553,6 +638,11 @@ export class TextContext {
     if (!byKey) this.starts.set(container, byKey = new Map());
     if (!byKey.has(key)) byKey.set(key, make());
     return byKey.get(key) as T;
+  }
+
+  /** `fields`, over what `make` gives where no reading in this context or a sibling has met a field yet. */
+  fieldsOver(make: () => FieldContext): FieldContext {
+    return this.fields ??= (this.firstFields.made ??= make()).fork();
   }
 
   /** The package this context reads. */
@@ -587,6 +677,7 @@ export class TextContext {
     const c = new TextContext(this.trees);
     for (const [k, v] of this.plans) c.plans.set(k, v);
     c.starts = this.starts;
+    c.firstFields = this.firstFields;
     return c;
   }
 
@@ -596,23 +687,18 @@ export class TextContext {
     for (const [id, n] of other.endnotes) if (!this.endnotes.has(id)) this.endnotes.set(id, n);
     this.footnoteCount = Math.max(this.footnoteCount, other.footnoteCount);
     this.endnoteCount = Math.max(this.endnoteCount, other.endnoteCount);
+    this.fields ??= other.fields;                                      // and the counters its fields left
   }
 }
 
 // --- the document properties (REQ-515; docx4j `Metadata`) --------------------------------------------
 
-/** How `properties` reads a part: undefined where it cannot be, the part noted under its role (CR-012 section 28.5). */
-type PartReader = <T>(part: XmlPart<T> | undefined, role: UnreadPart) => Promise<T | undefined>;
-
 /** The properties under `core`, `app` and `custom`, each where the package has that part and it can be read. */
-async function properties(pkg: TextPackage, read: PartReader): Promise<Record<string, unknown>> {
+function properties(parts: DocumentPropertiesParts): Record<string, unknown> {
   const out: Record<string, unknown> = {};
-  const c = await read(pkg.docPropsCorePart, 'core');
-  if (c) out.core = coreProperties(c);
-  const a = await read(pkg.docPropsExtendedPart, 'app');
-  if (a) out.app = appProperties(a);
-  const x = await read(pkg.docPropsCustomPart, 'custom');
-  if (x) out.custom = customProperties(x);
+  if (parts.core) out.core = coreProperties(parts.core);
+  if (parts.app) out.app = appProperties(parts.app);
+  if (parts.custom) out.custom = customProperties(parts.custom);
   return out;
 }
 
@@ -682,27 +768,4 @@ function customValue(p: custom.Properties.Property): unknown {
   if (p.cy !== undefined) return p.cy;
   if (p.error !== undefined) return p.error;
   return undefined;
-}
-
-/** An XML calendar as its lexical form. */
-export function calendarText(date: unknown): string | undefined {
-  if (date === undefined || date === null) return undefined;
-  if (typeof date === 'string') return date;
-  const c = date as { year?: number; month?: number; day?: number; hour?: number; minute?: number; second?: number; fractionalSecond?: number; timezone?: number };
-  if (typeof c.year !== 'number') return String(date);
-  const p2 = (n: number | undefined): string => String(n ?? 0).padStart(2, '0');
-  let out = `${String(c.year).padStart(4, '0')}-${p2(c.month)}-${p2(c.day)}`;
-  if (c.hour !== undefined) {
-    out += `T${p2(c.hour)}:${p2(c.minute)}:${p2(c.second)}`;
-    if (c.fractionalSecond) out += String(c.fractionalSecond).replace(/^0/, '');
-  }
-  if (c.timezone !== undefined) {
-    if (c.timezone === 0) out += 'Z';
-    else {
-      const sign = c.timezone < 0 ? '-' : '+';
-      const minutes = Math.abs(c.timezone);
-      out += `${sign}${p2(Math.floor(minutes / 60))}:${p2(minutes % 60)}`;
-    }
-  }
-  return out;
 }

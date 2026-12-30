@@ -102,7 +102,7 @@ test('CR-032 D1: docx4j\'s tables, cases 119 and 120: the tokens in the three vi
   assert.equal(checked, 3 * 28, 'twenty-eight rows, three views');
 });
 
-test('CR-032: the tables\' with_option column is Word\'s text, and this package reads Word\'s profile alike where it can (no fields: update here)', async () => {
+test('CR-032: the tables\' with_option column is Word\'s text, and this package reads Word\'s profile alike, its fields updated', async () => {
   const engine = textsAdapter();
   const tokens = table(join(dir, 'expected-tokens.tsv'));
   const suite = tokens.map((r) => r.token);
@@ -110,9 +110,8 @@ test('CR-032: the tables\' with_option column is Word\'s text, and this package 
     const word = readFileSync(join(dir, `${name}-word365-utf8.txt`), 'utf8').replace(/^﻿/, '');
     const rows = tokens.filter((r) => r.case === CASE[name]);
     for (const row of rows) verify(word, row.token, row.with_option, `${row.case}:${row.token}: Word's text`, suite);
-    // the profile without fields: update, which this package doesn't implement (CR-012 phase 5a): every row not about a field
-    const out = await engine.extract(join(dir, `${name}.docx`), 'accepted', 'profile: word-text; list_labels: true', 'txt');
-    for (const row of rows.filter((r) => !/REQ-506/.test(r.statements))) {
+    const out = await engine.extract(join(dir, `${name}.docx`), 'accepted', 'profile: word-text; list_labels: true; fields: update', 'txt');
+    for (const row of rows) {
       verify(out.text, row.token, row.with_option, `${row.case}:${row.token}: profile word-text`, suite);
     }
   }

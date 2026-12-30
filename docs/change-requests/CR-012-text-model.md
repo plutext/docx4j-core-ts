@@ -32,7 +32,7 @@ in a kept `mc:AlternateContent`, reading and editing, as the editor asked (Jason
 asks re Q1, Q2"), in phase 4. It also records a defect in 0.5.0 that the rule closes: edits over a
 paragraph-level element's text land outside it. Until then such an edit throws `NotSupportedError`
 (section 12.4, Jason: "yes to all 3 questions"), implemented 2026-10-20 and superseded by phase 4 before any release (0.6.0 has phase 4's form, not the refusal),
-which reads and edits the branch (section 17.3). Sections 18 and 19 (2026-10-22, from check 53) proposed, to schedule later: a control showing its placeholder reads as empty, and a deleted paragraph mark reads as nothing, in Word's default view. What each left to measure is in check 58, written and run 2026-10-23 (Jason: "one check 58 first"); both implemented the same day to its answers (section 18.1), released in 0.6.0. Phase 6 implemented 2026-10-23 (Jason: "move this repo's parity test setup to the 17.3.4 release and cut CR-012's block-model goldens from that release"), committed `2db03f3`: the parity on the docx4j 17.3.4 release with no answer moved, and `TextHarness`'s 282 goldens, four readings of every document under `test/fixtures/` and `test/text-extraction/`, at zero differences outside the content phase 5 and REQ-303 govern; one defect found and fixed, a picture's `descr` and `title` where the element has none (section 20). Section 21 (2026-10-23, docx4j CR-056's hand-off; Jason: "yes, do it before the next release; as a CR-012 section"): the Markdown writes a link whose target's scheme isn't allowed (`javascript:`) as its text, with no link, as docx4j's does since `84ee9741c`; implemented the same day. Section 21.1 (docx4j `30fb41024`, WD 0.33's REQ-703): a CriticMarkup marker's author and date are written as text, escaped, not raw with the braces; implemented the same day. Section 21.2 (2026-10-23, from docx4j-python's review): a target refused once its character references are decoded (`javascript&#58;`), in `LinkTargets.isSafe`, as docx4j fixed it the same day. Section 33 (2026-12-29, docx4j `0a0b8e703`, WD 0.111 and 0.112; Jason: "yes"): list labels in the text by default, struck text between `~~` in plain text too, and each view reading the formatting its resolved document has; the default text output changes; the text goldens cut again from that commit; implemented the same day, unreleased. Section 34 (2026-12-29; Jason: "do the 2 fixes"): `listLabels()` and `listString` don't count a paragraph tracked as deleted, as Office JS (the Word round `core-ts-delcount-labels`), and Markdown writes a list label in a table cell (docx4j `c76369b03`); implemented the same day, unreleased; the `markup` view's count is section 35. Section 35 (2026-12-29, docx4j `b07c6ff2e`, WD 0.113; Jason: "yes"): in the `markup` view a deleted or moved-away paragraph has its number in the original and any other its accepted number, as Word prints them; implemented the same day, unreleased. Section 27 (proposed 2026-11-02; Jason, 2026-12-30: "yes"): a linked control reads as Word shows it, every type of it, by the portfolio's policy, and a repeating section as an item for each node, held to docx4j `4f78b9c15`, whose five moved goldens are taken; what `repair: 'word'` reads there it doesn't yet fill or save; and a table of hundreds of linked rows is read and filled in under a second, not minutes; implemented 2026-12-30, unreleased.
+which reads and edits the branch (section 17.3). Sections 18 and 19 (2026-10-22, from check 53) proposed, to schedule later: a control showing its placeholder reads as empty, and a deleted paragraph mark reads as nothing, in Word's default view. What each left to measure is in check 58, written and run 2026-10-23 (Jason: "one check 58 first"); both implemented the same day to its answers (section 18.1), released in 0.6.0. Phase 6 implemented 2026-10-23 (Jason: "move this repo's parity test setup to the 17.3.4 release and cut CR-012's block-model goldens from that release"), committed `2db03f3`: the parity on the docx4j 17.3.4 release with no answer moved, and `TextHarness`'s 282 goldens, four readings of every document under `test/fixtures/` and `test/text-extraction/`, at zero differences outside the content phase 5 and REQ-303 govern; one defect found and fixed, a picture's `descr` and `title` where the element has none (section 20). Section 21 (2026-10-23, docx4j CR-056's hand-off; Jason: "yes, do it before the next release; as a CR-012 section"): the Markdown writes a link whose target's scheme isn't allowed (`javascript:`) as its text, with no link, as docx4j's does since `84ee9741c`; implemented the same day. Section 21.1 (docx4j `30fb41024`, WD 0.33's REQ-703): a CriticMarkup marker's author and date are written as text, escaped, not raw with the braces; implemented the same day. Section 21.2 (2026-10-23, from docx4j-python's review): a target refused once its character references are decoded (`javascript&#58;`), in `LinkTargets.isSafe`, as docx4j fixed it the same day. Section 33 (2026-12-29, docx4j `0a0b8e703`, WD 0.111 and 0.112; Jason: "yes"): list labels in the text by default, struck text between `~~` in plain text too, and each view reading the formatting its resolved document has; the default text output changes; the text goldens cut again from that commit; implemented the same day, unreleased. Section 34 (2026-12-29; Jason: "do the 2 fixes"): `listLabels()` and `listString` don't count a paragraph tracked as deleted, as Office JS (the Word round `core-ts-delcount-labels`), and Markdown writes a list label in a table cell (docx4j `c76369b03`); implemented the same day, unreleased; the `markup` view's count is section 35. Section 35 (2026-12-29, docx4j `b07c6ff2e`, WD 0.113; Jason: "yes"): in the `markup` view a deleted or moved-away paragraph has its number in the original and any other its accepted number, as Word prints them; implemented the same day, unreleased. Section 27 (proposed 2026-11-02; Jason, 2026-12-30: "yes"): a linked control reads as Word shows it, every type of it, by the portfolio's policy, and a repeating section as an item for each node, held to docx4j `4f78b9c15`, whose five moved goldens are taken; what `repair: 'word'` reads there it doesn't yet fill or save; and a table of hundreds of linked rows is read and filled in under a second, not minutes; implemented 2026-12-30, unreleased. Phase 5 in part (section 36; Jason, 2026-12-30: "now build the parts of CR-012 phase 5 which aren't blocked"): 5a (`fields: update`), 5b (equations as LaTeX), 5c's SmartArt and 5e's plain-text and WordprocessingML chunks, held to docx4j `4f78b9c15`; implemented 2026-12-30, unreleased; 5c's charts wait on CR-009 and 5d (embedded packages) on section 22's D2 and D3. The default text output changes: an equation is LaTeX, and SmartArt and such chunks are read.
 
 ## 1. Why
 
@@ -357,12 +357,12 @@ Declared as not implemented when phase 3 lands, each pending in the suite until 
 
 | Statement | What it needs | Phase |
 |---|---|---|
-| REQ-506 `fields: update` | field-code parsing, the property and bookmark resolvers, the `\@` and `\#` switches (docx4j `FieldUpdater`, `FormattingSwitchHelper`) | 5a |
-| REQ-604 math as LaTeX | a port of `OmmlToLatex`. Until then the walk writes each equation's `m:t` text inside the delimiters, REQ-604's form for an equation that can't be converted, and the statement stays pending | 5b |
+| REQ-506 `fields: update` | field-code parsing, the property and bookmark resolvers, the `\@` and `\#` switches (docx4j `FieldUpdater`, `FormattingSwitchHelper`) | 5a, implemented 2026-12-30 (section 36.4) |
+| REQ-604 math as LaTeX | a port of `OmmlToLatex`. Until then the walk writes each equation's `m:t` text inside the delimiters, REQ-604's form for an equation that can't be converted, and the statement stays pending | 5b, implemented 2026-12-30 (section 36.1) |
 | REQ-511 charts | `ChartTable` and `ChartDescription`: this package's CR-009, docx4j CR-047's 33 goldens | 5c, after CR-009 |
-| REQ-511 SmartArt | the data part's text | 5c |
+| REQ-511 SmartArt | the data part's text | 5c, implemented 2026-12-30 (section 36.2) |
 | REQ-512 embedded | a docx through the model, a pptx's slides, an xlsx's used range through its number formats (a formatter port) | 5d |
-| REQ-513 altChunk | text and docx/Flat OPC chunks. XHTML, MHT and HTML chunks need an importer. The adapter advertises "xhtml importer absent", as the goldens were cut | 5e |
+| REQ-513 altChunk | text and docx/Flat OPC chunks. XHTML, MHT and HTML chunks need an importer. The adapter advertises "xhtml importer absent", as the goldens were cut | 5e, implemented 2026-12-30 but for those (section 36.3) |
 | REQ-203 Strict | a conversion on load, which CR-001 section 17.6 left out | not in this CR |
 | `symbols: unicode`, `math: unicodemath` | refused, as docx4j refuses them | not in this CR |
 
@@ -4156,3 +4156,148 @@ two counts, so a story without one costs nothing more.
   text left before a content control takes the properties of the control's first paragraph. The live count skips every deleted
   mark, so in `17-text-left` it gives "1." where the accepted view has "3.". docx4j does the same. What Word prints there is
   unmeasured, and docx4j-ce has it down for its next round.
+
+## 36. Phase 5, the parts nothing blocks: fields, equations, SmartArt and chunks (2026-12-30)
+
+Jason, 2026-12-30: "now build the parts of CR-012 phase 5 which aren't blocked". That is 5a, 5b, 5c's SmartArt and 5e. Charts wait
+on CR-009, and embedded packages (5d) on section 22's D2 and D3 and a number formatter for workbooks. The oracle is docx4j
+`4f78b9c15`, its 17.3.10's code.
+
+**The default text output changes** in four ways: an equation is LaTeX between `$`, SmartArt's text comes after the paragraph
+holding it, a plain-text or WordprocessingML `altChunk` is read at its place, and a field with no end no longer hides what follows it
+(36.9). `math: latex`, `smartart: true` and
+`altchunks: true` were always the defaults; the content was missing. `smartart: false` and `altchunks: false` leave theirs out.
+`fields: update` is off by default.
+
+### 36.1 Equations as LaTeX (5b, REQ-604)
+
+`src/model/math/`: `OmmlToLatex`, a port of docx4j's, exported. An equation holding something outside its subset throws
+`OmmlMathException`, and the text model then writes the equation's text, as REQ-604 has it. The view's revisions are respected
+inside an equation, CR-041's nested ones too. There is no LaTeX or MathML reader here.
+
+### 36.2 SmartArt (5c, REQ-511)
+
+`src/model/text/drawings.mts`. A diagram's text is its data part's, in the diagram's order (the `parOf` links by `srcOrd`), a
+paragraph for each line at `<paragraph>/smartart:N/i`. A data part that can't be read raises `content.not_read`.
+
+### 36.3 Chunks (5e, REQ-513)
+
+`src/model/text/altChunks.mts`:
+- **plain text** is a paragraph for each line, decoded by its byte-order mark, else as UTF-8, else as windows-1252;
+- **a .docx or Flat OPC chunk** is read one level down, its blocks at `<chunk>/altchunk:0/...`, its notes numbered on their own;
+  its own chunks aren't expanded, and a warning about it names the chunk's part, the one a host can find;
+- **HTML, XHTML, MHT and RTF** aren't expanded: there is no reader for them here. Each raises `altchunk.not_expanded` with its part
+  and content type, as before.
+
+Parts are read before the walk (`PackageTrees.prepare`), since the walk is synchronous and a part's bytes aren't. The inspector
+gives a finding in a chunk or a diagram its address there.
+
+**`outline()` leaves both out.** It lists what an address reaches, and neither a chunk's paragraph nor a diagram's line is one of
+the body's, so the editor's outline doesn't change.
+
+### 36.4 Fields computed (5a, REQ-506, REQ-523, REQ-524)
+
+`src/model/fields/`, internal: the field code's parser, formulas, `IF` and `COMPARE`, the three formatting switches, dates, document
+properties, list numbers, counts, and one table of evaluators (`computeField`). `fields: update` computes what docx4j's text model
+computes: `=`, `IF`, `COMPARE`, `SET`, `REF`, `NOTEREF`, `SEQ`, `SECTION`, `QUOTE`, `ASK`, `FILLIN`, `SYMBOL`, `LISTNUM` and the `AUTONUM`s,
+`NUMWORDS`, `NUMCHARS`, `DOCPROPERTY`, `DOCVARIABLE`, `INFO`, the properties' own fields (`TITLE`, `CREATEDATE`, `SAVEDATE`, `TEMPLATE`, ...),
+and `FORMTEXT`'s default text. Every other field, a locked one, a `REF` for a paragraph's number or place, and one whose computing
+gives an error REQ-506 doesn't show, keeps its stored result. `DATE`, `TIME`, `PRINTDATE`, `PAGE` and `PAGEREF` are never computed. A computed field has `updated: true` on its `TextField`, and its text no `officeOffset`.
+
+- **Nested fields** are computed first and given to the outer one.
+- **A `REF` before its bookmark** reads the bookmark's text as the document stores it, from a first reading made when the first
+  field is met; one after it, the text as computed.
+- **Numbers** are in the symbols the document records (`w:decimalSymbol`, `w:listSeparator`), whatever the host's.
+- **Dates** are in the package's zone (`pkg.dateTimeZone`, CR-018), their names from `Intl`, their default form and AM/PM from Windows'
+  own table (`windowsDateFormats.generated.mts`, 574 cultures). `Intl` is never let fall back to the host's language.
+- **Block by block** (section 17.13): a block's counters and bookmarks are those the blocks before it leave, and the first
+  reading is shared by a context's siblings, so a block costs about 1 ms after the first.
+
+Without `update` two things change. A list number's stored result is left out, as Word leaves it out (REQ-506), and a `SYMBOL`'s
+character is always given. A nested field's stored result, which Word writes as `w:instrText` after the `separate`, is now that field's
+result in the block model, as docx4j has it.
+
+### 36.5 Properties parts that can't be read
+
+`WD 0.72 (4)`, `defect (d)` and `defect (e)` of `broken-part/` are claimed: a field reading such a part takes it as absent, and
+`part.not_read` says so once. Of that suite only `WD 0.72 (3)` is left, 18 rows.
+
+### 36.6 How it was checked
+
+- **The suite.** `phase0/` 1,406 rows pass and 413 wait (1,159 and 655 before); `broken-part/` 1,299 and 18 (564 and 753);
+  `compact/` 201 and 15 (195 and 21); `dpp/` as it was. REQ-506, REQ-513 and REQ-604 are claimed. The whole-document goldens agree but
+  for the chart's lines.
+- **Equations.** 250 of them, docx4j's LaTeX for each (`test/latex/`), the ten it refuses refused.
+- **The evaluators.** 60,000 random field codes in two sets of number symbols against docx4j's own; every answer the same but for
+  36.7's. 3,000 of them are committed (`test/fields/instructions.tsv`).
+- **docx4j's field probes**, 133 documents, four readings each: the same but for the dates of 36.7 and one document (36.8).
+- **1,685 documents**, four readings each: no field differs but for those dates.
+- **Word 365.** docx4j's rounds for these fields, read here against Word's own results: 115 formulas and conditions, 25
+  fields of references and properties, 49 list numbers, the counts, six documents lacking properties, and numbers and dates under en-AU,
+  de-DE and fa-IR. Each difference is docx4j's too, with its reason in `fields.test.mjs`.
+- **Runtimes.** The new tests pass on Node 18, 20, 22 and 24. Node 20's own decoder reads `windows-1252` as ISO-8859-1, so that a
+  curly quotation mark in a plain-text chunk came out as a control character; it is decoded with this package's own table now
+  (`decodeWindows1252`), and so is an HTML chunk in the inspector, which had the same fault.
+- **SmartArt and chunks.** 25 documents built for `text-chunks.test.mjs`, each read alike by docx4j but for CR-037's warning.
+
+### 36.7 Where it departs from docx4j
+
+- **A date's names are in the language of the field's own runs**, as REQ-524 and Word 365 have it. docx4j's text model uses the
+  document's for every field.
+- **A number format of a value that is no number** (`\* Roman` of a word) leaves the value; docx4j writes `1`.
+- **`NUMWORDS`** counts words divided by a tab or a line break as two, and counts text moved in; docx4j doesn't.
+- **`part.not_read`** is raised for a properties part a field reads, as REQ-801 asks; docx4j raises none there.
+- **`USERNAME`, `USERINITIALS`, `USERADDRESS`, `FILENAME` and `FILESIZE`** keep their stored results: a package here knows no user
+  and no file name.
+- **A formula that comes to infinity** keeps its stored result; docx4j writes `∞`.
+
+### 36.8 Left, and found
+
+- **Left:** charts (CR-009); embedded packages, and with them `embedded: true`, still refused; an HTML reader; `WD 0.72 (3)`.
+- **A field with no end** hid what followed it: section 36.9.
+- **`fields/cr067-dates/date-forms-r1.docx`**, a docx4j probe, can't be read here at all: a revision's `w:date` with no time
+  (`2024-02-03`) fails the main part in the runtime. The objects package's CR-028 (2026-12-30, unreleased when this was written)
+  reads it as Word does, as midnight with no zone. `dates.test.mjs` pins the failure until the range is raised. Found with it, and
+  fixed here: a `w:date` with a time but no offset gave an invalid `TrackedChange.date`, since the runtime gives an absent zone as
+  NaN (`zoneMinutes`, `model/calendarText.mts`).
+- **A `DOCPROPERTY` date that ends in `Z`** isn't reformatted by its `\@` picture, here and in docx4j; Word does.
+
+### 36.9 A field with no end (2026-12-30)
+
+Jason: "can you fix the unclosed fields issue and ask docx4j agent to do the same?"
+
+A complex field whose `end` its story doesn't hold used to hide the rest of the story, in docx4j's text model as in this one:
+
+| The field | Default reading | `fields: update` |
+|---|---|---|
+| Computed (`= 1+1`), with a `separate` | right | the result, then nothing |
+| Any, with no `separate`, or a `begin` alone | nothing after the `begin` | the same |
+| `SET`, a list number, a table of contents (`toc: false`) | nothing after the `separate` | the same, a list number's own number shown |
+| `HYPERLINK` | the text, all of it the link's | the same |
+
+Of the default reading, the second row and the table of contents are in every release since 0.6.0, and the `SET` in 0.9.0; the list
+number, and all of `fields: update`, were never released.
+
+**The rule.** Each `end` closes the last `begin` still open, in one story, over the runs the view reads. What is open where the story
+ends has no end and is no field: it isn't computed, counts nothing, sets no bookmark, links and hides nothing, and has no `TextField`.
+What follows its `begin` is the document's text, a `w:t` before its `separate` included. Its code shows under `field_codes` alone.
+Later fields are computed as ever. So the text model and `Body.text`, which never hid any of it, now agree on all these shapes.
+
+**Word hasn't been asked** what it shows or saves for such a file, and the WD is silent. The rule is the one that loses no text.
+
+**How.** `Extractor.hasNoEnd`: the first `begin` met in a story has the whole story's field characters paired, in the view, once for a
+context (`noEndsIn`). Content read on its own is looked up in the story it is in, through its parents, so that the first paragraph of
+an ordinary table of contents is still in it. `ListNumbers`, which counted every later `LISTNUM` as inside such a field, and the
+`textbox:` addresses (`textBoxesOf`) go by `noEnds` in `fields/mainStory.mts`.
+
+**Checked.** Thirteen shapes in six readings, whole and by block, against `Body.text`; an end tracked as deleted, by view; 6,000 such
+fields in the time of 6,000 whole ones; the 1,685 documents of 36.6, four readings each, unchanged, none holding such a field.
+
+**The inspector** reported a field at its `end`, so an `INCLUDETEXT` or a `DDEAUTO` with none went unsaid. It reports each such field too
+now, after the others, by the code read while it was the innermost open; a `begin` with no code gives no finding. docx4j's rule, and its order.
+
+**docx4j** has the same rule (its CR-046 section 13, `FieldWithNoEndTest`, 2026-12-30), and the shapes of `fields.test.mjs` read there as
+here.
+
+**Left.** A Word round. A box in the code of a field that is whole, but whose code runs into the next paragraph, is still
+numbered by `textBoxesOf` as it was.

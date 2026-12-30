@@ -174,10 +174,8 @@ let includeCommentsNoticed = false;
  * Every option name and value of WD section 10 is accepted by `set`. Some values are not implemented,
  * and `Texts.of` refuses them with a `TextOptionError` naming the statement rather than ignoring them
  * (REQ-1001): `math: unicodemath` and `symbols: unicode`, as docx4j refuses them (no converter, no glyph
- * tables), and, until CR-012 phase 5, `fields: update` (REQ-506) and `embedded: true` (REQ-512). The
- * defaults `charts`, `smartart` and `altchunks` are accepted, and until phase 5 a chart or SmartArt
- * contributes nothing and an `altChunk` is not expanded, raising `altchunk.not_expanded` (CR-012
- * section 5).
+ * tables), and, until CR-012 phase 5d, `embedded: true` (REQ-512). The default `charts` is accepted, and
+ * until this package types the chart parts (CR-009) a chart contributes nothing.
  */
 export class TextOptions {
   view: TextModelView = 'accepted';
@@ -408,7 +406,7 @@ export class TextOptions {
 
   /**
    * Throws for a value this package does not honour (REQ-1001: documented, and refused rather than
-   * ignored): the two docx4j refuses, and the two whose statements wait on CR-012 phase 5.
+   * ignored): the two docx4j refuses, and `embedded: true`, which waits on CR-012 phase 5d.
    */
   checkImplemented(): void {
     if (this.math === 'unicodemath') {
@@ -416,9 +414,6 @@ export class TextOptions {
     }
     if (this.symbols === 'unicode') {
       throw new TextOptionError('Not implemented (WD REQ-1001): symbols: unicode (no glyph tables for Symbol and Wingdings)', 'symbols', 'REQ-601', 'not_implemented');
-    }
-    if (this.fields === 'update') {
-      throw new TextOptionError('Not implemented yet (WD REQ-1001): fields: update (REQ-506, CR-012 phase 5a)', 'fields', 'REQ-506', 'not_implemented');
     }
     if (this.embedded) {
       throw new TextOptionError('Not implemented yet (WD REQ-1001): embedded: true (REQ-512, CR-012 phase 5d)', 'embedded', 'REQ-512', 'not_implemented');

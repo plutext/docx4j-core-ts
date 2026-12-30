@@ -5,15 +5,18 @@
 // run with its revision. Nothing in the package is changed (REQ-204): every tree here was read before the
 // walk began (`Texts`), privately where its part was not unmarshalled.
 //
-// Not yet here (CR-012 section 5, phase 5): fields computed under `fields: update` (5a, refused by
-// `TextOptions`), math as LaTeX (5b: an equation is its m:t text inside the delimiters, REQ-604's fallback),
-// charts and SmartArt (5c: nothing), embedded packages (5d, refused) and an altChunk's expansion (5e: not
-// expanded, `altchunk.not_expanded`).
+// Not yet here (CR-012 section 36.8): charts (phase 5c, on CR-009: nothing) and embedded packages (5d, refused by
+// `TextOptions`); and an HTML, XHTML, MHT or RTF altChunk, which this package has no reader for (not expanded,
+// `altchunk.not_expanded`).
 import type * as wml from '@docx4j/generated-objects-ts/modules/org_docx4j_wml';
+import type * as math from '@docx4j/generated-objects-ts/modules/org_docx4j_math';
 import type * as mce from '@docx4j/generated-objects-ts/modules/org_docx4j_mce';
 import type { Part } from '../../parts/Part.mjs';
 import type { PartWarning } from '../../opc/mce/preprocessor.mjs';
 import { AlternativeFormatInputPart } from '../../parts/BinaryPart.mjs';
+import { DiagramDataPart } from '../../parts/dml/index.mjs';
+import { chunkContentType } from './altChunks.mjs';
+import { smartArtLines } from './drawings.mjs';
 import type { PropertyResolver } from '../properties/PropertyResolver.mjs';
 import type { CellContext, TableContext } from '../properties/table.mjs';
 import type { Emulator, NumberingResult } from '../listnumbering/Emulator.mjs';
@@ -30,6 +33,12 @@ import {
 import { type TextContext, type PackageTrees, type UnreadPart } from './TextContext.mjs';
 import { revisionDateText } from '../content/tracking.mjs';
 import { normalize } from './normalize.mjs';
+import { OmmlToLatex } from '../math/OmmlToLatex.mjs';
+import { computeField } from '../fields/computeField.mjs';
+import { type ComputedState, FieldContext } from '../fields/FieldContext.mjs';
+import { FieldInstruction } from '../fields/FieldInstruction.mjs';
+import { isListNumber, storyItemsOf } from '../fields/mainStory.mjs';
+import { symbolFieldText } from '../fields/SymbolField.mjs';
 import { isSymEx, symExText } from '../../opc/mce/symEx.mjs';
 import { enhanceXPath, repeatXPathBase } from '../customxml/repeatXPath.mjs';
 import { LinkedPlace, type Control } from './linkedPlace.mjs';
@@ -54,7 +63,7 @@ const DECORATIVE_EXT = '{C183D7F6-B498-43B3-948B-1728B52AA6E4}';
 const SVG_BLIP_EXTENSION = '{96DAC541-7B7A-43D3-8B79-37D633B846F1}';
 
 /** The run items that open, divide, close or instruct a complex field: all `fieldsAtBlocks` reads of a run. */
-const FIELD_ITEMS = new Set(['fldChar', 'instrText', 'delInstrText']);
+const FIELD_ITEMS = new Set(['fldChar', 'instrText', 'delInstrText', 'br', 'cr']);
 
 /** How the view is read (docx4j `Extractor.Mode`). */
 export type ExtractorMode =
@@ -258,8 +267,14 @@ class FieldState {
   link: string | undefined;
   /** A table of contents under `toc: false` (D12): nothing of it is read. */
   toc = false;
-  /** A SET field: its stored result is never shown (Word hides it; REQ-505, CR-012 section 26). */
+  /** A SET field, or a list number under `fields: cached`: its stored result is never shown (REQ-505, REQ-506). */
   hiddenResult = false;
+  /** Its story doesn't hold its end: it is no field, and hides nothing (CR-012 section 36.9). */
+  noEnd = false;
+  /** The `w:fldChar` that began it, which a list number is found by. */
+  begin: wml.FldChar | undefined;
+  /** The language in effect on the run that began it, in which its date is written (REQ-524). */
+  language: (() => string | undefined) | undefined;
   /** Where its code's runs begin, for a table of contents' to be taken out again. */
   codeBlock: TextBlock | undefined;
   codeStart = 0;
@@ -278,12 +293,17 @@ class FieldState {
     f.link = this.link;
     f.toc = this.toc;
     f.hiddenResult = this.hiddenResult;
+    f.begin = this.begin;
+    f.language = this.language;
     return f;
   }
 }
 
-/** The complex fields open where a container's blocks begin, by the block's index (`Extractor.fieldsAtBlocks`). */
-export type BlockStarts = ReadonlyMap<number, readonly FieldState[]>;
+/**
+ * What a container's blocks begin inside and after, by the block's index (`Extractor.fieldsAtBlocks`): the complex fields
+ * open there, and, under `fields: update`, what the fields before leave (their counters and bookmarks).
+ */
+export type BlockStarts = ReadonlyMap<number, { readonly open: readonly FieldState[]; readonly left?: ComputedState | undefined }>;
 
 /** The state of a run-level walk: the revision and the control the runs are in. */
 class RunState {
@@ -315,7 +335,7 @@ const REPEAT_BUDGET = 5_000_000;
 /** Where a run's text came from, for its `source` and `officeOffset`. */
 interface ItemSource { run: wml.R; item: Element }
 
-/** What follows its anchoring paragraph, or the table its anchor is in (REQ-511, REQ-518): a text box, legacy WordArt. */
+/** What follows its anchoring paragraph, or the table its anchor is in (REQ-511, REQ-518): a text box, legacy WordArt, SmartArt. */
 interface Anchored {
   prefix: string;
   emit(x: Extractor, anchoring: Story, sink: TextBlock[]): void;
@@ -435,6 +455,10 @@ class Story {
   /** What was anchored since the last flush, to follow its anchor (or its table). */
   readonly pending: Anchored[] = [];
   tableDepth = 0;
+  /** The whole story's items, in which a field's end is looked for: what `blocks` is first given, unless set before. */
+  items: Element[] | undefined;
+  /** The `w:fldChar`s of the story that begin a field with no end, once one is met (`Extractor.hasNoEnd`). */
+  noEnds: ReadonlySet<object> | undefined;
   /** The table cell the walk is in, for the resolver's table context; undefined outside a table of this story. */
   cell: CellFrame | undefined;
   /** The sections ended so far (the main story only). */
@@ -514,14 +538,20 @@ export class Extractor {
   private readonly warned = new Set<string>();
   /** The parts this reading took a story from, for what the walk can't meet (`partWarningsUnmet`). */
   readonly storyParts = new Set<Part>();
-  /** What every address this extraction makes starts with. */
+  /** What every address this extraction makes starts with: empty, or a chunk's address and a slash. */
   root = '';
+  /** True for a reading one level down (an `altChunk`'s): none of its own chunks are expanded, and no metadata (REQ-513). */
+  private isNested = false;
   /** The run properties a paragraph style and character style give, by their ids. */
   private readonly styleRPrCache = new Map<string, wml.RPr | undefined>();
-  /** Bookmarks open in the walk, by id (REQ-506's REF, phase 5a). */
+  /** Bookmarks open in the walk, by id (REQ-506's REF). */
   private readonly openBookmarks = new Map<string, Bookmark>();
+  /** The bookmarks' texts by lower-cased name, kept by the first reading under `fields: update` (`fields`). */
+  private bookmarkTexts: Map<string, string> | undefined;
   /** `fieldsAtBlocks`' walk: paragraphs read for their field characters and instructions alone, nothing emitted. */
   private fieldsOnly = false;
+  /** The fields open in `noEndsIn`'s walk, a `fieldsOnly` one that pairs the field characters and reads nothing else. */
+  private pairing: object[] | undefined;
   /**
    * @internal The inspector's record (CR-036 D7, docx4j's `Extractor.sources`): each source object (a paragraph, a table,
    * a bound control read as its value, a WordArt shape) to the address of the first block made from it; undefined, and
@@ -575,7 +605,11 @@ export class Extractor {
     for (const m of this.trees.pkg?.missingParts ?? []) {
       this.warn(new TextWarning(TextWarning.PACKAGE_MISSING_PART, undefined, undefined, undefined, m.partName, m.detail));
     }
-    const metadata = this.metadata();
+    const metadata = this.isNested ? {} : this.metadata();
+    if (this.trees.unreadMain !== undefined) {
+      this.warn(new TextWarning(TextWarning.CONTENT_NOT_READ, this.root.replace(/\/$/, ''), undefined, undefined, this.trees.unreadMain.partName.name));
+      return new TextResult(out, comments, this.warnings, metadata, this.options);
+    }
     const main = this.trees.main;
     const body = main?.document.body as { content?: Element[]; sectPr?: wml.SectPr } | undefined;
     if (!main || !body) {
@@ -649,6 +683,8 @@ export class Extractor {
     const story = new Story(this, kind, prefix, part);
     const v = unwrap(content);
     const items = blockItems(v);
+    // content that is part of a story: a field that begins in it may end after it
+    story.items = storyItemsOf(v);
     if (items !== undefined && typeOf(v) !== P) this.blocks(items, prefix, story, out);
     else this.blocks([content as Element], prefix, story, out);
     if (kind === 'MAIN' && prefix === 'body') this.context.mainRead = true;
@@ -693,6 +729,7 @@ export class Extractor {
   /** Block-level content into `sink`: paragraphs (joined in a view), tables, and what is transparent. */
   blocks(items: Element[] | undefined, prefix: string, story: Story, sink: TextBlock[], state: RunState = PLAIN): void {
     if (!items) return;
+    story.items ??= items;
     const dropCap: DropCapState = {};
     for (let i = 0; i < items.length; i++) i = this.block(items, i, prefix, story, sink, state, dropCap);
   }
@@ -791,7 +828,7 @@ export class Extractor {
       if (placeholder && !this.options.placeholders) return i;
       this.blocks(sdtContentOf(v), address, story, sink, placeholder ? state.withPlaceholder() : state);
     } else if (tn === 'org_docx4j_wml.CTAltChunk') {
-      this.altChunk(v as wml.CTAltChunk, address, story);
+      this.altChunk(v as wml.CTAltChunk, address, story, sink);
     } else if (isBookmarkMarker(item)) {
       this.bookmark(item);
     } else if (tn === AC) {
@@ -821,7 +858,10 @@ export class Extractor {
     for (const i of [...new Set(indices)].sort((a, b) => a - b)) {
       if (!(i >= 0 && i < items.length) || this.joinedFromBefore(items, i)) continue;
       const story = new Story(this, kind, prefix, part);
-      for (const f of starts.get(i) ?? []) story.fields.push(f.copy());
+      story.items = storyItemsOf(unwrap(content)) ?? items;
+      const start = starts.get(i);
+      for (const f of start?.open ?? []) story.fields.push(f.copy());
+      if (start?.left) this.fields()?.restore(start.left);
       this.block(items, i, prefix, story, out, PLAIN);
     }
     return new TextResult(out, new Map(), this.warnings, { [TextResult.FIELDS_UPDATE_ON_OPEN]: this.fieldsUpdateOnOpen() }, this.options);
@@ -835,16 +875,48 @@ export class Extractor {
   static fieldsAtBlocks(trees: PackageTrees, options: TextOptions, mode: ExtractorMode, context: TextContext, content: unknown, kind: TextStory, prefix: string, part: Part | undefined): BlockStarts {
     const x = new Extractor(trees, options, mode, context.sibling());
     x.fieldsOnly = true;
-    const starts = new Map<number, FieldState[]>();
+    const starts = new Map<number, { open: FieldState[]; left: ComputedState | undefined }>();
     const items = blockItems(unwrap(content)) ?? [];
     const story = new Story(x, kind, prefix, part);
+    story.items = storyItemsOf(unwrap(content)) ?? items;
     const sink: TextBlock[] = [];
     for (let i = 0; i < items.length; i++) {
-      if (story.fields.length > 0) starts.set(i, story.fields.map((f) => f.copy()));
+      const left = x.context.fields?.state();
+      const open = story.fields.filter((f) => !f.noEnd);
+      if (open.length > 0 || left) starts.set(i, { open: open.map((f) => f.copy()), left });
       i = x.block(items, i, prefix, story, sink, PLAIN);
       sink.length = 0;
     }
     return starts;
+  }
+
+  /**
+   * Whether the field `begin` begins has no end in its story as the view leaves it. Each end closes the last field still
+   * open, so what is open where the story ends has none. Such a field is no field: it is never computed, and what follows
+   * its beginning is the document's text, as `Paragraph.text` has it (CR-012 section 36.9).
+   */
+  private hasNoEnd(begin: wml.FldChar, story: Story): boolean {
+    const { items } = story;
+    if (this.pairing || !items) return false;
+    story.noEnds ??= this.noEndsIn(items, story);
+    return story.noEnds.has(begin);
+  }
+
+  /** The story's `w:fldChar`s that begin a field with no end, found once in a context for a view. */
+  private noEndsIn(items: Element[], story: Story): ReadonlySet<object> {
+    const o = this.options.copy();
+    // what decides nothing here, so that the readings of one context share the answer
+    o.fields = 'cached';
+    o.altchunks = false;
+    o.smartart = false;
+    o.fieldCodes = false;
+    return this.context.blockStarts(items, `noEnds ${this.mode} ${JSON.stringify(o.toMap())}`, () => {
+      const x = new Extractor(this.trees, o, this.mode, this.context.sibling());
+      x.fieldsOnly = true;
+      x.pairing = [];
+      x.blocks(items, story.prefix, new Story(x, story.kind, story.prefix, story.part), []);
+      return new Set(x.pairing);
+    });
   }
 
   /** Whether the view joins the paragraph at `items[i]` to one before it: the item before it, past markers and what the view removes, is a paragraph whose mark goes. */
@@ -1027,15 +1099,49 @@ export class Extractor {
   // --- altChunk (REQ-513) -----------------------------------------------------------------------
 
   /**
-   * An `altChunk`: not expanded until CR-012 phase 5e, which raises `altchunk.not_expanded` naming the chunk's part, its
-   * selector (WD 0.47, CR-012 section 22.2 (a)), with its content type.
+   * An `altChunk`, expanded at its place as Word expands it on open: a plain-text chunk's lines, or the package it holds
+   * read one level down, in the story it stands in. One this package has no reader for, or under `altchunks: false`, raises
+   * `altchunk.not_expanded` naming the chunk's part, its selector (WD 0.47, CR-012 section 22.2 (a)), with its content type.
    */
-  private altChunk(chunk: wml.CTAltChunk, address: string, story: Story): void {
+  private altChunk(chunk: wml.CTAltChunk, address: string, story: Story, sink: TextBlock[]): void {
     const part = related(story.part, chunk.id);
     if (!(part instanceof AlternativeFormatInputPart)) return;
-    const ct = part.contentType ?? '';
-    const semi = ct.indexOf(';');
-    this.warn(new TextWarning(TextWarning.ALTCHUNK_NOT_EXPANDED, address, undefined, (semi >= 0 ? ct.slice(0, semi) : ct).trim(), part.partName.name));
+    const read = this.options.altchunks ? this.trees.chunks.get(part) : undefined;
+    if (read === undefined) {
+      this.warn(new TextWarning(TextWarning.ALTCHUNK_NOT_EXPANDED, address, undefined, chunkContentType(part), part.partName.name));
+      return;
+    }
+    const prefix = `${address}/altchunk:0`;
+    const blocks = 'lines' in read ? read.lines.map((line, i) => paragraphBlock(story.kind, `${prefix}/${i}`, line))
+      : this.nested(read.context, prefix, story.kind, part);
+    const section = story.sections?.length ?? 0;
+    for (const b of blocks) {
+      b.section = section;
+      sink.push(b);
+    }
+  }
+
+  /**
+   * A package read one level down, a chunk's: the same options, but none of its own chunks expanded (each raising
+   * `altchunk.not_expanded`), and no metadata. Its addresses start `prefix/`, its warnings join this result's, and its
+   * main story's blocks take `kind`. A warning naming a part names `from`, the chunk's part, since that is the part a host
+   * can find (docx4j CR-070; CR-012 section 22.2).
+   */
+  private nested(context: TextContext, prefix: string, kind: TextStory, from: Part): TextBlock[] {
+    const o = this.options.copy();
+    o.embedded = false;
+    o.altchunks = false;
+    o.metadata = false;
+    const x = new Extractor(context.trees, o, 'view', context.sibling());
+    x.root = `${prefix}/`;
+    x.isNested = true;
+    x.sources = this.sources;
+    const r = x.extract();
+    for (const w of r.warnings) {
+      this.warn(w.partName === undefined ? w : new TextWarning(w.kind, w.address, w.branch, w.contentType, from.partName.name, w.detail));
+    }
+    restory(r.blocks, kind);
+    return [...r.blocks];
   }
 
   // --- bound values (REQ-509) -------------------------------------------------------------------
@@ -1221,14 +1327,15 @@ export class Extractor {
   // --- bookmarks, for REF under fields: update (REQ-506) -----------------------------------------
 
   private bookmark(item: unknown): void {
-    if (this.options.fields !== 'update') return;                     // phase 5a
+    if (this.fieldsOnly || (this.options.fields !== 'update' && !this.bookmarkTexts)) return;
     const v = unwrap(item) as { id?: unknown; name?: string };
     if (nameOf(item) === 'bookmarkStart') {
       if (v.id !== undefined && v.name !== undefined) this.openBookmarks.set(String(v.id), { name: v.name, text: '', paragraphEnded: false });
     } else if (v.id !== undefined) {
       const b = this.openBookmarks.get(String(v.id));
       this.openBookmarks.delete(String(v.id));
-      if (b) this.context.bookmarks.set(b.name.toLowerCase(), b.text);
+      if (b && this.bookmarkTexts) this.bookmarkTexts.set(b.name.toLowerCase(), b.text);
+      else if (b) this.fields()?.setBookmark(b.name, b.text);
     }
   }
 
@@ -1492,7 +1599,7 @@ export class Extractor {
       } else if (tn === 'org_docx4j_wml.CTSimpleField') {
         this.simpleField(v as wml.CTSimpleField, para, state);
       } else if (isMath(v)) {
-        this.math(v as Obj, para, state);
+        if (!this.pairing) this.math(v as Obj, para, state);
       } else if (tn === 'org_docx4j_wml.P.Hyperlink') {
         const saved = para.link;
         const target = hyperlinkTarget(v as wml.P.Hyperlink, para.story);
@@ -1518,8 +1625,16 @@ export class Extractor {
   }
 
   private run(r: wml.R, para: ParagraphState, state: RunState): void {
+    if (this.pairing) {
+      for (const item of (r.content ?? []) as Element[]) this.pair(item, para, state);
+      return;
+    }
     if (this.fieldsOnly) {
-      for (const item of (r.content ?? []) as Element[]) if (FIELD_ITEMS.has(nameOf(item))) this.runItem(item, r, false, para, state);
+      const hidden = !!r.rPr && this.isHiddenRun(r, para.pPr, para.cell);
+      for (const item of (r.content ?? []) as Element[]) {
+        const name = nameOf(item);
+        if (FIELD_ITEMS.has(name) || (name === 't' && inCode(para.story))) this.runItem(item, r, hidden, para, state);
+      }
       return;
     }
     const hidden = this.isHiddenRun(r, para.pPr, para.cell);
@@ -1537,6 +1652,27 @@ export class Extractor {
     }
   }
 
+  /** A run's item in `noEndsIn`'s walk: its field characters, wherever `runItem` meets them. */
+  private pair(item: Element, para: ParagraphState, state: RunState): void {
+    const v = unwrap(item);
+    switch (nameOf(item)) {
+      case 'fldChar': {
+        const type = (v as wml.FldChar).fldCharType;
+        if (type === 'begin') this.pairing!.push(v as object);
+        else if (type === 'end') this.pairing!.pop();
+        return;
+      }
+      case 'AlternateContent':
+        for (const o of selectedBranchOf(v as mce.AlternateContent) ?? []) this.pair(o, para, state);
+        return;
+      case 'ruby':
+        this.runs(((v as wml.CTRuby).rubyBase as { egRubyContent?: Element[] } | undefined)?.egRubyContent, para, state);
+        return;
+      default:
+        if (typeOf(v) === R) this.run(v as wml.R, para, state);
+    }
+  }
+
   private runItem(item: Element, r: wml.R, hidden: boolean, para: ParagraphState, state: RunState): void {
     const v = unwrap(item);
     const name = nameOf(item);
@@ -1548,6 +1684,14 @@ export class Extractor {
         if (fc.fldCharType === 'begin') {
           const f = new FieldState();
           f.locked = fc.fldLock === true;
+          f.begin = fc;
+          f.noEnd = this.hasNoEnd(fc, para.story);
+          if (f.noEnd) {
+            // one before it is out of reach: no field character that follows can be its
+            const k = fields.findIndex((g) => g.noEnd);
+            if (k >= 0) fields.splice(k, 1);
+          }
+          f.language = () => this.runLanguage(r, para.pPr, para.cell);
           f.codeBlock = para.block;
           f.codeStart = para.block.runs.length;
           if (!this.options.toc && this.options.fieldCodes) {
@@ -1560,26 +1704,44 @@ export class Extractor {
           const f = fields[0];
           if (f) {
             f.separated = true;
-            f.hiddenResult = isSetField(f.instr);
+            if (f.noEnd) return;
+            f.hiddenResult = isSetField(f.instr) || this.isOmitted(f.instr);
             f.link = fieldHyperlinkTarget(f.instr);
             if (!this.options.toc && !suppressed(para.story) && isTocField(f.instr)) {
               f.toc = true;
               para.toc = true;
               removeFieldCode(f, para);
+              return;
+            }
+            const value = suppressed(para.story) ? undefined : this.update(f, para.story);
+            if (value !== undefined) {
+              this.text(para, value, hidden, state);
+              f.computed = value;                                      // the cached result that follows is not read
             }
           }
         } else if (fc.fldCharType === 'end') {
           const f = fields.shift();
           if (f) {
             // a field inside a computed field's cached result is not read, nor recorded
-            if (suppressed(para.story)) return;
+            if (suppressed(para.story) || f.noEnd) return;
             if (f.toc || (!this.options.toc && isTocField(f.instr))) {
               if (!f.toc) removeFieldCode(f, para);
               para.toc = true;
               return;
             }
+            if (!f.separated) {
+              const value = this.update(f, para.story);
+              if (value !== undefined) {
+                this.text(para, value, hidden, state);
+                f.computed = value;
+              }
+            }
             if (f.computed !== undefined) para.block.fields.push(new TextField(f.instr, f.computed, true));
+            else if (this.isOmitted(f.instr)) para.block.fields.push(new TextField(f.instr, undefined));   // the omission is the rule: no warning
             else this.endField(f.instr, f.separated ? f.result : undefined, para);
+            // a nested field's result, computed or else stored, is an operand of the outer's instruction (REQ-506)
+            const outer = fields[0];
+            if (outer && !outer.separated) outer.instr += FieldInstruction.asOperand(f.computed ?? f.result);
           }
         }
         return;
@@ -1589,8 +1751,11 @@ export class Extractor {
         if (name === 'delInstrText' && !state.kept && state.revision === undefined && this.view === 'accepted') return;
         const s = (v as wml.Text | undefined)?.value;
         if (s === undefined || s === null) return;
+        // after the field's separate it is its stored result (Word writes a nested field's result so); before it the code,
+        // which Word evaluates without its hidden text (docx4j CR-067 section 14.7)
         const f = para.story.fields[0];
-        if (f) f.instr += s;
+        if (f?.separated) f.result += s;
+        else if (f && !hidden) f.instr += s;
         if (this.options.fieldCodes && !suppressed(para.story)) this.addText(para, s, 'FIELD_CODE', hidden, state);
         return;
       }
@@ -1611,9 +1776,13 @@ export class Extractor {
         this.text(para, '\t', hidden, state, source);
         return;
       case 'br':
-      case 'cr':
-        this.text(para, '\n', hidden, state, source);
+      case 'cr': {
+        // a line break in a field's code, as Word's own ADDRESSBLOCK format has
+        const f = para.story.fields[0];
+        if (f && !f.separated) f.instr += '\n';
+        if (!this.fieldsOnly) this.text(para, '\n', hidden, state, source);
         return;
+      }
       case 'noBreakHyphen':
         this.text(para, '\u2011', hidden, state, source);
         return;
@@ -1703,6 +1872,9 @@ export class Extractor {
   private text(para: ParagraphState, s: string | undefined | null, hidden: boolean, state: RunState, source?: ItemSource): void {
     if (s === undefined || s === null || s === '') return;
     if (inCode(para.story)) {
+      // a nested field's stored result, in the outer's code: the nested field's, for the outer's instruction
+      const f = para.story.fields[0]!;
+      if (f.separated && f.computed === undefined) f.result += s;
       if (this.options.fieldCodes) this.addText(para, s, 'FIELD_CODE', hidden, state);
       return;
     }
@@ -1756,6 +1928,81 @@ export class Extractor {
     runs.push(run);
   }
 
+  // --- the fields recomputed (REQ-506) -----------------------------------------------------------
+
+  /** What fields are computed from, made as the first is met; undefined for content with no package. */
+  private fields(): FieldContext | undefined {
+    const { context, trees } = this;
+    if (context.fields || !trees.pkg) return context.fields;
+    return context.fieldsOver(() => {
+      // the bookmarks' texts from a reading with the cached results, since a REF may come before its bookmark
+      const o = this.options.copy();
+      o.fields = 'cached';
+      o.altchunks = false;
+      const first = new Extractor(trees, o, this.mode, context.sibling());
+      first.isNested = true;                                           // no metadata
+      first.bookmarkTexts = new Map();
+      first.extract();
+      return new FieldContext({
+        properties: trees.propertiesParts,
+        settings: trees.settings,
+        content: (trees.main?.document.body as { content?: Element[] } | undefined)?.content,
+        resolver: trees.resolver,
+        documentLanguage: trees.documentLanguage,
+        zone: trees.pkg!.dateTimeZone,
+      }, first.bookmarkTexts);
+    });
+  }
+
+  /** A field's result as Word's update has it, or undefined where it keeps its cached one. */
+  private update(f: FieldState, story: Story): string | undefined {
+    if (this.options.fields !== 'update') return this.symbolField(f.instr);
+    if (f.locked) return undefined;
+    if (f.begin?.ffData && /^FORMTEXT/i.test(f.instr.trim())) return this.formText(f.begin.ffData);
+    return this.computed(f.instr, story, f.begin, f.language);
+  }
+
+  private computed(instr: string, story: Story, node: object | undefined, language: (() => string | undefined) | undefined): string | undefined {
+    const fields = this.fields();
+    return fields && computeField(instr, fields, {
+      node,
+      inMainStory: story.part === undefined || story.part === (this.trees.main?.part as unknown),
+      section: story.sections && story.sections.length + 1,
+      ...(language && { language }),
+      needs: (role) => this.consult(role),
+    });
+  }
+
+  /** A SYMBOL's character, which is content, as a `w:sym`'s is, and which Word never stores: given in every mode. */
+  private symbolField(instr: string): string | undefined {
+    const instruction = FieldInstruction.parse(instr);
+    return instruction.name === 'SYMBOL' ? symbolFieldText(instruction) : undefined;
+  }
+
+  /** Under `fields: cached`, a list number (LISTNUM, AUTONUM, AUTONUMLGL, AUTONUMOUT): Word stores none, and what is stored is stale. */
+  private isOmitted(instr: string): boolean {
+    return this.options.fields !== 'update' && isListNumber(FieldInstruction.parse(instr).name);
+  }
+
+  /** The language in effect on a run: its own, its styles', the document's defaults'. */
+  private runLanguage(r: wml.R, pPr: wml.PPr | undefined, cell: CellContext | undefined): string | undefined {
+    const own = this.viewRPr(r);
+    return langOf(own?.lang) ?? langOf(this.styleRPr(own?.rStyle?.val, pPr, cell)?.lang);
+  }
+
+  /**
+   * A FORMTEXT's result, as Word's update has it: its default text, or five en spaces where it has none, in place of what
+   * was typed. In a document protected for filling in forms what was typed is kept, and so it is by a text input of another
+   * type or with a format, which nobody has measured.
+   */
+  private formText(ffData: wml.CTFFData): string | undefined {
+    const protection = this.trees.settings?.documentProtection;
+    if (protection?.edit === 'forms' && protection.enforcement === true) return undefined;
+    const input = ((ffData.nameOrEnabledOrCalcOnExit ?? []) as Element[]).filter((e) => nameOf(e) === 'textInput').pop()?.value as wml.CTFFTextInput | undefined;
+    if (!input || (input.type?.val ?? 'regular') !== 'regular' || input.format?.val) return undefined;
+    return input._default?.val || EMPTY_FORM_FIELD;
+  }
+
   private endField(instr: string, result: string | undefined, para: ParagraphState): void {
     para.block.fields.push(new TextField(instr, result));
     if (result === undefined) this.warn(new TextWarning(TextWarning.FIELD_NO_RESULT, para.block.address));
@@ -1769,6 +2016,21 @@ export class Extractor {
       return;
     }
     if (this.options.fieldCodes && !inCode(para.story)) this.addText(para, instr, 'FIELD_CODE', false, state);
+    if (!inCode(para.story)) {
+      if (this.isOmitted(instr)) {
+        para.block.fields.push(new TextField(instr, undefined));
+        return;
+      }
+      const first = firstRun(field.content as Element[] | undefined);
+      const value = this.options.fields !== 'update' ? this.symbolField(instr)
+        : field.fldLock === true ? undefined
+          : this.computed(instr, para.story, field, first && (() => this.runLanguage(first, para.pPr, para.cell)));
+      if (value !== undefined) {
+        this.text(para, value, false, state);
+        para.block.fields.push(new TextField(instr, value, true));
+        return;
+      }
+    }
     if (isSetField(instr)) {
       // a SET's stored value is never shown (REQ-505), in this form as in the complex one (FieldState.hiddenResult)
       this.resultOf(field.content as Element[] | undefined, para, state, undefined, true);
@@ -1804,10 +2066,10 @@ export class Extractor {
   // --- math (REQ-604) ---------------------------------------------------------------------------
 
   /**
-   * An equation, `$...$` (`$$...$$` for an `m:oMathPara`). Until CR-012 phase 5b ports a LaTeX converter
-   * it is its `m:t` text in document order inside the delimiters, REQ-604's form for an equation that
-   * can't be converted. In markup, an equation with tracked changes is its Reject All form deleted and
-   * its Accept All form inserted, each as the plan for that view leaves it.
+   * An equation as LaTeX, `$...$` (`$$...$$` for an `m:oMathPara`), by `OmmlToLatex` in the view; one outside the
+   * converter's subset is its `m:t` text in document order inside the delimiters, as REQ-604 has it. In markup, an
+   * equation with tracked changes is its Reject All form deleted and its Accept All form inserted, each as the plan
+   * for that view leaves it.
    */
   private math(v: Obj, para: ParagraphState, state: RunState): void {
     const display = typeOf(v) === 'org_docx4j_math.CTOMathPara';
@@ -1829,8 +2091,8 @@ export class Extractor {
       if (revisions[0] !== undefined || revisions[1] !== undefined) {
         const original = this.context.plan(false);
         const accepted = this.context.plan(true);
-        const before = mathRunsText(v, (o) => !original.removes(o));
-        const after = mathRunsText(v, (o) => !accepted.removes(o));
+        const before = latexOf(v, (o) => !original.removes(o));
+        const after = latexOf(v, (o) => !accepted.removes(o));
         if (before !== after) {
           if (before !== '') this.text(para, delimit(before, display), false, state.withRevision(revisions[0] ?? new TextRevision('DELETION', undefined, undefined), false));
           if (after !== '') this.text(para, delimit(after, display), false, state.withRevision(revisions[1] ?? new TextRevision('INSERTION', undefined, undefined), false));
@@ -1840,7 +2102,7 @@ export class Extractor {
         return;
       }
     }
-    const text = mathRunsText(v, (o) => this.keepMathInView(o));
+    const text = latexOf(v, (o) => this.keepMathInView(o));
     if (text !== '') this.text(para, delimit(text, display), false, state);
   }
 
@@ -1908,13 +2170,22 @@ export class Extractor {
       const v = unwrap(o);
       const tn = typeOf(v);
       if (tn === 'org_docx4j_dml_chart.CTRelId' || tn === 'org_docx4j_com_microsoft_schemas_office_drawing_x2014_chartex.CTRelId') return false;
-      if (tn === 'org_docx4j_dml_diagram.CTRelIds') return false;    // SmartArt: CR-012 phase 5c
+      if (tn === 'org_docx4j_dml_diagram.CTRelIds') {
+        if (this.options.smartart) this.smartArt(related(para.story.part, (v as { dm?: string }).dm), para);
+        return false;
+      }
       if (tn === 'org_docx4j_dml_picture.Pic') {
         this.image(docPr, blipPart(v as Obj, para), false, anchor, para, state);
         return false;
       }
     }
     return true;                                                     // a shape, group or canvas: its text boxes and pictures
+  }
+
+  /** SmartArt, by its data part: to follow the paragraph, or `content.not_read` where the relationship names another kind of part. */
+  private smartArt(dm: Part | undefined, para: ParagraphState): void {
+    if (dm instanceof DiagramDataPart) para.story.pending.push(new SmartArt(dm, `${para.address}/smartart:${para.smartArts++}`));
+    else if (dm !== undefined) this.warn(new TextWarning(TextWarning.CONTENT_NOT_READ, para.address, undefined, undefined, dm.partName.name));
   }
 
   /** A VML shape: legacy WordArt, a picture, or a shape to walk into for its text box. */
@@ -2346,7 +2617,33 @@ class WordArt implements Anchored {
   }
 }
 
+/** SmartArt: its data part's text in reading order, a line a paragraph (REQ-511). */
+class SmartArt implements Anchored {
+  constructor(private readonly part: Part, readonly prefix: string) {}
+
+  emit(x: Extractor, _anchoring: Story, sink: TextBlock[]): void {
+    const model = x.trees.diagrams.get(this.part);
+    if (model === undefined) {
+      const anchor = this.prefix.slice(0, this.prefix.lastIndexOf('/'));
+      x.warn(new TextWarning(TextWarning.CONTENT_NOT_READ, anchor, undefined, undefined, this.part.partName.name));
+      return;
+    }
+    const starts = x.sources === undefined ? undefined : new Map<object, number>();
+    const lines = smartArtLines(model, starts);
+    for (const [point, i] of starts ?? []) x.record(point, `${this.prefix}/${i}`);
+    lines.forEach((line, i) => sink.push(paragraphBlock('SMARTART', `${this.prefix}/${i}`, line)));
+  }
+}
+
 // --- helpers ----------------------------------------------------------------------------------------
+
+/** A nested reading's main story's blocks, given the story they are read into. */
+function restory(blocks: readonly TextBlock[], story: TextStory): void {
+  for (const b of blocks) {
+    if (b.story === 'MAIN') b.story = story;
+    for (const row of b.rows) for (const cell of row.cells) restory(cell.blocks, story);
+  }
+}
 
 /** A paragraph block of one text run (docx4j `Embedded.paragraph`). */
 function paragraphBlock(story: TextStory, address: string, text: string): TextBlock {
@@ -2425,8 +2722,21 @@ function listLabel(result: NumberingResult | undefined): string | undefined {
   return label + suffix;
 }
 
+/** What Word's update writes in a FORMTEXT with no default text: five en spaces (measured). */
+const EMPTY_FORM_FIELD = '\u2002'.repeat(5);
+
+/** The first run of a simple field's result, whose language its date is written in. */
+function firstRun(items: readonly Element[] | undefined): wml.R | undefined {
+  for (const item of items ?? []) {
+    const v = unwrap(item);
+    const found = typeOf(v) === R ? v as wml.R : firstRun(runItemsOfValue(v));
+    if (found) return found;
+  }
+  return undefined;
+}
+
 function inCode(story: Story): boolean {
-  return story.fields.some((f) => !f.separated);
+  return story.fields.some((f) => !f.separated && !f.noEnd);
 }
 
 /** Inside the cached result of a field whose result was computed (REQ-506), or a table of contents left out. */
@@ -2644,13 +2954,20 @@ function delimit(text: string, display: boolean): string {
 }
 
 /**
- * For a `w:ins` or `w:del` in an equation's run, or a structure's own (its `m:ctrlPr`'s `w:ins` or `w:del`, or the
- * `w:del` inside that `w:ins`, Word's form for a structure one author inserted and another deleted: docx4j `c8c09a13d`,
- * round mathrev-w2, CR-041), whether it is an insertion; else undefined.
+ * For a `w:ins` or `w:del` in an equation's run; one, or a `w:moveTo` or `w:moveFrom`, around its elements (docx4j
+ * `5762e6b30`); or a structure's own (its `m:ctrlPr`'s `w:ins` or `w:del`, or the `w:del` inside that `w:ins`, Word's form for a
+ * structure one author inserted and another deleted: docx4j `c8c09a13d`, round mathrev-w2, CR-041), whether it is an insertion
+ * (a move's destination); else undefined.
  */
 function mathRevisionType(o: unknown): boolean | undefined {
   const v = unwrap(o);
   const tn = typeOf(v);
+  if (tn === 'org_docx4j_wml.RunIns') return true;
+  if (tn === 'org_docx4j_wml.RunDel') return false;
+  if (tn === 'org_docx4j_wml.RunTrackChange') {
+    const name = nameOf(o);
+    return name === 'moveTo' ? true : name === 'moveFrom' ? false : undefined;
+  }
   if (tn === 'org_docx4j_wml.CTMathRunTrackChange') return nameOf(o) === 'ins';
   if (tn === 'org_docx4j_wml.CTRPrChange') {
     const parent = (v as { PARENT?: { TYPE_NAME?: string; ins?: unknown; del?: unknown; PARENT?: { TYPE_NAME?: string } } }).PARENT;
@@ -2667,7 +2984,7 @@ function mathRevisions(v: unknown): [TextRevision | undefined, TextRevision | un
     item: (item) => {
       const ins = mathRevisionType(item);
       if (ins !== undefined) {
-        const tc = unwrap(item) as wml.CTMathRunTrackChange;
+        const tc = unwrap(item) as wml.CTTrackChange;
         const i = ins ? 1 : 0;
         out[i] ??= revisionOf(tc, ins ? 'INSERTION' : 'DELETION');
       }
@@ -2675,6 +2992,17 @@ function mathRevisions(v: unknown): [TextRevision | undefined, TextRevision | un
     },
   });
   return out;
+}
+
+/** An equation as LaTeX, what `keep` refuses left out; its runs' text where the converter doesn't have it (REQ-604). */
+function latexOf(v: Obj, keep: (o: unknown) => boolean): string {
+  const converter = new OmmlToLatex().keep(keep);
+  try {
+    return typeOf(v) === 'org_docx4j_math.CTOMathPara' ? converter.convertOMathPara(v as unknown as math.CTOMathPara)
+      : converter.convertOMath(v as unknown as math.CTOMath);
+  } catch {
+    return mathRunsText(v, keep);
+  }
 }
 
 /** An equation's runs' text (`m:t`, `w:t`), what `keep` refuses left out: REQ-604's text for an equation not converted. */

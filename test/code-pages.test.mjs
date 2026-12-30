@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { decodeCodePage } from '../dist/model/text/codePages.mjs';
+import { decodeCodePage, decodeWindows1252 } from '../dist/model/text/codePages.mjs';
+import { charsetDecoder, decode as decodeHtml } from '../dist/model/text/InspectPayloads.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const decode = (charset, ...bytes) => decodeCodePage(charset, Uint8Array.from(bytes));
@@ -31,6 +32,16 @@ test('each page decodes its known characters', async () => {
   assert.equal(await decode('x-windows-950', 0xa1, 0x40), '　');
   assert.equal(await decode('windows-31j', 0x5c, 0x7e), '\\~');
   assert.equal(await decode('x-Johab', 0x5c), '\\');
+});
+
+test('windows-1252 without waiting is the same page, whatever the runtime\'s TextDecoder makes of the label (Node 20 reads ISO-8859-1)', async () => {
+  const every = Uint8Array.from({ length: 256 }, (_, i) => i);
+  assert.equal(decodeWindows1252(every), await decodeCodePage('windows-1252', every));
+  const long = new Uint8Array(20000).fill(0x93);
+  assert.equal(decodeWindows1252(long), '\u201C'.repeat(20000));
+  // an HTML chunk's, by the labels an HTML reader takes for it, and where it names none and isn't UTF-8
+  for (const label of ['windows-1252', 'ISO-8859-1', 'latin1']) assert.equal(charsetDecoder(label).decode(Uint8Array.of(0x80, 0x93)), '\u20AC\u201C', label);
+  assert.equal(decodeHtml(Uint8Array.of(0x93, 0x61, 0x94)), '\u201Ca\u201D');
 });
 
 test('a single-byte page gives U+FFFD where the JDK has no character', async () => {

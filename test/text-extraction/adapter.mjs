@@ -10,16 +10,19 @@ import { HTML_READER_ABSENT } from './conformance.mjs';
 
 /**
  * The statements CR-012 phases 2 and 3 implement (its sections 15 and 16). Not among them: REQ-203 (Strict,
- * CR-001 section 17.6); REQ-506, REQ-511, REQ-512, REQ-513 and REQ-604, phase 5's; REQ-705, HTML, which this package doesn't write; REQ-1203, the whole-document goldens,
- * which hold phase 5's content; and REQ-903, the inspector's counts in an extraction (CR-036 phase 4).
+ * CR-001 section 17.6); REQ-511 (its charts, which wait on CR-009; SmartArt is read) and REQ-512, phase 5's; REQ-705, HTML,
+ * which this package doesn't write; REQ-1203, the whole-document goldens, which hold their content; and REQ-903, the
+ * inspector's counts in an extraction (CR-036 phase 4).
  */
 export const IMPLEMENTED = Object.freeze([
   'REQ-201', 'REQ-202', 'REQ-204',
   'REQ-301', 'REQ-302', 'REQ-303', 'REQ-304', 'REQ-305', 'REQ-306', 'REQ-307',
   'REQ-401', 'REQ-402', 'REQ-403', 'REQ-404', 'REQ-405', 'REQ-406',
-  'REQ-501', 'REQ-502', 'REQ-503', 'REQ-504', 'REQ-505', 'REQ-507', 'REQ-508', 'REQ-509', 'REQ-510',
+  'REQ-501', 'REQ-502', 'REQ-503', 'REQ-504', 'REQ-505', 'REQ-506', 'REQ-507', 'REQ-508', 'REQ-509', 'REQ-510',
+  // an altChunk expanded, or said (section 36): text, docx and Flat OPC; an HTML or MHT one with no HTML reader is not
+  'REQ-513',
   'REQ-514', 'REQ-515', 'REQ-516', 'REQ-517', 'REQ-518', 'REQ-520',
-  'REQ-601', 'REQ-602', 'REQ-603', 'REQ-605', 'REQ-606',
+  'REQ-601', 'REQ-602', 'REQ-603', 'REQ-604', 'REQ-605', 'REQ-606',
   'REQ-701', 'REQ-702', 'REQ-703', 'REQ-704', 'REQ-706', 'REQ-707', 'REQ-708', 'REQ-709',
   'REQ-801', 'REQ-802', 'REQ-1001', 'REQ-1202',
   // profile: word-text (WD 0.41; CR-012 section 23.1)
@@ -36,6 +39,8 @@ export const IMPLEMENTED = Object.freeze([
   // binding's candidates (section 28's D3 (c), as WD 0.69 has it), a relationships part read short (CR-032), and Word's
   // default list for a numbering part absent or unreadable (section 28.5, WD 0.76), which docx4j doesn't claim
   'WD 0.69 (c)', 'WD 0.73 (rels)', 'WD 0.72 (2)',
+  // under fields: update, a field over a properties part that is absent or cannot be read (section 36.5)
+  'WD 0.72 (4)', 'defect (d)', 'defect (e)',
   // the inspector (CR-036 phases 1 to 3), with no HTML reader (D6): its findings, groups, identity, bounds and limitations,
   // compared with the table (REQ-1204), an address in a container the text model doesn't read yet pending on REQ-511 or
   // REQ-512 (WD 0.106); REQ-903's counts are phase 4's

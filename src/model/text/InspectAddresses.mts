@@ -5,8 +5,8 @@
 // part's `readContents()` gives a new tree each call, so the reading takes the inspection's, `PackageTrees.read`'s
 // `contentsOf`). A finding's address is then its element's, its nearest recorded ancestor's (a run's paragraph), or its
 // first recorded descendant's (a text box's first paragraph, a header's first block). Where the text model doesn't read
-// the container yet (a chart or SmartArt, REQ-511; an embedded package, REQ-512; a chunk, REQ-513: CR-012's phases 5c
-// and 5d), the finding has no address. Nothing in the package changes, and no output of the text model does.
+// the container yet (a chart, REQ-511; an embedded package, REQ-512: CR-012's phases 5c and 5d; an HTML chunk, which has
+// no reader here), the finding has no address. Nothing in the package changes, and no output of the text model does.
 import { InspectFinding, InspectLocation, Needs, needsHidden, revealView } from './InspectFinding.mjs';
 import type { InspectFound } from './InspectWalk.mjs';
 import type { InspectStore } from './InspectStore.mjs';
@@ -33,7 +33,7 @@ export async function inspectFindings(pkg: TextPackage, run: InspectRun, store: 
       // one reading for each reveal: needs the defaults meet ask for no other options
       const key = finding.reveal.toString();
       let sources = recorded.get(key);
-      if (sources === undefined) recorded.set(key, sources = await record(pkg, options(f.needs), store));
+      if (sources === undefined) recorded.set(key, sources = await record(pkg, options(f.needs), store, run));
       const address = addressOf(f, sources);
       if (address !== undefined) {
         finding = new InspectFinding(f.kind, location, address, f.visible, f.excerpt, f.summary, f.subject, f.parsed, f.needs);
@@ -76,14 +76,19 @@ export function options(needs: ReadonlySet<string>): TextOptionsInit {
 }
 
 /** One reading through the text model, over the inspection's trees, its blocks' sources recorded; the package is not changed. */
-async function record(pkg: TextPackage, init: TextOptionsInit, store: InspectStore): Promise<Map<object, string>> {
+async function record(pkg: TextPackage, init: TextOptionsInit, store: InspectStore, run: InspectRun): Promise<Map<object, string>> {
   const sources = new Map<object, string>();
   try {
     const o = optionsOf(init);
     const trees = await PackageTrees.read(pkg, (part) => store.treeOf(part.partName.name));
     const context = new TextContext(trees);
     context.view = o.view;
-    if (o.includes.has('glossary')) await trees.readGlossary();
+    // a chunk's package as the inspection read it, its trees among them (docx4j `Extractor.packages`)
+    trees.nestedReadingOf = (part) => {
+      const inner = run.loaded.get(part);
+      return inner === undefined ? undefined : { pkg: inner, contentsOf: (p) => run.stores.get(part)?.treeOf(p.partName.name) };
+    };
+    await trees.prepare(o);
     const x = new Extractor(trees, o, 'view', context);
     x.sources = sources;
     x.extract();

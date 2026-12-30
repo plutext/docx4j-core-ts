@@ -282,18 +282,24 @@ test('the suite with the text model (CR-012 phases 2 and 3): every row it claims
   const result = await run(phase0, ENGINE);
   // run() throws at the first row that fails; these are the counts at docx4j 17.3.7's suite (CR-012 section 24.2: the
   // 12 altchunk.not_expanded rows re-keyed by part name, section 22.2 (a), and CR-029's nine REQ-303 rows; CR-036 phase 0:
-  // case 85's six alt_text rows pass, cases 83 and 84 wait on REQ-512. CR-036 phase 3 claims the inspector: 346 more pass,
-  // the findings table's inspect rows and three fixtures' inspections; the three whose tables hold rows of an HTML reader
-  // wait on REQ-513 whole, as docx4j's runner has it; and two addresses in an embedded workbook pend on REQ-512 (WD
-  // 0.106's REQ-1204), two lines docx4j's run, which reads them, doesn't have)
-  assert.equal(result.passed + result.pending, 1814);
-  assert.equal(result.passed, 1147, 'a row moved: recount (CR-012 sections 15, 16 and 24; CR-029; CR-036 phases 0 and 3)');
-  assert.equal(result.pending, 667);
+  // case 85's six alt_text rows pass, cases 83 and 84 wait on REQ-512. CR-036 phase 3 claims the inspector: the findings
+  // table's inspect rows and, REQ-513 being claimed (CR-012 section 36), all six fixtures' inspections; seven addresses, in
+  // the chart and in embedded packages, pend on REQ-511 and REQ-512 (WD 0.106's REQ-1204), seven lines docx4j's run, which
+  // reads them, doesn't have; and REQ-506's 153 rows and REQ-604's pass since section 36)
+  assert.equal(result.passed + result.pending, 1819);
+  assert.equal(result.passed, 1406, 'a row moved: recount (CR-012 sections 15, 16, 24 and 36; CR-029; CR-036 phases 0 and 3)');
+  assert.equal(result.pending, 413);
   assert.deepEqual(result.report.filter((l) => l.includes('\tinspect-address:')).map((l) => l.split('\t').slice(2).join(' ')), [
+    'inspect-address:chart.cached:CHT34_TITLE - html reader absent PENDING the address (WD 0.106\'s REQ-1204); REQ-511',
+    'inspect-address:embedded.slide_hidden:EMB53_HIDDEN_SLIDE - html reader absent PENDING the address (WD 0.106\'s REQ-1204); REQ-512',
     'inspect-address:embedded.sheet_hidden:SHT57_HIDDEN - html reader absent PENDING the address (WD 0.106\'s REQ-1204); REQ-512',
     'inspect-address:embedded.sheet_very_hidden:SHT57_VERY_HIDDEN - html reader absent PENDING the address (WD 0.106\'s REQ-1204); REQ-512',
+    'inspect-address:text.hidden:EMB63_HIDDEN - html reader absent PENDING the address (WD 0.106\'s REQ-1204); REQ-512',
+    'inspect-address:embedded.row_hidden:ROW66_HIDDEN - html reader absent PENDING the address (WD 0.106\'s REQ-1204); REQ-512',
+    'inspect-address:embedded.column_hidden:COL66_HIDDEN_CELL - html reader absent PENDING the address (WD 0.106\'s REQ-1204); REQ-512',
   ]);
-  for (const fixture of ['extraction-probe-external.docm', 'extraction-probe-structure.docx', 'extraction-probe-opaque.docx']) {
+  for (const fixture of ['extraction-probe.docx', 'extraction-probe-external.docm', 'extraction-probe-structure.docx', 'extraction-probe-inspect.docx',
+    'extraction-probe-html.docx', 'extraction-probe-opaque.docx']) {
     assert.ok(result.report.includes(`${fixture}\t0\tinspection\t-\thtml reader absent\tPASS\t`), fixture);
   }
   const claimed = new Set(IMPLEMENTED);
@@ -304,14 +310,14 @@ test('the suite with the text model (CR-012 phases 2 and 3): every row it claims
     assert.ok(missing.length > 0 && missing.every((r) => !claimed.has(r)), line);
   }
   assert.equal(result.report.length - 1 - result.passed - byStatement.length, 3, 'three fixtures\' reader-present rows, by count');
-  // what pends, by what it waits for: phase 5's statements, the inspector, and REQ-303 and REQ-1203
+  // what pends, by what it waits for: the charts, the embedded objects, the counts in an extraction, and REQ-1203
   const waits = (statement) => byStatement.filter((l) => l.split('; ')[1].split(', ').includes(statement)).length;
   assert.equal(waits('REQ-303'), 0, 'case 6: the URI decides (CR-029)');
-  assert.equal(waits('REQ-1203'), 24, 'the whole-document goldens hold phase 5\'s content; their second set needs an HTML reader');
-  for (const statement of ['REQ-506', 'REQ-511', 'REQ-512', 'REQ-513', 'REQ-604', 'REQ-903']) assert.ok(waits(statement) > 0, statement);
+  assert.equal(waits('REQ-1203'), 24, 'the whole-document goldens hold a chart; their second set needs an HTML reader');
+  for (const statement of ['REQ-511', 'REQ-512', 'REQ-903']) assert.ok(waits(statement) > 0, statement);
   assert.equal(waits('REQ-901'), 0, 'the inspector (CR-036 phase 3)');
   assert.equal(waits('REQ-703'), 0, 'Markdown (phase 3)');
-  for (const statement of ['REQ-1002', 'REQ-607', 'REQ-521', 'REQ-710']) assert.equal(waits(statement), 0, statement);
+  for (const statement of ['REQ-506', 'REQ-513', 'REQ-604', 'REQ-1002', 'REQ-607', 'REQ-521', 'REQ-710']) assert.equal(waits(statement), 0, statement);
 });
 
 test('the dpp suite (docx4j CR-069, CR-012 section 24): every row checked but the inspector\'s and the whole-document goldens', async () => {
@@ -353,14 +359,13 @@ test('the dpp suite (docx4j CR-069, CR-012 section 24): every row checked but th
 
 test('the broken-part and compact suites (docx4j 17.3.6): every row the text model claims passes, as they stand', async () => {
   // docx4j's BrokenPartTest and CompactProbeTest run these two directories through ExtractionConformance; their rows here
-  // are docx4j's in its order (target/text-extraction/broken-part.tsv and compact.tsv). Three of broken-part/'s labels
-  // are claimed (CR-012 section 31): WD 0.69 (c), WD 0.73 (rels) and WD 0.72 (2), whose 21, 33 and 54 rows outside
-  // fields: update pass. What pends waits on a statement not claimed: REQ-506 (phase 5a; every row of WD 0.72 (4) and
-  // defects (d) and (e) needs it), REQ-511 to REQ-513 and REQ-604, and WD 0.72 (3), a styles part cut late, whose nine
-  // rows outside fields: update this package reads as docx4j does, the part as absent, where Word keeps the styles before
-  // the break (sections 30 and 31)
+  // are docx4j's in its order (target/text-extraction/broken-part.tsv and compact.tsv). All but one of broken-part/'s labels
+  // are claimed (CR-012 sections 31 and 36): what pends there is WD 0.72 (3)'s 18 rows, a styles part cut late, which this
+  // package reads as docx4j does, the part as absent, where Word keeps the styles before the break (section 30). In
+  // compact/ it is six rows of WordArt text, which the table puts under REQ-511 too, an embedded PDF's six (REQ-512), and an
+  // HTML chunk's three
   const claimed = new Set(IMPLEMENTED);
-  for (const [name, passed, pending] of [['broken-part', 564, 753], ['compact', 189, 27]]) {
+  for (const [name, passed, pending] of [['broken-part', 1299, 18], ['compact', 201, 15]]) {
     const result = await run(join(base, 'suite', name), ENGINE);
     assert.equal(result.passed, passed, `${name}: a row moved, recount (CR-012 section 30)`);
     assert.equal(result.pending, pending, name);
@@ -380,14 +385,14 @@ test('the dpp suite\'s two goldens (REQ-1203, not claimed until phase 5): exact'
   }
 });
 
-test('the whole-document goldens (REQ-1203, not claimed until phase 5): exact but for phase 5\'s content', async () => {
+test('the whole-document goldens (REQ-1203, not claimed until phase 5): exact but for the charts', async () => {
   // docx4j's ExtractionGoldens writes the text with its trailing line ends trimmed to one
   const asWritten = (text) => `${text.replace(/\n+$/, '')}\n`;
-  // the lines phase 5 adds (5b LaTeX, 5c the chart and SmartArt, 5e the chunks)
-  const PENDING = /MTH32|CHT34_|SMA35_|ALT4[3-7]_|^\[chart: /;
+  // the charts' lines, which wait on CR-009 (phase 5c); SmartArt and the chunks are read (section 36)
+  const PENDING = /CHT34_|^\[chart: /;
   const without = (text) => text.split('\n').filter((line) => !PENDING.test(line)).join('\n');
   // in Markdown, each block a paragraph apart, its underscores escaped
-  const PENDING_MD = /MTH32|CHT34\\_|SMA35\\_|ALT4[3-7]\\_/;
+  const PENDING_MD = /CHT34\\_/;
   const withoutMd = (text) => text.split('\n\n').filter((block) => !PENDING_MD.test(block)).join('\n\n');
   let exact = 0;
   // the second set (docx4j 17.3.6, scenario html reader present) is cut with an HTML reader, which this package lacks

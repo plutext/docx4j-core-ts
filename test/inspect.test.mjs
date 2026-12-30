@@ -633,7 +633,7 @@ test('CR-036 phase 2: a note reached only through a used header is read with the
 
 /**
  * docx4j's smartArtDataTheDrawingDoesNotShow: none in Word's own save of the probe (case 35), one point's where the drawing
- * is stale. Its address in the SmartArt (`body/105/smartart:0/2` in docx4j) waits on REQ-511, CR-012's phase 5c (D7).
+ * is stale, at its line of the SmartArt.
  */
 test('CR-036 phase 2: SmartArt data its drawing part does not show (docx4j InspectTest)', async () => {
   const bytes = readFileSync(join(here, 'text-extraction', 'suite', 'extraction-probe.word-resave.docx'));
@@ -649,7 +649,7 @@ test('CR-036 phase 2: SmartArt data its drawing part does not show (docx4j Inspe
   assert.equal(f.excerpt, 'SMA35_CHILD_TWO');
   assert.equal(f.location.part, '/word/diagrams/data1.xml');
   assert.equal(f.location.path, '/dgm:dataModel[1]/dgm:ptLst[1]/dgm:pt[2]');
-  assert.equal(f.address, undefined, 'REQ-511: the text model reads no SmartArt yet');
+  assert.equal(f.address, 'body/105/smartart:0/2');
   assert.equal(f.visible, 'no');
   assert.equal(f.reveal.form, 'included');
   assert.equal(f.group(undefined, 'plain'), 'unseen');

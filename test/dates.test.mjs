@@ -4,7 +4,7 @@
 // is a separate opt-in; a save writes dcterms times only under writeTimesOnSave.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { WordprocessingMLPackage, ZipPartStore } from '../dist/index.mjs';
+import { Texts, WordprocessingMLPackage, ZipPartStore } from '../dist/index.mjs';
 import { Word } from '../dist/office-js/index.mjs';
 import { fixture } from './helpers.mjs';
 import { unzipSync, zipSync, strFromU8, strToU8 } from 'fflate';
@@ -79,6 +79,34 @@ test("CR-018: a w:date without dateUtc is read as the package zone's wall clock;
   // a w:date with a real offset, which Word never writes, is read as it says
   const offset = '<w:ins w:id="1" w:author="A" w:date="2024-02-03T04:05:06+09:00"><w:r><w:t>x</w:t></w:r></w:ins>';
   assert.equal(await read('America/New_York', offset), '2024-02-02T19:05:06.000Z');
+});
+
+/** A tracked insertion, and one dated by `dateUtc` too, of the dates given. */
+const insertion = (date, dateUtc) => `<w:p><w:ins w:id="1" w:author="A" w:date="${date}"${dateUtc ? ` w16du:dateUtc="${dateUtc}"` : ''}><w:r><w:t>x</w:t></w:r></w:ins></w:p>`;
+const packageOf = async (content) => {
+  const bytes = unzipSync(await (await WordprocessingMLPackage.createPackage()).save());
+  bytes['word/document.xml'] = strToU8(`<w:document ${W} ${W16DU}><w:body>${content}</w:body></w:document>`);
+  return WordprocessingMLPackage.load(zipSync(bytes));
+};
+/** What the content API reads of the first tracked change in Tokyo, and what the text model writes of it. */
+const readDates = async (content) => {
+  const pkg = await packageOf(content);
+  pkg.dateTimeZone = 'Asia/Tokyo';
+  const [change] = await pkg.getAllTrackedChanges();
+  const { blocks } = await Texts.of(pkg, { view: 'markup' });
+  return [change.date.toISOString(), blocks[0].runs[0].revision.date];
+};
+
+test('a w:date with no offset is the wall clock as written, and a dateUtc with none is UTC (docx4j CR-067 section 12.2, R02)', async () => {
+  // the runtime gives such a value's zone as NaN, which made the date an invalid one until 2026-12-30
+  assert.deepEqual(await readDates(insertion('2025-06-07T08:09:10')), ['2025-06-06T23:09:10.000Z', '2025-06-07T08:09:10']);
+  assert.deepEqual(await readDates(insertion('2025-06-07T08:09:10', '2025-06-06T23:09:10')), ['2025-06-06T23:09:10.000Z', '2025-06-07T08:09:10+09:00']);
+});
+
+test('a w:date with no time still fails its part: for the objects package (its CR-028)', async () => {
+  // Word reads it as midnight on the local clock (docx4j CR-067 section 12.2, R01). Once the range is raised to the release
+  // with the fix this fails: readDates(insertion('2024-02-03')) is then ['2024-02-02T15:00:00.000Z', '2024-02-03T00:00:00']
+  await assert.rejects(readDates(insertion('2024-02-03')), { name: 'PartUnmarshalException', message: /2024-02-03/ });
 });
 
 test("CR-018: a new comment is stamped to the minute, its w:date in the package's zone; creationDate reads it back in that zone", async () => {

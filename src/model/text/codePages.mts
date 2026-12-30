@@ -40,6 +40,22 @@ export async function decodeCodePage(charset: string, bytes: Uint8Array): Promis
   return (await decoderOf(charset))(bytes);
 }
 
+/** windows-1252's characters for 0x80 to 0x9F, as Java has them: U+FFFD for the five it leaves undefined. */
+const WINDOWS_1252_HIGH = '\u20AC\uFFFD\u201A\u0192\u201E\u2026\u2020\u2021\u02C6\u2030\u0160\u2039\u0152\uFFFD\u017D\uFFFD'
+  + '\uFFFD\u2018\u2019\u201C\u201D\u2022\u2013\u2014\u02DC\u2122\u0161\u203A\u0153\uFFFD\u017E\u0178';
+
+/**
+ * `bytes` as windows-1252, without waiting: `decodeCodePage('windows-1252', bytes)`. Not the runtime's `TextDecoder`, which
+ * on Node 20 reads the label as ISO-8859-1, so that a curly quotation mark comes out as a control character.
+ */
+export function decodeWindows1252(bytes: Uint8Array): string {
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 8192) {
+    s += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  }
+  return s.replace(/[\x80-\x9f]/g, (c) => WINDOWS_1252_HIGH[c.charCodeAt(0) - 0x80]!);
+}
+
 function decoderOf(charset: string): Promise<Decoder> {
   let decoder = decoders.get(charset);
   if (decoder === undefined) {
