@@ -11,6 +11,7 @@
 import type * as wml from '@docx4j/generated-objects-ts/modules/org_docx4j_wml';
 import { calendarText } from '../calendarText.mjs';
 import { wallClockIn } from '../dateZone.mjs';
+import { shortDatePattern } from '../fields/dates.mjs';
 import { deepCopy } from '@docx4j/generated-objects-ts';
 import * as el from '@docx4j/generated-objects-ts/el/org_docx4j_wml';
 import { sdtProperty, textOf } from '@docx4j/generated-objects-ts/builders/wml';
@@ -372,10 +373,8 @@ function bindValue(control: ContentControl, stored: string, notes: string[] | un
     const parsed = pkg?.boundDatesConvertedAsWord && pkg.effectiveDateTimeZone ? dateAsWordShows(value, pkg.effectiveDateTimeZone()) : nominalDateOf(value);
     if (date && parsed) {
       date.fullDate = parsed;
-      // Word shows the date in w:dateFormat, not the stored form (docx4j formats it the same way), in w:lid's language,
-      // else the document's default language (CR-020 D5, docx4j CR-058 D2 revised), else en-US
-      const language = date.dateDisplayLocale || pkg?.propertyResolverOrUndefined?.getDocumentDefaultRPr().lang?.val || undefined;
-      if (date.dateFormat !== '') display = formatDate(date.dateFormat, parsed, language);
+      // Word shows the date in w:dateFormat, not the stored form (docx4j formats it the same way)
+      if (date.dateFormat !== '') display = formatDate(date.dateFormat, parsed, dateLanguageOf(control));
     }
   }
 
@@ -395,6 +394,32 @@ function bindValue(control: ContentControl, stored: string, notes: string[] | un
 /** What the binding took out of a control, in words. */
 function cutNote({ blocks, text }: Cut): string {
   return `held ${blocks} other block${blocks === 1 ? '' : 's'} besides its value, removed${text ? ' with the text there' : ''}: Word holds a bound control to one paragraph, or one cell of one`;
+}
+
+/** The language a date control shows its date in: `w:lid`, else the document's default (CR-020 D5, docx4j CR-058 D2 revised); undefined for neither. */
+function dateLanguageOf(control: ContentControl): string | undefined {
+  const pkg = control.parentBody.package_ as DatePackage | undefined;
+  return control.datePickerContentControl?.dateDisplayLocale || pkg?.propertyResolverOrUndefined?.getDocumentDefaultRPr().lang?.val || undefined;
+}
+
+/**
+ * A date control's text for a date, its UTC fields (`DatePickerContentControl.setDate`): in its `w:dateFormat` and its language
+ * as `applyBindings` writes it, else in Windows' short date for the language, the standard's "default date format".
+ */
+export function dateTextOf(control: ContentControl, date: Date): string {
+  const language = dateLanguageOf(control);
+  return formatDate(control.datePickerContentControl?.dateFormat || shortDatePattern(language), date, language);
+}
+
+/** Empties the node a control is bound to, where `updateFromControl` would write its value: Word shows the placeholder for an empty one. Silent where the node can't be had. */
+export function emptyBoundNode(control: ContentControl): void {
+  if (isPositionCondition(control) || leftShapeOf(control)) return;
+  try {
+    const node = control.xmlMapping.customXmlNode;
+    if (node && !holdsFlatOpc(node.text)) node.text = '';
+  } catch {
+    // the part is not parsed, or the engine is not ready
+  }
 }
 
 /** What a bound date reads of its package: the zone rule (CR-018) and the document's default language (CR-020 D5). */

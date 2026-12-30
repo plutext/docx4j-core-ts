@@ -595,6 +595,15 @@ An empty value, text or XHTML, shows the control's placeholder. A control whose 
 An edit that would give a bound control a second paragraph is refused (CR-002 sections 61, 73 and 75), rich text bound to plain text
 included, where Word would drop it without a word. A check box is ticked for exactly `true` or `1`, as Word ticks it.
 
+A date control's date and the text it shows are two things, and Word goes by the text when it saves. `setDate` sets both, and the
+linked data with them. Setting `fullDate` alone leaves the text, so Word's next save would undo it:
+
+```ts
+const date = control.datePickerContentControl;
+date.setDate(new Date('2026-05-05'));                 // 5 May, in the control's own format and language
+date.setDate(undefined);                              // no date: the placeholder, and the data emptied
+```
+
 The text model reads a linked control as Word shows it, filled or not: the date in its format, a list's text, a repeating
 section's item for each node, with `sdt.binding_differs` where the document stores something else (`bindings: 'surface'` reads
 what is stored).

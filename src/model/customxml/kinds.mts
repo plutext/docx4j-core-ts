@@ -10,6 +10,7 @@ import { deepCopy } from '@docx4j/generated-objects-ts';
 import * as el from '@docx4j/generated-objects-ts/el/org_docx4j_wml';
 import { Docx4JException } from '../../opc/exceptions.mjs';
 import { clockMs } from '../calendarText.mjs';
+import { InvalidArgument } from '../content/generalException.mjs';
 import type { Element } from '../content/tree.mjs';
 import type { ContentControl } from '../content/ContentControl.mjs';
 import type { InlinePicture } from '../content/InlinePicture.mjs';
@@ -82,8 +83,29 @@ export class CheckboxContentControl {
 
 /** Office JS `Word.DatePickerContentControl` over `w:date`. */
 export class DatePickerContentControl {
-  /** `guard` refuses a write to a control in a branch of a kept `mc:AlternateContent` (CR-013 D4). */
-  constructor(private readonly date: wml.CTSdtDate, private readonly guard: () => void = () => {}) {}
+  /**
+   * `guard` refuses a write to a control in a branch of a kept `mc:AlternateContent` (CR-013 D4); `write` writes a date's text in
+   * the control (`setDate`).
+   */
+  constructor(private readonly date: wml.CTSdtDate, private readonly guard: () => void = () => {}, private readonly write?: (value: Date | undefined) => void) {}
+
+  /**
+   * Sets the date and the text shown for it together (extension): `w:fullDate`, and the control's text in its `w:dateFormat` and
+   * its language (`w:lid`, else the document's, else en-US), as `applyBindings` writes a date. With no format it's Windows' short
+   * date in the language. The text is written as `ContentControl.insertText` writes it: tracked while changes are tracked, and
+   * into the node a bound control is bound to. The date's **UTC fields** are used, as in `fullDate`: `new Date('2026-05-05')` is
+   * 5 May wherever it runs. `undefined` takes the date away and shows the placeholder.
+   *
+   * Word dates the control from its text when it saves, so a part the format leaves out, the time say, goes at Word's next save
+   * (section 78).
+   */
+  setDate(value: Date | undefined): void {
+    this.guard();
+    if (value !== undefined && Number.isNaN(value.getTime())) throw new InvalidArgument('setDate: the date is an Invalid Date');
+    if (!this.write) throw new Docx4JException('This date view has no control to write in');
+    this.fullDate = value;
+    this.write(value);
+  }
 
   /** `w:dateFormat`, Word's .NET date pattern ('d MMMM yyyy'). Office JS calls it dateDisplayFormat. */
   get dateFormat(): string {
@@ -134,6 +156,10 @@ export class DatePickerContentControl {
   /**
    * `w:fullDate`, the date itself when Word has one (extension): its fields as written, in UTC, any zone it states ignored;
    * undefined for none, and for one that doesn't exist (`2024-02-30`), which stays in the document as written.
+   *
+   * Setting it leaves the text alone, and **Word goes by the text**: its next save writes `w:fullDate` from what the control
+   * shows, and drops it where that's no date (measured on controls that aren't bound). So use `setDate`, which sets both, unless
+   * the text says the date already.
    */
   get fullDate(): Date | undefined {
     const ms = this.date.fullDate && clockMs(this.date.fullDate);

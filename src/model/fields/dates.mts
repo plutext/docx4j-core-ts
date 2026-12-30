@@ -32,6 +32,11 @@ function cultureOf(lang: string | undefined): Culture | undefined {
   return undefined;
 }
 
+/** Windows' short date pattern for a language (`d/MM/yyyy` for `en-AU`), en-US's where it has none. */
+export function shortDatePattern(lang: string | undefined): string {
+  return (cultureOf(lang) ?? EN_US).shortDate;
+}
+
 /** The language's locale where the runtime has its names, else en-US: `Intl` itself would fall back to the host's. */
 function localeOf(lang: string): string {
   try {

@@ -19,7 +19,7 @@ import {
   CheckboxContentControl, DatePickerContentControl, ListContentControl, PictureContentControl,
   RepeatingSectionContentControl, GroupContentControl, checkboxRun, CHECKBOX_FONT,
 } from '../customxml/kinds.mjs';
-import { updateFromControl, placeholderRun, PLACEHOLDER_STYLE } from '../customxml/bindings.mjs';
+import { dateTextOf, emptyBoundNode, updateFromControl, placeholderRun, PLACEHOLDER_STYLE } from '../customxml/bindings.mjs';
 import { dropExcluded, forWriter, officeItems, type LineBreaks } from './officeText.mjs';
 import { declareIgnorable, markHolderDeleted, type ChangeTracker } from './tracking.mjs';
 import { placeholderEntryOf, namePlaceholderEntry, newEntryName, entryContentOf, defaultEntryFor, DEFAULT_ENTRIES, type DefaultEntry, type GlossaryEntries } from './placeholders.mjs';
@@ -782,7 +782,18 @@ export class ContentControl {
   /** The date view, for a `w:date` control. */
   get datePickerContentControl(): DatePickerContentControl | undefined {
     const value = sdtProperty(this.sdt.sdtPr, 'date')?.value as wml.CTSdtDate | undefined;
-    return value ? new DatePickerContentControl(value, () => this.assertWritable()) : undefined;
+    return value && new DatePickerContentControl(value, () => this.assertWritable(), (date) => this.writeDate(date));
+  }
+
+  /** A date control's text for its date, or its placeholder for none, the node it is bound to with it (`DatePickerContentControl.setDate`). */
+  private writeDate(date: Date | undefined): void {
+    if (date) this.insertText(dateTextOf(this, date), 'Replace');
+    else if (this.isShowingPlaceholder) return;
+    else if (this.parentBody.changeTracker) this.insertText('', 'Replace');
+    else {
+      this.showPlaceholder();
+      emptyBoundNode(this);                                            // else Word shows the old date again when it opens the file
+    }
   }
 
   /** The list view, for a `w:dropDownList` control. */

@@ -797,6 +797,72 @@ async function linkedDate({ type = 'DatePicker', bound = true, format = 'd MMMM 
   return { pkg, body, paragraph, control, date, node, xml };
 }
 
+test('CR-002 section 78: setDate sets the date, the text shown and the linked data together', async () => {
+  for (const block of [false, true]) {
+    for (const bound of [false, true]) {
+      const { paragraph, control, date, node, xml } = await linkedDate({ block, bound });
+      date.setDate(new Date('2026-05-05'));
+      assert.equal(control.text, '5 May 2026');
+      if (!block) assert.equal(paragraph.text, 'Signed on 5 May 2026.');
+      assert.equal(date.fullDate.toISOString(), '2026-05-05T00:00:00.000Z');
+      assert.match(await xml(), /w:fullDate="2026-05-05T00:00:00Z"/);
+      if (bound) assert.equal(node.text, '2026-05-05T00:00:00');
+      // what the binding makes of the data is what is there already
+      if (bound) { await control.parentBody.package_.customXmlParts.applyBindings(); assert.equal(control.text, '5 May 2026'); }
+    }
+  }
+  // fullDate alone leaves the text, which is what Word goes by
+  const { control, date } = await linkedDate({ bound: false });
+  date.fullDate = new Date('2026-05-05');
+  assert.equal(control.text, '15/01/2024');
+});
+
+test('CR-002 section 78: setDate writes in the control\'s format and language, and in Windows\' short date where it has no format', async () => {
+  const shown = async (options, value = new Date(Date.UTC(2026, 4, 5, 15, 7, 9))) => {
+    const { control, date } = await linkedDate({ bound: false, ...options });
+    date.setDate(value);
+    return control.text;
+  };
+  assert.equal(await shown({ format: 'dddd, d MMMM yyyy', locale: 'de-DE' }), 'Dienstag, 5 Mai 2026');
+  assert.equal(await shown({ format: 'yyyy-MM-dd HH:mm:ss' }), '2026-05-05 15:07:09');
+  assert.equal(await shown({ format: '', locale: 'en-AU' }), '5/05/2026');
+  assert.equal(await shown({ format: '', locale: 'de-DE' }), '05.05.2026');
+  assert.equal(await shown({ format: '', locale: '' }), '5/5/2026');
+  // the UTC fields, whatever the machine's zone
+  const saved = process.env.TZ;
+  try {
+    for (const zone of ['Pacific/Kiritimati', 'Pacific/Pago_Pago']) {
+      process.env.TZ = zone;
+      assert.equal(await shown({}, new Date('2026-05-05')), '5 May 2026', zone);
+    }
+  } finally {
+    if (saved === undefined) delete process.env.TZ; else process.env.TZ = saved;
+  }
+});
+
+test('CR-002 section 78: setDate is tracked while changes are, fills a control showing its placeholder, and clears one', async () => {
+  const tracked = await linkedDate();
+  tracked.pkg.changeTrackingMode = 'TrackAll';
+  tracked.date.setDate(new Date('2026-05-05'));
+  assert.equal(tracked.control.text, '5 May 2026');
+  assert.match(await tracked.xml(), /<w:del [^>]*>.*<w:delText[^>]*>15 January 2024<.*<w:ins [^>]*>.*<w:t[^>]*>5 May 2026</s);
+  tracked.date.setDate(undefined);
+  assert.deepEqual([tracked.control.text, tracked.date.fullDate, tracked.node.text], ['', undefined, '']);
+  assert.match(await tracked.xml(), /<w:delText[^>]*>15 January 2024</, 'what was there is still a tracked deletion');
+
+  const { control, date, node, xml } = await linkedDate();
+  date.setDate(undefined);
+  assert.deepEqual([control.text, control.isShowingPlaceholder, date.fullDate, node.text], ['', true, undefined, ''], 'the data is emptied too, or Word shows it again');
+  assert.match(await xml(), /Click or tap to enter a date\./);
+  date.setDate(undefined);
+  assert.equal(control.isShowingPlaceholder, true, 'none already');
+  date.setDate(new Date('2026-05-05'));
+  assert.deepEqual([control.text, control.isShowingPlaceholder, node.text], ['5 May 2026', false, '2026-05-05T00:00:00']);
+
+  assert.throws(() => date.setDate(new Date(NaN)), { name: 'InvalidArgument' });
+  assert.equal(date.fullDate.toISOString(), '2026-05-05T00:00:00.000Z', 'nothing changed');
+});
+
 test("a linked control's date that doesn't exist is not written to its data, and that is said (objects CR-028)", async () => {
   for (const written of ['2024-02-30T10:11:12Z', '2024-13-01T10:11:12Z']) {
     const { pkg } = await linkedDate();
