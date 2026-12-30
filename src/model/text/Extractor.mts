@@ -254,6 +254,14 @@ function officeSpans(p: wml.P, resolver: PropertyResolver | undefined): Map<unkn
 /** A bookmark open in the walk. */
 interface Bookmark { name: string; text: string; paragraphEnded: boolean }
 
+/** How a story's field characters pair as a view leaves them: each `end` closes the last field still open. */
+interface FieldPairs {
+  /** The `w:fldChar`s that begin a field with no end. */
+  readonly noEnds: ReadonlySet<object>;
+  /** The simple fields in whose content another field begins, separates or ends, but not all three. */
+  readonly crossed: ReadonlySet<object>;
+}
+
 /** An open complex field. */
 class FieldState {
   instr = '';
@@ -276,6 +284,8 @@ class FieldState {
   /** Where its code's runs begin, for a table of contents' to be taken out again. */
   codeBlock: TextBlock | undefined;
   codeStart = 0;
+  /** For a simple field's content that is passed over (`Extractor.passBy`), the fields begun before it, which it hides nothing of. */
+  around: ReadonlySet<FieldState> | undefined;
   /** The paragraph whose merge floor its code raised, and the floor before. */
   floorParagraph: ParagraphState | undefined;
   previousFloor = 0;
@@ -455,8 +465,8 @@ class Story {
   tableDepth = 0;
   /** The whole story's items, in which a field's end is looked for: what `blocks` is first given, unless set before. */
   items: Element[] | undefined;
-  /** The `w:fldChar`s of the story that begin a field with no end, once one is met (`Extractor.hasNoEnd`). */
-  noEnds: ReadonlySet<object> | undefined;
+  /** How its field characters pair, once it matters (`Extractor.pairingOf`). */
+  pairs: FieldPairs | undefined;
   /** The table cell the walk is in, for the resolver's table context; undefined outside a table of this story. */
   cell: CellFrame | undefined;
   /** The sections ended so far (the main story only). */
@@ -548,7 +558,10 @@ export class Extractor {
   private bookmarkTexts: Map<string, string> | undefined;
   /** `fieldsAtBlocks`' walk: paragraphs read for their field characters and instructions alone, nothing emitted. */
   private fieldsOnly = false;
-  /** The fields open in `noEndsIn`'s walk, a `fieldsOnly` one that pairs the field characters and reads nothing else. */
+  /** In `pairsIn`'s walk, the simple fields crossed, and the fewest fields open since the innermost began, one less at a `separate`. */
+  private readonly crossed = new Set<object>();
+  private fewestOpen = 0;
+  /** The fields open in `pairsIn`'s walk, a `fieldsOnly` one that pairs the field characters and reads nothing else. */
   private pairing: object[] | undefined;
   /**
    * @internal The inspector's record (CR-036 D7, docx4j's `Extractor.sources`): each source object (a paragraph, a table,
@@ -893,26 +906,30 @@ export class Extractor {
    * link and hides nothing, and its code and what follows are the document's text (CR-012 section 36.9).
    */
   private hasNoEnd(begin: wml.FldChar, story: Story): boolean {
-    const { items } = story;
-    if (this.pairing || !items) return false;
-    story.noEnds ??= this.noEndsIn(items, story);
-    return story.noEnds.has(begin);
+    return this.pairingOf(story)?.noEnds.has(begin) ?? false;
   }
 
-  /** The story's `w:fldChar`s that begin a field with no end, found once in a context for a view. */
-  private noEndsIn(items: Element[], story: Story): ReadonlySet<object> {
+  /** How the story's field characters pair in the view; undefined in the walk that finds out, and for content of no story. */
+  private pairingOf(story: Story): FieldPairs | undefined {
+    const { items } = story;
+    if (this.pairing || !items) return undefined;
+    return story.pairs ??= this.pairsIn(items, story);
+  }
+
+  /** The story's field characters paired, once in a context for a view. */
+  private pairsIn(items: Element[], story: Story): FieldPairs {
     const o = this.options.copy();
     // what decides nothing here, so that the readings of one context share the answer
     o.fields = 'cached';
     o.altchunks = false;
     o.smartart = false;
     o.fieldCodes = false;
-    return this.context.blockStarts(items, `noEnds ${this.mode} ${JSON.stringify(o.toMap())}`, () => {
+    return this.context.blockStarts(items, `fieldPairs ${this.mode} ${JSON.stringify(o.toMap())}`, () => {
       const x = new Extractor(this.trees, o, this.mode, this.context.sibling());
       x.fieldsOnly = true;
       x.pairing = [];
       x.blocks(items, story.prefix, new Story(x, story.kind, story.prefix, story.part), []);
-      return new Set(x.pairing);
+      return { noEnds: new Set(x.pairing), crossed: x.crossed };
     });
   }
 
@@ -1659,7 +1676,7 @@ export class Extractor {
     }
   }
 
-  /** A run's item in `noEndsIn`'s walk: its field characters, wherever `runItem` meets them. */
+  /** A run's item in `pairsIn`'s walk: its field characters, wherever `runItem` meets them. */
   private pair(item: Element, para: ParagraphState, state: RunState): void {
     const v = unwrap(item);
     switch (nameOf(item)) {
@@ -1667,6 +1684,7 @@ export class Extractor {
         const type = (v as wml.FldChar).fldCharType;
         if (type === 'begin') this.pairing!.push(v as object);
         else if (type === 'end') this.pairing!.pop();
+        this.fewestOpen = Math.min(this.fewestOpen, this.pairing!.length - (type === 'separate' ? 1 : 0));
         return;
       }
       case 'AlternateContent':
@@ -1727,13 +1745,13 @@ export class Extractor {
           const f = fields[0]?.begin ? fields.shift() : undefined;
           if (f) {
             // a field inside a computed field's cached result is not read, nor recorded
-            if (suppressed(para.story)) return;
+            if (suppressed(para.story, f)) return;
             if (f.toc || (!this.options.toc && isTocField(f.instr))) {
               if (!f.toc) removeFieldCode(f, para);
               para.toc = true;
               return;
             }
-            if (!f.separated) {
+            if (!f.separated && !suppressed(para.story)) {
               const value = this.update(f, para.story);
               if (value !== undefined) {
                 this.text(para, value, hidden, state);
@@ -2017,16 +2035,25 @@ export class Extractor {
   }
 
   private simpleField(field: wml.CTSimpleField, para: ParagraphState, state: RunState): void {
-    if (suppressed(para.story)) return;                              // inside a computed field's cached result
+    if (this.pairing) {
+      this.pairSimple(field, para, state);
+      return;
+    }
+    if (suppressed(para.story)) {                                    // inside a computed field's cached result
+      this.passBy(field, para, state, false);                        // and read, should that field end in it
+      return;
+    }
     const instr = field.instr ?? '';
     if (!this.options.toc && isTocField(instr)) {
       para.toc = true;                                               // a table of contents left out (D12)
+      this.passBy(field, para, state);
       return;
     }
     if (this.options.fieldCodes && !inCode(para.story)) this.addText(para, instr, 'FIELD_CODE', false, state);
     if (!inCode(para.story)) {
       if (this.isOmitted(instr)) {
         para.block.fields.push(new TextField(instr, undefined));
+        this.passBy(field, para, state);
         return;
       }
       const first = firstRun(field.content as Element[] | undefined);
@@ -2036,6 +2063,7 @@ export class Extractor {
       if (value !== undefined) {
         this.text(para, value, false, state);
         para.block.fields.push(new TextField(instr, value, true));
+        this.passBy(field, para, state);
         return;
       }
     }
@@ -2057,9 +2085,38 @@ export class Extractor {
   /** The runs of a simple field's result, added to the paragraph; their text. `hidden`: a result never shown (a SET's). */
   private resultOf(content: Element[] | undefined, para: ParagraphState, state: RunState, link: string | undefined, hidden = false): string {
     const capture = new FieldState();
-    capture.separated = true;
     capture.link = link;
     capture.hiddenResult = hidden;
+    return this.readInto(capture, content, para, state);
+  }
+
+  /**
+   * A simple field's content that isn't read: a table of contents left out, or a stored result where another is shown. A
+   * complex field may begin, separate or end in it all the same, and one whose `end` was never met would hide the rest of the
+   * story (CR-012 section 36.10; docx4j-python's `_pass_by`), so such content is gone through for its field characters, and
+   * shows nothing. `hides` is false where a computed field round it is what hides it: what follows that field's `end` is read.
+   */
+  private passBy(field: wml.CTSimpleField, para: ParagraphState, state: RunState, hides = true): void {
+    if (!this.pairingOf(para.story)?.crossed.has(field)) return;
+    const capture = new FieldState();
+    if (hides) capture.computed = '';
+    capture.around = new Set(para.story.fields);
+    this.readInto(capture, field.content as Element[] | undefined, para, state);
+  }
+
+  /** A simple field in `pairsIn`'s walk: its content's field characters, and whether another field crosses it. */
+  private pairSimple(field: wml.CTSimpleField, para: ParagraphState, state: RunState): void {
+    const open = this.pairing!.length;
+    const before = this.fewestOpen;
+    this.fewestOpen = open;
+    this.runs(field.content as Element[] | undefined, para, state);
+    if (this.fewestOpen < open || this.pairing!.length !== open) this.crossed.add(field);
+    this.fewestOpen = Math.min(before, this.fewestOpen);
+  }
+
+  /** A simple field's content, read as its result; its text. */
+  private readInto(capture: FieldState, content: Element[] | undefined, para: ParagraphState, state: RunState): string {
+    capture.separated = true;
     para.story.fields.push(capture);
     try {
       this.runs(content, para, state);
@@ -2796,9 +2853,12 @@ function codeInNoField(items: readonly Element[]): ReadonlySet<object> {
   return text;
 }
 
-/** Inside the cached result of a field whose result was computed (REQ-506), or a table of contents left out. */
-function suppressed(story: Story): boolean {
-  return story.fields.some((f) => f.computed !== undefined || f.toc);
+/**
+ * Inside the cached result of a field whose result was computed (REQ-506), or a table of contents left out; for a field that
+ * has just ended, whether it was in one: a simple field passed over hides none begun before it.
+ */
+function suppressed(story: Story, ended?: FieldState): boolean {
+  return story.fields.some((f) => (f.computed !== undefined || f.toc) && !(ended && f.around?.has(ended)));
 }
 
 /** Inside a table of contents left out (D12). */

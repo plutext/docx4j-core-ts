@@ -4337,3 +4337,24 @@ inspector's come from.
 - A box in the code of a field that is whole, but whose code runs into the next paragraph, is still numbered by `textBoxesOf` as it was.
 - A table of contents with no `separate`, begun in one paragraph and ended in another, under `toc: false` with `field_codes`: read a
   block at a time, its first paragraph keeps the code the whole reading takes out. As before.
+
+### 36.10 A field that ends in another's content that isn't read (2026-12-31)
+
+docx4j-python found it by comparing random documents with this package's reading. A `w:fldSimple`'s content isn't read where it is a table of contents left out, a list number under
+`fields: cached`, or a stored result where another is shown, nor where a computed field round it hides it. A complex field may end in such content. Its `end` was never met, so it stayed
+open and hid the rest of the story:
+
+- in the default reading, where that field is a table of contents;
+- under `fields: update`, where it is computed (a formula, `SET`, `SEQ`).
+
+The first is in every release with the text model; the second was never released. Word hasn't been seen to write such a file: none of 1,685 local documents has one, nor of docx4j's 3,132.
+
+**Now** such content is passed over for its field characters (`Extractor.passBy`; docx4j-python's `_pass_by`, `7477c03`). It still shows nothing. A field that ends there is read as it would be
+with its `end` outside: computed, recorded, and what follows its `end` read, that in the same content too where nothing else hides it. One that begins or separates there is taken up the same way, so text
+after the content that is its code is hidden under `fields: update`, as it was in the default reading.
+
+Which simple fields another field crosses is found by the walk that pairs the field characters (`pairsIn`, section 36.9), once for a view in a context. Content that no field crosses is skipped as before.
+That walk goes into every simple field now. Under `toc: false` it left out a table of contents, so a field ending in one was taken to have no end.
+
+**Checked.** docx4j's 40 shapes, and 20 more, in seven readings, in `fields.test.mjs`. Of the 3,016 random documents of section 36.9, 19 read differently, all under `fields: update`; in none does computing
+fields show text the default reading hides, but for a list number's stored result, as REQ-506 has it. docx4j has the same fault until after its 17.3.10, so the two differ on this shape until then.

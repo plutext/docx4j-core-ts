@@ -461,6 +461,45 @@ test('field.no_end: a warning at the paragraph a field with no end begins in, th
   assert.deepEqual(await warned(await packageOf(p(field('PAGE', '1')))), []);
 });
 
+test("nothing after a field is lost where another's content, which isn't read, holds its end (section 36.10)", async () => {
+  const simple = (instr, ...content) => `<w:fldSimple w:instr=" ${instr.replace(/"/g, '&quot;')} ">${content.join('')}</w:fldSimple>`;
+  const readings = [{}, { toc: false }, { toc: true }, { fields: 'update' }, { toc: true, fields: 'update' }, { view: 'original', fields: 'update' }, { view: 'markup' }];
+  // docx4j's 40 shapes, and those with a link round them
+  for (const outer of ['PAGE', '= 4+4', 'SEQ y', 'TOC \\o', 'SET b "v"', 'HYPERLINK "http://a.example/"']) {
+    for (const separated of [true, false]) {
+      for (const inner of ['TOC \\o', '= 1+2', 'SEQ x', 'AUTHOR', 'LISTNUM']) {
+        const body = p(run('before '), BEGIN, code(outer), separated ? SEPARATE + run('9') : '', simple(inner, run('inner'), END), run(' after')) + p(run('second'));
+        const pkg = await packageOf(body);
+        for (const options of readings) {
+          const at = `${outer}, ${inner}, ${separated}, ${JSON.stringify(options)}`;
+          const result = await Texts.of(pkg, options);
+          const text = PlainText.of(result);
+          assert.ok(text.startsWith('before ') && text.endsWith(' after\nsecond\n'), `${at}: ${JSON.stringify(text)}`);
+          assert.ok(!result.warnings.some((w) => w.kind === 'field.no_end'), `${at}: it has its end`);
+        }
+      }
+    }
+  }
+  // the field is read as it would be with its end outside: computed, recorded, what follows its end in the same content read
+  const text = async (body, options) => PlainText.of(await Texts.of(await packageOf(body), options));
+  const inside = p(BEGIN, code('= 4+4'), SEPARATE, run('9'), simple('= 1+2', run('x'), END, run('y')), run(' z'));
+  assert.equal(await text(inside, { fields: 'update' }), '8y z\n');
+  assert.equal(await text(inside, {}), '9xy z\n');
+  const { blocks: [block] } = await Texts.of(await packageOf(p(BEGIN, code('PAGE'), SEPARATE, run('9'), simple('= 1+2', run('x'), END), run(' z'))), { fields: 'update' });
+  assert.equal(block.text, '93 z');
+  assert.deepEqual(block.fields.map((f) => [f.instr, f.result, f.updated]), [['= 1+2', '3', true], ['PAGE', '93', false]].map(([i, r, u]) => [i === 'PAGE' ? i : ` ${i} `, r, u]));
+  // one that begins in such content, or is separated there, too: what follows is its code, then its result
+  assert.equal(await text(p(simple('= 1+2', BEGIN, code('PAGE')), run('hidden'), SEPARATE, run('7'), END, run(' z')), { fields: 'update' }), '37 z\n');
+  assert.equal(await text(p(BEGIN, code('PAGE'), simple('TOC \\o', SEPARATE), run('7'), END, run(' z')), { toc: false }), '7 z\n');
+  // over paragraphs, and read a block at a time
+  const over = await packageOf(p(run('a '), BEGIN, code('TOC \\o'), SEPARATE, run('one')) + p(simple('PAGE', run('two'), END), run(' b')) + p(run('c')));
+  const context = await Texts.contextOf(over);
+  const api = await over.getBody();
+  const whole = (await api.outline({ toc: false })).paragraphs.map((b) => b.text);
+  assert.deepEqual(whole, ['a ', ' b', 'c']);
+  assert.deepEqual((await api.outline({ toc: false }, context, { blocks: [1] })).paragraphs.map((b) => b.text), [' b']);
+});
+
 test('field_codes adds only the codes of fields; the fields after one with no end are computed', async () => {
   const pkg = await packageOf(NO_END['a formula'][0] + REST);
   assert.equal(PlainText.of(await Texts.of(pkg, { field_codes: true })), 'before = 1+19 same\nAFTER1\nsum = 2+24 AFTER2\n');
