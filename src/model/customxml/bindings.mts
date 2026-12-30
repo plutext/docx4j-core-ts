@@ -9,6 +9,7 @@
 // value is trimmed, an empty value gives Word's placeholder run and w:showingPlcHdr, a multiline
 // text control turns newlines into w:br); the departures are recorded in CR-002 section 12.
 import type * as wml from '@docx4j/generated-objects-ts/modules/org_docx4j_wml';
+import { calendarText } from '../calendarText.mjs';
 import { wallClockIn } from '../dateZone.mjs';
 import { deepCopy } from '@docx4j/generated-objects-ts';
 import * as el from '@docx4j/generated-objects-ts/el/org_docx4j_wml';
@@ -475,7 +476,12 @@ export function updateFromControl(control: ContentControl, notes?: string[]): bo
   } else if (control.type === 'DatePicker') {
     // the control shows the formatted date; the data keeps Word's stored form (docx4j skips dates)
     const full = control.datePickerContentControl?.fullDate;
+    const written = calendarText((sdtProperty(control.sdt.sdtPr, 'date')?.value as wml.CTSdtDate | undefined)?.fullDate);
     if (full) value = isoOf(full);
+    else if (written !== undefined) {
+      notes?.push(`${label}: its date, ${written}, doesn't exist: nothing is written to the data`);
+      return false;
+    }
   }
   if (node.text === value) return false;
   node.text = value;

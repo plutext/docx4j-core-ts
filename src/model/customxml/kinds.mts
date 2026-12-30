@@ -9,6 +9,7 @@ import type * as w15 from '@docx4j/generated-objects-ts/modules/org_docx4j_w15';
 import { deepCopy } from '@docx4j/generated-objects-ts';
 import * as el from '@docx4j/generated-objects-ts/el/org_docx4j_wml';
 import { Docx4JException } from '../../opc/exceptions.mjs';
+import { clockMs } from '../calendarText.mjs';
 import type { Element } from '../content/tree.mjs';
 import type { ContentControl } from '../content/ContentControl.mjs';
 import type { InlinePicture } from '../content/InlinePicture.mjs';
@@ -130,11 +131,13 @@ export class DatePickerContentControl {
     this.date.storeMappedDataAs = { val: format as wml.CTSdtDateMappingType['val'] };
   }
 
-  /** `w:fullDate`, the date itself when Word has one (extension). */
+  /**
+   * `w:fullDate`, the date itself when Word has one (extension): its fields as written, in UTC, any zone it states ignored;
+   * undefined for none, and for one that doesn't exist (`2024-02-30`), which stays in the document as written.
+   */
   get fullDate(): Date | undefined {
-    const c = this.date.fullDate;
-    if (!c || c.year === undefined || Number.isNaN(c.year)) return undefined;
-    return new Date(Date.UTC(c.year, (c.month ?? 1) - 1, c.day ?? 1, c.hour ?? 0, c.minute ?? 0, Math.floor(c.second ?? 0)));
+    const ms = this.date.fullDate && clockMs(this.date.fullDate);
+    return ms === undefined ? undefined : new Date(ms);
   }
   set fullDate(value: Date | undefined) {
     this.guard();

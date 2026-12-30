@@ -143,7 +143,7 @@ async function readDatesUtc(main: MainDocumentPart, into: Map<string, Date>): Pr
   } else {
     for (const e of Array.from(parseXml(await extensiblePart.getXml()).getElementsByTagNameNS(W16CEX_NS, 'commentExtensible'))) {
       const value = e.getAttributeNS(W16CEX_NS, 'dateUtc');
-      add(e.getAttributeNS(W16CEX_NS, 'durableId') ?? undefined, value ? new Date(value) : undefined);
+      add(e.getAttributeNS(W16CEX_NS, 'durableId') ?? undefined, dateOf(value));
     }
   }
 }

@@ -8,6 +8,7 @@ import {
   CustomXmlDataStoragePart, CustomXmlDataStoragePropertiesPart, canonicalXPathOf, parsePrefixMappings, formatPrefixMappings,
   sdtProperty, DefaultXPathEngine, parseXml, formatDate,
 } from '../dist/index.mjs';
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { fixture, bytesEqual } from './helpers.mjs';
 
 /** The customer data part of the invoice. */
@@ -775,4 +776,39 @@ test('CR-002 section 56: what is not a date is shown as written, and a date that
   await pkg.customXmlParts.applyBindings();
   assert.deepEqual(controls.map((c) => c.text), ['22/10/2026', '2026-02-30', '2026-10-22Tnoon', 'soon']);
   assert.deepEqual(controls.map((c) => c.datePickerContentControl.fullDate), [undefined, undefined, undefined, undefined]);
+});
+
+/** A linked date control round `text`, in a paragraph of its own or at `level`, with its node. */
+async function linkedDate({ type = 'DatePicker', bound = true, format = 'd MMMM yyyy', locale = 'en-AU', block = false } = {}) {
+  const pkg = await WordprocessingMLPackage.createPackage();
+  await pkg.customXmlParts.load();
+  const body = await pkg.getBody();
+  const paragraph = body.insertParagraph(block ? '15/01/2024' : 'Signed on 15/01/2024.', 'End');
+  const control = block ? paragraph.getRange('Whole').insertContentControl(type) : paragraph.search('15/01/2024')[0].insertContentControl(type);
+  const date = control.datePickerContentControl;
+  date.dateFormat = format;
+  date.dateDisplayLocale = locale;
+  let node;
+  if (bound) {
+    control.xmlMapping.setMapping('/root[1]/d[1]', '', pkg.customXmlParts.add('<root><d>2024-01-15T00:00:00</d></root>'));
+    node = control.xmlMapping.customXmlNode;
+  }
+  const xml = async () => new TextDecoder().decode(new ZipPartStore(await pkg.save()).loadSync('word/document.xml'));
+  return { pkg, body, paragraph, control, date, node, xml };
+}
+
+test("a linked control's date that doesn't exist is not written to its data, and that is said (objects CR-028)", async () => {
+  for (const written of ['2024-02-30T10:11:12Z', '2024-13-01T10:11:12Z']) {
+    const { pkg } = await linkedDate();
+    const bytes = unzipSync(await pkg.save());
+    bytes['word/document.xml'] = strToU8(strFromU8(bytes['word/document.xml']).replace(/w:fullDate="[^"]*"/, `w:fullDate="${written}"`));
+    const read = await WordprocessingMLPackage.load(zipSync(bytes));
+    await read.customXmlParts.load();
+    const [control] = (await read.getBody()).contentControls;
+    assert.equal(control.datePickerContentControl.fullDate, undefined, written);
+    const result = await read.customXmlParts.updateFromContentControls();
+    assert.equal(control.xmlMapping.customXmlNode.text, '2024-01-15T00:00:00', `${written}: the data as it was`);
+    assert.deepEqual([result.updated, result.notes.length], [0, 1]);
+    assert.match(result.notes[0], new RegExp(`its date, ${written}, doesn't exist: nothing is written to the data`));
+  }
 });

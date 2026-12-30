@@ -103,10 +103,51 @@ test('a w:date with no offset is the wall clock as written, and a dateUtc with n
   assert.deepEqual(await readDates(insertion('2025-06-07T08:09:10', '2025-06-06T23:09:10')), ['2025-06-06T23:09:10.000Z', '2025-06-07T08:09:10+09:00']);
 });
 
-test('a w:date with no time still fails its part: for the objects package (its CR-028)', async () => {
-  // Word reads it as midnight on the local clock (docx4j CR-067 section 12.2, R01). Once the range is raised to the release
-  // with the fix this fails: readDates(insertion('2024-02-03')) is then ['2024-02-02T15:00:00.000Z', '2024-02-03T00:00:00']
-  await assert.rejects(readDates(insertion('2024-02-03')), { name: 'PartUnmarshalException', message: /2024-02-03/ });
+test('a malformed w:date is read as Word 365 reads it, and its part is no longer lost with it (objects CR-028)', async () => {
+  for (const [written, instant, local] of [
+    ['2024-02-03', '2024-02-02T15:00:00.000Z', '2024-02-03T00:00:00'],                       // midnight on the local clock
+    ['2024-02-03+05:00', '2024-02-02T15:00:00.000Z', '2024-02-03T00:00:00'],
+    ['20240203', '2024-02-02T15:00:00.000Z', '2024-02-03T00:00:00'],
+    ['2024-02', '2024-01-31T15:00:00.000Z', '2024-02-01T00:00:00'],
+    ['2024-02-03T10:11Z', '2024-02-03T01:11:00.000Z', '2024-02-03T10:11:00'],
+    ['2024-02-03T24:00:00Z', '2024-02-03T15:00:00.000Z', '2024-02-04T00:00:00'],             // XML Schema's midnight that follows
+  ]) assert.deepEqual(await readDates(insertion(written)), [instant, local], written);
+  // a dateUtc of a day alone is its midnight, which is no clock's offset from the w:date
+  assert.deepEqual(await readDates(insertion('2025-06-07T08:09:10', '2025-06-06')), ['2025-06-06T00:00:00.000Z', '2025-06-07T08:09:10']);
+});
+
+test("a date that doesn't exist is no date to any reader, and the document keeps it as written", async () => {
+  for (const written of ['2024-02-30T10:11:12Z', '2024-13-01T10:11:12Z', '2024-02-03T25:00:00Z']) {
+    const pkg = await packageOf(insertion(written));
+    const [change] = await pkg.getAllTrackedChanges();
+    assert.equal(change.date, undefined, written);
+    assert.equal((await Texts.of(pkg, { view: 'markup' })).blocks[0].runs[0].revision.date, undefined, `${written}, in the text model`);
+    (await pkg.getBody()).insertParagraph('edited', 'End');
+    assert.ok((await partOf(pkg, 'word/document.xml')).includes(`w:date="${written}"`), `${written}, saved`);
+    // the UTC beside it is a date all the same, and one that isn't leaves the w:date
+    assert.equal((await (await packageOf(insertion(written, '2024-02-03T01:02:03Z'))).getAllTrackedChanges())[0].date.toISOString(), '2024-02-03T01:02:03.000Z');
+    const other = await packageOf(insertion('2024-02-03T10:11:12Z', written));
+    other.dateTimeZone = 'Asia/Tokyo';
+    assert.equal((await other.getAllTrackedChanges())[0].date.toISOString(), '2024-02-03T01:11:12.000Z');
+  }
+});
+
+test("a comment's dateUtc with no zone is UTC, whatever the machine's, whether or not its part is unmarshalled", async () => {
+  const bytes = unzipSync(await fixture('loadAndSave.docx'));         // Word's, its first comment at 23:21 UTC
+  const name = 'word/commentsExtensible.xml';
+  bytes[name] = strToU8(strFromU8(bytes[name]).replace(/(dateUtc="[^"]*)Z"/g, '$1"'));
+  const saved = process.env.TZ;
+  try {
+    process.env.TZ = 'Asia/Tokyo';
+    for (const unmarshalled of [false, true]) {
+      const pkg = await WordprocessingMLPackage.load(zipSync(bytes));
+      if (unmarshalled) await pkg.unmarshalAll();
+      const [comment] = await (await pkg.getBody()).getComments();
+      assert.equal(comment.creationDate.toISOString(), '2026-05-18T23:21:00.000Z', `unmarshalled: ${unmarshalled}`);
+    }
+  } finally {
+    if (saved === undefined) delete process.env.TZ; else process.env.TZ = saved;
+  }
 });
 
 test("CR-018: a new comment is stamped to the minute, its w:date in the package's zone; creationDate reads it back in that zone", async () => {

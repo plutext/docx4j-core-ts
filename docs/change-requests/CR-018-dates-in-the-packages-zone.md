@@ -3,7 +3,8 @@
 **Status:** Proposed and implemented 2026-10-28 (`d9c0cef`; D6's shim reading the same day, after docx4j's probe, `4275c36`), at Jason's word through the portfolio ("commit, then have the
 ports do their work"): the portfolio's date rule (`../docx4j-portfolio/docs/date_handling_across_ports.md` section 3.6,
 `4ac305b`), ruled the same day, applied here. Mirrors docx4j CR-067 D12 (`c3e9920e5`: `OpcPackage.setDateTimeZone`,
-`setBoundDatesConvertedAsWord`, its `PackageDateTimeZoneTest`) and docx4j's `docx4j.dcterms.write`. Unreleased.
+`setBoundDatesConvertedAsWord`, its `PackageDateTimeZoneTest`) and docx4j's `docx4j.dcterms.write`. Released in 0.7.0. Section 7 (2026-12-31): a malformed date read as Word reads it, on objects 0.11.1, and one that
+doesn't exist no date; not released.
 
 ## 1. Why
 
@@ -99,3 +100,26 @@ default, and a comment's given date is still written to the second.
 - `createPackage` writes an empty core properties part (the review's table said none here; corrected 2026-10-28), so a
   created package under `writeTimesOnSave` gets both dates in that part rather than a new one.
 - `cp:lastPrinted` is never written by a save, as docx4j never writes it.
+
+## 7. A malformed date, and one that doesn't exist (2026-12-31)
+
+Jason: "move this package to objects 0.11.1", whose CR-028 reads a malformed `w:date`, `dateUtc` or `w:fullDate` as Word 365 does. Before,
+one such date failed the whole part. `2024-02-03` is that day's midnight, `2024-02` the first of the month, and `yesterday` no date; the part's
+`warnings` have each as `value.kept.invalid`. A `w:date` with no zone is the local wall clock, as section 3 has it.
+
+**A date that doesn't exist** (30 February, month 13, hour 25) the objects package holds as the file has it, and Word keeps it through a save. Read
+through `Date.UTC` it became another day: 30 February was 1 March to both readers, and a month 13 of 2024 was January 2025 to
+`TrackedChange.date` and January 2024 to the text model.
+
+**The rule:** it's no date, as section 56 of CR-002 already had it for a bound value and as docx4j reads it. `clockMs` (`model/calendarText.mts`) is
+the one reading of a calendar's fields, used by `TrackedChange.date`, `Comment.creationDate`, the text model's revisions and comments,
+`DatePickerContentControl.fullDate` and the Word shim. `24:00:00` is the midnight that follows, as XML Schema has it. A `dateUtc` that
+doesn't exist leaves the `w:date` to say. The document keeps the date as written, and the inspector shows it so.
+
+**The linked data** (`updateFromContentControls`): a date control whose `w:fullDate` doesn't exist writes nothing to its node, and `notes` says so. Without this,
+30 February would have reached the data as 1 March with nothing said.
+
+A comment's `dateUtc` with no zone is UTC by both routes now. Read from the part's XML, it was the machine's local time.
+
+The byte check of 0.11.1 against 0.11.0: 3,756 files saved whole under both, 43,850 parts, one file different, docx4j's `date-forms-r1.docx`, which didn't load before.
+Tests: `dates.test.mjs`, and `customxml.test.mjs` for the linked data.

@@ -19,7 +19,7 @@ import type * as mce from '@docx4j/generated-objects-ts/modules/org_docx4j_mce';
 import type { Author } from './comments.mjs';
 
 import { wallClockIn, instantOf } from '../dateZone.mjs';
-import { zoneMinutes } from '../calendarText.mjs';
+import { clockMs, zoneMinutes } from '../calendarText.mjs';
 
 /** Office JS `Word.ChangeTrackingMode`. */
 export type ChangeTrackingMode = 'Off' | 'TrackAll' | 'TrackMineOnly';
@@ -141,11 +141,10 @@ export function calendarOf(date: Date): wml.XmlCalendar {
   };
 }
 
-/** The `Date` of an xsd:dateTime read as it says - a missing offset as UTC - or undefined when there is none. */
-export function dateOf(cal: wml.XmlCalendar | undefined): Date | undefined {
-  if (!cal || cal.year === undefined) return undefined;
-  const ms = Date.UTC(cal.year, (cal.month ?? 1) - 1, cal.day ?? 1, cal.hour ?? 0, cal.minute ?? 0, cal.second ?? 0);
-  return new Date(ms - (zoneMinutes(cal) ?? 0) * 60_000);
+/** The `Date` of an xsd:dateTime read as it says - a missing offset as UTC - or undefined when there is none, or none that exists (`clockMs`). */
+export function dateOf(cal: Stamp): Date | undefined {
+  const clock = clockOf(cal);
+  return clock && new Date(clock.ms - (clock.timezone ?? 0) * 60_000);
 }
 
 /**
@@ -163,14 +162,19 @@ export function wordCalendarOf(date: Date, zone?: string): wml.XmlCalendar {
  * A revision's date as Word means it: `w16du:dateUtc` when there is one, which is UTC; else
  * `w:date` read as local wall-clock time, its `Z` notwithstanding, as Office JS reads it (check 23),
  * in `zone` (the package's `dateTimeZone`, CR-018), else the runtime's zone.
- * A `w:date` with a non-zero offset, which Word does not write, is read as it says.
+ * A `w:date` with a non-zero offset, which Word does not write, is read as it says. One that doesn't exist (30 February,
+ * which the objects package holds as written, its CR-028) is no date, as docx4j has it.
  */
 export function revisionDateOf(value: { date?: wml.XmlCalendar; dateUtc?: wml.XmlCalendar }, zone?: string): Date | undefined {
-  if (value.dateUtc?.year !== undefined) return dateOf(value.dateUtc);
+  const utc = dateOf(value.dateUtc);
+  if (utc) return utc;
   const cal = value.date;
-  if (!cal || cal.year === undefined) return undefined;
-  if (zoneMinutes(cal)) return dateOf(cal);
-  return instantOf({ year: cal.year, month: cal.month ?? 1, day: cal.day ?? 1, hour: cal.hour ?? 0, minute: cal.minute ?? 0, second: cal.second ?? 0 }, zone);
+  const ms = cal && clockMs(cal);
+  if (ms === undefined) return undefined;
+  if (zoneMinutes(cal!)) return dateOf(cal);
+  const clock = new Date(ms);
+  return instantOf({ year: clock.getUTCFullYear(), month: clock.getUTCMonth() + 1, day: clock.getUTCDate(),
+    hour: clock.getUTCHours(), minute: clock.getUTCMinutes(), second: clock.getUTCSeconds() }, zone);
 }
 
 // --- the author's local time (WD REQ-702; docx4j `RevisionDates`, 17.3.5; CR-012 section 23.7) ---------------------
@@ -180,7 +184,7 @@ type Stamp = wml.XmlCalendar | string | null | undefined;
 
 const STAMP = /^(-?\d{4,})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?)?(Z|[+-]\d{2}:\d{2})?$/;
 
-/** A stamp's date and time as written, its fields read as a UTC clock's (milliseconds), and its zone in minutes; undefined for no year. */
+/** A stamp's date and time as written, its fields read as a UTC clock's (milliseconds), and its zone in minutes; undefined for no date that exists (`clockMs`). */
 function clockOf(stamp: Stamp): { ms: number; timezone: number | undefined } | undefined {
   if (stamp === undefined || stamp === null) return undefined;
   if (typeof stamp === 'string') {
@@ -189,16 +193,11 @@ function clockOf(stamp: Stamp): { ms: number; timezone: number | undefined } | u
     const zone = m[7];
     const timezone = zone === undefined ? undefined : zone === 'Z' ? 0
       : (zone.startsWith('-') ? -1 : 1) * (Number(zone.slice(1, 3)) * 60 + Number(zone.slice(4, 6)));
-    return { ms: utcClock(Number(m[1]), Number(m[2]), Number(m[3]), Number(m[4] ?? 0), Number(m[5] ?? 0), Number(m[6] ?? 0)), timezone };
+    const ms = clockMs({ year: Number(m[1]), month: Number(m[2]), day: Number(m[3]), hour: Number(m[4] ?? 0), minute: Number(m[5] ?? 0), second: Number(m[6] ?? 0) });
+    return ms === undefined ? undefined : { ms, timezone };
   }
-  if (stamp.year === undefined) return undefined;
-  return { ms: utcClock(stamp.year, stamp.month ?? 1, stamp.day ?? 1, stamp.hour ?? 0, stamp.minute ?? 0, stamp.second ?? 0), timezone: zoneMinutes(stamp) };
-}
-
-function utcClock(year: number, month: number, day: number, hour: number, minute: number, second: number): number {
-  const d = new Date(Date.UTC(2000, month - 1, day, hour, minute, second));
-  d.setUTCFullYear(year);
-  return d.getTime();
+  const ms = clockMs(stamp);
+  return ms === undefined ? undefined : { ms, timezone: zoneMinutes(stamp) };
 }
 
 /** The offsets clocks keep, in seconds: UTC-12:00 to UTC+14:00. */

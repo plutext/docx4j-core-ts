@@ -12,7 +12,7 @@ import type { Body } from '../model/content/Body.mjs';
 import type { Range } from '../model/content/Range.mjs';
 import type { TrackedChange } from '../model/content/TrackedChange.mjs';
 import type { Section } from '../model/content/Section.mjs';
-import { zoneMinutes } from '../model/calendarText.mjs';
+import { clockMs, zoneMinutes } from '../model/calendarText.mjs';
 import type { ChangeTrackingModeValue } from './enums.mjs';
 import { NotSupportedError } from './errors.mjs';
 
@@ -64,9 +64,8 @@ function dateOf(value: dc.SimpleLiteral | undefined): Date | undefined {
 }
 
 function dateOfCalendar(value: core.XmlCalendar | undefined): Date | undefined {
-  if (!value || value.year === undefined) return undefined;
-  const ms = Date.UTC(value.year, (value.month ?? 1) - 1, value.day ?? 1, value.hour ?? 0, value.minute ?? 0, value.second ?? 0);
-  return new Date(ms - (zoneMinutes(value) ?? 0) * 60000);
+  const ms = value && clockMs(value);
+  return ms === undefined ? undefined : new Date(ms - (zoneMinutes(value!) ?? 0) * 60000);
 }
 
 function calendarOf(date: Date): core.XmlCalendar {

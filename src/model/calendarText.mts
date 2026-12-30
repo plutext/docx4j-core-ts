@@ -5,6 +5,24 @@ export function zoneMinutes(date: { timezone?: number }): number | undefined {
   return date.timezone === undefined || date.timezone === null || Number.isNaN(date.timezone) ? undefined : date.timezone;
 }
 
+/** The fields of an XML calendar's date and time. */
+interface Clock { year?: number; month?: number; day?: number; hour?: number; minute?: number; second?: number }
+
+/**
+ * A calendar's date and time, its fields read as a UTC clock's, in milliseconds, fractions of a second dropped; undefined for no
+ * year, and for a date that doesn't exist (30 February, month 13, hour 25), which the objects package holds as the file has it
+ * (its CR-028): `Date.UTC` would make another day of it. `24:00:00` is the midnight that follows, as XML Schema has it.
+ */
+export function clockMs(c: Clock): number | undefined {
+  if (c.year === undefined || Number.isNaN(c.year)) return undefined;
+  const month = c.month ?? 1, day = c.day ?? 1, hour = c.hour ?? 0, minute = c.minute ?? 0, second = Math.floor(c.second ?? 0);
+  const date = new Date(0);
+  date.setUTCFullYear(c.year, month - 1, day);
+  if (date.getUTCFullYear() !== c.year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return undefined;
+  if (hour < 0 || minute < 0 || second < 0 || minute > 59 || second > 59 || hour > 24 || (hour === 24 && minute + second > 0)) return undefined;
+  return date.getTime() + ((hour * 60 + minute) * 60 + second) * 1000;
+}
+
 /** An XML calendar as its lexical form. */
 export function calendarText(date: unknown): string | undefined {
   if (date === undefined || date === null) return undefined;
