@@ -52,7 +52,9 @@ test('a date control: 73 of the 90 as Word shows them, and each that differs is 
 });
 
 test('a date field: 72 of the 90', async () => {
-  const ours = cases(PlainText.of(await Texts.of(await load('w3-fields.docx'), { fields: 'update' })));
+  const pkg = await load('w3-fields.docx');
+  pkg.dateTimeZone = 'Australia/Melbourne';                            // a created time is shown in the zone of the Windows that made the text
+  const ours = cases(PlainText.of(await Texts.of(pkg, { fields: 'update' })));
   const words = word('w3-fields'), differ = {};
   for (const { id, language } of picturesOf('w3-fields')) if (ours.get(id) !== words.get(id)) differ[language] = (differ[language] ?? 0) + 1;
   assert.deepEqual(differ, { ...NAMES_DIFFER, 'ja-JP': 1 });
