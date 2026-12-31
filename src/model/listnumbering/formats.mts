@@ -8,13 +8,13 @@
 // wants to know a value is out of range still can - exactly as docx4j's throw
 // `NumberFormatException` and `NumberFormatter` catches it.
 //
-// `register(numFmt, formatter)` adds or replaces one, for the counting styles docx4j does not
-// ship (Korean, Vietnamese, most of the Japanese and most of the ideographic ones).
+// `register(numFmt, formatter)` adds or replaces one.  The formats of the other scripts are in `scriptFormats.mts`.
 //
 // `w:numFmt w:val="custom"` goes by its `w:format` (docx4j `CustomNumberFormats`, its CR-088 part 3; CR-001
 // section 29): Word knows a format by its whole string, and draws any it doesn't know in decimal.
 import type * as wml from '@docx4j/generated-objects-ts/modules/org_docx4j_wml';
 import { log } from '../properties/log.mjs';
+import { alphabet, digits, japaneseCounting, SCRIPT_FORMATS } from './scriptFormats.mjs';
 
 /**
  * Turns a list counter into the label text of one `w:numFmt`: 3 into "iii", "C", "3rd",
@@ -43,30 +43,6 @@ function romanLower(value: number): string {
   return out;
 }
 
-/**
- * docx4j `NumberFormatAlphabet`: the n-th letter up to the alphabet's length, then that letter
- * repeated - after z comes aa, bb, cc, not ab (ECMA-376 17.18.59, and Word).  The Cyrillic,
- * Arabic and Thai sets are the ones Word's labels use, which leave out some letters of each
- * script (Russian has no ё, й, ъ, ы, ь; Thai omits ฃ and ฅ).  Given `maxRepeats`, the count starts
- * again after a letter has been repeated that often, as Word's custom alphabets do.
- */
-function alphabet(letters: string, maxRepeats?: number): LabelFormatter {
-  const glyphs = Array.from(letters);
-  const size = glyphs.length;
-  return (value: number): string => {
-    if (value < 1) throw new RangeError(`No letter for ${value}`);
-    const n = maxRepeats === undefined ? value - 1 : (value - 1) % (size * maxRepeats);
-    return glyphs[n % size]!.repeat(Math.floor(n / size) + 1);
-  };
-}
-
-/** docx4j `NumberFormatDigits`: a decimal label in another script's digits. */
-function digits(ten: string): LabelFormatter {
-  const glyphs = Array.from(ten);
-  if (glyphs.length !== 10) throw new Error('ten digits expected');
-  return (value: number): string => String(value).replace(/[0-9]/g, (c) => glyphs[c.charCodeAt(0) - 48]!);
-}
-
 /** docx4j `NumberFormatDecimalZero`: 01, 02 ... 09, 10. */
 function decimalZero(value: number): string {
   return value < 10 ? `0${value}` : String(value);
@@ -89,16 +65,16 @@ function ordinalSuffix(n: number): string {
   }
 }
 
-const ONES = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
-  'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen',
-  'Eighteen', 'Nineteen'];
-const TENS = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
-const SCALES = ['', 'Thousand', 'Million', 'Billion'];
-const ORDINAL_ONES = ['Zeroth', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh',
-  'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth', 'Thirteenth', 'Fourteenth', 'Fifteenth',
-  'Sixteenth', 'Seventeenth', 'Eighteenth', 'Nineteenth'];
+const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine',
+  'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen',
+  'eighteen', 'nineteen'];
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+const SCALES = ['', 'thousand', 'million', 'billion'];
+const ORDINAL_ONES = ['zeroth', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh',
+  'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth',
+  'sixteenth', 'seventeenth', 'eighteenth', 'nineteenth'];
 
-/** docx4j `NumberFormatCardinalText.words`: the cardinal words, every word capitalised. */
+/** docx4j `NumberFormatCardinalText.words`, in small letters: one hundred twenty-one, with no "and". */
 function cardinalWords(value: number): string {
   if (value < 20) return ONES[value]!;
   let n = value;
@@ -118,7 +94,7 @@ function belowThousand(n: number): string {
   let out = '';
   let rest = n;
   if (rest >= 100) {
-    out += `${ONES[Math.floor(rest / 100)]} Hundred`;
+    out += `${ONES[Math.floor(rest / 100)]} hundred`;
     rest %= 100;
     if (rest > 0) out += ' ';
   }
@@ -131,10 +107,15 @@ function belowThousand(n: number): string {
   return out;
 }
 
-/** docx4j `NumberFormatCardinalText`: One, Twenty-One, One Hundred One, One Thousand. */
+const capitalised = (words: string): string => words[0]!.toUpperCase() + words.slice(1);
+
+/**
+ * docx4j `NumberFormatCardinalText`, but with Word's capital, on the first word alone: One, Twenty-one, One hundred one, where docx4j has
+ * Twenty-One (CR-001 section 32). In English, whatever the paragraph's language: Word writes its words in that (CR-042 section 9.5).
+ */
 function cardinalText(value: number): string {
   if (value < 0) throw new RangeError(`No words for ${value}`);
-  return cardinalWords(value);
+  return capitalised(cardinalWords(value));
 }
 
 /** docx4j `NumberFormatOrdinalText`: the cardinal words with the last word made ordinal. */
@@ -143,14 +124,14 @@ function ordinalText(value: number): string {
   const cardinal = cardinalWords(value);
   const cut = Math.max(cardinal.lastIndexOf(' '), cardinal.lastIndexOf('-'));
   const head = cut < 0 ? '' : cardinal.slice(0, cut + 1);
-  return head + ordinalWord(cardinal.slice(cut + 1));
+  return capitalised(head + ordinalWord(cardinal.slice(cut + 1)));
 }
 
 function ordinalWord(word: string): string {
   const index = ONES.indexOf(word);
   if (index >= 0) return ORDINAL_ONES[index]!;
-  if (word.endsWith('y')) return `${word.slice(0, -1)}ieth`;   // Twenty -> Twentieth
-  return `${word}th`;                                          // Hundred, Thousand, Million
+  if (word.endsWith('y')) return `${word.slice(0, -1)}ieth`;   // twenty -> twentieth
+  return `${word}th`;                                          // hundred, thousand, million
 }
 
 /** docx4j `NumberFormatChicago`: * † ‡ §, then doubled, then tripled. */
@@ -170,24 +151,6 @@ const CIRCLED = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧',
 function decimalEnclosedCircle(value: number): string {
   if (value <= 0 || value > 20) throw new RangeError('Numbers must be in range 1-20');
   return CIRCLED[value - 1]!;
-}
-
-const HEBREW_UNITS = ['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט'];
-const HEBREW_TENS = ['י', 'כ', 'ל', 'מ', 'נ', 'ס', 'ע', 'פ', 'צ'];
-const HEBREW_HUNDREDS = ['ק', 'ר', 'ש', 'ת'];
-
-/** docx4j `NumberFormatHebrew1`: טו and טז for 15 and 16, ת repeated above 400, no gershayim. */
-function hebrew1(value: number): string {
-  if (value < 1) throw new RangeError(`No Hebrew numeral for ${value}`);
-  let out = '';
-  let n = value;
-  while (n >= 400) { out += 'ת'; n -= 400; }
-  if (n >= 100) { out += HEBREW_HUNDREDS[Math.floor(n / 100) - 1]; n %= 100; }
-  if (n === 15) return `${out}טו`;
-  if (n === 16) return `${out}טז`;
-  if (n >= 10) { out += HEBREW_TENS[Math.floor(n / 10) - 1]; n %= 10; }
-  if (n > 0) out += HEBREW_UNITS[n - 1];
-  return out;
 }
 
 /**
@@ -248,22 +211,6 @@ const chineseUpper = chinese(
 const decimal: LabelFormatter = (value) => String(value);
 
 /**
- * docx4j `NumberFormatJapaneseCounting`: `japaneseCounting`, and Word's custom format `一, 二, 三, ...`, which it numbers
- * alike: 十 (10), 十一, 二十, 百 (100), 千 (1000), 一万 (10000); a one is written before 万, and before 千 only after 万
- * (11000 is 一万一千). No zeros. Measured to 32766.
- */
-const JAPANESE_DIGITS = Array.from('一二三四五六七八九');
-
-function japaneseCounting(value: number): string {
-  if (value < 1 || value > 99999) throw new RangeError(`No Japanese counting label for ${value}`);
-  const place = (digit: number, unit: string, one = false): string => (digit === 0 ? ''
-    : `${digit > 1 || one ? JAPANESE_DIGITS[digit - 1] : ''}${unit}`);
-  const digit = (unit: number): number => Math.floor(value / unit) % 10;
-  return place(digit(10000), '万', true) + place(digit(1000), '千', value >= 10000) + place(digit(100), '百') + place(digit(10), '十')
-    + place(digit(1), '', true);
-}
-
-/**
  * docx4j `NumberFormatGreek`, Word's custom formats `α, β, γ, ...` and `Α, Β, Γ, ...`: Greek numerals, στ for 6, the thousands
  * first as a comma and their numeral; after 9999 Word starts again at α (measured).
  */
@@ -291,9 +238,9 @@ const CUSTOM: ReadonlyMap<string, LabelFormatter> = new Map([
   ['α, β, γ, ...', greek('α β γ δ ε στ ζ η θ', 'ι κ λ μ ν ξ ο π ϟ', 'ρ σ τ υ φ χ ψ ω ϡ')],
   ['Α, Β, Γ, ...', greek('Α Β Γ Δ Ε ΣΤ Ζ Η Θ', 'Ι Κ Λ Μ Ν Ξ Ο Π Ϟ', 'Ρ Σ Τ Υ Φ Χ Ψ Ω Ϡ')],
   // the Turkish alphabet, and the Bulgarian but for ь
-  ['a, ç, ĝ, ...', alphabet('abcçdefgğhıijklmnoöprsştuüvyz', 30)],
-  ['A, Ç, Ĝ, ...', alphabet('ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ', 30)],
-  ['а, й, к, ...', alphabet('абвгдежзийклмнопрстуфхцчшщъюя', 30)],
+  ['a, ç, ĝ, ...', alphabet('abcçdefgğhıijklmnoöprsştuüvyz', 870)],
+  ['A, Ç, Ĝ, ...', alphabet('ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ', 870)],
+  ['а, й, к, ...', alphabet('абвгдежзийклмнопрстуфхцчшщъюя', 870)],
   ['一, 二, 三, ...', japaneseCounting],
 ]);
 
@@ -313,7 +260,7 @@ const REGISTRY = new Map<wml.NumberFormat, LabelFormatter>([
   ['bullet', () => '*'],
   ['upperRoman', (v) => romanLower(v).toUpperCase()],
   ['lowerRoman', romanLower],
-  ['lowerLetter', alphabet('abcdefghijklmnopqrstuvwxyz')],
+  ['lowerLetter', alphabet('abcdefghijklmnopqrstuvwxyz', 780)],
   ['upperLetter', alphabet('ABCDEFGHIJKLMNOPQRSTUVWXYZ')],
   ['decimalZero', decimalZero],
   ['ordinal', ordinal],
@@ -329,17 +276,13 @@ const REGISTRY = new Map<wml.NumberFormat, LabelFormatter>([
   ['russianLower', alphabet('абвгдежзиклмнопрстуфхцчшщэюя')],
   ['russianUpper', alphabet('АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЭЮЯ')],
   ['arabicAlpha', alphabet('أبتثجحخدذرزسشصضطظعغفقكلمنهوي')],
-  ['thaiLetters', alphabet('กขคฆงจฉชซฌญฎฏฐฑฒณดตถทธนบปผฝพฟภมยรลวศษสหฬอฮ')],
-  ['hebrew1', hebrew1],
-  ['japaneseCounting', (value) => (value === 0 ? '〇' : japaneseCounting(value))],   // the custom format's 0 wasn't measured
-  // these two are the same in Chinese but for 0
-  ['chineseCounting', chineseLower('○')],
   ['chineseCountingThousand', chineseLower('〇')],
   // this one means use upper Chinese number characters
   ['chineseLegalSimplified', chineseUpper],
   // these two are the same, just to adapt to documents in Chinese
   ['decimalEnclosedCircle', decimalEnclosedCircle],
   ['decimalEnclosedCircleChinese', decimalEnclosedCircle],
+  ...Object.entries(SCRIPT_FORMATS) as Array<[wml.NumberFormat, LabelFormatter]>,
 ]);
 
 /** The formats warned about already: one warning per format, whatever the value or document. */

@@ -105,11 +105,11 @@ test('CustomNumberFormatTest: no w:format, bahtText and dollarText are decimal',
     assert.equal(formatValue('dollarText', 21), '21');
     // a w:format can be any string, so no more than a hundred are named, and they take no other format's warning
     for (let i = 0; i < 200; i++) assert.equal(formatValue('custom', 1, undefined, `made up ${i}`), '1');
-    assert.equal(formatValue('koreanDigital', 3), '3');
+    assert.equal(formatValue('koreanDigital', 3), '삼');
   });
   assert.equal(warnings.filter((w) => w.startsWith('custom')).length, 100);
   assert.match(warnings[0], /^custom numFmt with no w:format/);
-  assert.equal(warnings.length, 103);
+  assert.equal(warnings.length, 102);
 });
 
 const check = (format, ...pairs) => {
@@ -131,7 +131,7 @@ test('CustomNumberFormatTest: the Turkish and Bulgarian alphabets, and zeros', (
   check('а, й, к, ...', 1, 'а', 10, 'й', 11, 'к', 27, 'ъ', 28, 'ю', 29, 'я', 30, 'аа', 1000, 'ннннн', 871, 'а');
   assert.equal(customFormatterFor('а, й, к, ...')(870).length, 30);
   check('001, 002, 003, ...', 0, '000');
-  assert.equal(formatterFor('lowerLetter')(26 * 40), 'z'.repeat(40), "Word's own alphabets have no such limit");
+  assert.equal(formatterFor('lowerLetter')(26 * 40), 'z'.repeat(10), 'as a to z does (CR-001 section 32), where docx4j has 40 of them');
 });
 
 test('CustomNumberFormatTest: Japanese counting, the custom format and japaneseCounting alike', () => {

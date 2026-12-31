@@ -2933,3 +2933,34 @@ its own (`1.01`). `lowerLetter` and the roman formats weren't asked, and keep th
 
 **Checked.** Word's text of both files, line for line, in `list-start.test.mjs`: 104 of 177 labels in `zero-formats` the same, the other 73 the formats in decimal; all of `zero-inherited` but the two lines of the space. docx4j has none of this yet:
 its `LabelFormatterTest` gives `japaneseCounting` 0 as `0`.
+
+## 32. The number formats of other scripts, and five that were wrong (2027-01-01)
+
+Section 31 left 30 formats counting in ordinary digits. The Word round `core-ts-number-formats` (build 20326.20440; eight documents, each twice, the same both times) asked Word for each at up to 670 counts
+between 0 and 32766, with six formats written here already as a control. Jason: "yes", to building the 30 and mending the wrong ones.
+
+**All 30 are written**, in `src/model/listnumbering/scriptFormats.mts`, each by one rule: digits (`ideographDigital`, `koreanDigital`, ...), counting words (`taiwaneseCountingThousand`, `koreanCounting`,
+`thaiCounting`, `hindiCounting`, `vietnameseCounting`, ...), a sequence that starts again (`aiueo`, `iroha`, `ganada`, ...), or a set of characters with decimal past it (`decimalEnclosedParen`, `ideographTraditional`, ...).
+
+**Five already here were wrong**, in every release since 0.1.1, and in docx4j, whose rules they are:
+
+| Format | Word | Before |
+|---|---|---|
+| `chineseCounting` | 十, 十一 ... 九十九, then digit by digit: 一○○, 一○一 | 一十, 一十一, 一百, 一百零一 |
+| `thaiLetters` | 41 letters: no ฆ, as well as no ฃ and ฅ. From ก again after 1230 | ฆ fourth, so every label from 4 on was one letter out |
+| `hebrew1` | from א again after 392 | on, to תתקצט |
+| `lowerLetter` | from a again after 780, each letter by then written 30 times | on |
+| `cardinalText`, `ordinalText` | a capital on the first word alone: Twenty-one, One hundred first (the round `core-ts-language`, CR-042 section 9.5) | Twenty-One, One Hundred First |
+
+**Word's odd ones are followed**, since a label is there to match Word's page: `japaneseDigitalTenThousand` has no label from 10000; `hindiCounting` starts again at one after 9999, and `vietnameseCounting` leaves the thousands out;
+`hindiVowels` are the consonants and `hindiConsonants` the vowels; the eleventh of the zodiac is 戍; `koreanDigital2`'s 0 alone is U+F9B2.
+
+**Left out:** the U+200C Word puts before each `arabicAbjad` letter and the U+200F before a `hebrew2` label. They steer the display alone, `arabicAlpha`'s are left out already, and WD 0.116 recommends it.
+
+**How much it matters.** Of 2,155,806 catalogued documents with a numbering part (the portfolio's count; a format defined isn't one used), `taiwaneseCountingThousand` is defined in 20,835, `ideographLegalTraditional` in 6,541,
+`chineseCounting` in 4,183, `ideographDigital` in 3,623, `hebrew1` in 1,985, `thaiLetters` in 284, `cardinalText` in 254.
+
+**Not known:** the formats here that no round has asked past their first few counts. A second round, `core-ts-numfmt-2`, asks. `bahtText` and `dollarText` have no formatter: Word writes a list's in decimal.
+
+**Checked.** `number-formats.test.mjs`: 17,222 labels, each the document's own list read by the text model, are Word's, but for the space Word has where a letter's 0 would be. `list-start.test.mjs`: 0, 1 and 2 in all 57 formats are now
+Word's, where 73 of the 177 weren't. `numbering.test.mjs` says where docx4j's own table differs.

@@ -268,6 +268,9 @@ Emulator.numRefFor(pkg, pPr);          // which list and level, or why Word numb
 pkg.numberingDefinitionsPart.getIndOf('3', '0');   // the indent that level contributes
 ```
 
+The number formats of other scripts are written as Word writes them too, Chinese, Japanese, Korean, Thai, Hindi,
+Vietnamese, Hebrew and Arabic among them. Number words (`cardinalText`) are English, whatever the paragraph's language.
+
 Word's custom number formats are numbered as Word numbers them: `001, 002, 003, ...` and its other
 zero-padded ones, Greek numerals, the Turkish and Bulgarian alphabets, and `一, 二, 三, ...`. Any other
 is decimal, as in Word.

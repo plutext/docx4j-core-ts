@@ -47,22 +47,23 @@ const FORMATTER_CASES = [
   ['ordinal', 22, '22nd'], ['ordinal', 23, '23rd'], ['ordinal', 101, '101st'], ['ordinal', 111, '111th'],
   ['ordinal', 112, '112th'], ['ordinal', 113, '113th'],
 
+  // Word's capital is on the first word alone, where docx4j has 'Twenty-One' (CR-001 section 32; test/language/)
   ['cardinalText', 0, 'Zero'], ['cardinalText', 1, 'One'], ['cardinalText', 10, 'Ten'],
-  ['cardinalText', 13, 'Thirteen'], ['cardinalText', 20, 'Twenty'], ['cardinalText', 21, 'Twenty-One'],
-  ['cardinalText', 99, 'Ninety-Nine'], ['cardinalText', 100, 'One Hundred'],
-  ['cardinalText', 101, 'One Hundred One'], ['cardinalText', 110, 'One Hundred Ten'],
-  ['cardinalText', 1000, 'One Thousand'], ['cardinalText', 1001, 'One Thousand One'],
-  ['cardinalText', 1234, 'One Thousand Two Hundred Thirty-Four'],
-  ['cardinalText', 2000000, 'Two Million'],
+  ['cardinalText', 13, 'Thirteen'], ['cardinalText', 20, 'Twenty'], ['cardinalText', 21, 'Twenty-one'],
+  ['cardinalText', 99, 'Ninety-nine'], ['cardinalText', 100, 'One hundred'],
+  ['cardinalText', 101, 'One hundred one'], ['cardinalText', 110, 'One hundred ten'],
+  ['cardinalText', 1000, 'One thousand'], ['cardinalText', 1001, 'One thousand one'],
+  ['cardinalText', 1234, 'One thousand two hundred thirty-four'],
+  ['cardinalText', 2000000, 'Two million'],
 
   ['ordinalText', 1, 'First'], ['ordinalText', 2, 'Second'], ['ordinalText', 3, 'Third'],
   ['ordinalText', 4, 'Fourth'], ['ordinalText', 5, 'Fifth'], ['ordinalText', 8, 'Eighth'],
   ['ordinalText', 9, 'Ninth'], ['ordinalText', 11, 'Eleventh'], ['ordinalText', 12, 'Twelfth'],
   ['ordinalText', 13, 'Thirteenth'], ['ordinalText', 19, 'Nineteenth'], ['ordinalText', 20, 'Twentieth'],
-  ['ordinalText', 21, 'Twenty-First'], ['ordinalText', 30, 'Thirtieth'], ['ordinalText', 42, 'Forty-Second'],
-  ['ordinalText', 100, 'One Hundredth'], ['ordinalText', 101, 'One Hundred First'],
-  ['ordinalText', 112, 'One Hundred Twelfth'], ['ordinalText', 120, 'One Hundred Twentieth'],
-  ['ordinalText', 1000, 'One Thousandth'], ['ordinalText', 1001, 'One Thousand First'],
+  ['ordinalText', 21, 'Twenty-first'], ['ordinalText', 30, 'Thirtieth'], ['ordinalText', 42, 'Forty-second'],
+  ['ordinalText', 100, 'One hundredth'], ['ordinalText', 101, 'One hundred first'],
+  ['ordinalText', 112, 'One hundred twelfth'], ['ordinalText', 120, 'One hundred twentieth'],
+  ['ordinalText', 1000, 'One thousandth'], ['ordinalText', 1001, 'One thousand first'],
 
   ['hex', 1, '1'], ['hex', 10, 'A'], ['hex', 255, 'FF'], ['hex', 256, '100'],
   ['chicago', 1, '*'], ['chicago', 2, '†'], ['chicago', 3, '‡'], ['chicago', 4, '§'],
@@ -76,24 +77,26 @@ const FORMATTER_CASES = [
   ['russianLower', 1, 'а'], ['russianLower', 10, 'к'], ['russianLower', 28, 'я'],
   ['russianLower', 29, 'аа'], ['russianUpper', 1, 'А'], ['russianUpper', 30, 'ББ'],
   ['arabicAlpha', 1, 'أ'], ['arabicAlpha', 28, 'ي'], ['arabicAlpha', 29, 'أأ'],
-  ['thaiLetters', 1, 'ก'], ['thaiLetters', 42, 'ฮ'], ['thaiLetters', 43, 'กก'],
+  ['thaiLetters', 1, 'ก'], ['thaiLetters', 4, 'ง'], ['thaiLetters', 41, 'ฮ'], ['thaiLetters', 42, 'กก'],   // docx4j has ฆ at 4 (section 32)
 
   ['hebrew1', 1, 'א'], ['hebrew1', 10, 'י'], ['hebrew1', 11, 'יא'],
   ['hebrew1', 15, 'טו'], ['hebrew1', 16, 'טז'], ['hebrew1', 17, 'יז'],
   ['hebrew1', 20, 'כ'], ['hebrew1', 99, 'צט'], ['hebrew1', 100, 'ק'],
-  ['hebrew1', 400, 'ת'], ['hebrew1', 500, 'תק'],
-  ['hebrew1', 999, 'תתקצט'], ['hebrew1', 0, '0'],
+  ['hebrew1', 392, 'שצב'], ['hebrew1', 393, 'א'], ['hebrew1', 500, 'קח'], ['hebrew1', 0, '0'],   // docx4j goes on past 392 (section 32)
 
   ['decimalEnclosedCircle', 1, '①'], ['decimalEnclosedCircle', 20, '⑳'],
   ['decimalEnclosedCircle', 21, '21'], ['decimalEnclosedCircleChinese', 2, '②'],
-  ['chineseCounting', 1, '一'], ['chineseLegalSimplified', 1, '壹'],
+  ['chineseCounting', 1, '一'], ['chineseCounting', 11, '十一'], ['chineseCounting', 101, '一○一'], ['chineseLegalSimplified', 1, '壹'],   // docx4j's 一十一, 一百零一
 
   // Word's labels, docx4j's round cr088-w4
   ['japaneseCounting', 1, '一'], ['japaneseCounting', 10, '十'], ['japaneseCounting', 21, '二十一'],
   ['japaneseCounting', 101, '百一'], ['japaneseCounting', 1000, '千'], ['japaneseCounting', 11000, '一万一千'], ['japaneseCounting', 0, '〇'],   // docx4j's '0'; Word 365's is 〇 (section 31)
 
-  // no formatter registered: the decimal label
-  ['japaneseLegal', 7, '7'], ['koreanDigital', 3, '3'],
+  // docx4j has no formatter for these
+  ['japaneseLegal', 7, '七'], ['koreanDigital', 3, '삼'],
+
+  // no formatter registered: the decimal label, as Word's
+  ['bahtText', 7, '7'], ['dollarText', 3, '3'],
 ];
 
 test('LabelFormatterTest: the format table', () => {
@@ -121,15 +124,15 @@ test('LabelFormatterTest: a formatter itself still says when a value is out of r
 });
 
 test('LabelFormatterTest: register replaces a formatter, and undefined removes it', () => {
-  const before = formatterFor('koreanDigital');
+  const before = formatterFor('bahtText');
   assert.equal(before, undefined);
   try {
-    register('koreanDigital', (n) => `k${n}`);
-    assert.equal(formatValue('koreanDigital', 3), 'k3');
+    register('bahtText', (n) => `k${n}`);
+    assert.equal(formatValue('bahtText', 3), 'k3');
   } finally {
-    register('koreanDigital', before);
+    register('bahtText', before);
   }
-  assert.equal(formatterFor('koreanDigital'), undefined);
+  assert.equal(formatterFor('bahtText'), undefined);
 });
 
 test('the fallback to decimal warns once per format, naming where it first happened', () => {

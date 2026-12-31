@@ -122,32 +122,12 @@ test('a level a list method adds states its start, 1, so that Word counts it fro
 
 // ---------------------------------------------------------------- section 31: the portfolio's round wd116
 
-/** Formats this package writes in decimal, with no formatter for them; Word's labels for 0, 1 and 2 are all that was measured. */
-const IN_DECIMAL = ['thaiCounting', 'hindiCounting', 'vietnameseCounting', 'ideographDigital', 'japaneseLegal', 'japaneseDigitalTenThousand', 'koreanDigital', 'koreanCounting',
-  'koreanDigital2', 'ideographLegalTraditional', 'taiwaneseCounting', 'taiwaneseCountingThousand', 'taiwaneseDigital'];
-/** The same, where Word's label for 0 is ours, `0`, or nothing, as ours, and only 1 and 2 differ. */
-const COUNTS_IN_DECIMAL = ['hebrew2', 'arabicAbjad', 'hindiVowels', 'hindiConsonants', 'decimalEnclosedFullstop', 'decimalEnclosedParen', 'aiueo', 'iroha', 'aiueoFullWidth', 'irohaFullWidth',
-  'ganada', 'chosung', 'koreanLegal', 'ideographEnclosedCircle', 'ideographTraditional', 'ideographZodiac', 'ideographZodiacTraditional'];
-
-test("a count of 0 in every number format: Word's label, but for the formats written in decimal here", async () => {
-  // Word puts a zero-width non-joiner by an Arabic letter, and a right-to-left mark before a Hebrew one
+test("counts of 0, 1 and 2 in every number format: Word's labels", async () => {
+  // Word puts a zero-width non-joiner by an Arabic letter, and a right-to-left mark before a Hebrew one; they are left out (section 32)
   const plain = (all) => all.map((l) => l.replace(/[\u200b-\u200f]/g, ''));
   const [text, word] = [plain(await ours('zero-formats')), plain(words('zero-formats'))];
-  assert.equal(text.length, word.length);
-  const differ = new Map();
-  let format = '';
-  let same = 0;
-  for (const [i, line] of word.entries()) {
-    const item = / (zero|one|two)$/.exec(line);
-    if (!item) { format = line; assert.equal(text[i], line); continue; }
-    if (text[i] === line) { same++; continue; }
-    if (!differ.has(format)) differ.set(format, []);
-    differ.get(format).push(item[1]);
-    assert.match(text[i], /^[012]\. /, `${format}: ${text[i]}, Word ${line}`);
-  }
-  const expected = [...IN_DECIMAL.map((f) => [f, ['zero', 'one', 'two']]), ...COUNTS_IN_DECIMAL.map((f) => [f, ['one', 'two']])];
-  assert.deepEqual([...differ].sort(), expected.sort());
-  assert.equal(same, 104);
+  assert.equal(word.filter((l) => / (zero|one|two)$/.test(l)).length, 177);
+  assert.deepEqual(text, word);
 });
 
 test("w:isLgl: a level's own number in capital letters is decimal too, as in Word; and what a deeper level inherits from a 0", async () => {
