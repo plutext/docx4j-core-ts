@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { deflateSync } from 'node:zlib';
 import { parseXml } from '../dist/index.mjs';
-import { strToU8 } from 'fflate';
+import { strFromU8, strToU8, unzipSync } from 'fflate';
 
 export const fixturesDir = join(dirname(fileURLToPath(import.meta.url)), 'fixtures');
 
@@ -130,5 +130,49 @@ export function storedZip(entries) {
   const out = new Uint8Array(all.reduce((s, c) => s + c.length, 0));
   let p = 0;
   for (const c of all) { out.set(c, p); p += c.length; }
+  return out;
+}
+
+/**
+ * A saved document's paragraphs, one a string, as the rounds on tracked fields and paragraph marks compare them (CR-002
+ * section 79): what each is in (`tbl:cell:`, `sdt:`, `box:`), its text, field characters (`{`, `|`, `}`) and codes (`<PAGE>`),
+ * and which of the probes' properties it has (its style, `SECT`, its alignment, `ind`, `MARK` for a tracked mark).
+ */
+export function documentShape(bytes) {
+  const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const out = [];
+  const kids = (e) => Array.from(e.childNodes).filter((c) => c.nodeType === 1);
+  const find = (e, name) => (e === undefined ? undefined : kids(e).find((c) => c.localName === name && c.namespaceURI === W));
+  const isP = (e) => e.localName === 'p' && e.namespaceURI === W;
+  const text = (t) => {
+    switch (t.localName) {
+      case 'fldChar': return { begin: '{', separate: '|', end: '}' }[t.getAttributeNS(W, 'fldCharType')];
+      case 'tab': return '\\t';
+      case 't': return t.textContent;
+      default: return `<${t.textContent.trim()}>`;
+    }
+  };
+  const visit = (e, at) => {
+    for (const c of kids(e)) {
+      if (!isP(c)) {
+        visit(c, at + ({ tbl: 'tbl:', tc: 'cell:', sdtContent: 'sdt:' }[c.localName] ?? ''));
+        continue;
+      }
+      const own = Array.from(c.getElementsByTagName('*')).filter((t) => {
+        if (!['t', 'instrText', 'delInstrText', 'fldChar', 'tab'].includes(t.localName) || t.parentNode.localName !== 'r') return false;
+        let up = t;
+        while (!isP(up)) up = up.parentNode;
+        return up === c;
+      }).map((t) => (t.parentNode.parentNode.localName === 'del' ? `-${text(t)}-` : text(t))).join('');
+      const pPr = find(c, 'pPr');
+      const mark = find(pPr, 'rPr');
+      const says = [find(pPr, 'pStyle')?.getAttributeNS(W, 'val'), find(pPr, 'sectPr') && 'SECT', find(pPr, 'jc')?.getAttributeNS(W, 'val'), find(pPr, 'ind') && 'ind',
+        (find(mark, 'ins') || find(mark, 'del')) && 'MARK'].filter(Boolean);
+      out.push([at + own, ...says].join('/'));
+      const [box] = Array.from(c.getElementsByTagNameNS(W, 'txbxContent'));
+      if (box) visit(box, `${at}box:`);
+    }
+  };
+  visit(parseXml(strFromU8(unzipSync(bytes)['word/document.xml'])).documentElement, '');
   return out;
 }

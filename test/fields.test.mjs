@@ -457,7 +457,7 @@ test('field.no_end: a warning at the paragraph a field with no end begins in, th
   // once a paragraph, like every warning; each story apart; and by the view
   assert.deepEqual(await warned(await packageOf(NO_END['two, one after the other'][0] + REST + p(BEGIN))), ['body/0', 'body/3']);
   const deleted = await packageOf(p(run('A = '), BEGIN, code('= 1+1'), SEPARATE, run('9'), `<w:del w:id="1" w:author="A" w:date="2025-01-01T00:00:00Z">${END}</w:del>`));
-  assert.deepEqual([await warned(deleted), await warned(deleted, { view: 'original' })], [['body/0'], []]);
+  assert.deepEqual([await warned(deleted), await warned(deleted, { view: 'original' })], [[], []], 'its end deleted, it is a field deleted whole (section 37)');
   assert.deepEqual(await warned(await packageOf(p(field('PAGE', '1')))), []);
 });
 
@@ -533,9 +533,9 @@ test('a list number after a field with no end keeps its place in the count', asy
 
 test('whether a field has an end is decided in the view, and in the whole story', async () => {
   const tracked = (kind, content) => `<w:${kind} w:id="1" w:author="A" w:date="2025-01-01T00:00:00Z">${content}</w:${kind}>`;
-  // its end tracked as deleted: Accept All leaves it none, Reject All has it
+  // its end tracked as deleted: the field is deleted whole (partly-deleted-field.test.mjs); Reject All has it
   const pkg = await packageOf(p(run('A = '), BEGIN, code('= 1+1'), SEPARATE, run('9'), tracked('del', END), run(' x')) + p(run('after')));
-  assert.equal(await textOf(pkg), 'A = 9 x\nafter\n');
+  assert.equal(await textOf(pkg), 'A =  x\nafter\n');
   assert.equal(await textOf(pkg, { view: 'original' }), 'A = 2 x\nafter\n');
   // content that is part of a story: the field ends further on, so its first paragraph is still in it
   const toc = await packageOf(p(BEGIN, code('TOC \\o'), SEPARATE, run('one')) + p(run('two'), END) + p(run('text')));

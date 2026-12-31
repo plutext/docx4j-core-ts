@@ -38,7 +38,7 @@ import { commentApi } from './comments.mjs';
 import { storyLayout, shownInOriginalView } from './story.mjs';
 import type { Comment } from './Comment.mjs';
 import { type ChangeTracker, trackerOf, trackInsertedBlock, markHolderInserted } from './tracking.mjs';
-import { type TrackedChange, type TrackedChangeToken, type Listing, trackedChangesOfRow, trackedChangeTokensOfParagraph, groupTouching, BREAK, tablePropertiesChangeOf, cellChangeOf, bodySectionChangeOf, resolveUnlisted, holderChangeAt, resolving, resolvePieces, alternateTokens, listedListing, pairTwins } from './TrackedChange.mjs';
+import { type TrackedChange, type TrackedChangeToken, type Listing, trackedChangesOfRow, trackedChangeTokensOfParagraph, groupTouching, BREAK, tablePropertiesChangeOf, cellChangeOf, bodySectionChangeOf, resolveUnlisted, holderChangeAt, resolving, resolvePieces, acceptFieldsOverParagraphs, alternateTokens, listedListing, pairTwins } from './TrackedChange.mjs';
 import { pieceMatcher, type TrackedChangeSelection } from './trackedChangeFilter.mjs';
 import { type List, type ListLabel, listsOf, listLabelsOf } from './List.mjs';
 import { assignParaIds } from './paraIds.mjs';
@@ -885,6 +885,7 @@ export class Body {
       for (let pass = 0; pass < 20 && stalled < 2; pass++) {
         const changes = this.trackedChanges({ mode: 'every', extra: [] });
         let matched = 0;
+        if (what === 'accept') acceptFieldsOverParagraphs(changes.flatMap(matching));
         for (let i = changes.length - 1; i >= 0; i--) {
           const change = changes[i]!;
           const pieces = matching(change);

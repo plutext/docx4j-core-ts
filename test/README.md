@@ -229,6 +229,12 @@ save of each, docx4j's `linked-place/`, and inputs of docx4j-python's rounds cr0
 `README.md` says where each came from, `SHA1SUMS` what each is. `bound-reading.test.mjs` reads them, and `bound-cells/`'s and
 `store-items/`'s.
 
+## Fields deleted in part (`partly-deleted-fields/`) and an inserted last paragraph (`last-paragraph/`), CR-002 section 79
+
+Word 365's saves after Accept All and Reject All of 43 documents with a field deleted in part, from four rounds, and of 16 with an inserted
+last paragraph. Each directory's `README.md` says where they came from, `SHA1SUMS` what each file is. `partly-deleted-field.test.mjs` and
+`last-paragraph.test.mjs` read them.
+
 ## Where a list level starts (`list-start/`, CR-001 sections 30 and 31)
 
 Three files of docx4j-python's Word round cr033-l with Word's text of each: levels with no `w:start`, a level the definition lacks,

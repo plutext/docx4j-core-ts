@@ -15,6 +15,7 @@ import type { Paragraph } from './Paragraph.mjs';
 import type { Body } from './Body.mjs';
 import { rPrFromElements } from '@docx4j/generated-objects-ts/builders/wml';
 import { revisionDateOf, toRestoredText, toDeletedText, restoreRPr, restorePPr, restoredPPr, pruneParagraphProperties, HOLDER_TYPES, holderItemsOf } from './tracking.mjs';
+import { type PartlyDeletedField, type PartlyDeletedFields, holdsFieldEnds, isRangeMarker, partlyDeletedFieldsIn } from './partlyDeletedFields.mjs';
 import { tableRecordsOf, hasTableRecords, tableChangeText, rowText as tableRowText, acceptTable, rejectTable } from './tableRevisions.mjs';
 import { deepCopy } from '@docx4j/generated-objects-ts';
 import type { Part } from '../../parts/Part.mjs';
@@ -346,7 +347,11 @@ export class TrackedChange {
    */
   accept(): boolean {
     if (!this.isCurrent()) return false;
-    resolving(this.package_, this.body_, () => { this.acceptHere(); this.resolveTwins('accept'); });
+    resolving(this.package_, this.body_, () => {
+      if (resolution && !resolution.fields) acceptFieldsOverParagraphs([this]);   // resolve-all has done so for the pass
+      this.acceptHere();
+      this.resolveTwins('accept');
+    });
     return true;
   }
 
@@ -365,10 +370,13 @@ export class TrackedChange {
     switch (t.kind) {
       case 'run':
         if ((t.revision === 'moveFrom' || t.revision === 'moveTo') && (resolveMove(this, 'accept') || resolveRangelessHalf(this, 'accept'))) return;
-        if (t.revision === 'ins' || t.revision === 'moveTo') unwrap(t); else removeRevision(t, this.paragraph);
+        if (t.revision === 'ins' || t.revision === 'moveTo') { unwrap(t); return; }
+        // a field with its begin or its end in the deletion goes whole, as in Word (CR-002 section 79)
+        if (t.revision === 'del') for (const field of fieldsGoingWith(t.element, this.paragraph)) removeFieldWith(field, t.element);
+        removeRevision(t, this.paragraph);
         return;
       case 'mark':
-        if (t.mark === 'ins') dropMark(this.paragraph, 'ins'); else joinWithNext(this.requireParagraph());
+        if (t.mark === 'ins') dropMark(this.markParagraph(), 'ins'); else joinWithNext(this.markParagraph() ?? this.requireParagraph());
         return;
       case 'runProperties':
         delete t.run.rPr?.rPrChange;
@@ -457,10 +465,8 @@ export class TrackedChange {
         return hasTableRecords(t.tbl.value);                 // resolved from the table's records as they stand
       case 'group':
         return t.pieces.some((piece) => piece.isCurrent());  // each piece decides for itself
-      case 'mark': {
-        const paragraph = this.paragraph;
-        return !!paragraph && paragraph.p.pPr?.rPr?.[t.mark] === t.value && inList(paragraph.container, paragraph.element as Element);
-      }
+      case 'mark':
+        return this.markParagraph() !== undefined;
       case 'runProperties':
         return t.run.rPr?.rPrChange === t.value;
       case 'paragraphProperties':
@@ -493,7 +499,11 @@ export class TrackedChange {
         if (t.revision === 'ins' || t.revision === 'moveTo') removeRevision(t, this.paragraph); else restoreDeleted(t);
         return;
       case 'mark':
-        if (t.mark === 'del') dropMark(this.paragraph, 'del'); else joinWithNext(this.requireParagraph(), true);
+        if (t.mark === 'del') dropMark(this.markParagraph(), 'del');
+        else {
+          const paragraph = this.markParagraph() ?? this.requireParagraph();
+          if (!joinWithNext(paragraph) && resolution) (resolution.ends ??= new Set()).add(paragraph.p);
+        }
         return;
       case 'runProperties':
         restoreRPr(t.run, rPrFromElements(t.value.rPr));
@@ -551,6 +561,24 @@ export class TrackedChange {
   /** The body the change is in. */
   private get body_(): Body | undefined {
     return this.paragraph?.parentBody ?? this.body;
+  }
+
+  /**
+   * The paragraph a mark's change is on now: the one it was listed on, or the one that has joined it since, whose mark
+   * that one's is (a field over both, taken away with a deletion before this in the group); undefined where it is resolved.
+   */
+  private markParagraph(): Pick<Paragraph, 'container' | 'element' | 'p'> | undefined {
+    const t = this.target;
+    const listed = this.paragraph;
+    if (t.kind !== 'mark' || !listed) return undefined;
+    if (listed.p.pPr?.rPr?.[t.mark] === t.value && currentOwner(listed.container, listed.element as Element).includes(listed.element as Element)) return listed;
+    const pPr = parentOf(parentOf(t.value)) as wml.PPr | undefined;
+    const p = parentOf(pPr) as wml.P | undefined;
+    if (!p || typeNameOf(p) !== 'org_docx4j_wml.P' || p.pPr !== pPr || pPr?.rPr?.[t.mark] !== t.value) return undefined;
+    const holder = parentOf(p);
+    const container = holder && childrenOf(holder);
+    const element = container?.find((el) => el.value === p) as Element<wml.P> | undefined;
+    return container && element ? { container, element, p } : undefined;
   }
 
   /** The package the change is in, which keeps the notes whose references it took away. */
@@ -722,6 +750,12 @@ interface Resolution {
   part: Part | undefined;
   relationships?: Set<string>;
   comments?: Map<number, Body>;
+  /** The fields deleted in part of each list of blocks, found when first asked for: `fieldsGoingWith`. */
+  fields?: Map<Element[], PartlyDeletedFields>;
+  /** Paragraphs whose inserted mark was rejected: judged once the rest is resolved (`settleEndParagraph`). */
+  ends?: Set<wml.P>;
+  /** Paragraphs whose mark went with text in them and a block control next: judged at the end, when that text may have gone too. */
+  beforeControls?: Set<wml.P>;
   /** The body resolved, and the comments whose reference or range marker the removed content held (docx4j's `Removals` candidates). */
   body?: Body;
   commentCandidates?: Set<number>;
@@ -777,6 +811,8 @@ export function resolving(pkg: unknown, body: Body | undefined, resolve: () => v
   try {
     resolve();
     const done = resolution;
+    for (const p of done.ends ?? []) settleEndParagraph(p);
+    for (const p of done.beforeControls ?? []) settleBeforeControl(p);
     if (done.comments?.size) settleSpanningComments(done.comments);
     if (done.commentCandidates?.size && done.root && done.body) settleCommentAnchors(done.root, done.body, done.commentCandidates);
     if (done.root && done.before) dropBookmarksBroken(done.root, done.before);
@@ -1333,11 +1369,136 @@ function restoreDeleted(t: Extract<TrackedChangeTarget, { kind: 'run' }>): void 
   unwrap(t);
 }
 
-function dropMark(paragraph: Paragraph | undefined, which: 'ins' | 'del'): void {
+function dropMark(paragraph: Pick<Paragraph, 'p'> | undefined, which: 'ins' | 'del'): void {
   if (!paragraph) return;
   const rPr = paragraph.p.pPr?.rPr;
   if (rPr) delete rPr[which];
   pruneParagraphProperties(paragraph.p);
+}
+
+/** The stories whose last paragraph Word's Reject All was seen to take (a body, a text box), and those read as they are: every other story's. */
+const STORIES: ReadonlySet<string> = new Set(['org_docx4j_wml.Body', 'org_docx4j_wml.CTTxbxContent', 'org_docx4j_wml.Hdr', 'org_docx4j_wml.Ftr',
+  'org_docx4j_wml.CTFtnEdn', 'org_docx4j_wml.Comments.Comment']);
+
+/** Whether a paragraph stands directly in a story and ends no section of its own; docx4j `EndParagraphs.endsStory`. */
+export function endsStory(p: wml.P): boolean {
+  return STORIES.has(typeNameOf(parentOf(p)) ?? '') && !p.pPr?.sectPr;
+}
+
+/** Whether an emptied last paragraph goes when `before` is the block before it: something must be left that can be last. */
+export function endGoesAfter(before: unknown, p: wml.P): boolean {
+  const tn = typeNameOf(before);
+  return tn === 'org_docx4j_wml.P' || (tn === 'org_docx4j_wml.Tbl' && typeNameOf(parentOf(p)) === 'org_docx4j_wml.Body');
+}
+
+/**
+ * A story's last paragraph whose mark was inserted, that insertion rejected, once everything before it is resolved. Word's
+ * Reject All (round core-ts-last-mark, CR-002 section 79) takes the paragraph away when nothing is left in it, after a
+ * paragraph or, in the body, a table; with text left it stays, its own, with no paragraph properties. A cell and a content
+ * control keep one empty paragraph. Measured in the body and a text box; a header, a footer, a note and a comment are read
+ * alike. docx4j `EndParagraphs.settle`.
+ */
+function settleEndParagraph(p: wml.P): void {
+  if (!endsStory(p)) return;
+  const holder = parentOf(p)!;
+  const list = childrenOf(holder);
+  const at = list?.findIndex((el) => el.value === p) ?? -1;
+  if (!list || at < 0 || list.slice(at + 1).some((el) => !isRangeMarker(el))) return;    // joined since, or not the last
+  const emptied = !((p.content ?? []) as Element[]).some((item) => !isRangeMarker(item));
+  let b = at - 1;
+  while (b >= 0 && isRangeMarker(list[b]!)) b--;
+  const before = b < 0 ? undefined : list[b]!.value;
+  if (emptied && !endGoesAfter(before, p)) return;
+  discarding(undefined, p.pPr);
+  if (!emptied) { delete p.pPr; return; }
+  // range markers it held, a bookmark's or a comment's end, stay where they stood
+  const markers = ((p.content ?? []) as Element[]).splice(0);
+  list.splice(at, 1);
+  if (typeNameOf(before) === 'org_docx4j_wml.P') {
+    ((before as wml.P).content ??= []).push(...(markers as never[]));
+    linkParents(markers, before as object);
+  } else {
+    list.splice(at, 0, ...markers);
+    linkParents(markers, holder);
+  }
+}
+
+/**
+ * A paragraph whose mark went while it held text, a block control next, once the rest is resolved: where its text went too,
+ * by another author's change say, it goes as an emptied one does (check 54 case 9), as the view has it (CR-002 section 79.2).
+ */
+function settleBeforeControl(p: wml.P): void {
+  const list = childrenOf(parentOf(p) ?? {});
+  const at = list?.findIndex((el) => el.value === p) ?? -1;
+  if (!list || at < 0 || ((p.content ?? []) as Element[]).some((item) => !isRangeMarker(item))) return;
+  const next = list.slice(at + 1).find((el) => !isRangeMarker(el));
+  if (!next || !HOLDER_TYPES.has(typeNameOf(next) ?? '')) return;
+  discarding(undefined, p.pPr);
+  list.splice(at, 1);
+}
+
+// --- a field deleted in part (CR-002 section 79) -------------------------------------------------
+
+const parentOf = (value: unknown): object | undefined => (value as { PARENT?: object } | undefined)?.PARENT;
+
+/** The fields with their begin or their end in this `w:del` that aren't deleted whole, which go whole when it is accepted. */
+function fieldsGoingWith(del: Element, paragraph: Paragraph | undefined): readonly PartlyDeletedField[] {
+  if (!paragraph || !holdsFieldEnds(del)) return [];
+  const known = resolution ? (resolution.fields ??= new Map()) : new Map<Element[], PartlyDeletedFields>();
+  let fields = known.get(paragraph.container);
+  if (!fields) known.set(paragraph.container, (fields = partlyDeletedFieldsIn(paragraph.container)));
+  return fields.get(del.value as object) ?? [];
+}
+
+/**
+ * Before changes are accepted (resolve-all's pass, or one change with its pieces), the fields over several paragraphs that go
+ * with them: a paragraph mark in or beside one is judged by what is next to it once the field, and any table in it, has gone.
+ * docx4j `Resolver.fieldsOverParagraphs`. Every field is found before any is taken out: a deletion stays until its own turn,
+ * and the marks left in it would pair with another field's.
+ */
+export function acceptFieldsOverParagraphs(changes: readonly TrackedChange[]): void {
+  if (resolution) resolution.fields = new Map();
+  const over: [PartlyDeletedField, Element][] = [];
+  const visit = (change: TrackedChange): void => {
+    const t = change.target;
+    if (t.kind === 'group') t.pieces.forEach(visit);
+    else if (t.kind === 'row' && t.row === 'ins') t.inner.forEach(visit);
+    else if (t.kind === 'run' && t.revision === 'del') for (const field of fieldsGoingWith(t.element, change.paragraph)) if (field.over) over.push([field, t.element]);
+  };
+  changes.forEach(visit);
+  for (let i = over.length - 1; i >= 0; i--) removeFieldWith(...over[i]!);
+}
+
+/** Takes a field away with the deletion that holds a mark of it, but for what is in that deletion, `accepted`, which goes by itself. */
+function removeFieldWith(field: PartlyDeletedField, accepted: Element): void {
+  const { items, blocks } = field;
+  const before = field.blocksBeforeLast();
+  for (const block of before) if (typeNameOf(block) !== 'org_docx4j_wml.P') remove(blocks, block);
+  for (let i = items.length - 1; i >= 0; i--) {
+    const item = items[i]!;
+    if (item.del === accepted.value || (field.over && item.blocks !== blocks)) continue;   // the second: gone with its block
+    if (!item.run) { remove(item.owner, item.item); continue; }
+    // a run goes whole, unless something else is in it
+    const at = item.owner.indexOf(item.item);
+    if (at < 0) continue;
+    discarding(item.item);
+    item.owner.splice(at, 1);
+    if (item.owner.length === 0) remove(item.runOwner!, item.run);
+  }
+  // what the field was all of goes too: a revision, and a link or control that is inside the field
+  for (const item of items) {
+    for (let h = item.holders.length - 1; h >= 0; h--) {
+      const { holder, owner } = item.holders[h]!;
+      if (holder === accepted || (runItemsOf(holder.value as object)?.length ?? 1) > 0) continue;
+      if (revisionKindOf(holder) === undefined && field.holdsAnEnd(holder)) continue;
+      remove(owner, holder);
+    }
+  }
+  // last first: the paragraph that joins the next stands for both, so each takes what the ones after it have become
+  for (let i = before.length - 1; i >= 0; i--) {
+    const block = before[i]!;
+    if (typeNameOf(block) === 'org_docx4j_wml.P') joinWithNext({ container: blocks, element: block as Element<wml.P>, p: block.value as wml.P });
+  }
 }
 
 /**
@@ -1345,16 +1506,16 @@ function dropMark(paragraph: Paragraph | undefined, which: 'ins' | 'del'): void 
  * mark that survives is the next one's. Called when a deleted mark is accepted and when an
  * inserted one is rejected.
  *
- * `fallbackToPrevious` is for the second case at the end of a container, where this package's
- * inserted paragraph carries its own mark (section 13) and there is nothing after it to join
- * with: the paragraph then goes, its content joining the one before. Otherwise, with no paragraph
- * next, a join never crosses a container's edge, and Word 365's Accept All (check 54 and the text-left
- * probe, docx4j CR-043 section 17) does one of four things: an emptied paragraph with a table or a
+ * With no paragraph next, a join never crosses a container's edge, and Word 365's Accept All (check 54 and the
+ * text-left probe, docx4j CR-043 section 17) does one of four things: an emptied paragraph with a table or a
  * block control next goes; text left with a table next joins the table's first cell's first paragraph,
  * which keeps its properties; with a block control next it takes the control's first paragraph's
- * properties, nothing joined; a control's last paragraph keeps a bare mark. Else the mark is only dropped.
+ * properties, nothing joined; a control's last paragraph keeps a bare mark. Else the mark is only dropped. An
+ * inserted mark rejected with nothing after it is judged again when the rest is resolved (`settleEndParagraph`).
+ *
+ * Returns whether it joined the paragraph next.
  */
-export function joinWithNext(paragraph: Pick<Paragraph, 'container' | 'element' | 'p'>, fallbackToPrevious = false): void {
+export function joinWithNext(paragraph: Pick<Paragraph, 'container' | 'element' | 'p'>): boolean {
   discarding();
   const container = currentOwner(paragraph.container, paragraph.element as Element);
   const i = container.indexOf(paragraph.element);
@@ -1365,16 +1526,6 @@ export function joinWithNext(paragraph: Pick<Paragraph, 'container' | 'element' 
   const next = i >= 0 ? container[j] : undefined;
   const p = paragraph.p;
   if (!next || typeNameOf(next) !== 'org_docx4j_wml.P') {
-    const previous = fallbackToPrevious && i > 0 ? container[i - 1] : undefined;
-    if (previous && typeNameOf(previous) === 'org_docx4j_wml.P') {
-      const into = previous.value as wml.P;
-      const items = (into.content ??= []);
-      for (const item of (p.content ?? []).splice(0)) items.push(item as never);   // this paragraph keeps nothing
-      linkParents(items, into);
-      discarding(undefined, p.pPr);
-      container.splice(i, 1);
-      return;
-    }
     // Word 365's Accept All where no paragraph follows (check 54 and the text-left probe; docx4j CR-043 section 17,
     // 29dbf5964 and e55a83b8e): a join never crosses a container's edge, and four shapes do something besides dropping
     // the mark, in docx4j's order
@@ -1386,7 +1537,7 @@ export function joinWithNext(paragraph: Pick<Paragraph, 'container' | 'element' 
       // then follows what came before
       discarding(undefined, p.pPr);
       container.splice(i, 1);
-      return;
+      return false;
     }
     if (i >= 0 && table) {
       // the probe's case 1: text left with a table next joins the table's first cell's first paragraph, at its front,
@@ -1398,7 +1549,7 @@ export function joinWithNext(paragraph: Pick<Paragraph, 'container' | 'element' 
         linkParents(moved, first);
         discarding(undefined, p.pPr);
         container.splice(i, j - i);
-        return;
+        return false;
       }
     }
     if (control) {
@@ -1409,19 +1560,20 @@ export function joinWithNext(paragraph: Pick<Paragraph, 'container' | 'element' 
         discarding(undefined, p.pPr);
         p.pPr = first.pPr ? deepCopy(first.pPr) as wml.PPr : undefined;
         if (p.pPr) linkParents(p.pPr, p); else delete p.pPr;
-        return;
+        if (resolution) (resolution.beforeControls ??= new Set()).add(p);
+        return false;
       }
     }
     if (i >= 0 && next === undefined && SDT_CONTENTS.has((p as { PARENT?: { TYPE_NAME?: string } }).PARENT?.TYPE_NAME ?? '')) {
       // check 54 case 13, the probe's case 2: a control's last paragraph keeps a bare mark, its text with it, if any
       discarding(undefined, p.pPr);
       delete p.pPr;
-      return;
+      return false;
     }
     const rPr = p.pPr?.rPr;
     if (rPr) { delete rPr.ins; delete rPr.del; }
     pruneParagraphProperties(p);
-    return;
+    return false;
   }
   const nextP = next.value as wml.P;
   const content = (p.content ??= []);
@@ -1440,6 +1592,10 @@ export function joinWithNext(paragraph: Pick<Paragraph, 'container' | 'element' 
     if (value === undefined) delete p[key]; else p[key] = value;
   }
   container.splice(i + 1, j - i);
+  // a story's last paragraph judged once the rest is resolved is this one now, its mark being the one that survives
+  if (resolution?.ends?.delete(nextP)) resolution.ends.add(p);
+  if (resolution?.beforeControls?.delete(nextP)) resolution.beforeControls.add(p);
+  return true;
 }
 
 /** A block-level control's content, which holds paragraphs. */
@@ -1466,13 +1622,6 @@ function firstParagraphOf(items: Element[] | undefined): wml.P | undefined {
     if (tn === 'org_docx4j_wml.Tbl') return undefined;
   }
   return undefined;
-}
-
-/** A marker that stands between two paragraphs without keeping them apart: a range's start or end, a bookmark's, a permission's, a proofing mark. */
-function isRangeMarker(el: Element): boolean {
-  const name = el.name?.localPart ?? '';
-  return name.endsWith('RangeStart') || name.endsWith('RangeEnd') || name === 'bookmarkStart' || name === 'bookmarkEnd'
-    || name === 'permStart' || name === 'permEnd' || name === 'proofErr';
 }
 
 /** A `w:p`'s own attributes, which go with its mark. */
@@ -1803,7 +1952,7 @@ function resolveMove(change: TrackedChange, action: 'accept' | 'reject'): boolea
     } else {
       const rPr = p.pPr?.rPr;
       if (rPr) delete rPr[mark.side === 'from' ? 'moveFrom' : 'moveTo'];
-      joinWithNext({ container: mark.container, element: mark.paragraph, p }, mark.side === 'to');
+      joinWithNext({ container: mark.container, element: mark.paragraph, p });
     }
   }
   if (broken) dissolveBrokenMoves(story);
@@ -1908,7 +2057,7 @@ function resolveRangelessHalf(change: TrackedChange, action: 'accept' | 'reject'
       remove(paragraph.container, paragraph.element);
     } else {
       delete p.pPr.rPr[key];
-      joinWithNext(paragraph, side === 'to');
+      joinWithNext(paragraph);
     }
   }
   dissolveBrokenMoves(story);

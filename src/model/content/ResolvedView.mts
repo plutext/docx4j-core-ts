@@ -5,7 +5,8 @@
 import type * as wml from '@docx4j/generated-objects-ts/modules/org_docx4j_wml';
 import { rPrFromElements } from '@docx4j/generated-objects-ts/builders/wml';
 import { type Element, typeNameOf, runItemsOf, childrenOf, revisionKindOf, itemTextOf } from './tree.mjs';
-import { type TrackedChange, type MovePiece, movePiecesOf, storyOf, firstCellParagraphOf, rejectedPPr } from './TrackedChange.mjs';
+import { type TrackedChange, type MovePiece, movePiecesOf, storyOf, firstCellParagraphOf, rejectedPPr, endsStory, endGoesAfter } from './TrackedChange.mjs';
+import { type PartlyDeletedFields, partlyDeletedFieldsIn, holdsFieldEnds } from './partlyDeletedFields.mjs';
 import { trackedChangesOfStory, type Body } from './Body.mjs';
 import { HOLDER_TYPES } from './tracking.mjs';
 
@@ -63,6 +64,12 @@ export class ResolvedView {
   private readonly marksGone = new Set<unknown>();
   /** Moved paragraphs whose mark is gone: gone themselves when nothing is left in them, else joined. */
   private readonly movedMarksGone = new Set<unknown>();
+  /** A story's last paragraphs gone with their marks (`planEnd`), and the ones that joined them on the way. */
+  private readonly endsGone = new Set<unknown>();
+  /** The same with text left: a bare mark. */
+  private readonly endsBare = new Set<unknown>();
+  /** The fields deleted in part of each list of blocks holding a deletion with a field's begin or end in it. */
+  private readonly deletedFields = new Map<Element[], PartlyDeletedFields>();
   private readonly commentCandidates: CommentCandidate[] = [];
   private readonly spanCandidates: SpanCandidate[] = [];
   private readonly commentsGone = new Set<number>();
@@ -84,6 +91,7 @@ export class ResolvedView {
     for (const change of changes) this.collectMoves(change, moves);
     for (const [story, halves] of moves) for (const missing of new MoveReplay(this, story, halves).run()) this.unreplayed.add(missing);
     for (const change of changes) this.plan(change);
+    if (!accepted) for (const p of [...this.marksGone]) this.planEnd(p as wml.P);
     for (const c of this.commentCandidates) if (c.rangeEmpty()) this.commentsGone.add(Number(c.id));
     for (const c of this.spanCandidates) if (c.rangeEmpty()) this.commentsGone.add(Number(c.id));
   }
@@ -96,6 +104,32 @@ export class ResolvedView {
   /** The document after Reject All. */
   static original(stories: readonly Body[]): ResolvedView {
     return new ResolvedView(stories, false);
+  }
+
+  /**
+   * A story's last paragraph, its inserted mark rejected (`settleEndParagraph`), with the paragraphs before it whose marks
+   * are gone too, which join it. docx4j `planEnd`.
+   */
+  private planEnd(last: wml.P): void {
+    if (this.endsGone.has(last) || !endsStory(last) || this.nextBlockAfter(last) !== undefined) return;
+    const container = listOf((last as { PARENT?: unknown }).PARENT);
+    let k = container ? container.findIndex((item) => valueOf(item) === last) : -1;
+    if (!container || k < 0) return;
+    const chain: wml.P[] = [];
+    let emptied = true;
+    let before: unknown;
+    for (; k >= 0; k--) {
+      const item = container[k]!;
+      const v = valueOf(item);
+      const paragraph = typeNameOf(v) === 'org_docx4j_wml.P';
+      if (isRangeMarker(item) || (!paragraph && this.removes(item))) continue;
+      if (this.movedMarksGone.has(v) && this.removes(item)) continue;
+      if (!paragraph || !this.marksGone.has(v)) { before = v; break; }
+      chain.push(v as wml.P);
+      if (!this.emptied(v as wml.P)) emptied = false;
+    }
+    if (!emptied) this.endsBare.add(last);
+    else if (endGoesAfter(before, last)) for (const p of chain) this.endsGone.add(p);
   }
 
   private collectMoves(change: TrackedChange, moves: Map<Element[], TrackedChange[]>): void {
@@ -122,13 +156,14 @@ export class ResolvedView {
     if (tn === 'org_docx4j_wml.Tbl') return this.emptiedTable(v as wml.Tbl);
     if (tn !== 'org_docx4j_wml.P') return false;
     const p = v as wml.P;
+    if (this.endsGone.has(p)) return true;
     if (this.movedMarksGone.has(p) && !this.remainsIn(p)) return true;
     if (!this.marksGone.has(p)) return false;
     // an emptied paragraph whose mark is gone, with a table or a block control next in its list: gone (docx4j CR-043
     // section 17: check 54 case 9, the text-left probe's case 3). One with text left and a table next isn't removed but
     // moved: `joinsIntoTable`, which the walk applies
     const next = this.nextBlockAfter(p);
-    return !this.remainsIn(p) && (typeNameOf(next) === 'org_docx4j_wml.Tbl' || HOLDER_TYPES.has(typeNameOf(next) ?? ''));
+    return this.emptied(p) && (typeNameOf(next) === 'org_docx4j_wml.Tbl' || HOLDER_TYPES.has(typeNameOf(next) ?? ''));
   }
 
   /**
@@ -137,7 +172,7 @@ export class ResolvedView {
    * first cell's first paragraph, which keeps its own properties); undefined otherwise. docx4j `joinsIntoTable`.
    */
   joinsIntoTable(p: wml.P): wml.Tbl | undefined {
-    if (!this.marksGone.has(p) || !this.remainsIn(p)) return undefined;
+    if (!this.marksGone.has(p) || this.emptied(p)) return undefined;
     const next = this.nextBlockAfter(p);
     return typeNameOf(next) === 'org_docx4j_wml.Tbl' && firstCellParagraphOf(next as wml.Tbl) ? next as wml.Tbl : undefined;
   }
@@ -165,6 +200,7 @@ export class ResolvedView {
       }
     }
     if (next === undefined && SDT_CONTENTS.has(parent?.TYPE_NAME ?? '')) return undefined;   // a bare mark, text or not (the probe's case 2)
+    if (this.endsBare.has(p)) return undefined;                       // the same of a story's last, an insertion rejected (round core-ts-last-mark)
     return this.ownPropertiesOf(p);
   }
 
@@ -269,6 +305,7 @@ export class ResolvedView {
         if ((t.revision === 'moveFrom' || t.revision === 'moveTo') && !this.unreplayed.has(change)) return;
         const kept = (t.revision === 'ins' || t.revision === 'moveTo') === this.accepted;
         if (!kept) this.removeRevision(t.element, t.owner);
+        if (!kept && t.revision === 'del' && change.paragraph && holdsFieldEnds(t.element)) this.removeFieldsWith(t.element, change.paragraph.container);
         return;
       }
       case 'mark':
@@ -306,6 +343,16 @@ export class ResolvedView {
         return;
       default:
         // property records change no text
+    }
+  }
+
+  /** The fields with their begin or their end in a deletion, not deleted whole: gone whole with it (CR-002 section 79). */
+  private removeFieldsWith(del: Element, blocks: Element[]): void {
+    let fields = this.deletedFields.get(blocks);
+    if (!fields) this.deletedFields.set(blocks, (fields = partlyDeletedFieldsIn(blocks)));
+    for (const field of fields.get(del.value as object) ?? []) {
+      for (const value of field.gone()) this.removed.add(value);
+      for (const p of field.joined()) this.marksGone.add(p);
     }
   }
 
@@ -357,9 +404,17 @@ export class ResolvedView {
   hasText(item: unknown): boolean {
     const v = valueOf(item);
     if (v === undefined || v === null || this.removed.has(v)) return false;
-    if (typeNameOf(v) === 'org_docx4j_wml.R') return ((v as wml.R).content ?? []).some((o) => itemTextOf(o as Element) !== undefined);
+    if (typeNameOf(v) === 'org_docx4j_wml.R') return ((v as wml.R).content ?? []).some((o) => itemTextOf(o as Element) !== undefined && !this.removed.has(valueOf(o)));
     const items = listOf(v);
     return items !== undefined && items.some((o) => this.hasText(o));
+  }
+
+  /** Whether nothing but range markers is left in a paragraph, as `joinWithNext` and `settleEndParagraph` judge one. */
+  private emptied(p: wml.P): boolean {
+    // of a revision that stays, only its content is left, which may be a bookmark's markers alone
+    const nothing = (o: Element): boolean => isRangeMarker(o) || this.removed.has(o.value)
+      || (revisionKindOf(o) !== undefined && (listOf(o.value) ?? []).every(nothing));
+    return ((p.content ?? []) as Element[]).every(nothing);
   }
 
   /**

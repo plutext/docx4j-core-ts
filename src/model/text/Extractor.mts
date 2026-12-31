@@ -24,6 +24,7 @@ import type { NumberingState } from '../listnumbering/state.mjs';
 import { rPrFromElements } from '@docx4j/generated-objects-ts/builders/wml';
 import { type Element, runItemsOf, selectedBranchOf, segmentsOf, hiddenRunsOf, emojiBranchOf, officeItemText, SDT_TYPES } from '../content/tree.mjs';
 import type { ResolvedView } from '../content/ResolvedView.mjs';
+import { deletedWithTheirField } from '../content/partlyDeletedFields.mjs';
 import { rejectedPPr } from '../content/TrackedChange.mjs';
 import type { TextOptions, TextModelView } from './TextOptions.mjs';
 import {
@@ -936,7 +937,7 @@ export class Extractor {
   /**
    * Whether an instruction is in no field's code in the document as stored, whatever is tracked: the code of a field with
    * no end, or one in a field's result, which Word shows as text (section 36.9). One that only the view leaves outside
-   * every field, by a field deleted in part, is not: nobody has measured that.
+   * every field, by a field deleted in part whose ends are in different cells or containers, is not.
    */
   private isTextCode(instr: unknown, story: Story): boolean {
     const { items } = story;
@@ -1650,13 +1651,14 @@ export class Extractor {
 
   private run(r: wml.R, para: ParagraphState, state: RunState): void {
     if (this.pairing) {
-      for (const item of (r.content ?? []) as Element[]) this.pair(item, para, state);
+      for (const item of (r.content ?? []) as Element[]) if (!this.removes(item)) this.pair(item, para, state);
       return;
     }
     if (this.fieldsOnly) {
       const hidden = !!r.rPr && this.isHiddenRun(r, para.pPr, para.cell);
       for (const item of (r.content ?? []) as Element[]) {
         const name = nameOf(item);
+        if (this.removes(item)) continue;
         if (FIELD_ITEMS.has(name) || (name === 't' && inCode(para.story))) this.runItem(item, r, hidden, para, state);
       }
       return;
@@ -1666,7 +1668,7 @@ export class Extractor {
     const saved = para.format;
     para.format = this.formatOf(r, para.pPr, para.cell);
     try {
-      for (const item of (r.content ?? []) as Element[]) this.runItem(item, r, hidden, para, state);
+      for (const item of (r.content ?? []) as Element[]) if (!this.removes(item)) this.runItem(item, r, hidden, para, this.withField(item, para, state));
     } finally {
       para.format = saved;
     }
@@ -1674,6 +1676,17 @@ export class Extractor {
       const mono = isMonospace(this.runFont(r, para.pPr, para.cell));
       para.monospace = para.monospace === undefined ? mono : para.monospace && mono;
     }
+  }
+
+  /**
+   * In `markup`, an item not deleted itself, of a field whose begin or end is: marked as that deletion is, since Accept All
+   * takes the field whole (WD REQ-409; CR-002 section 79). docx4j `Extractor.withField`.
+   */
+  private withField(item: Element, para: ParagraphState, state: RunState): RunState {
+    const { items } = para.story;
+    if (this.view !== 'markup' || this.mode !== 'view' || state.revision !== undefined || !items) return state;
+    const deletion = this.context.blockStarts(items, 'deletedWithTheirField', () => deletedWithTheirField(items)).get(item);
+    return deletion ? state.withRevision(revisionOf(deletion, 'DELETION'), false) : state;
   }
 
   /** A run's item in `pairsIn`'s walk: its field characters, wherever `runItem` meets them. */

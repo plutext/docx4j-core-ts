@@ -1280,8 +1280,8 @@ Departures and deferrals, all deliberate:
   `insertParagraph` marks the mark of the paragraph it added. The accepted and the rejected
   document are the same either way, and the edit stays on the element that was added. The
   one place it shows is rejecting an insertion at the end of a container, where there is no
-  paragraph after it to join with: `joinWithNext(paragraph, true)` then removes the paragraph
-  into the one before it instead.
+  paragraph after it to join with: the paragraph goes, or stays, as Word has it for that
+  container (section 79.2; before, it was joined into the one before it).
 - **`Range.getText({ view: 'original' })` throws**, because a range's offsets are
   accepted-view offsets; read the original view on the `Paragraph` or the `Body`. For the
   same reason `search` has no `view` option: a `Range` it returned could not be edited.
@@ -8966,3 +8966,67 @@ attribute held, and drops it where the text is no date. So a date set by `fullDa
 shows that when it opens the file. As before; `setDate` is the way to change one.
 
 Tests: `customxml.test.mjs`, a control in a line and round a paragraph, linked and not, five formats, two time zones, tracked, placeholder, cleared.
+
+## 79. A field deleted in part, and an inserted last paragraph rejected, as Word 365 has them (2026-12-31)
+
+Jason: "measure those 2 cases", then "yes", to following Word here in both.
+
+### 79.1 A field with its begin or its end tracked as deleted
+
+**The fault.** Accepting a `w:del` that holds a complex field's `begin` or `end`, but not all of the field, took only what was in it. What stayed was a field with one end: its code in
+the document, which Word and the text model show as text (CR-012 section 36.9). Word writes such markup itself: `\* MERGEFORMAT` left undeleted between two deleted runs. 0.6.0 to 0.9.0 have the fault.
+
+**Word 365** (four rounds, 2026-12-31, build 20326.20440: wd116, the portfolio's; cr043-mp1 and cr043-mf1, docx4j's; core-ts-field-spans, this package's) deletes the field whole when either
+mark is deleted. Its Reject All brings it all back. With both marks left, a deletion of part of the code takes that part alone.
+
+| The field | Word's Accept All |
+|---|---|
+| in one paragraph | code and result go, deleted or not |
+| over several paragraphs | everything from the `begin` to the `end` goes, whole paragraphs too. What is left either side is one paragraph, in the last one's properties, its mark deleted or not |
+| a table, a block control or a section break inside | goes with it |
+| all in one cell, one control or one text box | the same, one paragraph left in it |
+| a table of contents in its control, its last `end` deleted | the heading and one empty paragraph stay |
+| its ends in different places (two cells; a cell and after the table; before a table and a cell; a control and after it) | one paragraph too, the table's row or the table going, a control becoming one in the line |
+
+**Now** `PartlyDeletedField` (`partlyDeletedFields.mts`, docx4j's class of that name, its `7a1b293e4`) finds such a field from the deletion that holds its mark, and accepting that deletion takes all of it: by
+Accept All, one author's, or `TrackedChange.accept()` alone. The accepted view reads as the resolved document does, and in the markup view the field's result is deleted text (`{--Table 1--}`).
+
+**The last row is left as it was**: only what is in the deletion goes. Word was asked about tables of one and two cells and one control, which isn't enough to say what goes in a larger table. No local document has one.
+In the accepted view the code of such a field stays hidden, and the resolved document shows it. Word refuses to open a file whose field ends in a block control, a control in the line or a link it did not begin in.
+
+**Not measured:** a field deleted whole but for the paragraph marks between. Its paragraphs are joined, as docx4j joins them; before, an empty paragraph stayed for each.
+
+**One change at a time** can come out differently from Accept All in a document with a deleted mark before a table: the field's first paragraph then joins the table's first cell (section 55, check 54), and the
+field's ends are in different places by the time its deletion is accepted. Accept All takes the fields first.
+
+### 79.2 An inserted last paragraph, rejected
+
+Word's round core-ts-last-mark (16 files, Accept All and Reject All of each). There is no paragraph after it to join.
+
+| The container | Nothing left in it | Text left in it |
+|---|---|---|
+| the body, after a paragraph or a table | it goes | it stays, with no paragraph properties |
+| a text box | it goes | the same |
+| a table cell | one empty paragraph stays, with its properties | it stays, with its properties |
+| a content control | one empty paragraph stays, bare | it stays, bare |
+
+Before, it was joined into the paragraph before it, which put text left in it there, and took the last paragraph of a cell or a control. Now it is judged when everything else in the resolution is done
+(`settleEndParagraph`), since a paragraph after it may go too. The original view has the same (`ResolvedView.planEnd`).
+
+A header, a footer, a note and a comment follow the text box's rule. Word wasn't asked; docx4j (`2ad9245bb`) leaves those as they were.
+
+**A mark and its text tracked by two authors, a block control next.** The mark was resolved first, its paragraph still holding text, so the emptied paragraph stayed; with one author for both it went (check 54 case 9). It goes now either way
+(`settleBeforeControl`), as the views already read it. Old for Accept All; for Reject All it would have come with this section. docx4j leaves the empty paragraph.
+
+**What a caller sees:** a paragraph this package adds under tracking at the end of a cell or a control, then rejected, leaves an empty paragraph, as the same markup does in Word.
+
+### 79.3 Checked
+
+- `partly-deleted-field.test.mjs`: 43 files of the four rounds, 86 resolutions, 78 of them Word's saves paragraph for paragraph and each view its resolved copy. The other eight are the last row of 79.1's table, pinned as they
+  come out here. Eleven of the files again through the Word shim's `acceptAll` and `rejectAll`. docx4j's `PartlyDeletedFieldTest` mirrored.
+- `last-paragraph.test.mjs`: the 16 files, all 32 resolutions Word's; docx4j's `RejectedLastParagraphTest` mirrored.
+- The rounds' files are in `test/partly-deleted-fields/` and `test/last-paragraph/`, copied unedited with `SHA1SUMS`.
+- **14,000 random documents** (fields nested, unclosed and crossing cells and controls, with tracked runs and marks by one or two authors), accepted and rejected: 28,000 readings. A view differs from its resolved copy in 140,
+  nearly all of them a field whose ends are in different places, whose code the copy shows. The other few put a paragraph before a nested table a line apart, as before. On one of the three sets the build before had 2,871 in 8,000.
+  Against docx4j `7a1b293e4`, 95 of the 28,000 differ: 68 by the empty paragraph above, the rest by such a field, of which docx4j takes the code when both its marks are deleted.
+- **1,685 local documents** read in four ways, and inspected: no text, warning or finding moves.

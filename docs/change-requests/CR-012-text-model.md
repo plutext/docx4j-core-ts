@@ -4348,6 +4348,7 @@ open and hid the rest of the story:
 - under `fields: update`, where it is computed (a formula, `SET`, `SEQ`).
 
 The first is in every release with the text model; the second was never released. Word hasn't been seen to write such a file: none of 1,685 local documents has one, nor of docx4j's 3,132.
+Word 365 refuses to open one (the round wd116, 2026-12-31: a field with one end in a `w:fldSimple` and the other outside it).
 
 **Now** such content is passed over for its field characters (`Extractor.passBy`; docx4j-python's `_pass_by`, `7477c03`). It still shows nothing. A field that ends there is read as it would be
 with its `end` outside: computed, recorded, and what follows its `end` read, that in the same content too where nothing else hides it. One that begins or separates there is taken up the same way, so text
@@ -4386,3 +4387,15 @@ The accepted and original views are docx4j's in every reading of all 4,000. None
   of the two should give way is a decision of its own.
 - **`markup`:** an equation in a text box in an inserted field is marked with what is tracked in it. docx4j's original plan drops the field and lists nothing in its text box, so its markup view has no mark there, or
   shows an inserted run as deleted.
+
+## 37. A field deleted in part, and an inserted last paragraph, in the views (2026-12-31)
+
+CR-002 section 79 has the rules and Word's rounds. In the text model, for REQ-406 and REQ-409:
+
+- **accepted:** a field with its begin or its end deleted isn't there, nor what is in it; what is either side of it is one paragraph;
+- **markup:** its result is deleted text, `{--Table 1--}`, whichever of its marks the deletion holds (docx4j's `Extractor.withField`);
+- **original:** an inserted last paragraph goes or stays as Word's Reject All has it.
+
+So `field.no_end` isn't raised in the accepted view for a field whose end is deleted, which section 36.9 had: there is no field left to have no end. docx4j's `FieldWithNoEndTest` changed the same way.
+
+A range marker alone (a bookmark's, a comment's) doesn't keep a paragraph from counting as empty when a mark goes, in a view as in the resolution.
