@@ -190,8 +190,11 @@ function hebrew1(value: number): string {
   return out;
 }
 
-/** docx4j `NumberFormatChineseAbstract`, with the lower or the legal (upper) characters. */
-function chinese(characters: readonly string[], units: readonly string[], bigUnits: readonly string[]): LabelFormatter {
+/**
+ * docx4j `NumberFormatChineseAbstract`, with the lower or the legal (upper) characters. `zero` is the label of a count
+ * of 0, which Word writes with a character of its own in the two lower formats (the round wd116, CR-001 section 31).
+ */
+function chinese(characters: readonly string[], units: readonly string[], bigUnits: readonly string[], zero = characters[0]!): LabelFormatter {
   const fourDigit = (num: number): string => {
     let out = '';
     let n = num;
@@ -214,7 +217,7 @@ function chinese(characters: readonly string[], units: readonly string[], bigUni
     return out;
   };
   return (value: number): string => {
-    if (value === 0) return characters[0]!;
+    if (value === 0) return zero;
     let out = '';
     let n = value;
     let bigUnitPosition = 0;
@@ -235,9 +238,9 @@ function chinese(characters: readonly string[], units: readonly string[], bigUni
   };
 }
 
-const chineseLower = chinese(
+const chineseLower = (zero: string): LabelFormatter => chinese(
   ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'],
-  ['', '十', '百', '千'], ['', '万', '亿']);
+  ['', '十', '百', '千'], ['', '万', '亿'], zero);
 const chineseUpper = chinese(
   ['零', '壹', '贰', '叁', '肆', '伍', '陆', '柒', '捌', '玖'],
   ['', '拾', '佰', '仟'], ['', '万', '亿']);
@@ -328,10 +331,10 @@ const REGISTRY = new Map<wml.NumberFormat, LabelFormatter>([
   ['arabicAlpha', alphabet('أبتثجحخدذرزسشصضطظعغفقكلمنهوي')],
   ['thaiLetters', alphabet('กขคฆงจฉชซฌญฎฏฐฑฒณดตถทธนบปผฝพฟภมยรลวศษสหฬอฮ')],
   ['hebrew1', hebrew1],
-  ['japaneseCounting', japaneseCounting],
-  // these two are the same in Chinese, no need to be processed separately
-  ['chineseCounting', chineseLower],
-  ['chineseCountingThousand', chineseLower],
+  ['japaneseCounting', (value) => (value === 0 ? '〇' : japaneseCounting(value))],   // the custom format's 0 wasn't measured
+  // these two are the same in Chinese but for 0
+  ['chineseCounting', chineseLower('○')],
+  ['chineseCountingThousand', chineseLower('〇')],
   // this one means use upper Chinese number characters
   ['chineseLegalSimplified', chineseUpper],
   // these two are the same, just to adapt to documents in Chinese

@@ -1,6 +1,6 @@
 // CR-001 section 30: a list level with no w:start counts from 0, as in Word, and a count of 0 in letters or roman numerals has
 // no numeral. Held to Word 365's text of docx4j-python's round cr033-l (test/list-start/), and to docx4j's LevelWithoutStartTest,
-// whose expected labels are Word's too.
+// whose expected labels are Word's too. Section 31: 0 in every number format, and w:isLgl, held to the portfolio's round wd116.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -16,7 +16,7 @@ const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main
 
 test("the files are Word's and docx4j-python's, unedited", () => {
   const sums = readFileSync(join(dir, 'SHA1SUMS'), 'utf8').trim().split('\n').map((l) => l.split(/\s+/));
-  assert.equal(sums.length, 6);
+  assert.equal(sums.length, 10);
   for (const [sum, name] of sums) assert.equal(createHash('sha1').update(bytes(name)).digest('hex'), sum, name);
 });
 
@@ -118,4 +118,47 @@ test('a level a list method adds states its start, 1, so that Word counts it fro
   await pkg.getPropertyResolver();
   (await pkg.getBody()).paragraphs[0].list.setLevelNumbering(1, 'Arabic', [0, '-', 1]);
   assert.deepEqual([...(await pkg.getBody()).listLabels().values()].map((l) => l.listString), ['1.', '1-0']);
+});
+
+// ---------------------------------------------------------------- section 31: the portfolio's round wd116
+
+/** Formats this package writes in decimal, with no formatter for them; Word's labels for 0, 1 and 2 are all that was measured. */
+const IN_DECIMAL = ['thaiCounting', 'hindiCounting', 'vietnameseCounting', 'ideographDigital', 'japaneseLegal', 'japaneseDigitalTenThousand', 'koreanDigital', 'koreanCounting',
+  'koreanDigital2', 'ideographLegalTraditional', 'taiwaneseCounting', 'taiwaneseCountingThousand', 'taiwaneseDigital'];
+/** The same, where Word's label for 0 is ours, `0`, or nothing, as ours, and only 1 and 2 differ. */
+const COUNTS_IN_DECIMAL = ['hebrew2', 'arabicAbjad', 'hindiVowels', 'hindiConsonants', 'decimalEnclosedFullstop', 'decimalEnclosedParen', 'aiueo', 'iroha', 'aiueoFullWidth', 'irohaFullWidth',
+  'ganada', 'chosung', 'koreanLegal', 'ideographEnclosedCircle', 'ideographTraditional', 'ideographZodiac', 'ideographZodiacTraditional'];
+
+test("a count of 0 in every number format: Word's label, but for the formats written in decimal here", async () => {
+  // Word puts a zero-width non-joiner by an Arabic letter, and a right-to-left mark before a Hebrew one
+  const plain = (all) => all.map((l) => l.replace(/[\u200b-\u200f]/g, ''));
+  const [text, word] = [plain(await ours('zero-formats')), plain(words('zero-formats'))];
+  assert.equal(text.length, word.length);
+  const differ = new Map();
+  let format = '';
+  let same = 0;
+  for (const [i, line] of word.entries()) {
+    const item = / (zero|one|two)$/.exec(line);
+    if (!item) { format = line; assert.equal(text[i], line); continue; }
+    if (text[i] === line) { same++; continue; }
+    if (!differ.has(format)) differ.set(format, []);
+    differ.get(format).push(item[1]);
+    assert.match(text[i], /^[012]\. /, `${format}: ${text[i]}, Word ${line}`);
+  }
+  const expected = [...IN_DECIMAL.map((f) => [f, ['zero', 'one', 'two']]), ...COUNTS_IN_DECIMAL.map((f) => [f, ['one', 'two']])];
+  assert.deepEqual([...differ].sort(), expected.sort());
+  assert.equal(same, 104);
+});
+
+test("w:isLgl: a level's own number in capital letters is decimal too, as in Word; and what a deeper level inherits from a 0", async () => {
+  const [text, word] = [await ours('zero-inherited'), words('zero-inherited')];
+  assert.equal(text.length, word.length);
+  // two levels at 0, both in letters: Word has a space where each numeral would be
+  assert.deepEqual(word.flatMap((l, i) => (l === text[i] ? [] : [[l, text[i]]])), [['. . under a', '.. under a'], ['A. . under c', 'A.. under c']]);
+  const legal = (format, start) => `<w:lvl w:ilvl="1"><w:start w:val="${start}"/><w:numFmt w:val="${format}"/><w:isLgl/><w:lvlText w:val="%1.%2"/></w:lvl>`;
+  assert.equal(await labels(lvl(0, 'upperRoman', '%1', 1) + legal('upperLetter', 1), '', 0, 1, 1), 'I 1.1 1.2');
+  // its own number in the others stays: decimalZero as Word's round has it, small letters and roman not measured
+  assert.equal(await labels(lvl(0, 'upperRoman', '%1', 1) + legal('decimalZero', 1), '', 0, 1), 'I 1.01');
+  assert.equal(await labels(lvl(0, 'upperRoman', '%1', 1) + legal('lowerLetter', 1), '', 0, 1), 'I 1.a');
+  assert.equal(await labels(lvl(0, 'upperRoman', '%1', 1) + legal('lowerRoman', 1), '', 0, 1), 'I 1.i');
 });

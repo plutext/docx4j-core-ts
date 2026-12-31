@@ -90,7 +90,7 @@ const FORMATTER_CASES = [
 
   // Word's labels, docx4j's round cr088-w4
   ['japaneseCounting', 1, '一'], ['japaneseCounting', 10, '十'], ['japaneseCounting', 21, '二十一'],
-  ['japaneseCounting', 101, '百一'], ['japaneseCounting', 1000, '千'], ['japaneseCounting', 11000, '一万一千'], ['japaneseCounting', 0, '0'],
+  ['japaneseCounting', 101, '百一'], ['japaneseCounting', 1000, '千'], ['japaneseCounting', 11000, '一万一千'], ['japaneseCounting', 0, '〇'],   // docx4j's '0'; Word 365's is 〇 (section 31)
 
   // no formatter registered: the decimal label
   ['japaneseLegal', 7, '7'], ['koreanDigital', 3, '3'],

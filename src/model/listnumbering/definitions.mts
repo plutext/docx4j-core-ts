@@ -19,8 +19,16 @@ import type { NumberingIndents } from '../properties/styleUtil.mjs';
 import type { Counter, NumberingState } from './state.mjs';
 import { formatValue } from './formats.mjs';
 
-/** The formats with no numeral for 0: Word's label has the level's other text alone (docx4j `ListLevel.isLetterOrRoman`; CR-001 section 30). */
-const NO_ZERO: ReadonlySet<wml.NumberFormat> = new Set<wml.NumberFormat>(['upperLetter', 'lowerLetter', 'upperRoman', 'lowerRoman']);
+/**
+ * The formats with no numeral for 0: Word's label has the level's other text alone (docx4j `ListLevel.isLetterOrRoman`,
+ * CR-001 section 30; the other alphabets, section 31, the round wd116). Some have no formatter here (`formatValue` writes
+ * their other counts in decimal), and still nothing for 0.
+ */
+const NO_ZERO: ReadonlySet<wml.NumberFormat> = new Set<wml.NumberFormat>(['upperLetter', 'lowerLetter', 'upperRoman', 'lowerRoman',
+  'russianLower', 'russianUpper', 'hebrew1', 'hebrew2', 'arabicAlpha', 'arabicAbjad', 'thaiLetters', 'hindiVowels', 'hindiConsonants', 'chicago']);
+
+/** The custom formats with none, by their `w:format`: Word's own alphabets (the capitals of the second weren't measured). */
+const NO_ZERO_CUSTOM: ReadonlySet<string> = new Set(['а, й, к, ...', 'a, ç, ĝ, ...', 'A, Ç, Ĝ, ...']);
 
 /** How many levels a list definition may have (ECMA-376: `w:ilvl` 0 to 8). */
 export const LEVELS = 9;
@@ -160,7 +168,8 @@ export class LevelDefinition {
 
   /**
    * `w:isLgl`: the levels this number *inherits* print in decimal whatever their own `w:numFmt`
-   * (Word's "legal style numbering": "Section 1.01" and not "Section I.01").
+   * (Word's "legal style numbering": "Section 1.01" and not "Section I.01"), and its own number where that is in
+   * capital letters (CR-001 section 31).
    */
   get isLgl(): boolean {
     const isLgl = this.controllingLvl?.isLgl;
@@ -276,7 +285,7 @@ export class LevelDefinition {
   /** The count at this level, in this level's `w:numFmt`. */
   currentValueFormatted(state: NumberingState, where?: string): string {
     const { value } = this.counter(state);
-    if (value === 0 && this.numFmt !== undefined && NO_ZERO.has(this.numFmt)) return '';
+    if (value === 0 && this.numFmt !== undefined && (this.numFmt === 'custom' ? NO_ZERO_CUSTOM.has(this.customFormat ?? '') : NO_ZERO.has(this.numFmt))) return '';
     return formatValue(this.numFmt, value,
       where === undefined ? undefined : `${where} ilvl ${this.ilvl}`, this.customFormat);
   }
@@ -503,8 +512,10 @@ export class ListDefinition {
    * docx4j `getCurrentNumberString(level, state)`.
    *
    * `w:isLgl` at **any** level shows the levels this number *inherits* in decimal whatever their
-   * own `w:numFmt`, the level carrying it keeping its own: Word's Article / Section numbering
-   * prints "Section 1.01" where the plain reading would print "Section I.01".
+   * own `w:numFmt`: Word's Article / Section numbering prints "Section 1.01" where the plain reading
+   * would print "Section I.01". The level carrying it keeps its own (`decimalZero` there), but for
+   * capital letters, `1.1.` and not `1.A.` (the round wd116, CR-001 section 31; its own number in small
+   * letters or roman numerals wasn't measured, and stays).
    */
   currentNumberString(ilvl: string | number, state: NumberingState): string {
     const controlling = this.level(ilvl);
@@ -530,7 +541,7 @@ export class ListDefinition {
       const levelId = Number(digit) - 1;   // the format string is 1-based
       const level = this.level(levelId);
       if (level === undefined) continue;   // Word's referential-integrity bugs (docx4j NPEs here)
-      out += (isLegal && levelId < thisLevel)
+      out += (isLegal && (levelId < thisLevel || (levelId === thisLevel && level.numFmt === 'upperLetter')))
         ? level.currentValueUnformatted(state)
         : level.currentValueFormatted(state, `numId ${this.numId}`);
     }

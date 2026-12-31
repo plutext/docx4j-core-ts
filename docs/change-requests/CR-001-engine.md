@@ -2896,7 +2896,7 @@ following Word here once docx4j had.
 - `LevelDefinition.startValue` is -1 where no `w:start` is stated, so the first item is 0. `LevelDefinition.start` says 0 for such a level, and what
   goes by it follows: an item's `siblingIndex`, `List.restart()`, `Paragraph.restartList()` and `pkg.numbering.restart()`.
 - `currentValueFormatted` gives nothing for 0 in the four formats. The number a deeper level inherits goes the same way, except under `w:isLgl`,
-  whose inherited numbers are decimal: a 0 there stays `0`. So does other alphabets' 0. Neither has been measured, and docx4j has them so.
+  whose inherited numbers are decimal: a 0 there stays `0`. So does other alphabets' 0. Neither has been measured, and docx4j has them so. (Both measured since: section 31.)
 - A `w:start` with no value, or one that can't be read, is 1. The rest of the level is read as written, where Word's repair would drop the numbering part.
 - **A level this package adds states its start.** `setLevelNumbering`, `setLevelBullet`, `setLevelIndents` and `setLevelAlignment` on a level the definition
   lacks wrote it with no `w:start`, which Word numbers from 0. It's 1 now. A level that is there and states none is left so. Every level of the package's own
@@ -2908,3 +2908,28 @@ the 1,002 list items in 206 of them sits at one.
 **Checked.** Every line of Word's text of the two files it opens with no prompt, 152 and 14 (`test/list-start/`); 28 of the 152 were wrong before. docx4j's
 `LevelWithoutStartTest` is mirrored in `list-start.test.mjs`, the text model and the content API agreeing on each label. The text goldens run again at `c107a79c3`: three of the
 338 move, all of one document's equations, and those three are recut from it. The property goldens don't hold such a level.
+
+## 31. A count of 0 in the other number formats, and `w:isLgl` on a level in capital letters (2026-12-31)
+
+The portfolio's Word round wd116 (build 20326.20440; `zero-formats` and `zero-inherited`, each file twice, the same both times) asked what section 30 left. Jason: "yes", to following Word.
+
+| Word's label for 0 | The formats |
+|---|---|
+| no numeral, the level's other text alone | `russianLower`, `russianUpper`, `hebrew1`, `hebrew2`, `arabicAlpha`, `arabicAbjad`, `thaiLetters`, `hindiVowels`, `hindiConsonants`, `chicago`; the custom `а, й, к, ...` and `a, ç, ĝ, ...` |
+| `○` | `chineseCounting` (`零` here before) |
+| `〇` | `chineseCountingThousand` (`零` before), `japaneseCounting` (`0` before) |
+
+Now as Word has them, a deeper level that inherits the number too. Four of them have no formatter here (`hebrew2`, `arabicAbjad`, `hindiVowels`, `hindiConsonants`) and still count 1 and 2 in decimal.
+
+**`w:isLgl`.** Section 30 has what a level *inherits*: decimal, a 0 staying `0`, which the round confirms. Word also writes the level's **own** number in decimal where it is in `upperLetter`: `1.1.`, not `1.A.`. A `decimalZero` level keeps
+its own (`1.01`). `lowerLetter` and the roman formats weren't asked, and keep theirs.
+
+**Left:**
+
+- Word puts a space where a letter's or a roman numeral's 0 would be (`. .` for two levels both at 0). There is nothing here, as in section 30 and docx4j.
+- 30 formats have no formatter, or none that agrees, and count in decimal: `hebrew2`, `aiueo`, `iroha`, `ganada`, `chosung`, `koreanDigital`, `ideographTraditional`, `taiwaneseCounting`, ... The round has their first three labels only,
+  too few to write one from. `list-start.test.mjs` lists them.
+- `w:start w:val="-1"`: Word gives no label; `-1)` here.
+
+**Checked.** Word's text of both files, line for line, in `list-start.test.mjs`: 104 of 177 labels in `zero-formats` the same, the other 73 the formats in decimal; all of `zero-inherited` but the two lines of the space. docx4j has none of this yet:
+its `LabelFormatterTest` gives `japaneseCounting` 0 as `0`.
