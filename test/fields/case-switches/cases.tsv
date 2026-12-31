@@ -1,0 +1,232 @@
+file	case	kind	language	content
+nw6-caps	C001	QUOTE	en-US	QUOTE "one two three" \* Caps
+nw6-caps	C002	REF	en-US	REF b0 \* Caps	one two three
+nw6-caps	C003	QUOTE	en-US	QUOTE "one two three" \* FirstCap
+nw6-caps	C004	REF	en-US	REF b0 \* FirstCap	one two three
+nw6-caps	C005	QUOTE	en-US	QUOTE "ONE" \* Caps
+nw6-caps	C006	REF	en-US	REF b1 \* Caps	ONE
+nw6-caps	C007	QUOTE	en-US	QUOTE "ONE" \* FirstCap
+nw6-caps	C008	REF	en-US	REF b1 \* FirstCap	ONE
+nw6-caps	C009	QUOTE	en-US	QUOTE "ONE TWO" \* Caps
+nw6-caps	C010	REF	en-US	REF b2 \* Caps	ONE TWO
+nw6-caps	C011	QUOTE	en-US	QUOTE "ONE TWO" \* FirstCap
+nw6-caps	C012	REF	en-US	REF b2 \* FirstCap	ONE TWO
+nw6-caps	C013	QUOTE	en-US	QUOTE "ONE TWO THREE" \* Caps
+nw6-caps	C014	REF	en-US	REF b3 \* Caps	ONE TWO THREE
+nw6-caps	C015	QUOTE	en-US	QUOTE "ONE TWO THREE" \* FirstCap
+nw6-caps	C016	REF	en-US	REF b3 \* FirstCap	ONE TWO THREE
+nw6-caps	C017	QUOTE	en-US	QUOTE "one TWO" \* Caps
+nw6-caps	C018	REF	en-US	REF b4 \* Caps	one TWO
+nw6-caps	C019	QUOTE	en-US	QUOTE "one TWO" \* FirstCap
+nw6-caps	C020	REF	en-US	REF b4 \* FirstCap	one TWO
+nw6-caps	C021	QUOTE	en-US	QUOTE "ONE two" \* Caps
+nw6-caps	C022	REF	en-US	REF b5 \* Caps	ONE two
+nw6-caps	C023	QUOTE	en-US	QUOTE "ONE two" \* FirstCap
+nw6-caps	C024	REF	en-US	REF b5 \* FirstCap	ONE two
+nw6-caps	C025	QUOTE	en-US	QUOTE "one TWO three" \* Caps
+nw6-caps	C026	REF	en-US	REF b6 \* Caps	one TWO three
+nw6-caps	C027	QUOTE	en-US	QUOTE "one TWO three" \* FirstCap
+nw6-caps	C028	REF	en-US	REF b6 \* FirstCap	one TWO three
+nw6-caps	C029	QUOTE	en-US	QUOTE "ONE two THREE" \* Caps
+nw6-caps	C030	REF	en-US	REF b7 \* Caps	ONE two THREE
+nw6-caps	C031	QUOTE	en-US	QUOTE "ONE two THREE" \* FirstCap
+nw6-caps	C032	REF	en-US	REF b7 \* FirstCap	ONE two THREE
+nw6-caps	C033	QUOTE	en-US	QUOTE "one TWO THREE four" \* Caps
+nw6-caps	C034	REF	en-US	REF b8 \* Caps	one TWO THREE four
+nw6-caps	C035	QUOTE	en-US	QUOTE "one TWO THREE four" \* FirstCap
+nw6-caps	C036	REF	en-US	REF b8 \* FirstCap	one TWO THREE four
+nw6-caps	C037	QUOTE	en-US	QUOTE "one TWO three FOUR five SIX" \* Caps
+nw6-caps	C038	REF	en-US	REF b9 \* Caps	one TWO three FOUR five SIX
+nw6-caps	C039	QUOTE	en-US	QUOTE "one TWO three FOUR five SIX" \* FirstCap
+nw6-caps	C040	REF	en-US	REF b9 \* FirstCap	one TWO three FOUR five SIX
+nw6-caps	C041	QUOTE	en-US	QUOTE "ONE TWO THREE four" \* Caps
+nw6-caps	C042	REF	en-US	REF b10 \* Caps	ONE TWO THREE four
+nw6-caps	C043	QUOTE	en-US	QUOTE "ONE TWO THREE four" \* FirstCap
+nw6-caps	C044	REF	en-US	REF b10 \* FirstCap	ONE TWO THREE four
+nw6-caps	C045	QUOTE	en-US	QUOTE "one two THREE four FIVE SIX" \* Caps
+nw6-caps	C046	REF	en-US	REF b11 \* Caps	one two THREE four FIVE SIX
+nw6-caps	C047	QUOTE	en-US	QUOTE "one two THREE four FIVE SIX" \* FirstCap
+nw6-caps	C048	REF	en-US	REF b11 \* FirstCap	one two THREE four FIVE SIX
+nw6-caps	C049	QUOTE	en-US	QUOTE "A" \* Caps
+nw6-caps	C050	REF	en-US	REF b12 \* Caps	A
+nw6-caps	C051	QUOTE	en-US	QUOTE "A" \* FirstCap
+nw6-caps	C052	REF	en-US	REF b12 \* FirstCap	A
+nw6-caps	C053	QUOTE	en-US	QUOTE "a B" \* Caps
+nw6-caps	C054	REF	en-US	REF b13 \* Caps	a B
+nw6-caps	C055	QUOTE	en-US	QUOTE "a B" \* FirstCap
+nw6-caps	C056	REF	en-US	REF b13 \* FirstCap	a B
+nw6-caps	C057	QUOTE	en-US	QUOTE "A b" \* Caps
+nw6-caps	C058	REF	en-US	REF b14 \* Caps	A b
+nw6-caps	C059	QUOTE	en-US	QUOTE "A b" \* FirstCap
+nw6-caps	C060	REF	en-US	REF b14 \* FirstCap	A b
+nw6-caps	C061	QUOTE	en-US	QUOTE "a B c" \* Caps
+nw6-caps	C062	REF	en-US	REF b15 \* Caps	a B c
+nw6-caps	C063	QUOTE	en-US	QUOTE "a B c" \* FirstCap
+nw6-caps	C064	REF	en-US	REF b15 \* FirstCap	a B c
+nw6-caps	C065	QUOTE	en-US	QUOTE "AB cd" \* Caps
+nw6-caps	C066	REF	en-US	REF b16 \* Caps	AB cd
+nw6-caps	C067	QUOTE	en-US	QUOTE "AB cd" \* FirstCap
+nw6-caps	C068	REF	en-US	REF b16 \* FirstCap	AB cd
+nw6-caps	C069	QUOTE	en-US	QUOTE "cd AB" \* Caps
+nw6-caps	C070	REF	en-US	REF b17 \* Caps	cd AB
+nw6-caps	C071	QUOTE	en-US	QUOTE "cd AB" \* FirstCap
+nw6-caps	C072	REF	en-US	REF b17 \* FirstCap	cd AB
+nw6-caps	C073	QUOTE	en-US	QUOTE "in the USA today" \* Caps
+nw6-caps	C074	REF	en-US	REF b18 \* Caps	in the USA today
+nw6-caps	C075	QUOTE	en-US	QUOTE "in the USA today" \* FirstCap
+nw6-caps	C076	REF	en-US	REF b18 \* FirstCap	in the USA today
+nw6-caps	C077	QUOTE	en-US	QUOTE "in the USA" \* Caps
+nw6-caps	C078	REF	en-US	REF b19 \* Caps	in the USA
+nw6-caps	C079	QUOTE	en-US	QUOTE "in the USA" \* FirstCap
+nw6-caps	C080	REF	en-US	REF b19 \* FirstCap	in the USA
+nw6-caps	C081	QUOTE	en-US	QUOTE "in the USA." \* Caps
+nw6-caps	C082	REF	en-US	REF b20 \* Caps	in the USA.
+nw6-caps	C083	QUOTE	en-US	QUOTE "in the USA." \* FirstCap
+nw6-caps	C084	REF	en-US	REF b20 \* FirstCap	in the USA.
+nw6-caps	C085	QUOTE	en-US	QUOTE "in the USA. Then" \* Caps
+nw6-caps	C086	REF	en-US	REF b21 \* Caps	in the USA. Then
+nw6-caps	C087	QUOTE	en-US	QUOTE "in the USA. Then" \* FirstCap
+nw6-caps	C088	REF	en-US	REF b21 \* FirstCap	in the USA. Then
+nw6-caps	C089	QUOTE	en-US	QUOTE "the USA, and" \* Caps
+nw6-caps	C090	REF	en-US	REF b22 \* Caps	the USA, and
+nw6-caps	C091	QUOTE	en-US	QUOTE "the USA, and" \* FirstCap
+nw6-caps	C092	REF	en-US	REF b22 \* FirstCap	the USA, and
+nw6-caps	C093	QUOTE	en-US	QUOTE "hello WORLD!" \* Caps
+nw6-caps	C094	REF	en-US	REF b23 \* Caps	hello WORLD!
+nw6-caps	C095	QUOTE	en-US	QUOTE "hello WORLD!" \* FirstCap
+nw6-caps	C096	REF	en-US	REF b23 \* FirstCap	hello WORLD!
+nw6-caps	C097	QUOTE	en-US	QUOTE "hello WORLD! again" \* Caps
+nw6-caps	C098	REF	en-US	REF b24 \* Caps	hello WORLD! again
+nw6-caps	C099	QUOTE	en-US	QUOTE "hello WORLD! again" \* FirstCap
+nw6-caps	C100	REF	en-US	REF b24 \* FirstCap	hello WORLD! again
+nw6-caps	C101	QUOTE	en-US	QUOTE "oNE tWO tHREE" \* Caps
+nw6-caps	C102	REF	en-US	REF b25 \* Caps	oNE tWO tHREE
+nw6-caps	C103	QUOTE	en-US	QUOTE "oNE tWO tHREE" \* FirstCap
+nw6-caps	C104	REF	en-US	REF b25 \* FirstCap	oNE tWO tHREE
+nw6-caps	C105	QUOTE	en-US	QUOTE "One Two Three" \* Caps
+nw6-caps	C106	REF	en-US	REF b26 \* Caps	One Two Three
+nw6-caps	C107	QUOTE	en-US	QUOTE "One Two Three" \* FirstCap
+nw6-caps	C108	REF	en-US	REF b26 \* FirstCap	One Two Three
+nw6-caps	C109	QUOTE	en-US	QUOTE "iPhone mACBOOK end" \* Caps
+nw6-caps	C110	REF	en-US	REF b27 \* Caps	iPhone mACBOOK end
+nw6-caps	C111	QUOTE	en-US	QUOTE "iPhone mACBOOK end" \* FirstCap
+nw6-caps	C112	REF	en-US	REF b27 \* FirstCap	iPhone mACBOOK end
+nw6-caps	C113	QUOTE	en-US	QUOTE "iPhone mACBOOK" \* Caps
+nw6-caps	C114	REF	en-US	REF b28 \* Caps	iPhone mACBOOK
+nw6-caps	C115	QUOTE	en-US	QUOTE "iPhone mACBOOK" \* FirstCap
+nw6-caps	C116	REF	en-US	REF b28 \* FirstCap	iPhone mACBOOK
+nw6-caps	C117	QUOTE	en-US	QUOTE "o'neil O'NEIL o'neil" \* Caps
+nw6-caps	C118	REF	en-US	REF b29 \* Caps	o'neil O'NEIL o'neil
+nw6-caps	C119	QUOTE	en-US	QUOTE "o'neil O'NEIL o'neil" \* FirstCap
+nw6-caps	C120	REF	en-US	REF b29 \* FirstCap	o'neil O'NEIL o'neil
+nw6-caps	C121	QUOTE	en-US	QUOTE "mary-jane SMITH-JONES mary" \* Caps
+nw6-caps	C122	REF	en-US	REF b30 \* Caps	mary-jane SMITH-JONES mary
+nw6-caps	C123	QUOTE	en-US	QUOTE "mary-jane SMITH-JONES mary" \* FirstCap
+nw6-caps	C124	REF	en-US	REF b30 \* FirstCap	mary-jane SMITH-JONES mary
+nw6-caps	C125	QUOTE	en-US	QUOTE "mary SMITH-JONES" \* Caps
+nw6-caps	C126	REF	en-US	REF b31 \* Caps	mary SMITH-JONES
+nw6-caps	C127	QUOTE	en-US	QUOTE "mary SMITH-JONES" \* FirstCap
+nw6-caps	C128	REF	en-US	REF b31 \* FirstCap	mary SMITH-JONES
+nw6-caps	C129	QUOTE	en-US	QUOTE "and/or BOTH/NEITHER so" \* Caps
+nw6-caps	C130	REF	en-US	REF b32 \* Caps	and/or BOTH/NEITHER so
+nw6-caps	C131	QUOTE	en-US	QUOTE "and/or BOTH/NEITHER so" \* FirstCap
+nw6-caps	C132	REF	en-US	REF b32 \* FirstCap	and/or BOTH/NEITHER so
+nw6-caps	C133	QUOTE	en-US	QUOTE "2nd 2ND place" \* Caps
+nw6-caps	C134	REF	en-US	REF b33 \* Caps	2nd 2ND place
+nw6-caps	C135	QUOTE	en-US	QUOTE "2nd 2ND place" \* FirstCap
+nw6-caps	C136	REF	en-US	REF b33 \* FirstCap	2nd 2ND place
+nw6-caps	C137	QUOTE	en-US	QUOTE "12ABC def" \* Caps
+nw6-caps	C138	REF	en-US	REF b34 \* Caps	12ABC def
+nw6-caps	C139	QUOTE	en-US	QUOTE "12ABC def" \* FirstCap
+nw6-caps	C140	REF	en-US	REF b34 \* FirstCap	12ABC def
+nw6-caps	C141	QUOTE	en-US	QUOTE "def 12ABC" \* Caps
+nw6-caps	C142	REF	en-US	REF b35 \* Caps	def 12ABC
+nw6-caps	C143	QUOTE	en-US	QUOTE "def 12ABC" \* FirstCap
+nw6-caps	C144	REF	en-US	REF b35 \* FirstCap	def 12ABC
+nw6-caps	C145	QUOTE	en-US	QUOTE "(one) (TWO) three" \* Caps
+nw6-caps	C146	REF	en-US	REF b36 \* Caps	(one) (TWO) three
+nw6-caps	C147	QUOTE	en-US	QUOTE "(one) (TWO) three" \* FirstCap
+nw6-caps	C148	REF	en-US	REF b36 \* FirstCap	(one) (TWO) three
+nw6-caps	C149	QUOTE	en-US	QUOTE "one  TWO  three" \* Caps
+nw6-caps	C150	REF	en-US	REF b37 \* Caps	one  TWO  three
+nw6-caps	C151	QUOTE	en-US	QUOTE "one  TWO  three" \* FirstCap
+nw6-caps	C152	REF	en-US	REF b37 \* FirstCap	one  TWO  three
+nw6-caps	C153	QUOTE	en-US	QUOTE "one TWO three" \* Caps
+nw6-caps	C154	REF	en-US	REF b38 \* Caps	one TWO three
+nw6-caps	C155	QUOTE	en-US	QUOTE "one TWO three" \* FirstCap
+nw6-caps	C156	REF	en-US	REF b38 \* FirstCap	one TWO three
+nw6-caps	C157	QUOTE	en-US	QUOTE "one–TWO three" \* Caps
+nw6-caps	C158	REF	en-US	REF b39 \* Caps	one–TWO three
+nw6-caps	C159	QUOTE	en-US	QUOTE "one–TWO three" \* FirstCap
+nw6-caps	C160	REF	en-US	REF b39 \* FirstCap	one–TWO three
+nw6-caps	C161	QUOTE	en-US	QUOTE "one TWO " \* Caps
+nw6-caps	C162	REF	en-US	REF b40 \* Caps	one TWO 
+nw6-caps	C163	QUOTE	en-US	QUOTE "one TWO " \* FirstCap
+nw6-caps	C164	REF	en-US	REF b40 \* FirstCap	one TWO 
+nw6-caps	C165	QUOTE	en-US	QUOTE " one TWO" \* Caps
+nw6-caps	C166	REF	en-US	REF b41 \* Caps	 one TWO
+nw6-caps	C167	QUOTE	en-US	QUOTE " one TWO" \* FirstCap
+nw6-caps	C168	REF	en-US	REF b41 \* FirstCap	 one TWO
+nw6-caps	C169	QUOTE	en-US	QUOTE "ünal ÜNAL ünal" \* Caps
+nw6-caps	C170	REF	en-US	REF b42 \* Caps	ünal ÜNAL ünal
+nw6-caps	C171	QUOTE	en-US	QUOTE "ünal ÜNAL ünal" \* FirstCap
+nw6-caps	C172	REF	en-US	REF b42 \* FirstCap	ünal ÜNAL ünal
+nw6-caps	C173	QUOTE	en-US	QUOTE "émile ÉMILE" \* Caps
+nw6-caps	C174	REF	en-US	REF b43 \* Caps	émile ÉMILE
+nw6-caps	C175	QUOTE	en-US	QUOTE "émile ÉMILE" \* FirstCap
+nw6-caps	C176	REF	en-US	REF b43 \* FirstCap	émile ÉMILE
+nw6-caps	C177	QUOTE	en-US	QUOTE "иван ИВАН иван" \* Caps
+nw6-caps	C178	REF	en-US	REF b44 \* Caps	иван ИВАН иван
+nw6-caps	C179	QUOTE	en-US	QUOTE "иван ИВАН иван" \* FirstCap
+nw6-caps	C180	REF	en-US	REF b44 \* FirstCap	иван ИВАН иван
+nw6-caps	C181	QUOTE	en-US	QUOTE "иван ИВАН" \* Caps
+nw6-caps	C182	REF	en-US	REF b45 \* Caps	иван ИВАН
+nw6-caps	C183	QUOTE	en-US	QUOTE "иван ИВАН" \* FirstCap
+nw6-caps	C184	REF	en-US	REF b45 \* FirstCap	иван ИВАН
+nw6-caps	C185	QUOTE	en-US	QUOTE "NASA'S plan" \* Caps
+nw6-caps	C186	REF	en-US	REF b46 \* Caps	NASA'S plan
+nw6-caps	C187	QUOTE	en-US	QUOTE "NASA'S plan" \* FirstCap
+nw6-caps	C188	REF	en-US	REF b46 \* FirstCap	NASA'S plan
+nw6-caps	C189	QUOTE	en-US	QUOTE "the NASA-ESA plan" \* Caps
+nw6-caps	C190	REF	en-US	REF b47 \* Caps	the NASA-ESA plan
+nw6-caps	C191	QUOTE	en-US	QUOTE "the NASA-ESA plan" \* FirstCap
+nw6-caps	C192	REF	en-US	REF b47 \* FirstCap	the NASA-ESA plan
+nw6-caps	C193	QUOTE	en-US	QUOTE "one TWO3 four" \* Caps
+nw6-caps	C194	REF	en-US	REF b48 \* Caps	one TWO3 four
+nw6-caps	C195	QUOTE	en-US	QUOTE "one TWO3 four" \* FirstCap
+nw6-caps	C196	REF	en-US	REF b48 \* FirstCap	one TWO3 four
+nw6-caps	C197	QUOTE	en-US	QUOTE "one T2 four" \* Caps
+nw6-caps	C198	REF	en-US	REF b49 \* Caps	one T2 four
+nw6-caps	C199	QUOTE	en-US	QUOTE "one T2 four" \* FirstCap
+nw6-caps	C200	REF	en-US	REF b49 \* FirstCap	one T2 four
+nw6-caps	C201	QUOTE	en-US	QUOTE "x Y z" \* Caps
+nw6-caps	C202	REF	en-US	REF b50 \* Caps	x Y z
+nw6-caps	C203	QUOTE	en-US	QUOTE "x Y z" \* FirstCap
+nw6-caps	C204	REF	en-US	REF b50 \* FirstCap	x Y z
+nw6-caps	C205	QUOTE	en-US	QUOTE "x Y" \* Caps
+nw6-caps	C206	REF	en-US	REF b51 \* Caps	x Y
+nw6-caps	C207	QUOTE	en-US	QUOTE "x Y" \* FirstCap
+nw6-caps	C208	REF	en-US	REF b51 \* FirstCap	x Y
+nw6-caps	C209	QUOTE	en-US	QUOTE "mcdonald MCDONALD McDonald end" \* Caps
+nw6-caps	C210	REF	en-US	REF b52 \* Caps	mcdonald MCDONALD McDonald end
+nw6-caps	C211	QUOTE	en-US	QUOTE "mcdonald MCDONALD McDonald end" \* FirstCap
+nw6-caps	C212	REF	en-US	REF b52 \* FirstCap	mcdonald MCDONALD McDonald end
+nw6-caps	C213	QUOTE	en-US	QUOTE "one TWO three" \* Caps \* MERGEFORMAT
+nw6-caps	C214	QUOTE	en-US	QUOTE "one TWO three" \* Lower \* Caps
+nw6-caps	C215	QUOTE	en-US	QUOTE "one TWO three" \* Upper \* Caps
+nw6-caps	C216	QUOTE	en-US	QUOTE "one TWO three" \* caps
+nw6-caps	C217	QUOTE	en-US	QUOTE "one TWO three" \* CAPS
+nw6-caps	C218	QUOTE	en-US	QUOTE "one TWO three" \* firstcap
+nw6-caps	C219	QUOTE	en-US	QUOTE "one TWO" \* Caps \* MERGEFORMAT
+nw6-caps	C220	QUOTE	en-US	QUOTE "one TWO" \* Lower \* Caps
+nw6-caps	C221	QUOTE	en-US	QUOTE "one TWO" \* Upper \* Caps
+nw6-caps	C222	QUOTE	en-US	QUOTE "one TWO" \* caps
+nw6-caps	C223	QUOTE	en-US	QUOTE "one TWO" \* CAPS
+nw6-caps	C224	QUOTE	en-US	QUOTE "one TWO" \* firstcap
+nw6-caps	C225	number	en-US	=121 \* CardText \* Caps
+nw6-caps	C226	number	en-US	=121 \* CardText \* FirstCap
+nw6-caps	C227	number	en-US	=121 \* CardText \* Upper
+nw6-caps	C228	number	en-US	=121 \* OrdText \* Caps
+nw6-caps	C229	number	en-US	=121 \* OrdText \* FirstCap
+nw6-caps	C230	number	en-US	=121 \* DollarText \* Caps
+nw6-caps	C231	number	en-US	=121 \* DollarText \* Upper

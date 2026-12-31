@@ -2,7 +2,7 @@
 // `LabelFormatter` family, CR-014 phase 1).
 //
 // A registry of stateless formatters keyed by `w:numFmt`, and **fail-soft**: a format with no
-// formatter, or a value a formatter cannot express (Roman above 3999, a circled digit above 20,
+// formatter, or a value a formatter cannot express (a circled digit above 20,
 // a letter below 1), gives the **decimal** label and one warning per format, which is what Word
 // does.  The formatters themselves are not fail-soft - they throw `RangeError`, so a caller that
 // wants to know a value is out of range still can - exactly as docx4j's throw
@@ -27,14 +27,14 @@ export type LabelFormatter = (value: number) => string;
 
 // ---------------------------------------------------------------- the formatters
 
-/** docx4j `NumberFormatRomanAbstract`: 1 to 3999, nothing outside. */
+/** docx4j `NumberFormatRomanAbstract`, but past 3999 too, as Word goes on: MMMM, and 32 of them for 32000, the most a list counts to (CR-001 section 33). */
 const ROMAN: ReadonlyArray<readonly [number, string]> = [
   [1000, 'm'], [900, 'cm'], [500, 'd'], [400, 'cd'], [100, 'c'], [90, 'xc'],
   [50, 'l'], [40, 'xl'], [10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i'],
 ];
 
 function romanLower(value: number): string {
-  if (value >= 4000 || value < 1) throw new RangeError('Numbers must be in range 1-3999');
+  if (value > 32767 || value < 1) throw new RangeError('Numbers must be in range 1-32767');
   let n = value;
   let out = '';
   for (const [number, letters] of ROMAN) {
@@ -134,80 +134,6 @@ function ordinalWord(word: string): string {
   return `${word}th`;                                          // hundred, thousand, million
 }
 
-/** docx4j `NumberFormatChicago`: * † ‡ §, then doubled, then tripled. */
-const CHICAGO_SYMBOLS = ['*', '†', '‡', '§'];
-
-function chicago(value: number): string {
-  if (value < 1) throw new RangeError(`No symbol for ${value}`);
-  const symbol = CHICAGO_SYMBOLS[(value - 1) % CHICAGO_SYMBOLS.length]!;
-  return symbol.repeat(Math.floor((value - 1) / CHICAGO_SYMBOLS.length) + 1);
-}
-
-const CIRCLED = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧',
-  '⑨', '⑩', '⑪', '⑫', '⑬', '⑭', '⑮', '⑯', '⑰',
-  '⑱', '⑲', '⑳'];
-
-/** docx4j `NumberFormatDecimalEnclosedCircle`: ① to ⑳, and nothing above. */
-function decimalEnclosedCircle(value: number): string {
-  if (value <= 0 || value > 20) throw new RangeError('Numbers must be in range 1-20');
-  return CIRCLED[value - 1]!;
-}
-
-/**
- * docx4j `NumberFormatChineseAbstract`, with the lower or the legal (upper) characters. `zero` is the label of a count
- * of 0, which Word writes with a character of its own in the two lower formats (the round wd116, CR-001 section 31).
- */
-function chinese(characters: readonly string[], units: readonly string[], bigUnits: readonly string[], zero = characters[0]!): LabelFormatter {
-  const fourDigit = (num: number): string => {
-    let out = '';
-    let n = num;
-    let unitPosition = 0;
-    let lastIsZero = false;
-    while (n > 0) {
-      const digit = n % 10;
-      if (digit !== 0) {
-        out = `${characters[digit]}${units[unitPosition]}${out}`;
-        lastIsZero = false;
-      } else if (!lastIsZero) {
-        out = `${characters[0]}${out}`;
-        lastIsZero = true;
-      }
-      n = Math.floor(n / 10);
-      unitPosition++;
-    }
-    // remove the trailing 零
-    if (out.endsWith(characters[0]!)) out = out.slice(0, -characters[0]!.length);
-    return out;
-  };
-  return (value: number): string => {
-    if (value === 0) return zero;
-    let out = '';
-    let n = value;
-    let bigUnitPosition = 0;
-    let lastIsZero = false;
-    while (n > 0) {
-      const part = n % 10000;
-      if (part !== 0) {
-        out = `${fourDigit(part)}${bigUnitPosition > 0 ? bigUnits[bigUnitPosition] : ''}${out}`;
-        lastIsZero = false;
-      } else if (!lastIsZero && out.length > 0) {
-        out = `${characters[0]}${out}`;
-        lastIsZero = true;
-      }
-      n = Math.floor(n / 10000);
-      bigUnitPosition++;
-    }
-    return out;
-  };
-}
-
-const chineseLower = (zero: string): LabelFormatter => chinese(
-  ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'],
-  ['', '十', '百', '千'], ['', '万', '亿'], zero);
-const chineseUpper = chinese(
-  ['零', '壹', '贰', '叁', '肆', '伍', '陆', '柒', '捌', '玖'],
-  ['', '拾', '佰', '仟'], ['', '万', '亿']);
-
 const decimal: LabelFormatter = (value) => String(value);
 
 /**
@@ -261,27 +187,21 @@ const REGISTRY = new Map<wml.NumberFormat, LabelFormatter>([
   ['upperRoman', (v) => romanLower(v).toUpperCase()],
   ['lowerRoman', romanLower],
   ['lowerLetter', alphabet('abcdefghijklmnopqrstuvwxyz', 780)],
-  ['upperLetter', alphabet('ABCDEFGHIJKLMNOPQRSTUVWXYZ')],
+  ['upperLetter', alphabet('ABCDEFGHIJKLMNOPQRSTUVWXYZ', 780)],
   ['decimalZero', decimalZero],
   ['ordinal', ordinal],
   ['cardinalText', cardinalText],
   ['ordinalText', ordinalText],
   ['hex', (v) => (v >>> 0).toString(16).toUpperCase()],
-  ['chicago', chicago],
+  ['chicago', alphabet('*†‡§', 120)],
   ['numberInDash', (v) => `- ${v} -`],
   ['decimalFullWidth', digits('０１２３４５６７８９')],
   ['decimalFullWidth2', digits('０１２３４５６７８９')],
   ['thaiNumbers', digits('๐๑๒๓๔๕๖๗๘๙')],
   ['hindiNumbers', digits('०१२३४५६७८९')],
-  ['russianLower', alphabet('абвгдежзиклмнопрстуфхцчшщэюя')],
-  ['russianUpper', alphabet('АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЭЮЯ')],
-  ['arabicAlpha', alphabet('أبتثجحخدذرزسشصضطظعغفقكلمنهوي')],
-  ['chineseCountingThousand', chineseLower('〇')],
-  // this one means use upper Chinese number characters
-  ['chineseLegalSimplified', chineseUpper],
-  // these two are the same, just to adapt to documents in Chinese
-  ['decimalEnclosedCircle', decimalEnclosedCircle],
-  ['decimalEnclosedCircleChinese', decimalEnclosedCircle],
+  ['russianLower', alphabet('абвгдежзиклмнопрстуфхцчшщыэюя', 870)],
+  ['russianUpper', alphabet('АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЫЭЮЯ', 870)],
+  ['arabicAlpha', alphabet('أبتثجحخدذرزسشصضطظعغفقكلمنهوي', 392)],
   ...Object.entries(SCRIPT_FORMATS) as Array<[wml.NumberFormat, LabelFormatter]>,
 ]);
 

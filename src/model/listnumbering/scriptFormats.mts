@@ -1,5 +1,5 @@
 // The `w:numFmt`s that count in another script: alphabets, digits, counting words and enclosed characters. Every rule here gives
-// Word 365's own label, 0 to 32766 (the round core-ts-number-formats, 16,702 labels in `test/number-formats/`; CR-001 section 32),
+// Word 365's own label, 0 to 32766 (the rounds core-ts-number-formats and core-ts-numfmt-2, in `test/number-formats/`; CR-001 sections 32 and 33),
 // Word's odd ones past a format's own range among them. Word puts U+200C before each `arabicAbjad` letter and U+200F before a `hebrew2`
 // label; they steer the display alone and are left out, as docx4j leaves them out of `arabicAlpha`'s (WD REQ-510's NOTE of 0.116).
 import type { LabelFormatter } from './formats.mjs';
@@ -212,6 +212,8 @@ export const SCRIPT_FORMATS = {
   vietnameseCounting,
   chineseCounting: belowHundredCounted('○'),
   taiwaneseCounting: belowHundredCounted('○'),
+  chineseCountingThousand: counting({ digits: LOWER, units: '十百千万', zero: '〇', gap: '〇', one: unlessLeadingTen }),
+  chineseLegalSimplified: counting({ digits: '壹贰叁肆伍陆柒捌玖', units: '拾佰仟萬', zero: '零', gap: '零', one: () => true }),   // 萬, not 万
   taiwaneseCountingThousand: counting({ digits: LOWER, units: '十百千萬', zero: '零', gap: '零', one: unlessLeadingTen }),
   ideographLegalTraditional: counting({ digits: '壹貳參肆伍陸柒捌玖', units: '拾佰仟萬', zero: '零', gap: '零', one: () => true }),
   ideographDigital: digits(`〇${LOWER}`),
@@ -231,6 +233,8 @@ export const SCRIPT_FORMATS = {
   irohaFullWidth: cycle('イロハニホヘトチリヌルヲワカヨタレソツネナラムウヰノオクヤマケフコエテアサキユメミシヱヒモセスン'),
   ganada: cycle('가나다라마바사아자차카타파하'),
   chosung: cycle('ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ'),
+  decimalEnclosedCircle: enclosed(block(0x2460, 20)),
+  decimalEnclosedCircleChinese: enclosed(block(0x2460, 10)),
   decimalEnclosedFullstop: enclosed(block(0x2488, 20)),
   decimalEnclosedParen: enclosed(block(0x2474, 20)),
   ideographEnclosedCircle: enclosed(block(0x3220, 10)),

@@ -21,8 +21,7 @@ import { formatValue } from './formats.mjs';
 
 /**
  * The formats with no numeral for 0: Word's label has the level's other text alone (docx4j `ListLevel.isLetterOrRoman`,
- * CR-001 section 30; the other alphabets, section 31, the round wd116). Some have no formatter here (`formatValue` writes
- * their other counts in decimal), and still nothing for 0.
+ * CR-001 section 30; the other alphabets, section 31, the round wd116).
  */
 const NO_ZERO: ReadonlySet<wml.NumberFormat> = new Set<wml.NumberFormat>(['upperLetter', 'lowerLetter', 'upperRoman', 'lowerRoman',
   'russianLower', 'russianUpper', 'hebrew1', 'hebrew2', 'arabicAlpha', 'arabicAbjad', 'thaiLetters', 'hindiVowels', 'hindiConsonants', 'chicago']);
@@ -168,8 +167,8 @@ export class LevelDefinition {
 
   /**
    * `w:isLgl`: the levels this number *inherits* print in decimal whatever their own `w:numFmt`
-   * (Word's "legal style numbering": "Section 1.01" and not "Section I.01"), and its own number where that is in
-   * capital letters (CR-001 section 31).
+   * (Word's "legal style numbering": "Section 1.01" and not "Section I.01"), and so does its own number; a `decimalZero`
+   * one stays as it is, wherever it is (CR-001 section 33, {@link isDecimalInLegal}).
    */
   get isLgl(): boolean {
     const isLgl = this.controllingLvl?.isLgl;
@@ -511,11 +510,9 @@ export class ListDefinition {
    * The label of a level: its `w:lvlText` with the counters filled in ("1.2.", "(c)").
    * docx4j `getCurrentNumberString(level, state)`.
    *
-   * `w:isLgl` at **any** level shows the levels this number *inherits* in decimal whatever their
-   * own `w:numFmt`: Word's Article / Section numbering prints "Section 1.01" where the plain reading
-   * would print "Section I.01". The level carrying it keeps its own (`decimalZero` there), but for
-   * capital letters, `1.1.` and not `1.A.` (the round wd116, CR-001 section 31; its own number in small
-   * letters or roman numerals wasn't measured, and stays).
+   * `w:isLgl` at **any** level shows its own number and the levels it *inherits* in decimal whatever
+   * their own `w:numFmt`: Word's Article / Section numbering prints "Section 1.01" where the plain reading
+   * would print "Section I.01". A `decimalZero` level alone keeps its format, as there (CR-001 section 33).
    */
   currentNumberString(ilvl: string | number, state: NumberingState): string {
     const controlling = this.level(ilvl);
@@ -541,12 +538,20 @@ export class ListDefinition {
       const levelId = Number(digit) - 1;   // the format string is 1-based
       const level = this.level(levelId);
       if (level === undefined) continue;   // Word's referential-integrity bugs (docx4j NPEs here)
-      out += (isLegal && (levelId < thisLevel || (levelId === thisLevel && level.numFmt === 'upperLetter')))
+      out += isLegal && levelId <= thisLevel && isDecimalInLegal(level.numFmt, levelId < thisLevel)
         ? level.currentValueUnformatted(state)
         : level.currentValueFormatted(state, `numId ${this.numId}`);
     }
     return out;
   }
+}
+
+/**
+ * Whether `w:isLgl` writes a number of this format in decimal: every format Word was asked with but `decimalZero`, inherited or the
+ * level's own (docx4j's round cr043-tw1, its `55a276376`). A level's own `none`, `bullet` or `custom` wasn't asked, and keeps its own.
+ */
+function isDecimalInLegal(numFmt: string | undefined, inherited: boolean): boolean {
+  return numFmt !== 'decimalZero' && (inherited || !['none', 'bullet', 'custom'].includes(numFmt ?? ''));
 }
 
 /**

@@ -4399,3 +4399,20 @@ CR-002 section 79 has the rules and Word's rounds. In the text model, for REQ-40
 So `field.no_end` isn't raised in the accepted view for a field whose end is deleted, which section 36.9 had: there is no field left to have no end. docx4j's `FieldWithNoEndTest` changed the same way.
 
 A range marker alone (a bookmark's, a comment's) doesn't keep a paragraph from counting as empty when a mark goes, in a view as in the resolution.
+
+## 38. A field's `\* Caps` and `\* FirstCap` as Word 365 has them (2027-01-01)
+
+Section 36.4 took docx4j's rule: each word, or the text's first letter, a capital and the rest small. Word's answers are other ones, in the round `core-ts-numfmt-2` (231 fields, made for it; each run twice, the same) and in CR-042's
+(section 9.4 there). Jason: "yes", to following the round.
+
+- **A word** is letters and digits, with an apostrophe inside it. A hyphen, a slash, a bracket or a space of any kind ends one: `Mary-Jane`, `And/Or`.
+- **`\* Caps`** gives each word a capital and small letters. But where the text has a small letter anywhere, a word with none is left as it is **if any character comes after it**: `one TWO three` is `One TWO Three`, `one TWO` is `One Two`,
+  `in the USA.` keeps `USA`, `mary SMITH-JONES` is `Mary SMITH-Jones`. Where it has none, every word changes: `ONE TWO` is `One Two`. Spaces at the end stay.
+- **`\* FirstCap`** makes the first letter of the first word a capital and changes nothing else: `(one) (TWO) three` is `(One) (TWO) three`. A first word that starts with a digit is left: `2nd 2ND place`.
+
+`fields: update` was never in a release, so no output that has been out changes. docx4j has `FirstCap` so since its `f79d25de6`.
+
+**Not here yet**, all CR-042 phase 4's: capitals by the run's language (`İstanbul`); two such switches in one field, which Word applies in order; `CardText`, `OrdText` and `DollarText`. Not asked of Word: a typographic apostrophe, taken as a plain one, and text all in capitals that ends
+in punctuation.
+
+**Checked.** `fields.test.mjs`: 220 of the 231 as Word's, the other eleven the last two of those. Of docx4j's answers to 3,000 field codes, 40 (35 with a decimal comma) differ now, by the case of letters or a space at the end.

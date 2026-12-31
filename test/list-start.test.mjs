@@ -16,7 +16,7 @@ const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main
 
 test("the files are Word's and docx4j-python's, unedited", () => {
   const sums = readFileSync(join(dir, 'SHA1SUMS'), 'utf8').trim().split('\n').map((l) => l.split(/\s+/));
-  assert.equal(sums.length, 10);
+  assert.equal(sums.length, 12);
   for (const [sum, name] of sums) assert.equal(createHash('sha1').update(bytes(name)).digest('hex'), sum, name);
 });
 
@@ -137,8 +137,15 @@ test("w:isLgl: a level's own number in capital letters is decimal too, as in Wor
   assert.deepEqual(word.flatMap((l, i) => (l === text[i] ? [] : [[l, text[i]]])), [['. . under a', '.. under a'], ['A. . under c', 'A.. under c']]);
   const legal = (format, start) => `<w:lvl w:ilvl="1"><w:start w:val="${start}"/><w:numFmt w:val="${format}"/><w:isLgl/><w:lvlText w:val="%1.%2"/></w:lvl>`;
   assert.equal(await labels(lvl(0, 'upperRoman', '%1', 1) + legal('upperLetter', 1), '', 0, 1, 1), 'I 1.1 1.2');
-  // its own number in the others stays: decimalZero as Word's round has it, small letters and roman not measured
+  // decimalZero alone stays, its own or inherited (section 33)
   assert.equal(await labels(lvl(0, 'upperRoman', '%1', 1) + legal('decimalZero', 1), '', 0, 1), 'I 1.01');
-  assert.equal(await labels(lvl(0, 'upperRoman', '%1', 1) + legal('lowerLetter', 1), '', 0, 1), 'I 1.a');
-  assert.equal(await labels(lvl(0, 'upperRoman', '%1', 1) + legal('lowerRoman', 1), '', 0, 1), 'I 1.i');
+  assert.equal(await labels(lvl(0, 'upperRoman', '%1', 1) + legal('lowerLetter', 1), '', 0, 1), 'I 1.1');
+  assert.equal(await labels(lvl(0, 'upperRoman', '%1', 1) + legal('lowerRoman', 1), '', 0, 1), 'I 1.1');
+  assert.equal(await labels(lvl(0, 'decimalZero', '%1', 1) + legal('lowerRoman', 1), '', 0, 1), '01 01.1');
+  assert.equal(await labels(lvl(0, 'upperRoman', '%1', 1) + legal('bullet', 1), '', 0, 1), 'I 1.*', 'a level of its own bullet, none or custom was not asked');
+});
+
+test("w:isLgl: every number in the label is decimal but a decimalZero one, in 14 formats, on one level and on a third: Word's 138 lines (section 33)", async () => {
+  assert.equal(words('lg-own-formats').length, 138);
+  assert.deepEqual(await ours('lg-own-formats'), words('lg-own-formats'));
 });

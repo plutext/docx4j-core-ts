@@ -90,9 +90,24 @@ test('the evaluators give docx4j\'s answer to each of 3,000 instructions, in "."
   const bookmarks = { x: '5', words: 'abc', greeting: 'Hello World', big: '1234567.891', neg: '-2.5', comma: '1,234.5' };
   for (const [column, name] of [[1, 'symbols-point.docx'], [2, 'symbols-comma.docx']]) {
     const evaluate = await evaluator(await WordprocessingMLPackage.load(bytes(name)), bookmarks);
-    const differ = rows.filter((row) => (evaluate(row[0]) ?? '\u2400') !== row[column]).map((row) => `${row[0]}: docx4j ${row[column]}, here ${evaluate(row[0])}`);
-    assert.deepEqual(differ, [], name);
+    // \* Caps and \* FirstCap are Word's since CR-012 section 38, where docx4j put the rest of a word in small letters and dropped spaces at the end
+    const byCase = (row, here) => /\\\* *\S*caps?\b/i.test(row[0]) && here.trimEnd().toLowerCase() === row[column].toLowerCase();
+    const differ = rows.map((row) => [row, evaluate(row[0]) ?? '\u2400']).filter(([row, here]) => here !== row[column]);
+    assert.deepEqual(differ.filter(([row, here]) => !byCase(row, here)).map(([row, here]) => `${row[0]}: docx4j ${row[column]}, here ${here}`), [], name);
+    assert.equal(differ.length, column === 1 ? 40 : 35, name);
   }
+});
+
+test('\\* Caps and \\* FirstCap: Word 365\'s results for 220 of the 231 fields of the round core-ts-numfmt-2; two switches at once, and a number in words, are still to come (CR-012 section 38)', async () => {
+  const file = (name) => readFileSync(join(dir, 'case-switches', name), 'utf8').replace(/^\uFEFF/, '');
+  // Word's text save has an en dash as a hyphen and a no-break space as a space; its own save has them as they were
+  const cases = (text) => new Map([...text.replace(/\u00a0/g, ' ').replace(/\u2013/g, '-').matchAll(/^(C\d+) \[(.*?)\]\r?$/gm)].map((m) => [m[1], m[2]]));
+  const word = cases(file('nw6-caps-word365.txt'));
+  const ours = cases(PlainText.of(await Texts.of(await WordprocessingMLPackage.load(bytes('case-switches/nw6-caps.docx')), { fields: 'update' })));
+  const differ = file('cases.tsv').trim().split('\n').slice(1).map((l) => l.split('\t')).filter(([, id]) => ours.get(id) !== word.get(id));
+  assert.equal(word.size, 231);
+  assert.deepEqual(differ.map(([, id]) => id), ['C214', 'C215', 'C220', 'C221', 'C225', 'C226', 'C227', 'C228', 'C229', 'C230', 'C231']);
+  assert.ok(differ.every(([, , , , code]) => /\\\* (Lower|Upper) \\\* Caps$|^=121 \\\* (Card|Ord|Dollar)Text/.test(code)));
 });
 
 /** The harness's records (java/FieldReadings.java), by document: `view`, then a line per block holding a field and per field. */

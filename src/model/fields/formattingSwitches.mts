@@ -55,7 +55,7 @@ export function applyGeneralSwitch(instruction: FieldInstruction, value: string)
   if (format === undefined) return value;
   if (format === '') return NO_ARGUMENT;
   const upper = format.toUpperCase();
-  if (upper.includes('CAPS')) return value.replace(/ +$/, '').split(' ').map(firstCap).join(' ');
+  if (upper.includes('CAPS')) return caps(value);
   if (upper.includes('FIRSTCAP')) return firstCap(value);
   if (upper.includes('UPPER')) return value.toUpperCase();
   if (upper.includes('LOWER')) return value.toLowerCase();
@@ -64,10 +64,25 @@ export function applyGeneralSwitch(instruction: FieldInstruction, value: string)
   return number === undefined ? value : formatValue(numFmt, number);
 }
 
-/** The first letter a capital, past a quotation mark, and the rest small. */
+/** A word as `\* Caps` and `\* FirstCap` take one: letters and digits, with an apostrophe inside it. A hyphen, a slash or a bracket ends it. */
+const WORD = /[\p{L}\p{M}\p{N}]+(?:['\u2019][\p{L}\p{M}\p{N}]+)*/gu;
+const capital = (word: string): string => word.replace(/^./u, (c) => c.toUpperCase());
+
+/** `\* FirstCap` as Word 365 has it: the first word's first letter a capital, where it starts with one, and nothing else changed (CR-012 section 38). */
 function firstCap(value: string): string {
-  const at = value.length > 1 && value.startsWith('"') ? 1 : 0;
-  return value.slice(0, at) + value.slice(at, at + 1).toUpperCase() + value.slice(at + 1).toLowerCase();
+  let first = true;
+  return value.replace(WORD, (word) => { const out = first ? capital(word) : word; first = false; return out; });
+}
+
+/**
+ * `\* Caps` as Word 365 has it (CR-012 section 38): each word's first letter a capital and its others small. But in a text that has a
+ * small letter anywhere, a word with none stays as it is wherever any character comes after it: `one TWO three` is `One TWO Three`,
+ * `one TWO` is `One Two`, and `ONE TWO` is too.
+ */
+function caps(value: string): string {
+  const mixed = /\p{Ll}/u.test(value);
+  return value.replace(WORD, (word, at: number) =>
+    mixed && !/\p{Ll}/u.test(word) && at + word.length < value.length ? word : capital(word.toLowerCase()));
 }
 
 // --- the numeric picture, \# --------------------------------------------------------------------------

@@ -304,9 +304,9 @@ Measured in February only, and with the day before the month.
 
 - **By the run's language:** `\* Upper` of `istanbul` is `İSTANBUL` in Turkish and Azeri; `ß` is `SS` in German and stays `ß` in English; Greek
   capitals lose their accents in Greek (`ΑΝΟΙΞΗ`) and keep them in English.
-- **`\* FirstCap` changes the first letter alone.** Ours, docx4j's rule, makes the rest small.
+- **`\* FirstCap` changes the first letter alone.** Ours, docx4j's rule, makes the rest small. (Mended in CR-012 section 38.)
 - **`\* Caps`** leaves a word in capitals alone in the middle of the text (`Straße GROSS Öl`) but not the last word (`Ijsselmeer Ijmuiden`).
-  Three texts show it. More cases are needed before it is a rule.
+  Three texts show it. More cases are needed before it is a rule. (They were asked in the round `core-ts-numfmt-2`; the rule is in CR-012 section 38, built.)
 - `\* Lower` of `İ` is `i`, where JavaScript adds a combining dot.
 - **`w:caps`, too, takes Greek accents off** in a run in Greek, in the text save and the PDF. `CaseMapping` keeps them (REQ-607).
 

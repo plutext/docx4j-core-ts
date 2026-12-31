@@ -1,4 +1,4 @@
-// CR-001 section 32: the number formats of other scripts, held to every label of Word 365's in the round core-ts-number-formats
+// CR-001 sections 32 and 33: the number formats, held to every label of Word 365's in the rounds core-ts-number-formats and core-ts-numfmt-2
 // (test/number-formats/), through the text model as a document's own lists, and past what a list can hold.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,7 +11,8 @@ import { formatValue, formatterFor, registeredFormats } from '../dist/model/list
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), 'number-formats');
 const read = (name) => readFileSync(join(dir, name));
-const FILES = ['nf1-counting-a', 'nf2-counting-b', 'nf3-letters-a', 'nf4-letters-b', 'nf5-letters-c', 'nf6-letters-d', 'nf7-control', 'nf8-sample'];
+const FILES = ['nf1-counting-a', 'nf2-counting-b', 'nf3-letters-a', 'nf4-letters-b', 'nf5-letters-c', 'nf6-letters-d', 'nf7-control', 'nf8-sample',
+  'nw1-letters', 'nw2-counted', 'nw3-words', 'nw4-digits', 'nw5-sample'];
 
 test('the files are the round\'s, unedited', () => {
   const sums = read('SHA1SUMS').toString().trim().split('\n').map((l) => l.split(/\s+/));
@@ -37,8 +38,8 @@ test("every label of the round is Word's, but for the space Word writes for a 0 
       else assert.equal(ours[i], line, `${name} ${format}`);
     });
   }
-  assert.equal(labels, 17222);
-  assert.deepEqual([...zeros].sort(), ['hindiConsonants', 'hindiVowels', 'lowerLetter', 'thaiLetters']);
+  assert.equal(labels, 27639);
+  assert.deepEqual([...zeros].sort(), ['hindiConsonants', 'hindiVowels', 'lowerLetter', 'lowerRoman', 'russianLower', 'russianUpper', 'thaiLetters', 'upperLetter', 'upperRoman']);
 });
 
 test("a number no list reaches: the rule goes on where it can, and is decimal where it can't", () => {

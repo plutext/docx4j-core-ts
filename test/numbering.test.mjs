@@ -35,7 +35,7 @@ const FORMATTER_CASES = [
   ['none', 5, ''], ['bullet', 5, '*'],
 
   ['upperRoman', 1, 'I'], ['upperRoman', 4, 'IV'], ['upperRoman', 1994, 'MCMXCIV'],
-  ['upperRoman', 3999, 'MMMCMXCIX'], ['upperRoman', 4000, '4000'],
+  ['upperRoman', 3999, 'MMMCMXCIX'], ['upperRoman', 4000, 'MMMM'], ['upperRoman', 32768, '32768'],   // docx4j stops at 3999, Word doesn't (section 33)
   ['lowerRoman', 1, 'i'], ['lowerRoman', 49, 'xlix'], ['lowerRoman', 0, '0'],
 
   ['lowerLetter', 1, 'a'], ['lowerLetter', 26, 'z'], ['lowerLetter', 27, 'aa'], ['lowerLetter', 28, 'bb'],
@@ -74,8 +74,8 @@ const FORMATTER_CASES = [
   ['decimalFullWidth2', 7, '７'],
   ['thaiNumbers', 10, '๑๐'], ['hindiNumbers', 10, '१०'],
 
-  ['russianLower', 1, 'а'], ['russianLower', 10, 'к'], ['russianLower', 28, 'я'],
-  ['russianLower', 29, 'аа'], ['russianUpper', 1, 'А'], ['russianUpper', 30, 'ББ'],
+  ['russianLower', 1, 'а'], ['russianLower', 10, 'к'], ['russianLower', 26, 'ы'], ['russianLower', 29, 'я'],
+  ['russianLower', 30, 'аа'], ['russianUpper', 1, 'А'], ['russianUpper', 31, 'ББ'],   // docx4j has no ы (section 33)
   ['arabicAlpha', 1, 'أ'], ['arabicAlpha', 28, 'ي'], ['arabicAlpha', 29, 'أأ'],
   ['thaiLetters', 1, 'ก'], ['thaiLetters', 4, 'ง'], ['thaiLetters', 41, 'ฮ'], ['thaiLetters', 42, 'กก'],   // docx4j has ฆ at 4 (section 32)
 
@@ -85,7 +85,7 @@ const FORMATTER_CASES = [
   ['hebrew1', 392, 'שצב'], ['hebrew1', 393, 'א'], ['hebrew1', 500, 'קח'], ['hebrew1', 0, '0'],   // docx4j goes on past 392 (section 32)
 
   ['decimalEnclosedCircle', 1, '①'], ['decimalEnclosedCircle', 20, '⑳'],
-  ['decimalEnclosedCircle', 21, '21'], ['decimalEnclosedCircleChinese', 2, '②'],
+  ['decimalEnclosedCircle', 21, '21'], ['decimalEnclosedCircleChinese', 10, '⑩'], ['decimalEnclosedCircleChinese', 11, '11'],
   ['chineseCounting', 1, '一'], ['chineseCounting', 11, '十一'], ['chineseCounting', 101, '一○一'], ['chineseLegalSimplified', 1, '壹'],   // docx4j's 一十一, 一百零一
 
   // Word's labels, docx4j's round cr088-w4
@@ -118,7 +118,7 @@ test('LabelFormatterTest: an undefined w:numFmt is decimal', () => {
 });
 
 test('LabelFormatterTest: a formatter itself still says when a value is out of range', () => {
-  assert.throws(() => formatterFor('upperRoman')(4000), RangeError);
+  assert.throws(() => formatterFor('upperRoman')(32768), RangeError);
   assert.throws(() => formatterFor('decimalEnclosedCircle')(21), RangeError);
   assert.throws(() => formatterFor('lowerLetter')(0), RangeError);
 });
@@ -140,10 +140,10 @@ test('the fallback to decimal warns once per format, naming where it first happe
   const warnings = [];
   setLogger({ warn: (m) => warnings.push(m) });
   try {
-    assert.equal(formatValue('upperRoman', 4000, 'numId 3 ilvl 0'), '4000');
-    assert.equal(formatValue('upperRoman', 5000, 'numId 4 ilvl 1'), '5000');
+    assert.equal(formatValue('decimalEnclosedCircle', 21, 'numId 3 ilvl 0'), '21');
+    assert.equal(formatValue('decimalEnclosedCircle', 22, 'numId 4 ilvl 1'), '22');
     assert.equal(warnings.length, 1, warnings.join('\n'));
-    assert.match(warnings[0], /upperRoman cannot express 4000/);
+    assert.match(warnings[0], /decimalEnclosedCircle cannot express 21/);
     assert.match(warnings[0], /first at numId 3 ilvl 0/);
   } finally {
     setLogger();

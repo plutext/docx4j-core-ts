@@ -2960,7 +2960,35 @@ between 0 and 32766, with six formats written here already as a control. Jason: 
 **How much it matters.** Of 2,155,806 catalogued documents with a numbering part (the portfolio's count; a format defined isn't one used), `taiwaneseCountingThousand` is defined in 20,835, `ideographLegalTraditional` in 6,541,
 `chineseCounting` in 4,183, `ideographDigital` in 3,623, `hebrew1` in 1,985, `thaiLetters` in 284, `cardinalText` in 254.
 
-**Not known:** the formats here that no round has asked past their first few counts. A second round, `core-ts-numfmt-2`, asks. `bahtText` and `dollarText` have no formatter: Word writes a list's in decimal.
+**Not known:** the formats here that no round has asked past their first few counts. A second round, `core-ts-numfmt-2`, asked (section 33). `bahtText` and `dollarText` have no formatter: Word writes a list's in decimal.
 
 **Checked.** `number-formats.test.mjs`: 17,222 labels, each the document's own list read by the text model, are Word's, but for the space Word has where a letter's 0 would be. `list-start.test.mjs`: 0, 1 and 2 in all 57 formats are now
 Word's, where 73 of the 177 weren't. `numbering.test.mjs` says where docx4j's own table differs.
+
+## 33. The formats section 32 left, and `w:isLgl` on a level's own number (2027-01-01)
+
+Two more Word rounds, the same build. Jason: "yes", to following both.
+
+**The formats** (`core-ts-numfmt-2`: the 24 written here already that section 32's round hadn't asked, each document twice, the same). Ten were wrong, docx4j's rules every one:
+
+| Format | Word | Before |
+|---|---|---|
+| `upperLetter` | from A again after 780, as `lowerLetter` | on |
+| `russianLower`, `russianUpper` | 29 letters, ы between щ and э; from а again after 870 | no ы, so every label from 26 on was wrong |
+| `arabicAlpha` | from the first letter again after 392, not 840 | on |
+| `chicago` | from * again after 120 | on |
+| `decimalEnclosedCircleChinese` | ① to ⑩, then 11, 12 | to ⑳, as `decimalEnclosedCircle` does go |
+| `chineseCountingThousand` | 十, 十一, 一百一十; the gap is 〇: 一百〇一 | 一十, 一十一; 一百零一 |
+| `chineseLegalSimplified` | 萬, and 零 after it for a gap: 壹萬零壹 | 万, 壹万壹 |
+| `lowerRoman`, `upperRoman` | on past 3999: MMMM, MMMMM | 4000, 5000 |
+
+The other 14 were right at every count: `decimalZero`, `numberInDash`, `hex`, `ordinal`, `cardinalText`, `ordinalText`, `decimalEnclosedCircle`, the full- and half-width digits, `thaiNumbers`, `hindiNumbers`, and `bahtText` and `dollarText`, which
+Word's list writes in decimal. So every format in the schema has been asked now but `custom` (section 29's), `bullet` and `none`.
+
+**`w:isLgl`** (docx4j's round cr043-tw1, `lg-own-formats`, the same twice: 14 formats, on a second level, on a list of one level and on a third). Section 31 had it for a level in capital letters alone.
+
+- **Every number of the label is decimal**, the level's own and those it inherits: `1.1.` over a level in roman numerals, whether the second is in small letters, roman numerals, ordinals, words, Russian, circled or Chinese.
+- **`decimalZero` stays as it is**, its own (`1.01.`, as before) and inherited (`01.1.`, where this package wrote `1.1.`).
+- A level's own `none`, `bullet` or `custom` wasn't asked, and keeps its own, as in docx4j (`55a276376`).
+
+**Checked.** `number-formats.test.mjs`: 27,639 labels in 60 formats, but for the space Word has where a letter's or a roman numeral's 0 would be. `list-start.test.mjs`: all 138 lines of `lg-own-formats`, 44 of which differed before.

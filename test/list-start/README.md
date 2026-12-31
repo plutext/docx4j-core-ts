@@ -14,4 +14,9 @@ Two of the portfolio's Word round wd116 (2026-12-31, the same build), with Word'
 - **`zero-formats.docx`**: a list from 0 in each of 57 number formats and two custom ones, three items each.
 - **`zero-inherited.docx`**: two levels, the first from 0 in each of the formats with no zero, with `w:isLgl` on the second and without.
 
+One of docx4j's Word round cr043-tw1 (2027-01-01, the same build), with Word's text save of it. No prompt; run twice, the same.
+
+- **`lg-own-formats.docx`**: a level carrying `w:isLgl` in each of 14 number formats, over a level in roman numerals and one in `decimalZero`; `w:isLgl` on a list of one level, on a third level, and
+  without (CR-001 section 33).
+
 `SHA1SUMS` says what each file is. `list-start.test.mjs` reads them.
