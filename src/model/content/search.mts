@@ -137,7 +137,7 @@ function graphemeBoundaries(text: string): ((at: number) => boolean) | undefined
   if (!/[\u0300-\uffff]/.test(text)) return undefined;
   const Segmenter = (Intl as { Segmenter?: new (locale?: string, options?: { granularity: 'grapheme' }) => { segment(input: string): Iterable<{ index: number }> } }).Segmenter;
   if (Segmenter === undefined) return undefined;
-  const segmenter = new Segmenter(undefined, { granularity: 'grapheme' });
+  const segmenter = new Segmenter('en', { granularity: 'grapheme' });
   const controls: number[] = [];
   for (let i = 0; i < text.length; i++) if (isControl(text.charCodeAt(i))) controls.push(i);
   // each stretch's cluster starts, by the stretch's start; undefined where every unit of it is its own cluster

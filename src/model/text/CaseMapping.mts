@@ -1,11 +1,9 @@
 // CR-012 section 24: the capitals Word shows for w:caps (WD REQ-607), docx4j's org.docx4j.model.text.CaseMapping
 // (its CR-069 phase 1, released in 17.3.5).
 import { CASE_MAPPING_UNICODE_VERSION, UPPERCASE_RUNS } from './caseMapping.generated.mjs';
+import { DEFAULT_LANGUAGE } from '../language.mjs';
 import type { TextOptions } from './TextOptions.mjs';
 import { TextBlock, TextComment, TextRun } from './TextResult.mjs';
-
-/** `default_language`'s default, the language where a run, its styles and the document defaults name none (WD 0.80's REQ-607). */
-const DEFAULT_LANGUAGE = 'en-US';
 
 /**
  * The code point's simple uppercase mapping, by binary search over the generated runs; itself where it has none: Java's

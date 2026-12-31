@@ -29,6 +29,8 @@ import type { Part } from '../../parts/Part.mjs';
 import type { XmlPart } from '../../parts/XmlPart.mjs';
 import { applyPPr, applyRPr, applyStyleLevel, isEmptyPPr, isEmptyRPr } from '../properties/styleUtil.mjs';
 import type { PropertyResolver } from '../properties/PropertyResolver.mjs';
+import { defaultStyleIdsOf } from '../properties/documentDefaults.mjs';
+import { isNormalTable, styleSources } from './builtInStyles.mjs';
 import { linkParents, type Element } from './tree.mjs';
 import { loadFlatOpc, copyReferencedParts, rewriteRelationshipIds, contentOf, isFlatOpc } from './ooxml.mjs';
 
@@ -284,6 +286,37 @@ function stylesToCopy(used: Set<string>, sourceStyles: wml.Style[], documentIds:
   return out;
 }
 
+/**
+ * The source's styles as they go into the document: copies, none of them its default. Where the document defines no default style of
+ * a type, the source's is not taken for it, since that would restyle all the text there that names no style: the paragraph and
+ * character ones go in as Word's plain Normal and Default Paragraph Font, which the document has without saying so, under the id
+ * the copied styles name, and Normal Table not at all (CR-042 section 3.2). A table style based on that takes Normal Table's indent and
+ * cell margins where it states none.
+ */
+async function copiesOf(styles: wml.Style[], existing: wml.Styles | undefined): Promise<wml.Style[]> {
+  const here = defaultStyleIdsOf(existing);
+  const left = here.table === undefined ? styles.find((s) => s._default === true && isNormalTable(s)) : undefined;
+  const out: wml.Style[] = [];
+  for (const style of styles) {
+    if (style === left) continue;
+    const plain = style._default !== true ? undefined
+      : style.type === 'paragraph' && here.paragraph === undefined ? 'Normal'
+        : style.type === 'character' && here.character === undefined ? 'DefaultParagraphFont' : undefined;
+    const copy = deepCopy(plain === undefined ? style : (await styleSources()).byId.get(plain)!) as wml.Style;
+    if (plain === undefined) delete copy._default;
+    else copy.styleId = style.styleId!;
+    if (left !== undefined && copy.basedOn?.val === left.styleId) {
+      delete copy.basedOn;
+      const from = deepCopy((await styleSources()).byId.get('TableNormal')!.tblPr!);
+      const tblPr = (copy.tblPr ??= {} as wml.CTTblPrBase);
+      tblPr.tblInd ??= from.tblInd!;
+      tblPr.tblCellMar ??= from.tblCellMar!;
+    }
+    out.push(copy);
+  }
+  return out;
+}
+
 /** Every `w:numPr` in the trees whose `w:numId` names a list (not 0). */
 function numPrsIn(trees: unknown[]): wml.PPrBase.NumPr[] {
   const out: wml.PPrBase.NumPr[] = [];
@@ -517,15 +550,9 @@ export async function importFlatOpc(ooxml: string, host: FragmentTarget, options
   dropUndefinedStyleReferences([content, notes], sourceStyles);
   const existingStyles = main.styleDefinitionsPart ? await main.styleDefinitionsPart.getContents() : undefined;
   const idsOf = (styles: wml.Styles | undefined): Set<string> => new Set((styles?.style ?? []).map((s) => s.styleId).filter((id): id is string => id !== undefined));
-  let toCopy = stylesToCopy(stylesUsedBy([content, notes]), sourceStyles, idsOf(existingStyles));
-  // a styles part only where a style is copied: made with the defaults, which then count as the document's
+  const toCopy = await copiesOf(stylesToCopy(stylesUsedBy([content, notes]), sourceStyles, idsOf(existingStyles)), existingStyles);
+  // a styles part only where a style is copied: an empty one, so that the text there keeps Word's own defaults (CR-042 section 3.2)
   const styles = toCopy.length === 0 ? existingStyles : (existingStyles ?? await host.ensureStyleDefinitionsPart().getContents());
-  if (styles !== existingStyles) toCopy = stylesToCopy(stylesUsedBy([content, notes]), sourceStyles, idsOf(styles));
-  toCopy = toCopy.map((s) => {
-    const copy = deepCopy(s) as wml.Style;
-    delete copy._default;
-    return copy;
-  });
 
   if (options.keepSourceFormatting) keepSourceFormatting(content, await source.getPropertyResolver());
 

@@ -29,6 +29,8 @@ export interface FieldPlace {
   readonly section?: number | undefined;
   /** The language in effect on its own runs, which a picture's names are written in (WD REQ-524). */
   language?(): string | undefined;
+  /** What stands in where neither they nor the document name one (CR-042). */
+  readonly defaultLanguage?: string;
   /** Called with a properties part the field reads, for the reading's `part.not_read` (WD REQ-801). */
   needs?(role: PropertiesRole): void;
 }
@@ -110,7 +112,12 @@ export class FieldContext {
 
   /** The language a picture's names are written in: the field's own runs', else the document's. */
   get language(): string | undefined {
-    return this.place.language?.() || this.source.documentLanguage;
+    return this.place.language?.() || this.documentLanguage;
+  }
+
+  /** The document's language, else what stands in for it. */
+  get documentLanguage(): string | undefined {
+    return this.source.documentLanguage || this.place.defaultLanguage;
   }
 
   get listNumbers(): ListNumbers {

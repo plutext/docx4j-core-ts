@@ -247,7 +247,10 @@ export abstract class Mapper {
   getDecisions(): FontDecision[] {
     return [...this.decisions.values()]
       .map((r) => ({ ...r, physicalFont: this.get(r.documentFont) ?? null }))
-      .sort((a, b) => a.documentFont.toLowerCase().localeCompare(b.documentFont.toLowerCase()));
+      .sort((a, b) => {
+        const [x, y] = [a.documentFont.toLowerCase(), b.documentFont.toLowerCase()];
+        return x < y ? -1 : x > y ? 1 : 0;                             // by UTF-16 code unit, not the machine's collation (CR-042)
+      });
   }
 
   /** Whose Word line metrics a document font takes, where a pass resolved it through another

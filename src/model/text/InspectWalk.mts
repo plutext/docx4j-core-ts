@@ -27,7 +27,7 @@ import { hiddenIn, INSPECT_VIEWS, InspectFinding, metByDefault, Needs, type Insp
 import { InspectPayloadLimit, InspectReason, InspectStop, type InspectRun } from './InspectRun.mjs';
 import { countZip, decode, mhtHtml, scanTags, UnreadableZip } from './InspectPayloads.mjs';
 import { InspectStore } from './InspectStore.mjs';
-import { CaseMapping } from './CaseMapping.mjs';
+import { DEFAULT_LANGUAGE } from '../language.mjs';
 import { LinkedPlace, type Control } from './linkedPlace.mjs';
 import { bindingOf, mayBeLinkedDocument, showsText, shownValue } from './boundValues.mjs';
 import { InspectRanges } from './InspectRanges.mjs';
@@ -2499,11 +2499,13 @@ export class InspectWalk {
 
   /** The language of a date whose control names none, as the text model takes it by default (`PackageTrees.documentLanguage`). */
   private documentLanguage(): string {
+    let stated: string | undefined;
     try {
-      return this.resolver?.getDocumentDefaultRPr().lang?.val || CaseMapping.DEFAULT_LANGUAGE;
+      stated = this.resolver?.getDocumentDefaultRPr().lang?.val;
     } catch {
-      return CaseMapping.DEFAULT_LANGUAGE;
+      // a styles part that can't be read states none
     }
+    return stated || this.store.pkg.defaultLanguage || DEFAULT_LANGUAGE;
   }
 
   private walkControls(p: string, root: Element, needs: ReadonlySet<string>): void {

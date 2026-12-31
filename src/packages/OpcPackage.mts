@@ -15,6 +15,7 @@ import { RelationshipsPart, isExternal, type AddPartBehaviour } from '../parts/R
 import type { CustomXmlDataStoragePart } from '../parts/DefaultXmlPart.mjs';
 import { DocPropsCorePart, DocPropsExtendedPart, DocPropsCustomPart } from '../parts/docProps/index.mjs';
 import { assertTimeZone, runtimeTimeZone } from '../model/dateZone.mjs';
+import { assertLanguageTag, DEFAULT_LANGUAGE } from '../model/language.mjs';
 import { mceKeep, mcePreprocess, type PartWarning, type MisplacedContentWarning } from '../opc/mce/preprocessor.mjs';
 import { createPackageForContentType, registerGenericPackageClass } from './registry.mjs';
 
@@ -125,6 +126,20 @@ export class OpcPackage implements RelationshipSource {
   }
   set dateTimeZone(id: string | undefined) {
     this.dateTimeZone_ = id === undefined ? undefined : assertTimeZone(id);
+  }
+  private defaultLanguage_ = DEFAULT_LANGUAGE;
+  /**
+   * The language of last resort for this package, a BCP 47 tag (`en-AU`), `en-US` by default (CR-042; the portfolio's language
+   * policy, L1): what stands in wherever the document names no language, for a bound date's month and day names, a date field's, and
+   * `w:caps`. Never the machine's, since then one document would read two ways. It is the client's for this package, not the
+   * document's: no save writes it, and `clone()` copies it. The text model's `default_language` overrides it for one reading. A tag
+   * that isn't well formed is refused with a `RangeError` at the set.
+   */
+  get defaultLanguage(): string {
+    return this.defaultLanguage_;
+  }
+  set defaultLanguage(tag: string) {
+    this.defaultLanguage_ = assertLanguageTag(tag);
   }
   /** The zone in force: `dateTimeZone`, else the runtime's. */
   effectiveDateTimeZone(): string {
@@ -327,6 +342,7 @@ export class OpcPackage implements RelationshipSource {
     copy.checkContentOnSave = this.checkContentOnSave;
     copy.checkLossOnSave = this.checkLossOnSave;
     copy.dateTimeZone = this.dateTimeZone;
+    copy.defaultLanguage = this.defaultLanguage;
     copy.boundDatesConvertedAsWord = this.boundDatesConvertedAsWord;
     copy.writeTimesOnSave = this.writeTimesOnSave;
     this.copyPackageSettingsTo(copy);

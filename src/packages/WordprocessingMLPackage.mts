@@ -87,6 +87,8 @@ export interface CreatePackageOptions {
 }
 
 /** The URI of Word's own compatibility settings (docx4j `DocumentSettingsPart.setWordCompatSetting`). */
+/** A styles part made for a document that has none (CR-042 section 3.2). */
+const EMPTY_STYLES_XML = '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"/>';
 const WORD_COMPAT_URI = 'http://schemas.microsoft.com/office/word';
 
 /**
@@ -838,13 +840,17 @@ export class WordprocessingMLPackage extends OpcPackage implements TrackingHost 
 
   private sectionsHost: PackageSections | undefined;
 
-  /** The styles part, created with the defaults when the document has none (CR-002 section 22.2). */
+  /**
+   * The styles part, made when the document has none: an empty one, with no document defaults and no language, so that no text
+   * already there changes (CR-042 section 3.2; until 0.10.0 it held docx4j's default styles, 11 pt with 10 pt after). A document
+   * created here has the default styles from the start. `styles.ensure(ids)` is the way to add a style.
+   */
   ensureStyleDefinitionsPart(): StyleDefinitionsPart {
     const main = this.getMainDocumentPart();
     let part = main.styleDefinitionsPart;
     if (!part) {
       part = new StyleDefinitionsPart();
-      part.setXml(DEFAULT_STYLES_XML);
+      part.setXml(EMPTY_STYLES_XML);
       main.addTargetPart(part);
     }
     return part;

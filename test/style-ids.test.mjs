@@ -137,9 +137,8 @@ test('an id that belongs to another style: left alone when it is asked for, and 
   const named = (type, id, name) => `<w:style w:type="${type}" w:customStyle="1" w:styleId="${id}"><w:name w:val="${name}"/></w:style>`;
   const noTable = (xml) => xml.replace(/<w:style w:type="table".*?<\/w:style>/s, '');
   const table = await german(named('table', 'TableNormal', 'My Table') + named('character', 'QuoteChar', 'My Chars'), noTable);
-  assert.deepEqual(await table.styles.ensure(['TableGrid', 'Quote']), ['TableNormal1', 'TableGrid', 'QuoteChar1', 'Quote']);
-  assert.equal((await styleOf(table, 'TableGrid')).basedOn.val, 'TableNormal1');
-  assert.equal((await styleOf(table, 'TableNormal1')).name.val, 'Normal Table');
+  assert.deepEqual(await table.styles.ensure(['TableGrid', 'Quote']), ['TableGrid', 'QuoteChar1', 'Quote'], 'Normal Table isn\'t added: it would change every table that names no style (CR-042 section 3.2)');
+  assert.equal((await styleOf(table, 'TableGrid')).basedOn, undefined, 'and never "My Table", which has its id');
   assert.equal((await styleOf(table, 'Quote')).link.val, 'QuoteChar1');
   assert.equal((await styleOf(table, 'QuoteChar1')).link.val, 'Quote');
 

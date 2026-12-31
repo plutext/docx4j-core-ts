@@ -1157,6 +1157,7 @@ export class Extractor {
     o.embedded = false;
     o.altchunks = false;
     o.metadata = false;
+    o.set('default_language', this.defaultLanguage);                   // this package's, not the chunk's own (CR-042)
     const x = new Extractor(context.trees, o, 'view', context.sibling());
     x.root = `${prefix}/`;
     x.isNested = true;
@@ -1184,7 +1185,7 @@ export class Extractor {
     const unread = this.trees.unreadStoreOf(binding);
     if (unread !== undefined) this.warn(new TextWarning(TextWarning.PART_NOT_READ, undefined, undefined, undefined, unread));
     const stored = this.trees.boundValue(binding, this.itemPath(binding.xpath));
-    const value = stored === undefined ? undefined : shownValue(pr, stored, this.trees.documentLanguage ?? this.options.defaultLanguage);
+    const value = stored === undefined ? undefined : shownValue(pr, stored, this.trees.documentLanguage ?? this.defaultLanguage);
     if (value === undefined) return undefined;
     const placeholder = showingPlaceholder(pr);
     if (value === '' && placeholder) return undefined;
@@ -2008,6 +2009,7 @@ export class Extractor {
       inMainStory: story.part === undefined || story.part === (this.trees.main?.part as unknown),
       section: story.sections && story.sections.length + 1,
       ...(language && { language }),
+      defaultLanguage: this.defaultLanguage,
       needs: (role) => this.consult(role),
     });
   }
@@ -2623,11 +2625,16 @@ export class Extractor {
 
   /**
    * The language a cased run's capitals are mapped by (WD REQ-607): its own `w:lang/@w:val`, else its styles' (with the
-   * document defaults'), else the `default_language` option. `w:themeFontLang` is no link (WD 0.80, CR-012 section 24.8):
+   * document defaults'), else the `default_language` option, else the package's `defaultLanguage` (CR-042). `w:themeFontLang` is no link (WD 0.80, CR-012 section 24.8):
    * it chooses among the theme's fonts, and Word cases such a run by its editing language, which the option stands in for.
    */
   private language(own: wml.RPr | undefined, styles: wml.RPr | undefined): string {
-    return langOf(own?.lang) ?? langOf(styles?.lang) ?? this.options.defaultLanguage;
+    return langOf(own?.lang) ?? langOf(styles?.lang) ?? this.defaultLanguage;
+  }
+
+  /** What stands in where the document names no language, for this reading. */
+  private get defaultLanguage(): string {
+    return this.options.defaultLanguageFor(this.trees.pkg);
   }
 
   /** The run's font for `monospace`: its own `w:rFonts/@w:ascii`, else its styles'. */

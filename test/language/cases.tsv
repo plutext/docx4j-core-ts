@@ -1,0 +1,475 @@
+file	case	kind	language	content
+w2-controls	C001	date control	en-AU	d MMMM yyyy
+w2-controls	C002	date control	en-AU	MMMM yyyy
+w2-controls	C003	date control	en-AU	d MMM yyyy
+w2-controls	C004	date control	en-AU	dddd, d MMMM yyyy
+w2-controls	C005	date control	en-AU	MMMM
+w2-controls	C006	date control	en-AU	h:mm am/pm
+w2-controls	C007	date control	pl-PL	d MMMM yyyy
+w2-controls	C008	date control	pl-PL	MMMM yyyy
+w2-controls	C009	date control	pl-PL	d MMM yyyy
+w2-controls	C010	date control	pl-PL	dddd, d MMMM yyyy
+w2-controls	C011	date control	pl-PL	MMMM
+w2-controls	C012	date control	pl-PL	h:mm am/pm
+w2-controls	C013	date control	ru-RU	d MMMM yyyy
+w2-controls	C014	date control	ru-RU	MMMM yyyy
+w2-controls	C015	date control	ru-RU	d MMM yyyy
+w2-controls	C016	date control	ru-RU	dddd, d MMMM yyyy
+w2-controls	C017	date control	ru-RU	MMMM
+w2-controls	C018	date control	ru-RU	h:mm am/pm
+w2-controls	C019	date control	cs-CZ	d MMMM yyyy
+w2-controls	C020	date control	cs-CZ	MMMM yyyy
+w2-controls	C021	date control	cs-CZ	d MMM yyyy
+w2-controls	C022	date control	cs-CZ	dddd, d MMMM yyyy
+w2-controls	C023	date control	cs-CZ	MMMM
+w2-controls	C024	date control	cs-CZ	h:mm am/pm
+w2-controls	C025	date control	uk-UA	d MMMM yyyy
+w2-controls	C026	date control	uk-UA	MMMM yyyy
+w2-controls	C027	date control	uk-UA	d MMM yyyy
+w2-controls	C028	date control	uk-UA	dddd, d MMMM yyyy
+w2-controls	C029	date control	uk-UA	MMMM
+w2-controls	C030	date control	uk-UA	h:mm am/pm
+w2-controls	C031	date control	fi-FI	d MMMM yyyy
+w2-controls	C032	date control	fi-FI	MMMM yyyy
+w2-controls	C033	date control	fi-FI	d MMM yyyy
+w2-controls	C034	date control	fi-FI	dddd, d MMMM yyyy
+w2-controls	C035	date control	fi-FI	MMMM
+w2-controls	C036	date control	fi-FI	h:mm am/pm
+w2-controls	C037	date control	lt-LT	d MMMM yyyy
+w2-controls	C038	date control	lt-LT	MMMM yyyy
+w2-controls	C039	date control	lt-LT	d MMM yyyy
+w2-controls	C040	date control	lt-LT	dddd, d MMMM yyyy
+w2-controls	C041	date control	lt-LT	MMMM
+w2-controls	C042	date control	lt-LT	h:mm am/pm
+w2-controls	C043	date control	hr-HR	d MMMM yyyy
+w2-controls	C044	date control	hr-HR	MMMM yyyy
+w2-controls	C045	date control	hr-HR	d MMM yyyy
+w2-controls	C046	date control	hr-HR	dddd, d MMMM yyyy
+w2-controls	C047	date control	hr-HR	MMMM
+w2-controls	C048	date control	hr-HR	h:mm am/pm
+w2-controls	C049	date control	el-GR	d MMMM yyyy
+w2-controls	C050	date control	el-GR	MMMM yyyy
+w2-controls	C051	date control	el-GR	d MMM yyyy
+w2-controls	C052	date control	el-GR	dddd, d MMMM yyyy
+w2-controls	C053	date control	el-GR	MMMM
+w2-controls	C054	date control	el-GR	h:mm am/pm
+w2-controls	C055	date control	fa-IR	d MMMM yyyy
+w2-controls	C056	date control	fa-IR	MMMM yyyy
+w2-controls	C057	date control	fa-IR	d MMM yyyy
+w2-controls	C058	date control	fa-IR	dddd, d MMMM yyyy
+w2-controls	C059	date control	fa-IR	MMMM
+w2-controls	C060	date control	fa-IR	h:mm am/pm
+w2-controls	C061	date control	co-FR	d MMMM yyyy
+w2-controls	C062	date control	co-FR	MMMM yyyy
+w2-controls	C063	date control	co-FR	d MMM yyyy
+w2-controls	C064	date control	co-FR	dddd, d MMMM yyyy
+w2-controls	C065	date control	co-FR	MMMM
+w2-controls	C066	date control	co-FR	h:mm am/pm
+w2-controls	C067	date control	de-DE	d MMMM yyyy
+w2-controls	C068	date control	de-DE	MMMM yyyy
+w2-controls	C069	date control	de-DE	d MMM yyyy
+w2-controls	C070	date control	de-DE	dddd, d MMMM yyyy
+w2-controls	C071	date control	de-DE	MMMM
+w2-controls	C072	date control	de-DE	h:mm am/pm
+w2-controls	C073	date control	ar-SA	d MMMM yyyy
+w2-controls	C074	date control	ar-SA	MMMM yyyy
+w2-controls	C075	date control	ar-SA	d MMM yyyy
+w2-controls	C076	date control	ar-SA	dddd, d MMMM yyyy
+w2-controls	C077	date control	ar-SA	MMMM
+w2-controls	C078	date control	ar-SA	h:mm am/pm
+w2-controls	C079	date control	ja-JP	d MMMM yyyy
+w2-controls	C080	date control	ja-JP	MMMM yyyy
+w2-controls	C081	date control	ja-JP	d MMM yyyy
+w2-controls	C082	date control	ja-JP	dddd, d MMMM yyyy
+w2-controls	C083	date control	ja-JP	MMMM
+w2-controls	C084	date control	ja-JP	h:mm am/pm
+w2-controls	C085	date control	th-TH	d MMMM yyyy
+w2-controls	C086	date control	th-TH	MMMM yyyy
+w2-controls	C087	date control	th-TH	d MMM yyyy
+w2-controls	C088	date control	th-TH	dddd, d MMMM yyyy
+w2-controls	C089	date control	th-TH	MMMM
+w2-controls	C090	date control	th-TH	h:mm am/pm
+w3-fields	C001	date field	en-AU	CREATEDATE \@ "d MMMM yyyy"
+w3-fields	C002	date field	en-AU	CREATEDATE \@ "MMMM yyyy"
+w3-fields	C003	date field	en-AU	CREATEDATE \@ "d MMM yyyy"
+w3-fields	C004	date field	en-AU	CREATEDATE \@ "dddd, d MMMM yyyy"
+w3-fields	C005	date field	en-AU	CREATEDATE \@ "MMMM"
+w3-fields	C006	date field	en-AU	CREATEDATE \@ "h:mm am/pm"
+w3-fields	C007	date field	pl-PL	CREATEDATE \@ "d MMMM yyyy"
+w3-fields	C008	date field	pl-PL	CREATEDATE \@ "MMMM yyyy"
+w3-fields	C009	date field	pl-PL	CREATEDATE \@ "d MMM yyyy"
+w3-fields	C010	date field	pl-PL	CREATEDATE \@ "dddd, d MMMM yyyy"
+w3-fields	C011	date field	pl-PL	CREATEDATE \@ "MMMM"
+w3-fields	C012	date field	pl-PL	CREATEDATE \@ "h:mm am/pm"
+w3-fields	C013	date field	ru-RU	CREATEDATE \@ "d MMMM yyyy"
+w3-fields	C014	date field	ru-RU	CREATEDATE \@ "MMMM yyyy"
+w3-fields	C015	date field	ru-RU	CREATEDATE \@ "d MMM yyyy"
+w3-fields	C016	date field	ru-RU	CREATEDATE \@ "dddd, d MMMM yyyy"
+w3-fields	C017	date field	ru-RU	CREATEDATE \@ "MMMM"
+w3-fields	C018	date field	ru-RU	CREATEDATE \@ "h:mm am/pm"
+w3-fields	C019	date field	cs-CZ	CREATEDATE \@ "d MMMM yyyy"
+w3-fields	C020	date field	cs-CZ	CREATEDATE \@ "MMMM yyyy"
+w3-fields	C021	date field	cs-CZ	CREATEDATE \@ "d MMM yyyy"
+w3-fields	C022	date field	cs-CZ	CREATEDATE \@ "dddd, d MMMM yyyy"
+w3-fields	C023	date field	cs-CZ	CREATEDATE \@ "MMMM"
+w3-fields	C024	date field	cs-CZ	CREATEDATE \@ "h:mm am/pm"
+w3-fields	C025	date field	uk-UA	CREATEDATE \@ "d MMMM yyyy"
+w3-fields	C026	date field	uk-UA	CREATEDATE \@ "MMMM yyyy"
+w3-fields	C027	date field	uk-UA	CREATEDATE \@ "d MMM yyyy"
+w3-fields	C028	date field	uk-UA	CREATEDATE \@ "dddd, d MMMM yyyy"
+w3-fields	C029	date field	uk-UA	CREATEDATE \@ "MMMM"
+w3-fields	C030	date field	uk-UA	CREATEDATE \@ "h:mm am/pm"
+w3-fields	C031	date field	fi-FI	CREATEDATE \@ "d MMMM yyyy"
+w3-fields	C032	date field	fi-FI	CREATEDATE \@ "MMMM yyyy"
+w3-fields	C033	date field	fi-FI	CREATEDATE \@ "d MMM yyyy"
+w3-fields	C034	date field	fi-FI	CREATEDATE \@ "dddd, d MMMM yyyy"
+w3-fields	C035	date field	fi-FI	CREATEDATE \@ "MMMM"
+w3-fields	C036	date field	fi-FI	CREATEDATE \@ "h:mm am/pm"
+w3-fields	C037	date field	lt-LT	CREATEDATE \@ "d MMMM yyyy"
+w3-fields	C038	date field	lt-LT	CREATEDATE \@ "MMMM yyyy"
+w3-fields	C039	date field	lt-LT	CREATEDATE \@ "d MMM yyyy"
+w3-fields	C040	date field	lt-LT	CREATEDATE \@ "dddd, d MMMM yyyy"
+w3-fields	C041	date field	lt-LT	CREATEDATE \@ "MMMM"
+w3-fields	C042	date field	lt-LT	CREATEDATE \@ "h:mm am/pm"
+w3-fields	C043	date field	hr-HR	CREATEDATE \@ "d MMMM yyyy"
+w3-fields	C044	date field	hr-HR	CREATEDATE \@ "MMMM yyyy"
+w3-fields	C045	date field	hr-HR	CREATEDATE \@ "d MMM yyyy"
+w3-fields	C046	date field	hr-HR	CREATEDATE \@ "dddd, d MMMM yyyy"
+w3-fields	C047	date field	hr-HR	CREATEDATE \@ "MMMM"
+w3-fields	C048	date field	hr-HR	CREATEDATE \@ "h:mm am/pm"
+w3-fields	C049	date field	el-GR	CREATEDATE \@ "d MMMM yyyy"
+w3-fields	C050	date field	el-GR	CREATEDATE \@ "MMMM yyyy"
+w3-fields	C051	date field	el-GR	CREATEDATE \@ "d MMM yyyy"
+w3-fields	C052	date field	el-GR	CREATEDATE \@ "dddd, d MMMM yyyy"
+w3-fields	C053	date field	el-GR	CREATEDATE \@ "MMMM"
+w3-fields	C054	date field	el-GR	CREATEDATE \@ "h:mm am/pm"
+w3-fields	C055	date field	fa-IR	CREATEDATE \@ "d MMMM yyyy"
+w3-fields	C056	date field	fa-IR	CREATEDATE \@ "MMMM yyyy"
+w3-fields	C057	date field	fa-IR	CREATEDATE \@ "d MMM yyyy"
+w3-fields	C058	date field	fa-IR	CREATEDATE \@ "dddd, d MMMM yyyy"
+w3-fields	C059	date field	fa-IR	CREATEDATE \@ "MMMM"
+w3-fields	C060	date field	fa-IR	CREATEDATE \@ "h:mm am/pm"
+w3-fields	C061	date field	co-FR	CREATEDATE \@ "d MMMM yyyy"
+w3-fields	C062	date field	co-FR	CREATEDATE \@ "MMMM yyyy"
+w3-fields	C063	date field	co-FR	CREATEDATE \@ "d MMM yyyy"
+w3-fields	C064	date field	co-FR	CREATEDATE \@ "dddd, d MMMM yyyy"
+w3-fields	C065	date field	co-FR	CREATEDATE \@ "MMMM"
+w3-fields	C066	date field	co-FR	CREATEDATE \@ "h:mm am/pm"
+w3-fields	C067	date field	de-DE	CREATEDATE \@ "d MMMM yyyy"
+w3-fields	C068	date field	de-DE	CREATEDATE \@ "MMMM yyyy"
+w3-fields	C069	date field	de-DE	CREATEDATE \@ "d MMM yyyy"
+w3-fields	C070	date field	de-DE	CREATEDATE \@ "dddd, d MMMM yyyy"
+w3-fields	C071	date field	de-DE	CREATEDATE \@ "MMMM"
+w3-fields	C072	date field	de-DE	CREATEDATE \@ "h:mm am/pm"
+w3-fields	C073	date field	ar-SA	CREATEDATE \@ "d MMMM yyyy"
+w3-fields	C074	date field	ar-SA	CREATEDATE \@ "MMMM yyyy"
+w3-fields	C075	date field	ar-SA	CREATEDATE \@ "d MMM yyyy"
+w3-fields	C076	date field	ar-SA	CREATEDATE \@ "dddd, d MMMM yyyy"
+w3-fields	C077	date field	ar-SA	CREATEDATE \@ "MMMM"
+w3-fields	C078	date field	ar-SA	CREATEDATE \@ "h:mm am/pm"
+w3-fields	C079	date field	ja-JP	CREATEDATE \@ "d MMMM yyyy"
+w3-fields	C080	date field	ja-JP	CREATEDATE \@ "MMMM yyyy"
+w3-fields	C081	date field	ja-JP	CREATEDATE \@ "d MMM yyyy"
+w3-fields	C082	date field	ja-JP	CREATEDATE \@ "dddd, d MMMM yyyy"
+w3-fields	C083	date field	ja-JP	CREATEDATE \@ "MMMM"
+w3-fields	C084	date field	ja-JP	CREATEDATE \@ "h:mm am/pm"
+w3-fields	C085	date field	th-TH	CREATEDATE \@ "d MMMM yyyy"
+w3-fields	C086	date field	th-TH	CREATEDATE \@ "MMMM yyyy"
+w3-fields	C087	date field	th-TH	CREATEDATE \@ "d MMM yyyy"
+w3-fields	C088	date field	th-TH	CREATEDATE \@ "dddd, d MMMM yyyy"
+w3-fields	C089	date field	th-TH	CREATEDATE \@ "MMMM"
+w3-fields	C090	date field	th-TH	CREATEDATE \@ "h:mm am/pm"
+w5-en-us	C001	list cardinalText	en-US (document)	0
+w5-en-us	C002	list cardinalText	en-US (document)	1
+w5-en-us	C003	list cardinalText	en-US (document)	2
+w5-en-us	C004	list cardinalText	en-US (document)	3
+w5-en-us	C005	list cardinalText	en-US (document)	5
+w5-en-us	C006	list cardinalText	en-US (document)	8
+w5-en-us	C007	list cardinalText	en-US (document)	11
+w5-en-us	C008	list cardinalText	en-US (document)	16
+w5-en-us	C009	list cardinalText	en-US (document)	17
+w5-en-us	C010	list cardinalText	en-US (document)	20
+w5-en-us	C011	list cardinalText	en-US (document)	21
+w5-en-us	C012	list cardinalText	en-US (document)	22
+w5-en-us	C013	list cardinalText	en-US (document)	30
+w5-en-us	C014	list cardinalText	en-US (document)	31
+w5-en-us	C015	list cardinalText	en-US (document)	41
+w5-en-us	C016	list cardinalText	en-US (document)	60
+w5-en-us	C017	list cardinalText	en-US (document)	70
+w5-en-us	C018	list cardinalText	en-US (document)	71
+w5-en-us	C019	list cardinalText	en-US (document)	80
+w5-en-us	C020	list cardinalText	en-US (document)	81
+w5-en-us	C021	list cardinalText	en-US (document)	90
+w5-en-us	C022	list cardinalText	en-US (document)	91
+w5-en-us	C023	list cardinalText	en-US (document)	99
+w5-en-us	C024	list cardinalText	en-US (document)	100
+w5-en-us	C025	list cardinalText	en-US (document)	101
+w5-en-us	C026	list cardinalText	en-US (document)	121
+w5-en-us	C027	list cardinalText	en-US (document)	200
+w5-en-us	C028	list cardinalText	en-US (document)	201
+w5-en-us	C029	list cardinalText	en-US (document)	300
+w5-en-us	C030	list cardinalText	en-US (document)	500
+w5-en-us	C031	list cardinalText	en-US (document)	555
+w5-en-us	C032	list cardinalText	en-US (document)	700
+w5-en-us	C033	list cardinalText	en-US (document)	1000
+w5-en-us	C034	list cardinalText	en-US (document)	1001
+w5-en-us	C035	list cardinalText	en-US (document)	1100
+w5-en-us	C036	list cardinalText	en-US (document)	1121
+w5-en-us	C037	list cardinalText	en-US (document)	1999
+w5-en-us	C038	list cardinalText	en-US (document)	2000
+w5-en-us	C039	list cardinalText	en-US (document)	2021
+w5-en-us	C040	list cardinalText	en-US (document)	10000
+w5-en-us	C041	list cardinalText	en-US (document)	21000
+w5-en-us	C042	list cardinalText	en-US (document)	32766
+w5-en-us	C043	list ordinalText	en-US (document)	0
+w5-en-us	C044	list ordinalText	en-US (document)	1
+w5-en-us	C045	list ordinalText	en-US (document)	2
+w5-en-us	C046	list ordinalText	en-US (document)	3
+w5-en-us	C047	list ordinalText	en-US (document)	5
+w5-en-us	C048	list ordinalText	en-US (document)	8
+w5-en-us	C049	list ordinalText	en-US (document)	11
+w5-en-us	C050	list ordinalText	en-US (document)	16
+w5-en-us	C051	list ordinalText	en-US (document)	17
+w5-en-us	C052	list ordinalText	en-US (document)	20
+w5-en-us	C053	list ordinalText	en-US (document)	21
+w5-en-us	C054	list ordinalText	en-US (document)	22
+w5-en-us	C055	list ordinalText	en-US (document)	30
+w5-en-us	C056	list ordinalText	en-US (document)	31
+w5-en-us	C057	list ordinalText	en-US (document)	41
+w5-en-us	C058	list ordinalText	en-US (document)	60
+w5-en-us	C059	list ordinalText	en-US (document)	70
+w5-en-us	C060	list ordinalText	en-US (document)	71
+w5-en-us	C061	list ordinalText	en-US (document)	80
+w5-en-us	C062	list ordinalText	en-US (document)	81
+w5-en-us	C063	list ordinalText	en-US (document)	90
+w5-en-us	C064	list ordinalText	en-US (document)	91
+w5-en-us	C065	list ordinalText	en-US (document)	99
+w5-en-us	C066	list ordinalText	en-US (document)	100
+w5-en-us	C067	list ordinalText	en-US (document)	101
+w5-en-us	C068	list ordinalText	en-US (document)	121
+w5-en-us	C069	list ordinalText	en-US (document)	200
+w5-en-us	C070	list ordinalText	en-US (document)	201
+w5-en-us	C071	list ordinalText	en-US (document)	300
+w5-en-us	C072	list ordinalText	en-US (document)	500
+w5-en-us	C073	list ordinalText	en-US (document)	555
+w5-en-us	C074	list ordinalText	en-US (document)	700
+w5-en-us	C075	list ordinalText	en-US (document)	1000
+w5-en-us	C076	list ordinalText	en-US (document)	1001
+w5-en-us	C077	list ordinalText	en-US (document)	1100
+w5-en-us	C078	list ordinalText	en-US (document)	1121
+w5-en-us	C079	list ordinalText	en-US (document)	1999
+w5-en-us	C080	list ordinalText	en-US (document)	2000
+w5-en-us	C081	list ordinalText	en-US (document)	2021
+w5-en-us	C082	list ordinalText	en-US (document)	10000
+w5-en-us	C083	list ordinalText	en-US (document)	21000
+w5-en-us	C084	list ordinalText	en-US (document)	32766
+w5-en-us	C085	list ordinal	en-US (document)	0
+w5-en-us	C086	list ordinal	en-US (document)	1
+w5-en-us	C087	list ordinal	en-US (document)	2
+w5-en-us	C088	list ordinal	en-US (document)	3
+w5-en-us	C089	list ordinal	en-US (document)	5
+w5-en-us	C090	list ordinal	en-US (document)	8
+w5-en-us	C091	list ordinal	en-US (document)	11
+w5-en-us	C092	list ordinal	en-US (document)	16
+w5-en-us	C093	list ordinal	en-US (document)	17
+w5-en-us	C094	list ordinal	en-US (document)	20
+w5-en-us	C095	list ordinal	en-US (document)	21
+w5-en-us	C096	list ordinal	en-US (document)	22
+w5-en-us	C097	list ordinal	en-US (document)	30
+w5-en-us	C098	list ordinal	en-US (document)	31
+w5-en-us	C099	list ordinal	en-US (document)	41
+w5-en-us	C100	list ordinal	en-US (document)	60
+w5-en-us	C101	list ordinal	en-US (document)	70
+w5-en-us	C102	list ordinal	en-US (document)	71
+w5-en-us	C103	list ordinal	en-US (document)	80
+w5-en-us	C104	list ordinal	en-US (document)	81
+w5-en-us	C105	list ordinal	en-US (document)	90
+w5-en-us	C106	list ordinal	en-US (document)	91
+w5-en-us	C107	list ordinal	en-US (document)	99
+w5-en-us	C108	list ordinal	en-US (document)	100
+w5-en-us	C109	list ordinal	en-US (document)	101
+w5-en-us	C110	list ordinal	en-US (document)	121
+w5-en-us	C111	list ordinal	en-US (document)	200
+w5-en-us	C112	list ordinal	en-US (document)	201
+w5-en-us	C113	list ordinal	en-US (document)	300
+w5-en-us	C114	list ordinal	en-US (document)	500
+w5-en-us	C115	list ordinal	en-US (document)	555
+w5-en-us	C116	list ordinal	en-US (document)	700
+w5-en-us	C117	list ordinal	en-US (document)	1000
+w5-en-us	C118	list ordinal	en-US (document)	1001
+w5-en-us	C119	list ordinal	en-US (document)	1100
+w5-en-us	C120	list ordinal	en-US (document)	1121
+w5-en-us	C121	list ordinal	en-US (document)	1999
+w5-en-us	C122	list ordinal	en-US (document)	2000
+w5-en-us	C123	list ordinal	en-US (document)	2021
+w5-en-us	C124	list ordinal	en-US (document)	10000
+w5-en-us	C125	list ordinal	en-US (document)	21000
+w5-en-us	C126	list ordinal	en-US (document)	32766
+w5-en-us	C127	field CardText	en-US (document)	0
+w5-en-us	C128	field CardText	en-US (document)	1
+w5-en-us	C129	field CardText	en-US (document)	2
+w5-en-us	C130	field CardText	en-US (document)	3
+w5-en-us	C131	field CardText	en-US (document)	5
+w5-en-us	C132	field CardText	en-US (document)	8
+w5-en-us	C133	field CardText	en-US (document)	11
+w5-en-us	C134	field CardText	en-US (document)	16
+w5-en-us	C135	field CardText	en-US (document)	17
+w5-en-us	C136	field CardText	en-US (document)	20
+w5-en-us	C137	field CardText	en-US (document)	21
+w5-en-us	C138	field CardText	en-US (document)	22
+w5-en-us	C139	field CardText	en-US (document)	30
+w5-en-us	C140	field CardText	en-US (document)	31
+w5-en-us	C141	field CardText	en-US (document)	41
+w5-en-us	C142	field CardText	en-US (document)	60
+w5-en-us	C143	field CardText	en-US (document)	70
+w5-en-us	C144	field CardText	en-US (document)	71
+w5-en-us	C145	field CardText	en-US (document)	80
+w5-en-us	C146	field CardText	en-US (document)	81
+w5-en-us	C147	field CardText	en-US (document)	90
+w5-en-us	C148	field CardText	en-US (document)	91
+w5-en-us	C149	field CardText	en-US (document)	99
+w5-en-us	C150	field CardText	en-US (document)	100
+w5-en-us	C151	field CardText	en-US (document)	101
+w5-en-us	C152	field CardText	en-US (document)	121
+w5-en-us	C153	field CardText	en-US (document)	200
+w5-en-us	C154	field CardText	en-US (document)	201
+w5-en-us	C155	field CardText	en-US (document)	300
+w5-en-us	C156	field CardText	en-US (document)	500
+w5-en-us	C157	field CardText	en-US (document)	555
+w5-en-us	C158	field CardText	en-US (document)	700
+w5-en-us	C159	field CardText	en-US (document)	1000
+w5-en-us	C160	field CardText	en-US (document)	1001
+w5-en-us	C161	field CardText	en-US (document)	1100
+w5-en-us	C162	field CardText	en-US (document)	1121
+w5-en-us	C163	field CardText	en-US (document)	1999
+w5-en-us	C164	field CardText	en-US (document)	2000
+w5-en-us	C165	field CardText	en-US (document)	2021
+w5-en-us	C166	field CardText	en-US (document)	10000
+w5-en-us	C167	field CardText	en-US (document)	21000
+w5-en-us	C168	field CardText	en-US (document)	32766
+w5-en-us	C169	field OrdText	en-US (document)	0
+w5-en-us	C170	field OrdText	en-US (document)	1
+w5-en-us	C171	field OrdText	en-US (document)	2
+w5-en-us	C172	field OrdText	en-US (document)	3
+w5-en-us	C173	field OrdText	en-US (document)	5
+w5-en-us	C174	field OrdText	en-US (document)	8
+w5-en-us	C175	field OrdText	en-US (document)	11
+w5-en-us	C176	field OrdText	en-US (document)	16
+w5-en-us	C177	field OrdText	en-US (document)	17
+w5-en-us	C178	field OrdText	en-US (document)	20
+w5-en-us	C179	field OrdText	en-US (document)	21
+w5-en-us	C180	field OrdText	en-US (document)	22
+w5-en-us	C181	field OrdText	en-US (document)	30
+w5-en-us	C182	field OrdText	en-US (document)	31
+w5-en-us	C183	field OrdText	en-US (document)	41
+w5-en-us	C184	field OrdText	en-US (document)	60
+w5-en-us	C185	field OrdText	en-US (document)	70
+w5-en-us	C186	field OrdText	en-US (document)	71
+w5-en-us	C187	field OrdText	en-US (document)	80
+w5-en-us	C188	field OrdText	en-US (document)	81
+w5-en-us	C189	field OrdText	en-US (document)	90
+w5-en-us	C190	field OrdText	en-US (document)	91
+w5-en-us	C191	field OrdText	en-US (document)	99
+w5-en-us	C192	field OrdText	en-US (document)	100
+w5-en-us	C193	field OrdText	en-US (document)	101
+w5-en-us	C194	field OrdText	en-US (document)	121
+w5-en-us	C195	field OrdText	en-US (document)	200
+w5-en-us	C196	field OrdText	en-US (document)	201
+w5-en-us	C197	field OrdText	en-US (document)	300
+w5-en-us	C198	field OrdText	en-US (document)	500
+w5-en-us	C199	field OrdText	en-US (document)	555
+w5-en-us	C200	field OrdText	en-US (document)	700
+w5-en-us	C201	field OrdText	en-US (document)	1000
+w5-en-us	C202	field OrdText	en-US (document)	1001
+w5-en-us	C203	field OrdText	en-US (document)	1100
+w5-en-us	C204	field OrdText	en-US (document)	1121
+w5-en-us	C205	field OrdText	en-US (document)	1999
+w5-en-us	C206	field OrdText	en-US (document)	2000
+w5-en-us	C207	field OrdText	en-US (document)	2021
+w5-en-us	C208	field OrdText	en-US (document)	10000
+w5-en-us	C209	field OrdText	en-US (document)	21000
+w5-en-us	C210	field OrdText	en-US (document)	32766
+w5-en-us	C211	field Ordinal	en-US (document)	0
+w5-en-us	C212	field Ordinal	en-US (document)	1
+w5-en-us	C213	field Ordinal	en-US (document)	2
+w5-en-us	C214	field Ordinal	en-US (document)	3
+w5-en-us	C215	field Ordinal	en-US (document)	5
+w5-en-us	C216	field Ordinal	en-US (document)	8
+w5-en-us	C217	field Ordinal	en-US (document)	11
+w5-en-us	C218	field Ordinal	en-US (document)	16
+w5-en-us	C219	field Ordinal	en-US (document)	17
+w5-en-us	C220	field Ordinal	en-US (document)	20
+w5-en-us	C221	field Ordinal	en-US (document)	21
+w5-en-us	C222	field Ordinal	en-US (document)	22
+w5-en-us	C223	field Ordinal	en-US (document)	30
+w5-en-us	C224	field Ordinal	en-US (document)	31
+w5-en-us	C225	field Ordinal	en-US (document)	41
+w5-en-us	C226	field Ordinal	en-US (document)	60
+w5-en-us	C227	field Ordinal	en-US (document)	70
+w5-en-us	C228	field Ordinal	en-US (document)	71
+w5-en-us	C229	field Ordinal	en-US (document)	80
+w5-en-us	C230	field Ordinal	en-US (document)	81
+w5-en-us	C231	field Ordinal	en-US (document)	90
+w5-en-us	C232	field Ordinal	en-US (document)	91
+w5-en-us	C233	field Ordinal	en-US (document)	99
+w5-en-us	C234	field Ordinal	en-US (document)	100
+w5-en-us	C235	field Ordinal	en-US (document)	101
+w5-en-us	C236	field Ordinal	en-US (document)	121
+w5-en-us	C237	field Ordinal	en-US (document)	200
+w5-en-us	C238	field Ordinal	en-US (document)	201
+w5-en-us	C239	field Ordinal	en-US (document)	300
+w5-en-us	C240	field Ordinal	en-US (document)	500
+w5-en-us	C241	field Ordinal	en-US (document)	555
+w5-en-us	C242	field Ordinal	en-US (document)	700
+w5-en-us	C243	field Ordinal	en-US (document)	1000
+w5-en-us	C244	field Ordinal	en-US (document)	1001
+w5-en-us	C245	field Ordinal	en-US (document)	1100
+w5-en-us	C246	field Ordinal	en-US (document)	1121
+w5-en-us	C247	field Ordinal	en-US (document)	1999
+w5-en-us	C248	field Ordinal	en-US (document)	2000
+w5-en-us	C249	field Ordinal	en-US (document)	2021
+w5-en-us	C250	field Ordinal	en-US (document)	10000
+w5-en-us	C251	field Ordinal	en-US (document)	21000
+w5-en-us	C252	field Ordinal	en-US (document)	32766
+w5-en-us	C253	field DollarText	en-US (document)	0
+w5-en-us	C254	field DollarText	en-US (document)	1
+w5-en-us	C255	field DollarText	en-US (document)	2
+w5-en-us	C256	field DollarText	en-US (document)	3
+w5-en-us	C257	field DollarText	en-US (document)	5
+w5-en-us	C258	field DollarText	en-US (document)	8
+w5-en-us	C259	field DollarText	en-US (document)	11
+w5-en-us	C260	field DollarText	en-US (document)	16
+w5-en-us	C261	field DollarText	en-US (document)	17
+w5-en-us	C262	field DollarText	en-US (document)	20
+w5-en-us	C263	field DollarText	en-US (document)	21
+w5-en-us	C264	field DollarText	en-US (document)	22
+w5-en-us	C265	field DollarText	en-US (document)	30
+w5-en-us	C266	field DollarText	en-US (document)	31
+w5-en-us	C267	field DollarText	en-US (document)	41
+w5-en-us	C268	field DollarText	en-US (document)	60
+w5-en-us	C269	field DollarText	en-US (document)	70
+w5-en-us	C270	field DollarText	en-US (document)	71
+w5-en-us	C271	field DollarText	en-US (document)	80
+w5-en-us	C272	field DollarText	en-US (document)	81
+w5-en-us	C273	field DollarText	en-US (document)	90
+w5-en-us	C274	field DollarText	en-US (document)	91
+w5-en-us	C275	field DollarText	en-US (document)	99
+w5-en-us	C276	field DollarText	en-US (document)	100
+w5-en-us	C277	field DollarText	en-US (document)	101
+w5-en-us	C278	field DollarText	en-US (document)	121
+w5-en-us	C279	field DollarText	en-US (document)	200
+w5-en-us	C280	field DollarText	en-US (document)	201
+w5-en-us	C281	field DollarText	en-US (document)	300
+w5-en-us	C282	field DollarText	en-US (document)	500
+w5-en-us	C283	field DollarText	en-US (document)	555
+w5-en-us	C284	field DollarText	en-US (document)	700
+w5-en-us	C285	field DollarText	en-US (document)	1000
+w5-en-us	C286	field DollarText	en-US (document)	1001
+w5-en-us	C287	field DollarText	en-US (document)	1100
+w5-en-us	C288	field DollarText	en-US (document)	1121
+w5-en-us	C289	field DollarText	en-US (document)	1999
+w5-en-us	C290	field DollarText	en-US (document)	2000
+w5-en-us	C291	field DollarText	en-US (document)	2021
+w5-en-us	C292	field DollarText	en-US (document)	10000
+w5-en-us	C293	field DollarText	en-US (document)	21000
+w5-en-us	C294	field DollarText	en-US (document)	32766

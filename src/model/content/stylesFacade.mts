@@ -19,7 +19,7 @@ export interface StylePackageLike {
   refreshPropertyResolver(): void;
   /** Rebuilds the resolver over the parts there are now: a list style can add the numbering part. */
   refresh(): Promise<unknown>;
-  /** Creates the styles part, with the defaults, when the document has none. */
+  /** Creates the styles part, empty, when the document has none. */
   ensureStyleDefinitionsPart(): StyleDefinitionsPart;
 }
 
@@ -45,7 +45,8 @@ export class StylesFacade {
 
   /**
    * Adds each style the document lacks, from the same defaults `createPackage()` writes, together
-   * with the styles it is `w:basedOn` and `w:link`ed to, recursively. Returns the ids actually
+   * with the styles it is `w:basedOn` and `w:link`ed to, recursively (but for Normal Table, which would change the document's
+   * other tables; ask for it by name). Returns the ids actually
    * added, in the order they were written, so a caller can tell whether it changed anything.
    *
    * A style already in the document is left exactly as it is - the document's own definition wins
@@ -71,6 +72,10 @@ export class StylesFacade {
    * document's own lists (section 70). `options.lists` chooses those ids (section 72.4): each must be free, and a
    * clash, or an entry for a style that brings no list, throws. An entry for a style this call
    * doesn't add is not used.
+   *
+   * A document with no styles part gets one holding the styles added, with what they are based on and linked to, and nothing
+   * else: no `w:docDefaults`, no latent styles and no language, any of which would restyle the text that is there already
+   * (CR-042 section 3.2).
    *
    * A document that already has every id keeps its styles part **byte for byte**: the part is not
    * unmarshalled at all when its XML names them, and when that
@@ -103,9 +108,9 @@ export class StylesFacade {
       if (wanted.every((id) => xml.includes(`w:styleId="${id}"`))) return [];
     }
 
-    // What the document holds now, read without unmarshalling; a part created below holds the defaults.
+    // What the document holds now, read without unmarshalling; a part created below holds nothing yet.
     const source = await styleSources();
-    const present = existing === undefined ? source.defaults : ((await existing.readContents()).style ?? []);
+    const present = existing === undefined ? [] : ((await existing.readContents()).style ?? []);
     const plan = planStyles(wanted, present, source.byId);
 
     // the lists first: a numbering part that can't be read, or a chosen id in use, throws, and then nothing has changed
@@ -116,16 +121,16 @@ export class StylesFacade {
     });
     if (listed.length > 0) (await addKnownLists(this.pkg, listed)).forEach((numId, i) => { listed[i]!.numId.val = numId; });
 
-    // a document with no styles part gets the defaults, whether or not anything else is needed
-    const part = existing ?? this.pkg.ensureStyleDefinitionsPart();
     if (plan.length === 0) return [];
+    const part = existing ?? this.pkg.ensureStyleDefinitionsPart();
     const styles = await part.getContents();
     const list = (styles.style ??= []);
     for (const { style } of plan) {
       list.push(style);
       linkParents(style, styles);
     }
-    this.pkg.refreshPropertyResolver();
+    if (existing === undefined) await this.pkg.refresh();               // a resolver built without a styles part can't find the new one
+    else this.pkg.refreshPropertyResolver();
     return plan.map(({ style }) => style.styleId as string);
   }
 

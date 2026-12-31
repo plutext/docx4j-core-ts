@@ -305,13 +305,13 @@ test('BoundDateFormatTest: without a w:lid the document default language is used
   assert.equal(shown.DF6, 'Thursday, 22 October 2026', 'its own w:lid en-AU');
 });
 
-test('formatDate: am/pm and AM/PM in any mix of cases are the locale\'s day period upper-cased; A/P and a/p stay literal', () => {
+test('formatDate: am/pm and AM/PM in any mix of cases are Windows\' AM and PM for the language; A/P and a/p stay literal', () => {
   const at = (h, m) => new Date(Date.UTC(2026, 9, 22, h, m));
   assert.equal(formatDate('h:mm am/pm', at(15, 5)), '3:05 PM');
   assert.equal(formatDate('h:mm AM/PM', at(12, 5)), '12:05 PM');
   assert.equal(formatDate('hh:mm aM/Pm', at(0, 5)), '12:05 AM');
-  assert.equal(formatDate('h:mm am/pm', at(9, 0), 'en-AU'), '9:00 AM', 'CLDR\'s en-AU names are am and pm');
-  assert.equal(formatDate('h:mm am/pm', at(21, 0), 'de-DE'), '9:00 PM');
+  assert.equal(formatDate('h:mm am/pm', at(9, 0), 'en-AU'), '9:00 AM');
+  assert.equal(formatDate('h:mm am/pm', at(21, 0), 'de-DE'), '9:00 ', 'German has none, as Word 365 has it (the round core-ts-language, CR-042 section 9.2)');
   assert.equal(formatDate('h A/P a/p', at(15, 5)), '3 A/P a/p');
   assert.equal(formatDate("'am/pm' h", at(15, 5)), 'am/pm 3', 'quoted text is literal');
 });

@@ -51,10 +51,10 @@ const propertyDate = (property: string): Evaluator => (instruction, context) => 
     throw e;
   }
   const date = instantOfProperty(value);
-  const { zone, documentLanguage } = context.source;
+  const { zone } = context.source;
   if (date === undefined) return undefined;
   const picture = instruction.switchValue('\\@');
-  return picture ? formatInPicture(picture, date, context.language, zone) : shortDateLongTime(date, documentLanguage, zone);
+  return picture ? formatInPicture(picture, date, context.language, zone) : shortDateLongTime(date, context.documentLanguage, zone);
 };
 
 /** SEQ: the next of its sequence, `\r` a number to set it to, `\c` the last again, `\h` nothing shown. `\s` is not honoured. */

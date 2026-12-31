@@ -7,6 +7,7 @@ import type { ImageDescriber } from './TextResult.mjs';
 import { AltTextDescriber } from './TextResult.mjs';
 import { CaseMapping } from './CaseMapping.mjs';
 import { log } from '../properties/log.mjs';
+import { languageTagOf } from '../language.mjs';
 
 /**
  * The three revision views (WD section 4, REQ-401): the document as Word's Accept All leaves it, as
@@ -217,8 +218,8 @@ export class TextOptions {
   /**
    * `default_language` (REQ-607, WD 0.80): the language a cased run's capitals are mapped by where the run, its styles and
    * the document defaults name none. It stands in for Word's editing language, which a library cannot know;
-   * `w:themeFontLang` plays no part. A BCP 47 tag, kept as given; `CaseMapping.DEFAULT_LANGUAGE` (`en-US`) by default.
-   * CR-012 section 24.8.
+   * `w:themeFontLang` plays no part. A BCP 47 tag, kept as given; where it isn't given, the package's own setting
+   * (`pkg.defaultLanguage`, CR-042), `en-US` by default. CR-012 section 24.8.
    */
   defaultLanguage: string = CaseMapping.DEFAULT_LANGUAGE;
   math: TextMath = 'latex';
@@ -386,6 +387,12 @@ export class TextOptions {
     return o;
   }
 
+  /** The language of last resort for a reading of this package: the option where it was given, else the package's `defaultLanguage` (CR-042, L3). */
+  defaultLanguageFor(pkg: { readonly defaultLanguage?: string } | undefined): string {
+    const given = this.explicit.has('default_language') || this.defaultLanguage !== CaseMapping.DEFAULT_LANGUAGE;
+    return given ? this.defaultLanguage : pkg?.defaultLanguage ?? this.defaultLanguage;
+  }
+
   /** The options as the specification names them, with their values, in section 10's order. */
   toMap(): Record<string, unknown> {
     return {
@@ -444,27 +451,12 @@ function bool(name: string, value: unknown, statement: string): boolean {
 }
 
 /**
- * RFC 5646's `Language-Tag` (section 2.1): a `langtag`, a private-use tag or a grandfathered one, case-insensitively. A
- * tag this grammar accepts is well formed (section 2.2.9); whether its subtags are registered is not asked.
- */
-const LANGUAGE_TAG = new RegExp('^(?:'
-  + '(?:[a-z]{2,3}(?:-[a-z]{3}){0,3}|[a-z]{4}|[a-z]{5,8})' // language, with up to three extlang
-  + '(?:-[a-z]{4})?' // script
-  + '(?:-(?:[a-z]{2}|[0-9]{3}))?' // region
-  + '(?:-(?:[a-z0-9]{5,8}|[0-9][a-z0-9]{3}))*' // variants
-  + '(?:-[a-wyz0-9](?:-[a-z0-9]{2,8})+)*' // extensions
-  + '(?:-x(?:-[a-z0-9]{1,8})+)?' // private use
-  + '|x(?:-[a-z0-9]{1,8})+'
-  + '|en-GB-oed|i-(?:ami|bnn|default|enochian|hak|klingon|lux|mingo|navajo|pwn|tao|tay|tsu)|sgn-(?:BE-FR|BE-NL|CH-DE)'
-  + ')$', 'i');
-
-/**
  * A BCP 47 tag as given, trimmed; one RFC 5646's grammar refuses is refused, so that a mistyped tag cannot select the
  * default unnoticed (CR-012 section 24.8, D2).
  */
 function languageTag(name: string, value: unknown, statement: string): string {
-  const s = typeof value === 'string' ? value.trim() : '';
-  if (LANGUAGE_TAG.test(s)) return s;
+  const tag = languageTagOf(value);
+  if (tag !== undefined) return tag;
   throw new TextOptionError(`${name}: '${String(value)}' is not a well-formed BCP 47 language tag, such as en-US or tr-TR (WD ${statement})`,
     name, statement, 'invalid');
 }

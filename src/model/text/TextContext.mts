@@ -59,6 +59,8 @@ export interface TextPackage {
   readonly loadOptions?: { readonly repair?: 'refuse' | 'word' | 'all' };
   /** The zone an instant is shown in (CR-018), undefined for the runtime's. */
   readonly dateTimeZone?: string | undefined;
+  /** The language of last resort (CR-042), where the reading's `default_language` isn't given. */
+  readonly defaultLanguage?: string;
   /** What the load repaired (REQ-207's `repaired`, CR-031). */
   readonly repaired?: 'none' | 'word' | 'own';
 }

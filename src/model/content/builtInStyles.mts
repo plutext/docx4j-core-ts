@@ -18,7 +18,7 @@ import { KNOWN_NUMBERING_XML } from '../../parts/wml/knownNumbering.mjs';
 
 /** The definitions there are to add, unmarshalled once and never handed out (what is added is a copy). */
 export interface StyleSources {
-  /** Those a created styles part holds. */
+  /** Those `createPackage()` writes. */
   defaults: wml.Style[];
   /**
    * All of them, by styleId: the defaults `createPackage()` writes; the nine styles docx4j's own `styles.xml` carries
@@ -69,6 +69,8 @@ async function knownLists(): Promise<Map<string, wml.Numbering.AbstractNum>> {
 
 const typeOf = (style: wml.Style): string => style.type ?? 'paragraph';
 const nameOf = (style: wml.Style): string => (style.name?.val ?? '').trim().toLowerCase();
+/** Word's Normal Table, a document's default table style. */
+export const isNormalTable = (style: wml.Style): boolean => typeOf(style) === 'table' && nameOf(style) === 'normal table';
 /** The name without the aliases a comma starts ("heading 2,h2"). */
 const nameBeforeAliases = (style: wml.Style): string => nameOf(style).split(',')[0]!.trim();
 
@@ -118,6 +120,10 @@ export interface StyleAddition {
  *   the ids they have here. Where a style of another name has one of their ids, the added one takes the id with 1, 2,
  *   ... after it, as Word's save does (`TableNormal1`).
  *
+ * Normal Table is added only where it is asked for, never as what another is based on: where a document defines none, Word gives
+ * a table with no style cell margins of 10 twips, and one added would give every such table 108 (CR-042 section 3.2). The style
+ * is then based on nothing, as Word's save leaves one based on a style the document lacks.
+ *
  * `bases: false` leaves out what a style is based on and linked to where the document has no such style, and leaves
  * the reference as the built-in has it.
  *
@@ -133,7 +139,7 @@ export function planStyles(wanted: readonly string[], present: readonly wml.Styl
     const known = knownId === undefined ? undefined : byId.get(knownId);
     if (known === undefined || knownId === undefined) return knownId;
     const id = settled.get(knownId) ?? ownVersionOf(known, present, byId)?.styleId;
-    if (id === undefined) return options.bases === false ? knownId : add(known, knownId);
+    if (id === undefined) return options.bases === false ? knownId : isNormalTable(known) ? undefined : add(known, knownId);
     settled.set(knownId, id);
     return id;
   };
@@ -145,7 +151,11 @@ export function planStyles(wanted: readonly string[], present: readonly wml.Styl
     settled.set(knownId, id);   // before what it links to, which links back
     const style = deepCopy(known);
     style.styleId = id;
-    if (style.basedOn !== undefined) style.basedOn.val = idHere(style.basedOn.val);
+    if (style.basedOn !== undefined) {
+      const base = idHere(style.basedOn.val);
+      if (base === undefined) delete style.basedOn;
+      else style.basedOn.val = base;
+    }
     if (style.link !== undefined) style.link.val = idHere(style.link.val);
     plan.push({ style, known });
     return id;

@@ -11,7 +11,8 @@
 import type * as wml from '@docx4j/generated-objects-ts/modules/org_docx4j_wml';
 import { calendarText } from '../calendarText.mjs';
 import { wallClockIn } from '../dateZone.mjs';
-import { shortDatePattern } from '../fields/dates.mjs';
+import { designator, nameOf, shortDatePattern } from '../fields/dates.mjs';
+import { DEFAULT_LANGUAGE } from '../language.mjs';
 import { deepCopy } from '@docx4j/generated-objects-ts';
 import * as el from '@docx4j/generated-objects-ts/el/org_docx4j_wml';
 import { sdtProperty, textOf } from '@docx4j/generated-objects-ts/builders/wml';
@@ -152,66 +153,48 @@ export function placeholderRun(rPr: wml.RPr | undefined, text = PLACEHOLDER_TEXT
 
 /**
  * A date in Word's `w:dateFormat` pattern (the .NET forms Word writes: `d MMMM yyyy`,
- * `dddd, d MMMM yyyy`, `d/MM/yyyy`), in the control's `w:lid` locale. Month and day names come
- * from `Intl`; text inside single or double quotes is literal. docx4j uses Java's
- * `SimpleDateFormat` with `dddd` mapped to `EEEE`; this is the same vocabulary. `am/pm` and
- * `AM/PM` (any mix of cases, as docx4j's `isAMPM`) are the locale's day-period names upper-cased,
- * as Word shows both (CR-020 D5, docx4j CR-058's `wordAmPm`): `h:mm am/pm` at 15:05 is `3:05 PM`.
+ * `dddd, d MMMM yyyy`, `d/MM/yyyy`), in the control's `w:lid` locale. Month and day names, and `am/pm` (any
+ * mix of cases), are a date field's (`fields/dates.mts`; WD REQ-509, CR-042 section 3.1): in the form a date has them in only where the
+ * pattern has the day too, in Windows' AM and PM for the language, which German hasn't. A Japanese control's are English, unlike a
+ * Japanese field's, as Word has them (CR-042 section 9.2). Text inside single or double quotes is literal.
  *
  * The date's **UTC fields** are formatted: a bound date is its nominal date, the fields as written,
  * which `w:fullDate` keeps with a `Z` and `DatePickerContentControl.fullDate` returns as a `Date` in
  * UTC, so the day shown is the same whatever the machine's time zone (CR-002 section 56).
  */
-export function formatDate(pattern: string, date: Date, locale = 'en-US'): string {
+export function formatDate(pattern: string, date: Date, locale = DEFAULT_LANGUAGE): string {
   const pad = (n: number, width: number): string => String(n).padStart(width, '0');
-  const name = (options: Intl.DateTimeFormatOptions): string => {
-    try {
-      return new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' }).format(date);
-    } catch {
-      return new Intl.DateTimeFormat('en-US', { ...options, timeZone: 'UTC' }).format(date);
-    }
+  const lang = /^ja(-|$)/i.test(locale) ? 'en-US' : locale;
+  const clock = {
+    year: date.getUTCFullYear(), month: date.getUTCMonth() + 1, day: date.getUTCDate(),
+    hour: date.getUTCHours(), minute: date.getUTCMinutes(), second: date.getUTCSeconds(),
   };
-  const hours = date.getUTCHours();
-  const hours12 = hours % 12 === 0 ? 12 : hours % 12;
-  const dayPeriod = (): string => {
-    const of = (tag: string): string | undefined => new Intl.DateTimeFormat(tag, { hour: 'numeric', hour12: true, timeZone: 'UTC' })
-      .formatToParts(date).find((part) => part.type === 'dayPeriod')?.value;
-    let value: string | undefined;
-    try {
-      value = of(locale);
-    } catch {
-      value = of('en-US');
-    }
-    value ??= hours < 12 ? 'AM' : 'PM';
-    try {
-      return value.toLocaleUpperCase(locale);
-    } catch {
-      return value.toUpperCase();
-    }
-  };
-  return pattern.replace(/[aA][mM]\/[pP][mM]|d{1,4}|M{1,4}|y{2,4}|H{1,2}|h{1,2}|m{1,2}|s{1,2}|tt|'[^']*'|"[^"]*"/g, (token) => {
+  const hours12 = clock.hour % 12 === 0 ? 12 : clock.hour % 12;
+  const tokens = /[aA][mM]\/[pP][mM]|d{1,4}|M{1,4}|y{2,4}|H{1,2}|h{1,2}|m{1,2}|s{1,2}|tt|'[^']*'|"[^"]*"/g;
+  const withDay = (pattern.match(tokens) ?? []).some((token) => token === 'd' || token === 'dd');
+  return pattern.replace(tokens, (token) => {
     if (token.startsWith("'") || token.startsWith('"')) return token.slice(1, -1);
-    if (token.length === 5 && token[2] === '/') return dayPeriod();
+    if (token.length === 5 && token[2] === '/') return designator(clock, lang);
     switch (token) {
-      case 'd': return String(date.getUTCDate());
-      case 'dd': return pad(date.getUTCDate(), 2);
-      case 'ddd': return name({ weekday: 'short' });
-      case 'dddd': return name({ weekday: 'long' });
-      case 'M': return String(date.getUTCMonth() + 1);
-      case 'MM': return pad(date.getUTCMonth() + 1, 2);
-      case 'MMM': return name({ month: 'short' });
-      case 'MMMM': return name({ month: 'long' });
-      case 'yy': return pad(date.getUTCFullYear() % 100, 2);
-      case 'yyy': case 'yyyy': return String(date.getUTCFullYear());
-      case 'H': return String(hours);
-      case 'HH': return pad(hours, 2);
+      case 'd': return String(clock.day);
+      case 'dd': return pad(clock.day, 2);
+      case 'ddd': return nameOf(clock, 'weekday', 'short', lang);
+      case 'dddd': return nameOf(clock, 'weekday', 'long', lang);
+      case 'M': return String(clock.month);
+      case 'MM': return pad(clock.month, 2);
+      case 'MMM': return nameOf(clock, 'month', 'short', lang, withDay);
+      case 'MMMM': return nameOf(clock, 'month', 'long', lang, withDay);
+      case 'yy': return pad(clock.year % 100, 2);
+      case 'yyy': case 'yyyy': return String(clock.year);
+      case 'H': return String(clock.hour);
+      case 'HH': return pad(clock.hour, 2);
       case 'h': return String(hours12);
       case 'hh': return pad(hours12, 2);
-      case 'm': return String(date.getUTCMinutes());
-      case 'mm': return pad(date.getUTCMinutes(), 2);
-      case 's': return String(date.getUTCSeconds());
-      case 'ss': return pad(date.getUTCSeconds(), 2);
-      case 'tt': return hours < 12 ? 'AM' : 'PM';
+      case 'm': return String(clock.minute);
+      case 'mm': return pad(clock.minute, 2);
+      case 's': return String(clock.second);
+      case 'ss': return pad(clock.second, 2);
+      case 'tt': return clock.hour < 12 ? 'AM' : 'PM';
       default: return token;
     }
   });
@@ -396,10 +379,10 @@ function cutNote({ blocks, text }: Cut): string {
   return `held ${blocks} other block${blocks === 1 ? '' : 's'} besides its value, removed${text ? ' with the text there' : ''}: Word holds a bound control to one paragraph, or one cell of one`;
 }
 
-/** The language a date control shows its date in: `w:lid`, else the document's default (CR-020 D5, docx4j CR-058 D2 revised); undefined for neither. */
+/** The language a date control shows its date in: `w:lid`, else the document's default (CR-020 D5, docx4j CR-058 D2 revised), else the package's `defaultLanguage` (CR-042). */
 function dateLanguageOf(control: ContentControl): string | undefined {
   const pkg = control.parentBody.package_ as DatePackage | undefined;
-  return control.datePickerContentControl?.dateDisplayLocale || pkg?.propertyResolverOrUndefined?.getDocumentDefaultRPr().lang?.val || undefined;
+  return control.datePickerContentControl?.dateDisplayLocale || pkg?.propertyResolverOrUndefined?.getDocumentDefaultRPr().lang?.val || pkg?.defaultLanguage;
 }
 
 /**
@@ -426,6 +409,7 @@ export function emptyBoundNode(control: ContentControl): void {
 interface DatePackage {
   boundDatesConvertedAsWord?: boolean;
   effectiveDateTimeZone?(): string;
+  defaultLanguage?: string;
   propertyResolverOrUndefined?: { getDocumentDefaultRPr(): wml.RPr };
 }
 

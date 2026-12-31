@@ -91,7 +91,7 @@ export class DatePickerContentControl {
 
   /**
    * Sets the date and the text shown for it together (extension): `w:fullDate`, and the control's text in its `w:dateFormat` and
-   * its language (`w:lid`, else the document's, else en-US), as `applyBindings` writes a date. With no format it's Windows' short
+   * its language (`w:lid`, else the document's, else `pkg.defaultLanguage`), as `applyBindings` writes a date. With no format it's Windows' short
    * date in the language. The text is written as `ContentControl.insertText` writes it: tracked while changes are tracked, and
    * into the node a bound control is bound to. The date's **UTC fields** are used, as in `fullDate`: `new Date('2026-05-05')` is
    * 5 May wherever it runs. `undefined` takes the date away and shows the placeholder.

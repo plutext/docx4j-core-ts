@@ -1,6 +1,6 @@
 # CR-042: A document's language, read and written by the portfolio's policy
 
-**Status:** Decided 2027-01-01, not built. Proposed the same day (Jason: "write a CR for implementing the language
+**Status:** Decided 2027-01-01. Phase 0 run and read (section 9) and phases 1 and 2 built (section 10) the same day, unreleased; phases 3 and 4 to come. Proposed the same day (Jason: "write a CR for implementing the language
 policy"). Jason decided D2 first ("it all goes in 0.10.0"), then the rest as recommended ("yes to all, commit and push
 CR-042"): D1 (b), D3 (b), D4 no, D5 yes. So:
 - all four phases go in 0.10.0;
@@ -126,7 +126,7 @@ Word does wasn't measured.
   package's setting stands. `TextOptions.toMap()` still says `en-US` for an option nobody gave. A package read inside
   another (a chunk) takes the outer one's.
 - **One function for a date's names.** `formatDate` takes `nameOf` and `designator` from `fields/dates.mts`. That
-  mends all three faults of section 2.1, and `en-US` stands in only where the runtime has no names for a language.
+  mends all three faults of section 2.1 (`nameOf` itself by section 9.2's month rule, which phase 0 found), and `en-US` stands in only where the runtime has no names for a language.
   AM and PM become Windows' own for the language, as a field's are; German has none, so `h:mm am/pm` ends at the time.
 - **`localeCompare` goes** from `Mapper.getDecisions`: code-point order. `Intl.Segmenter` is given `en`.
 
@@ -236,7 +236,7 @@ A caller making a Chinese or a Hebrew document will write `language` and stop th
 
 ## 7. What a caller sees
 
-- Date controls in the languages of section 2.1 change, to the form a date field here already gives.
+- Date controls in the languages of section 2.1 change, and date fields whose picture has a month and no day, to Word's form (section 9.2).
 - `styles.ensure` and the edits that call it no longer restyle a document that had no styles part.
 - `ensureStyleDefinitionsPart()` answers an empty part there (D1).
 - A new document's settings part has one more element (phase 3).
@@ -250,3 +250,97 @@ A caller making a Chinese or a Hebrew document will write `language` and stop th
   is never a language for text, so it stays as it is.
 - **docx4j's Word 365 default styles** (its CR-103), which would change what a new document looks like: a CR of its own.
 - **Time zones:** CR-018.
+
+## 9. What Word answered (phase 0, 1 January 2027)
+
+The Word round `core-ts-language`: 26 documents, each run twice with the same text, none refused or repaired. Word 365,
+16.0.20326.20440, on a Windows whose region is English (Australia). Read here; nothing is built. The results and the scripts that read them are in
+`~/claude-scratch-archive/core-ts/core-ts-language-results/` (`read.py`, `w5.py`).
+
+### 9.1 W1: `w:themeFontLang`'s `w:val` chooses the font of Latin text
+
+With the theme's fonts and `w:val` alone, Word draws English text in the theme's font for that language's script:
+
+| `w:val` | Heading font | Body font |
+|---|---|---|
+| en-US | Aptos Display | Aptos |
+| ja-JP | Yu Gothic Light | Yu Mincho |
+| zh-CN | DengXian Light | DengXian |
+| ar-SA, he-IL | Times New Roman | Arial |
+| th-TH | Angsana New | Cordia New |
+| hi-IN | Mangal | Mangal |
+
+- This package's fonts are the same for the Latin lines of all 12 documents.
+- With `w:eastAsia="en-US"`, Japanese text goes to MS Mincho and Chinese to a mixture of two fonts, so rule 8 is right to leave that out.
+- `w:bidi="he-IL"` draws Hebrew and Arabic in Arial. Without it they are in Times New Roman, whatever `w:val` says.
+- **So rule 8, with `w:val` as the caller's `language`, puts a Japanese document's English words and digits in a Japanese font.** Word's own
+  files don't do that: of 2,016 different documents saved by Word in the local checkouts, none has an East Asian or complex-script
+  language in `w:val`. They have `en-US` or `en-AU` there and `ja-JP`, `zh-CN`, `ar-SA` or `he-IL` in the slot of its own.
+- **D6, decided as recommended (Jason, 1 January 2027).** Where `language` is East Asian or in a complex script, `w:themeFontLang` gets it in its own slot, by D3 (b), and
+  `en-US` in `w:val`. `w:lang` keeps the language in `w:val` as well, since dates and number words go by that (9.2, 9.5).
+
+### 9.2 W2 and W3: a month's name
+
+- **The genitive goes with a day.** Word writes `1 lutego 2027` and `luty 2027`, in controls and fields alike, in all 15 languages: the
+  picture holds `d` or `dd`, or the month stands as it does alone. Neither of ours is right. A control never has the genitive and a
+  field always has it, so section 3.1's "a control agrees with a field" isn't enough.
+- **Two exceptions to `Intl`:** Finnish never has the partitive (`1 helmikuu 2027`), and Croatian always has the genitive (`veljače 2027`).
+- **Names `Intl` gives otherwise:** ru `фев`, hr `vlj.`, ar-SA `شباط` for February, fa-IR `فوريه`, Corsican, which `Intl` lacks, and the Arabic
+  comma of ar-SA and fa-IR in place of the picture's.
+- **Thai is English** in both, and Japanese in a control but not in a field (`1 February 2027`; a field has `1 2月 2027`).
+- AM and PM in a control are Windows' for the language, as in a field: none in German, `odp.` in Czech.
+- Scores against Word: controls 34 of 90 now, 60 with the genitive rule and the field's names; fields 51 and 65. The rest needs
+  Windows' own names, read from the VM as docx4j read the date patterns.
+
+Measured in February only, and with the day before the month.
+
+### 9.3 `DATE` and `TIME` with no picture
+
+- `DATE` and `TIME` go by the run's language, else the document's: `01.01.2027` in German.
+- `CREATEDATE` goes by the document's, whatever the run's: `01.02.2027 15:05:00` in a German document, in an en-US run too.
+- With no language stated anywhere, Word uses its own Windows' region (`1/01/2027`, Australia). By L2 this package keeps its stand-in.
+
+### 9.4 W4: a field's case switches
+
+- **By the run's language:** `\* Upper` of `istanbul` is `İSTANBUL` in Turkish and Azeri; `ß` is `SS` in German and stays `ß` in English; Greek
+  capitals lose their accents in Greek (`ΑΝΟΙΞΗ`) and keep them in English.
+- **`\* FirstCap` changes the first letter alone.** Ours, docx4j's rule, makes the rest small.
+- **`\* Caps`** leaves a word in capitals alone in the middle of the text (`Straße GROSS Öl`) but not the last word (`Ijsselmeer Ijmuiden`).
+  Three texts show it. More cases are needed before it is a rule.
+- `\* Lower` of `İ` is `i`, where JavaScript adds a combining dot.
+- **`w:caps`, too, takes Greek accents off** in a run in Greek, in the text save and the PDF. `CaseMapping` keeps them (REQ-607).
+
+### 9.5 W5: numbers in words
+
+- **A list label goes by the paragraph's language**, else the document's; the level's own `w:lang` counts for nothing. A field goes by its run's.
+- en-US, en-GB and en-AU are the same (`One hundred one`, no "and").
+- **Our English labels are wrong from 21:** Word has a capital on the first word only, `Twenty-one`, `One hundred first`. Ours are `Twenty-One` and
+  `One Hundred First`, docx4j's, in every release since 0.1.1.
+- French, German, Spanish and Russian have words of their own, and ordinals of their own: `1er`, `2e`; `1.`; `1º`; `1-й`.
+- A field's words begin small in English, French and Russian, and with a capital in German and Spanish. `\* DollarText` adds `and 00/100`, in
+  French `et 00/`.
+- Word's own slips are in the evidence and would be copied, if built: `21000` in Spanish is `Veintiuno mil`, and `300` as an ordinal starts with a space and a small letter.
+
+What each language needs is one table and its rule for joining words, held to Word's 42 values. Which languages to build is a question for Jason.
+
+## 10. Phases 1 and 2, built (1 January 2027)
+
+Jason: "yes" to building both, and to D6: a language that is East Asian or in a complex script goes in its own slot of `w:themeFontLang` alone, with `en-US` in `w:val`, and `w:lang` keeps it in `w:val`. D6 is phase 3's.
+
+**Phase 1.** `pkg.defaultLanguage` is on `OpcPackage`, and every row of section 2's table but the last three takes it. `src/model/language.mts` has the default and the tag's grammar, which the text option shares.
+- An option `default_language` given for a reading comes over it, `en-US` too; `toMap()` is unchanged. A package in a chunk is read by the outer one's.
+- **Dates.** `formatDate` and a field's picture share `nameOf` and `designator`. The month rule is section 9.2's, not section 3.1's: the genitive only where the picture has the day of the month, never in Finnish, always in Croatian; Thai in English; Japanese in
+  English in a control. Against Word: controls 73 of 90 (34 before), fields 72 (51). The 17 that differ in both are ru, hr, fa, ar and co names, for which a table read from Windows is in hand; the field's other is Japanese `MMM`.
+- `Mapper.getDecisions` sorts by code unit, and the search's `Intl.Segmenter` is given `en`.
+
+**Phase 2.** A styles part added to an existing document holds the styles added and what they are based on. `ensureStyleDefinitionsPart()` answers an empty one.
+- **Normal Table is the exception (new).** In a document that defines none, Word gives a table with no style cell margins of 10 twips (CR-039). Normal Table added as what Table Grid is based on would make every such table's 108. So `styles.ensure` adds it
+  only by name, in a document with a styles part too, and a style that would have been based on it is based on nothing, as Word's save leaves it.
+- **`insertOoxml`** needed a rule for it. It copies the styles the source's content uses, Normal among them where the document has none, and Word takes a style named Normal for the document's default: a source whose text is 20 pt would make the
+  whole document 20 pt. Where the document defines no default style, the source's now goes in as Word's plain one. (Before, a document with no styles part was given docx4j's Normal first. One with a styles part and no Normal had the fault.) An inserted table style takes Normal Table's margins as its own, since Word gives Word 365's Table Grid none without it (docx4j-python's round `cr047-c`, `grid365`).
+- Comments still add no styles part, as before.
+
+**Not done:** our own output through Word, which section 3.2 asks for before a release.
+
+**Checked.** `language.test.mjs`: the two date files against Word, the month rule in nine languages and three pictures, a child process on a German locale, every reader and writer of a document that names no language, and six routes that add a style to a document with no
+styles part, in the session and after a reload.

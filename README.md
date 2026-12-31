@@ -133,7 +133,9 @@ falls in), misplaced children, and integer values past what Word stores (`value.
 as held and lists on `lastSave.outOfRange`). `part.checkContent()` and `pkg.checkContent()` run the first check on
 request, changing nothing. Two more switches change what a save writes: `pkg.normaliseOnSave` (run properties in
 Word's normal form, on by default) and `pkg.writeTimesOnSave` (the core properties' times, off by default).
-`pkg.dateTimeZone` is the time zone every revision's and comment's date is written and read in.
+`pkg.dateTimeZone` is the time zone every revision's and comment's date is written and read in. `pkg.defaultLanguage`
+(`en-US`) is the language that stands in where a document names none, for the month and day names in its dates and for
+text in capitals; the text model's `default_language` option comes over it for one reading. Neither is saved.
 
 ### Guides
 
@@ -225,8 +227,9 @@ second.getHeader('Primary').insertText('Part two: ', 'Start');         // the fi
 
 A style the document lacks is spliced in from docx4j's defaults, with the styles it is based on and
 linked to: `await pkg.styles.ensure(['FootnoteText', 'FootnoteReference'])` returns the ids it
-added, and a document that already has them keeps its styles part byte for byte. A built-in list
-style (`ListBullet`, `ListNumber2`, ...) brings Word's list for it, as a list of its own.
+added, and a document that already has them keeps its styles part byte for byte. One with no styles
+part gets a part holding those styles alone, so the rest of its text and its tables look as they did.
+A built-in list style (`ListBullet`, `ListNumber2`, ...) brings Word's list for it, as a list of its own.
 
 A document written by Word in another language has the built-in styles under other ids: in German, heading 2 is
 `berschrift2`. `ensure` bases what it adds on the document's own styles, and where the document has the style asked for
