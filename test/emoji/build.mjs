@@ -25,8 +25,8 @@ import { writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import { unzipSync, zipSync, strToU8 } from 'fflate';
-import { WordprocessingMLPackage } from '../../dist/index.mjs';
+import { zipSync, strToU8 } from 'fflate';
+import { createdParts } from '../created-parts.mjs';
 
 const SET = 'core-ts-emoji';
 // fflate writes the zip's local time fields, so the time is given in local fields and the bytes are the same in any zone
@@ -81,7 +81,7 @@ const TEMPLATES = {
 let base;
 /** A template's bytes: createPackage()'s parts, its main part the template's paragraphs. */
 export async function templateOf(name) {
-  base ??= unzipSync(await (await WordprocessingMLPackage.createPackage()).save());
+  base ??= await createdParts();
   return zipSync({ ...base, 'word/document.xml': strToU8(documentOf(name, TEMPLATES[name].join(''))) }, { mtime: MTIME });
 }
 

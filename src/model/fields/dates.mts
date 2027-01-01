@@ -46,8 +46,9 @@ function localeOf(lang: string): string {
   }
 }
 
-/** The short months of the two languages whose own dates have a number there, so that `Intl` gives none (Word's Lithuanian ones have their stop). */
+/** The short months of the languages whose own dates have a number there, so that `Intl` gives none (Word's Lithuanian ones have their stop). */
 const SHORT_MONTHS: Readonly<Record<string, string>> = {
+  fi: 'tammi helmi maalis huhti touko kesä heinä elo syys loka marras joulu',         // as newer runtimes have them; Node 18's hasn't
   bg: 'яну фев март апр май юни юли авг сеп окт ное дек',
   lt: 'saus. vas. kov. bal. geg. birž. liep. rugp. rugs. spal. lapkr. gruod.',
 };

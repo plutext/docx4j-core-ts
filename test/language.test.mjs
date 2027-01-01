@@ -1,5 +1,5 @@
-// CR-042 phases 1 and 2: the language that stands in where a document names none, the names in a date, and a styles part added to a
-// document with none; held to Word 365's round core-ts-language (test/language/).
+// CR-042 phases 1 to 3: the language that stands in where a document names none, the names in a date, a styles part added to a
+// document with none, and the languages of a new document; held to Word 365's round core-ts-language (test/language/).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -7,9 +7,10 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { strToU8, zipSync } from 'fflate';
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { formatDate, Inspect, PlainText, Texts, TextOptions, WordprocessingMLPackage, setLogger } from '../dist/index.mjs';
 import { formatClock } from '../dist/model/fields/dates.mjs';
+import { COMPLEX_SCRIPTS, EAST_ASIAN_SCRIPTS, scriptSlotOf } from '../dist/model/language.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (name) => readFileSync(join(here, 'language', name));
@@ -259,6 +260,73 @@ test('the part holds what is added and what it is based on, and is empty where a
   const made = await WordprocessingMLPackage.createPackage();
   assert.deepEqual(await made.styles.ensure(['Heading1', 'TableGrid']), []);
   assert.equal((await made.ensureStyleDefinitionsPart().getContents()).docDefaults.rPrDefault.rPr.lang.val, 'en-US');
+});
+
+// ----------------------------------------------------------------- a new document's languages
+
+/** What a new document states: `w:lang`'s val, eastAsia and bidi in its document defaults, then `w:themeFontLang`'s, `-` for a slot it leaves out. */
+async function stated(options) {
+  const parts = unzipSync(await (await WordprocessingMLPackage.createPackage(options)).save());
+  const slots = (part, element) => {
+    const found = new RegExp(`<w:${element} [^>]*>`, 'g'), tags = strFromU8(parts[part]).match(found) ?? [];
+    assert.ok(tags.length <= 1, `${element}: once`);
+    return ['val', 'eastAsia', 'bidi'].map((slot) => new RegExp(` w:${slot}="([^"]*)"`).exec(tags[0] ?? '')?.[1] ?? '-').join(' ');
+  };
+  return `${slots('word/styles.xml', 'lang')} | ${slots('word/settings.xml', 'themeFontLang')}`;
+}
+
+test('createPackage\'s languages: w:lang and w:themeFontLang by the portfolio\'s table, an East Asian or complex-script language in its own slot', async () => {
+  for (const [options, expected] of [
+    [{}, 'en-US en-US ar-SA | en-US - -'],
+    [{ language: undefined }, 'en-US en-US ar-SA | en-US - -'],
+    [{ language: ' en-AU ' }, 'en-AU en-AU ar-SA | en-AU - -'],
+    [{ language: 'ru-RU' }, 'ru-RU ru-RU ar-SA | ru-RU - -'],
+    [{ language: 'zh-CN' }, 'zh-CN zh-CN ar-SA | en-US zh-CN -'],
+    [{ language: 'he-IL' }, 'he-IL he-IL he-IL | en-US - he-IL'],
+    [{ language: 'en-US', eastAsianLanguage: 'ja-JP' }, 'en-US ja-JP ar-SA | en-US ja-JP -'],
+    [{ language: 'en-GB', complexScriptLanguage: 'th-TH' }, 'en-GB en-GB th-TH | en-GB - th-TH'],
+    [{ language: 'zh-TW', eastAsianLanguage: 'ja-JP' }, 'zh-TW ja-JP ar-SA | en-US ja-JP -'],   // what the caller gives wins
+    [{ language: 'uz-Arab-AF' }, 'uz-Arab-AF uz-Arab-AF uz-Arab-AF | en-US - uz-Arab-AF'],      // the tag's own script
+    [{ language: 'uz' }, 'uz uz ar-SA | uz - -'],
+    [{ language: null }, '- - - | - - -'],
+    [{ language: null, eastAsianLanguage: 'ko-KR' }, '- ko-KR - | - ko-KR -'],
+    [{ language: 'x-mine' }, 'x-mine x-mine ar-SA | x-mine - -'],
+  ]) assert.equal(await stated(options), expected, JSON.stringify(options));
+  for (const options of [{ language: 'en_US' }, { language: '' }, { eastAsianLanguage: 'ja_JP' }, { complexScriptLanguage: '"/>' }]) {
+    await assert.rejects(WordprocessingMLPackage.createPackage(options), RangeError, JSON.stringify(options));
+  }
+});
+
+test('which languages fill a slot of their own: the portfolio\'s list, by script', () => {
+  const slot = (languages) => [...new Set(languages.split(' ').map(scriptSlotOf))].join(' ');
+  assert.equal(slot('ja ja-JP zh zh-CN zh-TW zh-Hant-HK ko ko-KR yue'), 'eastAsia');
+  // Arabic, Persian, Urdu, Pashto, Sindhi, Uyghur, Hebrew, Yiddish, Syriac, Divehi, N'Ko; Thai, Lao, Khmer, Burmese; the scripts of India and Sri Lanka
+  assert.equal(slot('ar ar-SA fa fa-IR ur ps sd ug he yi syr dv nqo th lo km my hi mr ne sa bn as pa gu or ta te kn ml si pa-Arab az-Arab'), 'bidi');
+  assert.equal(slot('en fr de tr vi ru uk el ka hy am ti bo dz mn mn-Mong iu chr az uz sr zh-Latn ja-Latn hi-Latn i-klingon'), 'latin');
+  assert.equal(COMPLEX_SCRIPTS.size, 19);
+  assert.ok(![...EAST_ASIAN_SCRIPTS].some((script) => COMPLEX_SCRIPTS.has(script)));
+});
+
+test('a new document is read in its languages: its dates, its capitals, and its theme\'s fonts, English words in the usual one', async () => {
+  const made = async (options, text) => {
+    const pkg = await WordprocessingMLPackage.createPackage(options);
+    const body = await pkg.getBody();
+    body.insertParagraph(text, 'End');
+    const selector = await pkg.getMainDocumentPart().getRunFontSelector();
+    // the theme's body font for East Asian text and for a complex script
+    const [eastAsian, , , complex] = selector.resolvedSlots({ asciiTheme: 'minorHAnsi', hAnsiTheme: 'minorHAnsi', eastAsiaTheme: 'minorEastAsia', cstheme: 'minorBidi' });
+    return { pkg, font: body.paragraphs.at(-1).font.name, eastAsian, complex };
+  };
+  for (const language of ['en-US', 'ja-JP', 'zh-CN', 'he-IL', 'th-TH', 'hi-IN', 'ru-RU']) assert.equal((await made({ language }, 'English 123')).font, 'Aptos', language);
+  assert.equal((await made({ language: 'ja-JP' }, '日本語')).eastAsian, '游明朝');
+  assert.equal((await made({ language: 'zh-CN' }, '中文')).eastAsian, '等线');
+  assert.equal((await made({ language: 'en-US', eastAsianLanguage: 'zh-CN' }, '中文')).eastAsian, '等线');
+  assert.equal((await made({ language: 'th-TH' }, 'ไทย')).complex, 'Cordia New');
+  assert.equal((await made({ language: 'he-IL' }, 'שלום')).complex, 'Arial');
+
+  const { pkg } = await made({ language: 'tr-TR' }, 'istanbul');
+  for (const r of (await pkg.getBody()).paragraphs.at(-1).p.content) (r.value ?? r).rPr = { caps: {} };
+  assert.equal(PlainText.of(await Texts.of(pkg)).trim(), 'İSTANBUL');
 });
 
 // ----------------------------------------------------------------- what else the round settles

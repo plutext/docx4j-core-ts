@@ -1,6 +1,6 @@
 import type { FragmentHost } from '../model/customxml/fragments.mjs';
 import type * as wml from '@docx4j/generated-objects-ts/modules/org_docx4j_wml';
-import { createCTCompat, createCTCompatSetting } from '@docx4j/generated-objects-ts/factory/org_docx4j_wml';
+import { createCTCompat, createCTCompatSetting, createCTLanguage } from '@docx4j/generated-objects-ts/factory/org_docx4j_wml';
 import { OpcPackage, type PackageSource } from './OpcPackage.mjs';
 import { registerPackageClass } from './registry.mjs';
 import type { LoadOptions } from '../opc/Load.mjs';
@@ -11,6 +11,7 @@ import type { Part } from '../parts/Part.mjs';
 import { MainDocumentPart, StyleDefinitionsPart, DocumentSettingsPart, GlossaryDocumentPart, type NumberingDefinitionsPart } from '../parts/wml/index.mjs';
 import { DocPropsCorePart, DocPropsExtendedPart } from '../parts/docProps/index.mjs';
 import { DEFAULT_STYLES_XML } from '../parts/wml/defaultStyles.mjs';
+import { languageSlotsOf, type DocumentLanguages } from '../model/language.mjs';
 import { ThemePart } from '../parts/dml/index.mjs';
 import {
   newFontSettings, themeOfSettings, type FontSettings, type DefaultThemeValue,
@@ -73,7 +74,7 @@ const PAGE_SIZES: Record<PageSizePaper, [w: number, h: number, code: number]> = 
   B4JIS: [14572, 20639, 12],
 };
 
-export interface CreatePackageOptions {
+export interface CreatePackageOptions extends DocumentLanguages {
   pageSize?: PageSizePaper;
   landscape?: boolean;
   /** Which Office theme the new package's theme part carries, and which its font references
@@ -86,19 +87,16 @@ export interface CreatePackageOptions {
   compatibilityMode?: string;
 }
 
-/** The URI of Word's own compatibility settings (docx4j `DocumentSettingsPart.setWordCompatSetting`). */
 /** A styles part made for a document that has none (CR-042 section 3.2). */
 const EMPTY_STYLES_XML = '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"/>';
+/** The URI of Word's own compatibility settings (docx4j `DocumentSettingsPart.setWordCompatSetting`). */
 const WORD_COMPAT_URI = 'http://schemas.microsoft.com/office/word';
 
 /**
  * The `w:compat/w:compatSetting`s a created document carries, in the order Word writes them.
  * `compatibilityMode` 15 is what Word 2013 and later write and is what keeps Word 365 out of
  * compatibility mode; `overrideTableStyleFontSizeAndJustification` is docx4j's own
- * (`DocumentSettingsPart.setOverrideTableStyleFontSizeAndJustification`). Word 365 writes four
- * more - `enableOpenTypeFeatures`, `doNotFlipMirrorIndents`, `differentiateMultirowTableHeaders`
- * and `useWord2013TrackBottomHyphenation`, all 1 - plus a locale-dependent `w:themeFontLang`,
- * which are deliberately left out for now (CR-001 section 17); adding them is one edit here.
+ * (`DocumentSettingsPart.setOverrideTableStyleFontSizeAndJustification`).
  */
 const DEFAULT_COMPAT_SETTINGS: ReadonlyArray<{ name: string; val: string }> = [
   // The six settings Word 365 writes for a new document, in its order; docx4j's
@@ -204,8 +202,12 @@ export class WordprocessingMLPackage extends OpcPackage implements TrackingHost 
   /**
    * A new document with a main document part (one section, the page size and 2.54 cm margins),
    * docx4j's default styles, settings, and core and extended properties (docx4j createPackage).
+   *
+   * Its language is `options.language`, `en-US` by default, never the machine's (CR-042):
+   * `createPackage({ language: 'en-AU' })`, `createPackage({ language: 'en-US', eastAsianLanguage: 'ja-JP' })`.
    */
   static async createPackage(options: CreatePackageOptions = {}): Promise<WordprocessingMLPackage> {
+    const { lang, themeFontLang } = languageSlotsOf(options);           // first, since it refuses a tag that is none
     const pkg = new WordprocessingMLPackage();
     if (options.defaultTheme !== undefined) pkg.fonts.defaultTheme = options.defaultTheme;
     const [pw, ph, code] = PAGE_SIZES[options.pageSize ?? 'A4'];
@@ -220,7 +222,8 @@ export class WordprocessingMLPackage extends OpcPackage implements TrackingHost 
     pkg.addTargetPart(main);
 
     const styles = new StyleDefinitionsPart();
-    styles.setXml(DEFAULT_STYLES_XML);
+    styles.setXml(DEFAULT_STYLES_XML.replace(/<w:lang [^>]*\/>/, lang === undefined ? ''
+      : `<w:lang ${Object.entries(lang).map(([slot, tag]) => `w:${slot}="${tag}"`).join(' ')} />`));
     main.addTargetPart(styles);
 
     /* The settings part carries `w:compat/w:compatSetting compatibilityMode` 15, which Word 2013
@@ -236,7 +239,7 @@ export class WordprocessingMLPackage extends OpcPackage implements TrackingHost 
       .map((s) => createCTCompatSetting({
         name: s.name, uri: WORD_COMPAT_URI, val: s.name === 'compatibilityMode' ? compatibilityMode : s.val,
       }));
-    settings.setContents({ compat: createCTCompat({ compatSetting }) });
+    settings.setContents({ compat: createCTCompat({ compatSetting }), ...(themeFontLang && { themeFontLang: createCTLanguage(themeFontLang) }) });
     main.addTargetPart(settings);
 
     const core = new DocPropsCorePart();

@@ -20,8 +20,8 @@ import { writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import { unzipSync, zipSync, strToU8, strFromU8 } from 'fflate';
-import { WordprocessingMLPackage } from '../../dist/index.mjs';
+import { zipSync, strToU8, strFromU8 } from 'fflate';
+import { createdParts } from '../created-parts.mjs';
 
 const SET = 'core-ts-header-rows';
 // fflate writes the zip's local time fields, so the time is given in local fields and the bytes are the same in any zone
@@ -77,7 +77,7 @@ let base;
 /** A template's bytes: createPackage()'s parts, its main part the table, its styles part changed for th11. */
 export async function templateOf(name) {
   const [look, headers, customDefault] = TEMPLATES[name];
-  base ??= unzipSync(await (await WordprocessingMLPackage.createPackage()).save());
+  base ??= await createdParts();
   const files = { ...base, 'word/document.xml': strToU8(documentOf(name, table(look, headers))) };
   if (customDefault) {
     const styles = strFromU8(base['word/styles.xml']);

@@ -14,8 +14,8 @@ import { writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import { unzipSync, zipSync, strToU8 } from 'fflate';
-import { WordprocessingMLPackage } from '../../dist/index.mjs';
+import { zipSync, strToU8 } from 'fflate';
+import { createdParts } from '../created-parts.mjs';
 
 const SET = 'core-ts-touching-tables-delete';
 // fflate writes the zip's local time fields, so the time is given in local fields and the bytes are the same in any zone
@@ -66,7 +66,7 @@ const TEMPLATES = {
 let base;
 /** A template's bytes: createPackage()'s parts (TableNormal the default table style, TableGrid), its main part A and B. */
 export async function templateOf(name) {
-  base ??= unzipSync(await (await WordprocessingMLPackage.createPackage()).save());
+  base ??= await createdParts();
   const [a, b] = TEMPLATES[name];
   return zipSync({ ...base, 'word/document.xml': strToU8(documentOf(a, b)) }, { mtime: MTIME });
 }

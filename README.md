@@ -166,6 +166,16 @@ pkg.body.insertParagraph('Hello World', 'End');
 await writeFile('hello.docx', await pkg.save());
 ```
 
+A new document's language is `en-US` unless you say, and never the machine's. It is what Word checks the spelling by, and
+it chooses the theme's fonts:
+
+```ts
+await WordprocessingMLPackage.createPackage({ language: 'en-AU' });
+await WordprocessingMLPackage.createPackage({ language: 'he-IL' });                               // its Hebrew text too
+await WordprocessingMLPackage.createPackage({ language: 'en-US', eastAsianLanguage: 'ja-JP' });   // complexScriptLanguage is the other
+await WordprocessingMLPackage.createPackage({ language: null });                                  // states none
+```
+
 Editing what is there:
 
 ```ts

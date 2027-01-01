@@ -16,8 +16,8 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import { unzipSync, zipSync, strToU8, strFromU8 } from 'fflate';
-import { WordprocessingMLPackage } from '../../dist/index.mjs';
+import { zipSync, strToU8, strFromU8 } from 'fflate';
+import { createdParts } from '../created-parts.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 // a fixed time makes each probe the same on every build; fflate writes the zip's local time fields, so the time is given in local fields (11:00, the UTC midnight these were first built at in Sydney's summer time) and the bytes are the same in any time zone
@@ -128,7 +128,7 @@ function build(probes, base, mtime) {
   return out;
 }
 
-const createdBase = async () => unzipSync(await (await WordprocessingMLPackage.createPackage()).save());
+const createdBase = createdParts;
 
 /** Every probe check 83 builds, by file name. */
 export async function check83Probes() {

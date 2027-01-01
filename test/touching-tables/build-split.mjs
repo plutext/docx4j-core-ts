@@ -11,8 +11,8 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import { unzipSync, zipSync, strToU8, strFromU8 } from 'fflate';
-import { WordprocessingMLPackage } from '../../dist/index.mjs';
+import { zipSync, strToU8, strFromU8 } from 'fflate';
+import { createdParts } from '../created-parts.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SET = 'core-ts-table-split';
@@ -104,7 +104,7 @@ const COPIED = {
 let base;
 /** A template's bytes: createPackage()'s parts, its main part the blocks, its styles part with SplitGrid and CellText. */
 export async function templateOf(name) {
-  base ??= unzipSync(await (await WordprocessingMLPackage.createPackage()).save());
+  base ??= await createdParts();
   const files = { ...base, 'word/document.xml': strToU8(documentOf(TEMPLATES[name])) };
   files['word/styles.xml'] = strToU8(strFromU8(base['word/styles.xml']).replace('</w:styles>', `${STYLES}</w:styles>`));
   return zipSync(files, { mtime: MTIME });

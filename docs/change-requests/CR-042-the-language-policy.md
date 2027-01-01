@@ -1,6 +1,6 @@
 # CR-042: A document's language, read and written by the portfolio's policy
 
-**Status:** Decided 2027-01-01. Phase 0 run and read (section 9) and phases 1 and 2 built (section 10) the same day, unreleased; phases 3 and 4 to come. Proposed the same day (Jason: "write a CR for implementing the language
+**Status:** Decided 2027-01-01. Phase 0 run and read (section 9), phases 1 and 2 built (section 10) and phase 3 (section 11) the same day, unreleased; phase 4 to come. Proposed the same day (Jason: "write a CR for implementing the language
 policy"). Jason decided D2 first ("it all goes in 0.10.0"), then the rest as recommended ("yes to all, commit and push
 CR-042"): D1 (b), D3 (b), D4 no, D5 yes. So:
 - all four phases go in 0.10.0;
@@ -169,7 +169,7 @@ await WordprocessingMLPackage.createPackage({ language: null });      // states 
   |---|---|---|---|---|---|
   | Latin text here | Yu Mincho | DengXian | Arial | Cordia New | Mangal |
 
-  Word was measured for `et-EE` alone, which has no such font. If Word draws Aptos for these, the fault is the
+  (W1 has since shown that Word does so too, and D6 follows from it: section 9.1.) Word was measured for `et-EE` alone, which has no such font. If Word draws Aptos for these, the fault is the
   readers', in documents of any origin. So it is asked before this phase (section 4, W1).
 - A `language` written in an East Asian or a complex script fills that script's slot in both elements, where the caller doesn't
   give one (D3, section 5.1).
@@ -331,6 +331,7 @@ Jason: "yes" to building both, and to D6: a language that is East Asian or in a 
 - An option `default_language` given for a reading comes over it, `en-US` too; `toMap()` is unchanged. A package in a chunk is read by the outer one's.
 - **Dates.** `formatDate` and a field's picture share `nameOf` and `designator`. The month rule is section 9.2's, not section 3.1's: the genitive only where the picture has the day of the month, never in Finnish, always in Croatian; Thai in English; Japanese in
   English in a control. Against Word: controls 73 of 90 (34 before), fields 72 (51). The 17 that differ in both are ru, hr, fa, ar and co names, for which a table read from Windows is in hand; the field's other is Japanese `MMM`.
+- Finnish short months are stated here (`helmi`), since Node 18's runtime has other names than the later ones and Word (found by CI after the push; mended with phase 3).
 - `Mapper.getDecisions` sorts by code unit, and the search's `Intl.Segmenter` is given `en`.
 
 **Phase 2.** A styles part added to an existing document holds the styles added and what they are based on. `ensureStyleDefinitionsPart()` answers an empty one.
@@ -344,3 +345,27 @@ Jason: "yes" to building both, and to D6: a language that is East Asian or in a 
 
 **Checked.** `language.test.mjs`: the two date files against Word, the month rule in nine languages and three pictures, a child process on a German locale, every reader and writer of a document that names no language, and six routes that add a style to a document with no
 styles part, in the session and after a reload.
+
+## 11. Phase 3, built (1 January 2027)
+
+Jason: "yes" to starting it. `createPackage` takes `language`, `eastAsianLanguage` and `complexScriptLanguage` (`DocumentLanguages`; `languageSlotsOf` in `src/model/language.mts`), by section 3.3's table with D3 (b) and D6:
+
+| The caller gives | `w:lang` `w:val`, `w:eastAsia`, `w:bidi` | `w:themeFontLang` |
+|---|---|---|
+| nothing | en-US, en-US, ar-SA | `w:val` en-US |
+| `zh-CN` | zh-CN, zh-CN, ar-SA | `w:val` en-US, `w:eastAsia` zh-CN |
+| `he-IL` | he-IL, he-IL, he-IL | `w:val` en-US, `w:bidi` he-IL |
+| `en-US`, East Asian `ja-JP` | en-US, ja-JP, ar-SA | `w:val` en-US, `w:eastAsia` ja-JP |
+| `null` | none | none |
+
+- **Which languages fill a slot of their own** is the policy's list (its section 8.1, decided the same day): by the script the tag states, else CLDR's likely one, through `Intl.Locale.maximize()`. `EAST_ASIAN_SCRIPTS` and `COMPLEX_SCRIPTS` hold it by ISO 15924 code, for
+  docx4j and docx4j-python to copy. The first has the codes a tag for Chinese, Japanese or Korean might state (`Hani`, `Kana`, `Hang`, ...) as well as the usual four, and so takes Cantonese (`yue`), which is written in Chinese characters. A language tagged in Latin letters (`zh-Latn`) fills none.
+- `null` with one of the other options states that one alone.
+- **The default output has one new element**, `<w:themeFontLang w:val="en-US"/>` in the settings part. docx4j and docx4j-python don't write it yet.
+- A tag that isn't well formed is refused with a `RangeError`, before anything is made.
+- The scripts that rebuild the inputs of older Word rounds take that element out (`test/created-parts.mjs`), so that those inputs stay the bytes Word was given.
+- PresentationML and SpreadsheetML packages are left as they were: the policy is for Word documents.
+
+**Not done:** new documents in these languages through Word. W1's twelve files had the same attributes, written by hand.
+
+**Checked.** `language.test.mjs`: fourteen sets of options against the table, the refusals, 67 languages against the list, and the fonts, dates and capitals a new document is read with.

@@ -17,8 +17,8 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import { unzipSync, zipSync, strToU8 } from 'fflate';
-import { WordprocessingMLPackage } from '../../dist/index.mjs';
+import { zipSync, strToU8 } from 'fflate';
+import { createdParts } from '../created-parts.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SET = 'core-ts-touching-tables';
@@ -45,7 +45,7 @@ const DOCUMENT = `${XML}<w:document xmlns:w="${W}"><w:body>${tableXml('A')}${par
 
 /** The template: createPackage()'s parts, its main part table A, an empty paragraph, table B and the final paragraph. */
 export async function template() {
-  const files = unzipSync(await (await WordprocessingMLPackage.createPackage()).save());
+  const files = await createdParts();
   files['word/document.xml'] = strToU8(DOCUMENT);
   return zipSync(files, { mtime: MTIME });
 }
