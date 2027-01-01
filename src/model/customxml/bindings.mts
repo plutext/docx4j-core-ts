@@ -11,8 +11,8 @@
 import type * as wml from '@docx4j/generated-objects-ts/modules/org_docx4j_wml';
 import { calendarText } from '../calendarText.mjs';
 import { wallClockIn } from '../dateZone.mjs';
-import { designator, nameOf, shortDatePattern } from '../fields/dates.mjs';
-import { DEFAULT_LANGUAGE } from '../language.mjs';
+import { type PictureItem, shortDatePattern, writeItems } from '../fields/dates.mjs';
+import { DEFAULT_LANGUAGE, primaryLanguageOf } from '../language.mjs';
 import { deepCopy } from '@docx4j/generated-objects-ts';
 import * as el from '@docx4j/generated-objects-ts/el/org_docx4j_wml';
 import { sdtProperty, textOf } from '@docx4j/generated-objects-ts/builders/wml';
@@ -154,50 +154,27 @@ export function placeholderRun(rPr: wml.RPr | undefined, text = PLACEHOLDER_TEXT
 /**
  * A date in Word's `w:dateFormat` pattern (the .NET forms Word writes: `d MMMM yyyy`,
  * `dddd, d MMMM yyyy`, `d/MM/yyyy`), in the control's `w:lid` locale. Month and day names, and `am/pm` (any
- * mix of cases), are a date field's (`fields/dates.mts`; WD REQ-509, CR-042 section 3.1): in the form a date has them in only where the
- * pattern has the day too, in Windows' AM and PM for the language, which German hasn't. A Japanese control's are English, unlike a
- * Japanese field's, as Word has them (CR-042 section 9.2). Text inside single or double quotes is literal.
+ * mix of cases), are a date field's (`fields/dates.mts`; WD REQ-509, CR-042 sections 3.1 and 13): Word's own for the language, and Windows' AM and
+ * PM, which German hasn't. A Japanese, Korean or Chinese control's are English, unlike such a field's, as Word has them. Text inside single or
+ * double quotes is literal.
  *
  * The date's **UTC fields** are formatted: a bound date is its nominal date, the fields as written,
  * which `w:fullDate` keeps with a `Z` and `DatePickerContentControl.fullDate` returns as a `Date` in
  * UTC, so the day shown is the same whatever the machine's time zone (CR-002 section 56).
  */
 export function formatDate(pattern: string, date: Date, locale = DEFAULT_LANGUAGE): string {
-  const pad = (n: number, width: number): string => String(n).padStart(width, '0');
-  const lang = /^ja(-|$)/i.test(locale) ? 'en-US' : locale;
   const clock = {
     year: date.getUTCFullYear(), month: date.getUTCMonth() + 1, day: date.getUTCDate(),
     hour: date.getUTCHours(), minute: date.getUTCMinutes(), second: date.getUTCSeconds(),
   };
-  const hours12 = clock.hour % 12 === 0 ? 12 : clock.hour % 12;
-  const tokens = /[aA][mM]\/[pP][mM]|d{1,4}|M{1,4}|y{2,4}|H{1,2}|h{1,2}|m{1,2}|s{1,2}|tt|'[^']*'|"[^"]*"/g;
-  const withDay = (pattern.match(tokens) ?? []).some((token) => token === 'd' || token === 'dd');
-  return pattern.replace(tokens, (token) => {
-    if (token.startsWith("'") || token.startsWith('"')) return token.slice(1, -1);
-    if (token.length === 5 && token[2] === '/') return designator(clock, lang);
-    switch (token) {
-      case 'd': return String(clock.day);
-      case 'dd': return pad(clock.day, 2);
-      case 'ddd': return nameOf(clock, 'weekday', 'short', lang);
-      case 'dddd': return nameOf(clock, 'weekday', 'long', lang);
-      case 'M': return String(clock.month);
-      case 'MM': return pad(clock.month, 2);
-      case 'MMM': return nameOf(clock, 'month', 'short', lang, withDay);
-      case 'MMMM': return nameOf(clock, 'month', 'long', lang, withDay);
-      case 'yy': return pad(clock.year % 100, 2);
-      case 'yyy': case 'yyyy': return String(clock.year);
-      case 'H': return String(clock.hour);
-      case 'HH': return pad(clock.hour, 2);
-      case 'h': return String(hours12);
-      case 'hh': return pad(hours12, 2);
-      case 'm': return String(clock.minute);
-      case 'mm': return pad(clock.minute, 2);
-      case 's': return String(clock.second);
-      case 'ss': return pad(clock.second, 2);
-      case 'tt': return clock.hour < 12 ? 'AM' : 'PM';
-      default: return token;
-    }
+  // every other item is a token, the rest the text between them
+  const items = pattern.split(/([aA][mM]\/[pP][mM]|d{1,4}|M{1,4}|y{2,4}|H{1,2}|h{1,2}|m{1,2}|s{1,2}|tt|'[^']*'|"[^"]*")/).map((token, i): PictureItem => {
+    if (i % 2 === 0) return { literal: token };
+    if (/^['"]/.test(token)) return { literal: token.slice(1, -1) };
+    if (token === 'tt') return { literal: clock.hour < 12 ? 'AM' : 'PM' };
+    return { field: token.includes('/') ? 'a' : token };
   });
+  return writeItems(items, clock, /^(?:ja|ko|zh)$/.test(primaryLanguageOf(locale)) ? 'en-US' : locale);
 }
 
 /** Word's stored date form, `2015-01-29T00:00:00`: a nominal date's fields, with no zone (CR-002 section 56). */

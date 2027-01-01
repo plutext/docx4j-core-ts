@@ -35,40 +35,35 @@ const picturesOf = (file) => rows('cases.tsv').filter(([f]) => f === file).map((
 
 // ----------------------------------------------------------------- a date's names
 
-/** The languages whose names the runtime has otherwise than Windows, or not at all: what is still to come (CR-042 section 9.2). */
-const NAMES_DIFFER = { 'ru-RU': 1, 'hr-HR': 1, 'fa-IR': 5, 'co-FR': 5, 'ar-SA': 5 };
-
-test('a date control: 73 of the 90 as Word shows them, and each that differs is a name the runtime has otherwise', async () => {
+test('a date control: all 90 as Word shows them, read as they are filled', async () => {
   const pkg = await load('w2-controls.docx');
   await pkg.customXmlParts.load();
   await pkg.customXmlParts.applyBindings();
   const filled = cases(PlainText.of(await Texts.of(pkg, { bindings: 'surface' })));
   const reading = cases(PlainText.of(await Texts.of(await load('w2-controls.docx'))));
-  const words = word('w2-controls'), differ = {};
-  for (const { id, language } of picturesOf('w2-controls')) {
+  const words = word('w2-controls');
+  for (const { id, language, content } of picturesOf('w2-controls')) {
+    assert.equal(filled.get(id), words.get(id), `${language} ${content}`);
     assert.equal(reading.get(id), filled.get(id), `${id}: read as it is filled`);
-    if (filled.get(id) !== words.get(id)) differ[language] = (differ[language] ?? 0) + 1;
   }
-  assert.deepEqual(differ, NAMES_DIFFER);
 });
 
-test('a date field: 72 of the 90', async () => {
+test('a date field: all 90', async () => {
   const pkg = await load('w3-fields.docx');
   pkg.dateTimeZone = 'Australia/Melbourne';                            // a created time is shown in the zone of the Windows that made the text
   const ours = cases(PlainText.of(await Texts.of(pkg, { fields: 'update' })));
-  const words = word('w3-fields'), differ = {};
-  for (const { id, language } of picturesOf('w3-fields')) if (ours.get(id) !== words.get(id)) differ[language] = (differ[language] ?? 0) + 1;
-  assert.deepEqual(differ, { ...NAMES_DIFFER, 'ja-JP': 1 });
+  const words = word('w3-fields');
+  for (const { id, language, content } of picturesOf('w3-fields')) assert.equal(ours.get(id), words.get(id), `${language} ${content}`);
 });
 
-test('a month is in the form a date has it in only beside its day, in a control and a field alike', () => {
+test('a month is in the form a date has it in only after its day, in a control and a field alike', () => {
   const date = new Date(Date.UTC(2027, 1, 1)), clock = { year: 2027, month: 2, day: 1, hour: 0, minute: 0, second: 0 };
   for (const [language, withDay, alone] of [['pl-PL', 'lutego', 'luty'], ['ru-RU', 'февраля', 'февраль'], ['cs-CZ', 'února', 'únor'], ['uk-UA', 'лютого', 'лютий'],
     ['lt-LT', 'vasario', 'vasaris'], ['el-GR', 'Φεβρουαρίου', 'Φεβρουάριος'], ['fi-FI', 'helmikuu', 'helmikuu'], ['hr-HR', 'veljače', 'veljače'], ['de-DE', 'Februar', 'Februar']]) {
     for (const format of [(p) => formatDate(p, date, language), (p) => formatClock(p, clock, language)]) {
       assert.equal(format('d MMMM yyyy'), `1 ${withDay} 2027`);
       assert.equal(format('dd MMMM'), `01 ${withDay}`);
-      assert.equal(format('MMMM d'), `${withDay} 1`);
+      assert.equal(format('MMMM d'), `${language === 'lt-LT' ? withDay : alone} 1`);      // Lithuanian on either side
       assert.equal(format('MMMM yyyy'), `${alone} 2027`);
       assert.equal(format('MMMM'), alone);
     }
@@ -76,7 +71,7 @@ test('a month is in the form a date has it in only beside its day, in a control 
   // a weekday is no day of the month, and nor is a quoted d
   assert.match(formatDate("dddd 'd' MMMM", date, 'pl-PL'), / d luty$/);
   assert.match(formatClock("dddd 'd' MMMM", clock, 'pl-PL'), / d luty$/);
-  // every Greek month alone, whose name the runtime gives in a date's form
+  // every Greek month alone
   assert.deepEqual(Array.from({ length: 12 }, (_, m) => formatDate('MMMM', new Date(Date.UTC(2027, m, 1)), 'el-GR')), ['Ιανουάριος', 'Φεβρουάριος', 'Μάρτιος', 'Απρίλιος',
     'Μάιος', 'Ιούνιος', 'Ιούλιος', 'Αύγουστος', 'Σεπτέμβριος', 'Οκτώβριος', 'Νοέμβριος', 'Δεκέμβριος']);
 });
@@ -96,7 +91,7 @@ test('a language or a calendar of the machine\'s never shows: names the runtime 
   const german = on('de_DE.UTF-8');
   assert.deepEqual(german, on('en_AU.UTF-8'));
   assert.deepEqual([german[0], german[1], german[3]], Array(3).fill('Monday 1 February 2027'));
-  assert.match(german[2], /فوریه/);
+  assert.equal(german[2], 'دوشنبه 1 فوريه 2027');                      // the month with the Arabic yeh, as Word spells it
 });
 
 // ----------------------------------------------------------------- pkg.defaultLanguage

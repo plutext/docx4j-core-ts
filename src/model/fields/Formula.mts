@@ -3,7 +3,7 @@
 import type { FieldInstruction } from './FieldInstruction.mjs';
 import type { FieldContext } from './FieldContext.mjs';
 import type { NumberSymbols } from './NumberSymbols.mjs';
-import { applyGeneralSwitches, formatNumber } from './formattingSwitches.mjs';
+import { applyAfterPicture, applyGeneralSwitches, formatNumber } from './formattingSwitches.mjs';
 import { halfUp, isDigit, isLetter, isWhitespace, parseIntJava, trimJava } from './javaText.mjs';
 
 /** An error Word prints as the field's result. */
@@ -37,8 +37,9 @@ export function evaluateFormula(instruction: FieldInstruction, context: FieldCon
     throw e;
   }
   const picture = instruction.switchValue('\\#');
-  const value = picture ? formatNumber(picture, r.value, symbols) : formatDefault(r.value, r.decimals, r.grouping, symbols);
-  return applyGeneralSwitches(instruction, value, symbols, context.language);
+  const own = (): string => formatDefault(r.value, r.decimals, r.grouping, symbols);
+  return picture ? applyAfterPicture(instruction, '\\#', () => formatNumber(picture, r.value, symbols), symbols, context.language, own)
+    : applyGeneralSwitches(instruction, own(), symbols, context.language);
 }
 
 /** The expression: the instruction's text after `=`, up to its first switch. */

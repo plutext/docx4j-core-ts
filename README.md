@@ -670,8 +670,9 @@ result.warnings;                      // what couldn't be read, and where
 ```
 
 - A field shows its stored result, or under `fields: 'update'` what Word's update would give it: formulas, `IF`, `REF`, `SEQ`,
-  document properties, list numbers. Numbers are in the document's own symbols and dates in `pkg.dateTimeZone`. `\* Upper`
-  and the other capitals go by the field's language; `\* CardText` and the other number words are computed in English alone. A field that
+  document properties, list numbers. Numbers are in the document's own symbols, dates in `pkg.dateTimeZone`, and month and day names
+  are Word's own. `\* Upper` and the other capitals go by the field's language. Word's plain mistakes aren't copied, nor is the accent it
+  drops from a French capital ([the list](docs/change-requests/CR-042-the-language-policy.md#136-what-isnt-copied-from-word)). `\* CardText` and the other number words are computed in English alone. A field that
   needs a page layout, the clock or another file (`PAGE`, `DATE`, `INCLUDETEXT`) keeps its stored result. One the document
   never ends is ordinary text, its code too, as Word shows it; `field.no_end` in the warnings says where.
 - An equation is LaTeX between `$`. SmartArt's text comes after the paragraph holding it.

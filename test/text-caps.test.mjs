@@ -71,12 +71,19 @@ test('the dotted I is Turkish\'s and Azeri\'s, by the primary subtag in any case
   assert.equal(CaseMapping.upper('ı', 'en-US'), 'I');
 });
 
-test('Greek capitals have no accent where the run is Greek, and keep it in any other language (Word\'s round core-ts-language; CR-042 section 12)', () => {
+test('in Greece\'s Greek a small letter loses its accent, and a capital keeps the one it has (Word\'s rounds core-ts-language and core-ts-names; CR-042 sections 12 and 13)', () => {
   assert.equal(CaseMapping.upper('άνοιξη ΟΔΥΣΣΕΥΣ ώρα', 'el-GR'), 'ΑΝΟΙΞΗ ΟΔΥΣΣΕΥΣ ΩΡΑ');   // w4-case C030
   assert.equal(CaseMapping.upper('άνοιξη ΟΔΥΣΣΕΥΣ ώρα', 'en-US'), 'ΆΝΟΙΞΗ ΟΔΥΣΣΕΥΣ ΏΡΑ');   // C035
-  assert.equal(CaseMapping.upper('άέήίόύώ Άνοιξη', 'el'), 'ΑΕΗΙΟΥΩ ΑΝΟΙΞΗ');
-  assert.equal(CaseMapping.upper('ϊϋΐΰ', 'el-CY'), 'ΪΫΪΫ');                                 // a dialytika is no accent (not asked of Word)
-  assert.equal(CaseMapping.upper('ΐΰ', 'en-US'), 'ΐΰ');
+  assert.equal(CaseMapping.upper('άέήίόύώ Άνοιξη', 'el-GR'), 'ΑΕΗΙΟΥΩ ΆΝΟΙΞΗ');
+  for (const language of ['el', 'el-CY', 'en-US', 'fr-FR']) assert.equal(CaseMapping.upper('άνοιξη', language), 'ΆΝΟΙΞΗ', language);
+  for (const language of ['el-GR', 'el-CY', 'en-US']) assert.equal(CaseMapping.upper('ϊϋΐΰ', language), 'ΪΫΪΫ', language);      // a dialytika stays
+  assert.equal(CaseMapping.upper('café ñandú ü', 'el-GR'), 'CAFE ÑANDU Ü');
+  assert.equal(CaseMapping.upper('école été où', 'fr-FR'), 'ÉCOLE ÉTÉ OÙ');                 // where Word, by its user's option, has ECOLE ETE OU
+});
+
+test('the letters Word leaves as they are: polytonic Greek, Georgian and a few more (core-ts-names)', () => {
+  for (const text of ['ἀᾳῷ', 'ქართული', 'µſꭓ', 'ⅷ']) for (const language of ['el-GR', 'en-US', 'ka-GE']) assert.equal(CaseMapping.upper(text, language), text);
+  assert.equal(CaseMapping.upper('ⓐ', 'en-US'), 'Ⓐ');
 });
 
 test('Unicode\'s simple mapping, never the full mapping toUpperCase() is: the differences pinned', () => {
@@ -85,7 +92,7 @@ test('Unicode\'s simple mapping, never the full mapping toUpperCase() is: the di
   assert.equal(CaseMapping.upper('ﬁne', 'en-US'), 'ﬁNE');
   // U+1FB3: simple uppercase U+1FBC, the full mapping two letters
   assert.equal('ᾳ'.toUpperCase(), 'ΑΙ');
-  assert.equal(CaseMapping.upper('ᾳ', 'el-GR'), 'ᾼ');
+  assert.equal(CaseMapping.upper('ᾳ', 'el-GR'), 'ᾳ');                                       // Word leaves it
   // the titlecase digraph to its uppercase
   assert.equal(CaseMapping.upper('ǅ', 'en-US'), 'Ǆ');
   // a supplementary letter (Deseret)

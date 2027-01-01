@@ -5,7 +5,7 @@ import { formatInPicture, instantOfProperty, shortDateLongTime } from './dates.m
 import { NoFieldValueError, PropertyAbsentError } from './documentProperties.mjs';
 import type { FieldContext } from './FieldContext.mjs';
 import { FieldInstruction } from './FieldInstruction.mjs';
-import { applyAfterDate, applyFormattingSwitches } from './formattingSwitches.mjs';
+import { applyAfterPicture, applyFormattingSwitches } from './formattingSwitches.mjs';
 import { evaluateFormula } from './Formula.mjs';
 import { parseIntJava, trimJava } from './javaText.mjs';
 import { symbolFieldText } from './SymbolField.mjs';
@@ -54,7 +54,7 @@ const propertyDate = (property: string): Evaluator => (instruction, context) => 
   const { zone } = context.source;
   if (date === undefined) return undefined;
   const picture = instruction.switchValue('\\@');
-  return applyAfterDate(instruction, () => (picture ? formatInPicture(picture, date, context.language, zone) : shortDateLongTime(date, context.documentLanguage, zone)),
+  return applyAfterPicture(instruction, '\\@', () => (picture ? formatInPicture(picture, date, context.language, zone) : shortDateLongTime(date, context.documentLanguage, zone)),
     context.numberSymbols, context.language);
 };
 

@@ -9,7 +9,8 @@ import { TextBlock, TextComment, TextRun } from './TextResult.mjs';
 /**
  * The capitals Word shows for `w:caps`, written by the plain-text and Markdown writers (WD REQ-607; docx4j CR-069): each
  * code point mapped to its single uppercase code point (Unicode's simple mapping, Java's `Character.toUpperCase(int)`),
- * by the run's language, so that Turkish and Azeri `i` gives `İ` (U+0130) and a Greek `ά` gives `Α`; nothing expands, so `ß` stays `ß`, the
+ * by the run's language, so that Turkish and Azeri `i` gives `İ` (U+0130) and, in Greece's Greek, `ά` gives `Α`; the letters Word leaves as they are stay
+ * so, polytonic Greek and Georgian among them (CR-042 section 13); nothing expands, so `ß` stays `ß`, the
  * ligature `ﬁ` stays `ﬁ`, and `ǆ` gives `Ǆ`, not the titlecase `ǅ`. Measured in Word for Microsoft 365 on 31 October 2026
  * (docx4j's `caps-lang` probes, `test/text-extraction/suite/dpp/caps/`). Not `toUpperCase()` or `toLocaleUpperCase()`,
  * whose full mapping expands `ß` to `SS` and `ﬁ` to `FI`, which Word does not.
@@ -32,8 +33,8 @@ export const CaseMapping = {
 
   /**
    * A text in capitals by a language (`w:lang/@w:val`, a BCP 47 tag such as `tr-TR`; undefined for `DEFAULT_LANGUAGE`):
-   * each code point to its single uppercase code point, `i` to `İ` where the language is Turkish or Azeri, and without its
-   * accent where it is Greek (`άνοιξη` is `ΑΝΟΙΞΗ`: Word's round core-ts-language, CR-042 section 12). A code point
+   * each code point to its single uppercase code point, `i` to `İ` where the language is Turkish or Azeri, and a small letter without its
+   * accent where it is `el-GR` (`άνοιξη` is `ΑΝΟΙΞΗ`: CR-042 sections 12 and 13). A code point
    * whose uppercase would change its length in UTF-16 is kept (none at 15.0; the generator leaves such a pair out).
    */
   upper(text: string, language?: string): string {

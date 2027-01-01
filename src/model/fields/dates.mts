@@ -1,9 +1,11 @@
 // CR-012 phase 5a: a date field's text, as Word writes it (WD REQ-524): in a `\@` picture, docx4j's
 // FormattingSwitchHelper.formatDate over Java's SimpleDateFormat, and in none, its WindowsDateFormats (docx4j CR-089 phase
-// 10, measured in Word's rounds cr089-at1 to -at4). The month and day names are the runtime's (`Intl`), the Gregorian
+// 10, measured in Word's rounds cr089-at1 to -at4). The month and day names are Word's own (CR-042 section 13), the Gregorian
 // calendar's in ASCII digits whatever the language; AM and PM are Windows' own for it. Never the host's language.
 import { type WallClock, wallClockIn } from '../dateZone.mjs';
+import { primaryLanguageOf } from '../language.mjs';
 import { WINDOWS_DATE_FORMATS } from './windowsDateFormats.generated.mjs';
+import { WORD_DATE_NAMES } from './wordDateNames.generated.mjs';
 
 /** One culture's patterns: short date, long time, AM, PM. */
 interface Culture { readonly name: string; readonly shortDate: string; readonly longTime: string; readonly am: string; readonly pm: string }
@@ -46,52 +48,52 @@ function localeOf(lang: string): string {
   }
 }
 
-/** The short months of the languages whose own dates have a number there, so that `Intl` gives none (Word's Lithuanian ones have their stop). */
-const SHORT_MONTHS: Readonly<Record<string, string>> = {
-  fi: 'tammi helmi maalis huhti touko kesä heinä elo syys loka marras joulu',         // as newer runtimes have them; Node 18's hasn't
-  bg: 'яну фев март апр май юни юли авг сеп окт ное дек',
-  lt: 'saus. vas. kov. bal. geg. birž. liep. rugp. rugs. spal. lapkr. gruod.',
-};
+/** One language's names as Word writes them: its months alone and beside their day, its short months, its days of the week from Sunday. */
+interface Names { readonly months: string[]; readonly dated: string[]; readonly shortMonths: string[]; readonly days: string[]; readonly shortDays: string[] }
 
-/**
- * Whether a picture gives the day of the month, which puts a month's name in the form a date has it in (CR-042 section 9.2, Word's round
- * core-ts-language in 15 languages): Polish `1 lutego 2027`, but `luty 2027` and `luty`. Finnish never has it (`1 helmikuu`), and Croatian
- * always (`veljače 2027`).
- */
-function inDateForm(withDay: boolean, language: string): boolean {
-  return language === 'hr' || (withDay && language !== 'fi');
+let wordNames: Map<string, Names> | undefined;
+
+/** Word's own names of a language, where Word was asked: the tag's, else those of the first one asked that shares most of it (`en-SG`, `sr-Latn-BA`). */
+function wordNamesOf(lang: string): Names | undefined {
+  if (wordNames === undefined) {
+    wordNames = new Map();
+    for (const row of WORD_DATE_NAMES.split('\n')) {
+      const [tags, ...columns] = row.split('\t') as [string, ...string[]];
+      const [months, dated, shortMonths, days, shortDays] = columns.map((c) => c.split('|')) as [string[], string[], string[], string[], string[]];
+      const names = { months, dated: dated.length === 1 ? months : dated, shortMonths, days, shortDays };
+      for (const tag of tags.split(' ')) wordNames.set(tag.toLowerCase(), names);
+    }
+  }
+  const subtags = lang.trim().replace(/_/g, '-').toLowerCase().split('-');
+  for (let n = subtags.length; n > 0; n--) {
+    const start = subtags.slice(0, n).join('-');
+    const own = wordNames.get(start);
+    if (own !== undefined) return own;
+    for (const [tag, names] of wordNames) if (tag.startsWith(`${start}-`)) return names;
+  }
+  return undefined;
 }
 
 /**
- * A month's or weekday's name in a language as Word writes it, `withDay` where the picture has the day of the month too (Lithuanian
- * `1 vasario`, `vasaris`). Thai's are English, as Word has them in fields and date controls alike.
+ * A month's or weekday's name in a language as Word writes it, in a field and a date control alike (CR-042 section 13): Word's own, from its
+ * rounds, in the form a month has beside its day where `dated` (Polish `1 lutego`, `luty`). In a language Word wasn't asked about, the
+ * runtime's, as it stands alone, and English where the runtime hasn't it either.
  */
-export function nameOf(clock: WallClock, part: 'month' | 'weekday', length: 'long' | 'short', lang: string, withDay = true): string {
-  const language = lang.split('-')[0]!.toLowerCase();
-  if (language === 'th') return nameOf(clock, part, length, EN_US.name, withDay);
-  const shortMonth = part === 'month' && length === 'short';
-  const known = shortMonth ? SHORT_MONTHS[language] : undefined;
-  if (known !== undefined) return known.split(' ')[clock.month - 1]!;
+function nameOf(clock: WallClock, part: 'month' | 'weekday', length: 'long' | 'short', lang: string, dated = false): string {
   const date = new Date(Date.UTC(2000, clock.month - 1, clock.day));
   date.setUTCFullYear(clock.year);
-  const base = { timeZone: 'UTC', calendar: 'gregory', numberingSystem: 'latn' } as Intl.DateTimeFormatOptions;
-  const locale = localeOf(lang);
-  const partsOf = (options: Intl.DateTimeFormatOptions): Intl.DateTimeFormatPart[] => new Intl.DateTimeFormat(locale, { ...base, ...options }).formatToParts(date);
-  const alone = part === 'month' ? { month: length } : { weekday: length };
-  // a long month with no day: the month alone, but in Greek, whose name alone the runtime has in a date's form and by a year in its own
-  const beside = part === 'month' && length === 'long' && !inDateForm(withDay, language) ? { ...(language === 'el' && { year: 'numeric' as const }) }
-    : { day: 'numeric' as const, ...(part === 'weekday' && { month: length }) };
-  const inDate = partsOf({ ...alone, ...beside }).find((p) => p.type === part)?.value ?? '';
-  // where a date has the month as a number and its sign apart (Japanese 2月), the month alone, all of it
-  const name = inDate === '' || /^\d+$/.test(inDate) ? partsOf(alone).map((p) => p.value).join('') : inDate;
-  // Word's abbreviated months carry no full stop; the picture supplies the punctuation (docx4j 17.1.0)
-  return shortMonth ? name.replace(/\.+$/, '') : name;
+  const names = wordNamesOf(lang);
+  if (names !== undefined) {
+    if (part === 'weekday') return (length === 'long' ? names.days : names.shortDays)[date.getUTCDay()]!;
+    return (length === 'short' ? names.shortMonths : dated ? names.dated : names.months)[date.getUTCMonth()]!;
+  }
+  return new Intl.DateTimeFormat(localeOf(lang), { timeZone: 'UTC', calendar: 'gregory', numberingSystem: 'latn', [part]: length } as Intl.DateTimeFormatOptions).format(date);
 }
 
 const pad = (n: number, width: number): string => String(n).padStart(width, '0');
 
 /** The AM or PM of a language: Windows' (de-DE's are empty), else the runtime's, in capitals. */
-export function designator(clock: WallClock, lang: string): string {
+function designator(clock: WallClock, lang: string): string {
   const culture = cultureOf(lang);
   if (culture !== undefined) return clock.hour < 12 ? culture.am : culture.pm;
   const locale = localeOf(lang);
@@ -111,30 +113,38 @@ export function formatInPicture(picture: string, date: Date, lang: string | unde
 
 /** The same, of a wall clock already read (a date parsed from a text, which names no zone). */
 export function formatClock(picture: string, clock: WallClock, lang = EN_US.name): string {
-  let out = '';
-  const items = itemsOf(picture);
-  const withDay = items.some((item) => 'field' in item && item.field[0] === 'd' && item.field.length <= 2);
-  for (const item of items) {
-    if ('literal' in item) {
-      out += item.literal;
-      continue;
-    }
-    const n = item.field.length;
-    switch (item.field[0]) {
-      case 'M': out += n >= 3 ? nameOf(clock, 'month', n >= 4 ? 'long' : 'short', lang, withDay) : pad(clock.month, n); break;
-      case 'd': out += n === 3 || n === 4 ? nameOf(clock, 'weekday', n === 4 ? 'long' : 'short', lang) : pad(clock.day, n); break;
-      case 'y': out += n === 2 ? pad(clock.year % 100, 2) : pad(clock.year, n); break;
-      case 'H': out += pad(clock.hour, n); break;
-      case 'h': out += pad(clock.hour % 12 === 0 ? 12 : clock.hour % 12, n); break;
-      case 'm': out += pad(clock.minute, n); break;
-      case 's': out += pad(clock.second, n); break;
-      default: out += designator(clock, lang);
-    }
-  }
-  return out;
+  return writeItems(itemsOf(picture), clock, lang);
 }
 
-type PictureItem = { readonly literal: string } | { readonly field: string };
+/** An item of a picture: text as it stands, or a run of one letter that stands for a part of the date (`a` for AM or PM). */
+export type PictureItem = { readonly literal: string } | { readonly field: string };
+
+/**
+ * A picture's items written for a date, as Word writes them in a field and a date control alike. A month is in the form it has beside its day
+ * only where the day comes before it in the picture, whatever stands between (`1 2027 lutego`, but `luty 1`); in Lithuanian, either side. In French
+ * the first of a month is `1er` before its long name: `1er avril`, `1 avr.`. In Arabic and Persian a comma is theirs, `،` (the round core-ts-language).
+ */
+export function writeItems(items: readonly PictureItem[], clock: WallClock, lang: string): string {
+  const language = primaryLanguageOf(lang);
+  const fields = items.map((item) => ('field' in item ? item.field : ''));
+  const firstDay = fields.findIndex((f) => f === 'd' || f === 'dd');
+  return items.map((item, i) => {
+    if ('literal' in item) return language === 'ar' || language === 'fa' ? item.literal.replace(/,/g, '\u060c') : item.literal;
+    const n = item.field.length;
+    switch (item.field[0]) {
+      case 'M': return n >= 3 ? nameOf(clock, 'month', n >= 4 ? 'long' : 'short', lang, firstDay >= 0 && (firstDay < i || language === 'lt')) : pad(clock.month, n);
+      case 'd':
+        if (n === 3 || n === 4) return nameOf(clock, 'weekday', n === 4 ? 'long' : 'short', lang);
+        return n === 1 && clock.day === 1 && language === 'fr' && /^M{4}/.test(fields.slice(i + 1).find((f) => f !== '') ?? '') ? '1er' : pad(clock.day, n);
+      case 'y': return n === 2 ? pad(clock.year % 100, 2) : pad(clock.year, n);
+      case 'H': return pad(clock.hour, n);
+      case 'h': return pad(clock.hour % 12 === 0 ? 12 : clock.hour % 12, n);
+      case 'm': return pad(clock.minute, n);
+      case 's': return pad(clock.second, n);
+      default: return designator(clock, lang);
+    }
+  }).join('');
+}
 
 /** Word's picture letters, whichever case it takes them in, as the field each names: `M` (month), `d`, `y`, `H`, `h`, `m`, `s`. */
 const LETTERS: Readonly<Record<string, string>> = { M: 'M', d: 'd', D: 'd', y: 'y', Y: 'y', H: 'H', h: 'h', m: 'm', s: 's' };

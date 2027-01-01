@@ -90,16 +90,18 @@ test('the evaluators give docx4j\'s answer to each of 3,000 instructions, in "."
   const bookmarks = { x: '5', words: 'abc', greeting: 'Hello World', big: '1234567.891', neg: '-2.5', comma: '1,234.5' };
   for (const [column, name] of [[1, 'symbols-point.docx'], [2, 'symbols-comma.docx']]) {
     const evaluate = await evaluator(await WordprocessingMLPackage.load(bytes(name)), bookmarks);
-    // Word's own rules since, where docx4j had others (CR-012 section 38, CR-042 section 12), each told from the code and both answers:
+    // Word's own rules since, where docx4j had others (CR-012 section 38, CR-042 sections 12 and 13), each told from the code and both answers:
     const same = (here, there) => here.trimEnd().toLowerCase() === there.toLowerCase();
     const byWord = ([code], here, there) =>
       (/\\\* *\S*caps?\b/i.test(code) && same(here, there))                    // the rest of a word kept, and spaces at the end
       || (/^ ?CREATEDATE .*\\\* Upper/.test(code) && same(here, there))         // a date's own switches
-      || (/\\\* (ROMAN|Arabic|alphabetic)/.test(code) && /^\s*0*[1-9]|^0[1-9]/.test(there) && /^([IVXLCDM]+|[a-z]|\d+)$/.test(here))   // a number format's name in any case
+      // a number format writes the field's own number, rounded, whatever its name's case; a text of several numbers keeps the stored result
+      || (/\\\* *(ROMAN|ARABIC|ALPHABETIC)/i.test(code) && (/^(Error! Number cannot be represented in specified format\.| |-?\d+|[ivxlcdm]+|[a-z]+)$/i.test(here)
+        || (here === '\u2400' && /\\@|DOCPROPERTY Day|\d[-/]\d/.test(code))))
       || (code === 'IF 5 >= nope \\* Upper no \\* Lower' && same(here, there));  // two switches, in order
     const differ = rows.map((row) => [row, evaluate(row[0]) ?? '\u2400']).filter(([row, here]) => here !== row[column]);
     assert.deepEqual(differ.filter(([row, here]) => !byWord(row, here, row[column])).map(([row, here]) => `${row[0]}: docx4j ${row[column]}, here ${here}`), [], name);
-    assert.equal(differ.length, column === 1 ? 63 : 62, name);
+    assert.equal(differ.length, column === 1 ? 186 : 170, name);
   }
 });
 
@@ -128,7 +130,7 @@ test('a field\'s \\* switches beside an apostrophe or a quotation mark, two and 
   assert.equal(result('CREATEDATE \\* MERGEFORMAT \\@ "d MMMM yyyy" \\* Upper'), 'ERROR! PICTURE SWITCH MUST BE FIRST FORMATTING SWITCH.');
 });
 
-test('what a field\'s \\* switches do that no Word file has: the order, the cents, and a number in words left as Word stored it (CR-042 section 12)', async () => {
+test('what a field\'s \\* switches do that no Word file has: the order, a picture Word refuses, several numbers in a text, and a number in words left as Word stored it (CR-042 sections 12 and 13)', async () => {
   const evaluate = await evaluator(await WordprocessingMLPackage.load(bytes('symbols-point.docx')), { words: 'abc' });
   for (const [instr, result] of [
     ['QUOTE "one TWO" \\* MERGEFORMAT \\* Upper', 'ONE TWO'],                // MERGEFORMAT changes no text, wherever it stands
@@ -139,8 +141,10 @@ test('what a field\'s \\* switches do that no Word file has: the order, the cent
     ['=1,000*2 \\* cardtext', 'two thousand'],                             // a grouped value is a number, and the switch takes any case
     ['=999999 \\* CardText', 'nine hundred ninety-nine thousand nine hundred ninety-nine'],
     ['REF words \\* CardText', 'abc'],
-    ['=1,000 \\* roman', 'm'], ['=1,000 \\* Arabic', '1,000'], ['=2.5 \\* Roman', '2.5'], ['=0 \\* alphabetic', '0'], ['=781 \\* alphabetic', '781'], ['=255 \\* hex', 'FF'],
-    ['=-5 \\* CardText', undefined], ['=2.5 \\* OrdText', undefined], ['=1000000 \\* CardText', undefined], ['=-5 \\* DollarText', undefined],
+    ['=1,000 \\* roman', 'm'], ['=1,000 \\* Arabic', '1000'], ['=255 \\* hex', 'FF'], ['=12 \\* arabicdash', '- 12 -'],
+    ['QUOTE "3 cats and 4 dogs" \\* Arabic', '7'],                        // added up, as Word does a date's
+    ['QUOTE "13/04/2013" \\* Arabic', undefined],                        // with a sign between them nobody knows, and the field keeps its stored result
+    ['=1/0 \\* CardText', '!Zero Divide'],
   ]) assert.equal(evaluate(instr), result, instr);
 
   // English words only: in any other language the field keeps the result Word stored; digits and letters are computed there
@@ -248,13 +252,11 @@ test('docx4j\'s NumberSymbolsWordTest: numbers in the document\'s symbols as Wor
 });
 
 test('a date\'s names are in the language of the field\'s own runs, its default form the document\'s language\'s (REQ-524), as Word 365 writes them', async () => {
-  // Word's Persian month is spelt with the Arabic yeh, and its comma is U+060C; docx4j's names differ alike
-  const persian = 'شنبه, 3 فوریه 2024';
   // with no language in the document Word writes its machine's form, which no reader can know: en-US's here, the WD's rule
   const enUS = '2/3/2024 3:05:00 PM';
-  assert.deepEqual(await numbersAndDates('at22-dates', 'au-at22'), { D01: enUS, D02: enUS, D07: persian });
-  assert.deepEqual(await numbersAndDates('at31-dates-theme-de', 'au-at31'), { D01: enUS, D02: enUS, D07: persian });
-  assert.deepEqual(await numbersAndDates('at32-dates-defaults-de', 'au-at32'), { D07: persian });
+  assert.deepEqual(await numbersAndDates('at22-dates', 'au-at22'), { D01: enUS, D02: enUS });
+  assert.deepEqual(await numbersAndDates('at31-dates-theme-de', 'au-at31'), { D01: enUS, D02: enUS });
+  assert.deepEqual(await numbersAndDates('at32-dates-defaults-de', 'au-at32'), {});
 });
 
 test('docx4j\'s ExpressionProbeWordTest: 115 formulas, comparisons and conditions as Word 365 computes them', async () => {
