@@ -1,0 +1,252 @@
+C001	REF b0 \* Caps	in the 'USA'
+C002	QUOTE "in the 'USA'" \* Caps	in the 'USA'
+C003	REF b1 \* Caps	'USA'
+C004	QUOTE "'USA'" \* Caps	'USA'
+C005	REF b2 \* Caps	in the USA'
+C006	QUOTE "in the USA'" \* Caps	in the USA'
+C007	REF b3 \* Caps	in the 'USA
+C008	QUOTE "in the 'USA" \* Caps	in the 'USA
+C009	REF b4 \* Caps	the 'USA' today
+C010	QUOTE "the 'USA' today" \* Caps	the 'USA' today
+C011	REF b5 \* Caps	the 'USA today
+C012	QUOTE "the 'USA today" \* Caps	the 'USA today
+C013	REF b6 \* Caps	in the 'USA'.
+C014	QUOTE "in the 'USA'." \* Caps	in the 'USA'.
+C015	REF b7 \* Caps	USA'
+C016	QUOTE "USA'" \* Caps	USA'
+C017	REF b8 \* Caps	'usa' usa
+C018	QUOTE "'usa' usa" \* Caps	'usa' usa
+C019	REF b9 \* Caps	in the 'usa'
+C020	QUOTE "in the 'usa'" \* Caps	in the 'usa'
+C021	REF b10 \* Caps	in the ''USA''
+C022	QUOTE "in the ''USA''" \* Caps	in the ''USA''
+C023	REF b11 \* Caps	the DOGS'
+C024	QUOTE "the DOGS'" \* Caps	the DOGS'
+C025	REF b12 \* Caps	the DOGS' tails
+C026	QUOTE "the DOGS' tails" \* Caps	the DOGS' tails
+C027	REF b13 \* Caps	the dogs'
+C028	QUOTE "the dogs'" \* Caps	the dogs'
+C029	REF b14 \* Caps	the NASA'S
+C030	QUOTE "the NASA'S" \* Caps	the NASA'S
+C031	REF b15 \* Caps	the NASA'S end
+C032	QUOTE "the NASA'S end" \* Caps	the NASA'S end
+C033	REF b16 \* Caps	the O'NEIL
+C034	QUOTE "the O'NEIL" \* Caps	the O'NEIL
+C035	REF b17 \* Caps	the O'NEIL'
+C036	QUOTE "the O'NEIL'" \* Caps	the O'NEIL'
+C037	REF b18 \* Caps	rock 'n' ROLL
+C038	QUOTE "rock 'n' ROLL" \* Caps	rock 'n' ROLL
+C039	REF b19 \* Caps	rock 'N' roll
+C040	QUOTE "rock 'N' roll" \* Caps	rock 'N' roll
+C041	REF b20 \* Caps	'twas 'TWAS
+C042	QUOTE "'twas 'TWAS" \* Caps	'twas 'TWAS
+C043	REF b21 \* Caps	'ONE' 'TWO'
+C044	QUOTE "'ONE' 'TWO'" \* Caps	'ONE' 'TWO'
+C045	REF b22 \* Caps	ONE TWO'
+C046	QUOTE "ONE TWO'" \* Caps	ONE TWO'
+C047	REF b23 \* Caps	ONE TWO.
+C048	QUOTE "ONE TWO." \* Caps	ONE TWO.
+C049	REF b24 \* Caps	ONE TWO 
+C050	QUOTE "ONE TWO " \* Caps	ONE TWO 
+C051	REF b25 \* Caps	'ONE two'
+C052	QUOTE "'ONE two'" \* Caps	'ONE two'
+C053	REF b26 \* Caps	the 'mACBOOK'
+C054	QUOTE "the 'mACBOOK'" \* Caps	the 'mACBOOK'
+C055	REF b27 \* Caps	it's IT'S'
+C056	QUOTE "it's IT'S'" \* Caps	it's IT'S'
+C057	REF b28 \* Caps	in the ‘USA’
+C058	QUOTE "in the ‘USA’" \* Caps	in the ‘USA’
+C059	REF b29 \* Caps	in the USA’
+C060	QUOTE "in the USA’" \* Caps	in the USA’
+C061	REF b30 \* Caps	the ‘USA’ today
+C062	QUOTE "the ‘USA’ today" \* Caps	the ‘USA’ today
+C063	REF b31 \* Caps	‘USA’
+C064	QUOTE "‘USA’" \* Caps	‘USA’
+C065	REF b32 \* Caps	the DOGS’
+C066	QUOTE "the DOGS’" \* Caps	the DOGS’
+C067	REF b33 \* Caps	the DOGS’ tails
+C068	QUOTE "the DOGS’ tails" \* Caps	the DOGS’ tails
+C069	REF b34 \* Caps	o’neil O’NEIL mary
+C070	QUOTE "o’neil O’NEIL mary" \* Caps	o’neil O’NEIL mary
+C071	REF b35 \* Caps	the O’NEIL
+C072	QUOTE "the O’NEIL" \* Caps	the O’NEIL
+C073	REF b36 \* Caps	the ’USA
+C074	QUOTE "the ’USA" \* Caps	the ’USA
+C075	REF b37 \* Caps	‘one’ two
+C076	QUOTE "‘one’ two" \* Caps	‘one’ two
+C077	REF b38 \* Caps	in the “USA”
+C078	REF b39 \* Caps	in the "USA"
+C079	REF b40 \* Caps	in the (USA)
+C080	QUOTE "in the (USA)" \* Caps	in the (USA)
+C081	REF b41 \* Caps	in the `USA`
+C082	QUOTE "in the `USA`" \* Caps	in the `USA`
+C083	REF b42 \* Caps	the USA´
+C084	QUOTE "the USA´" \* Caps	the USA´
+C085	REF b43 \* Caps	the USAʼ
+C086	QUOTE "the USAʼ" \* Caps	the USAʼ
+C087	REF b44 \* Caps	the ʼUSA end
+C088	QUOTE "the ʼUSA end" \* Caps	the ʼUSA end
+C089	REF b45 \* Caps	one'TWO three
+C090	QUOTE "one'TWO three" \* Caps	one'TWO three
+C091	REF b46 \* Caps	one' TWO'
+C092	QUOTE "one' TWO'" \* Caps	one' TWO'
+C093	REF b47 \* Caps	the 2ND'
+C094	QUOTE "the 2ND'" \* Caps	the 2ND'
+C095	REF b48 \* FirstCap	'usa' today
+C096	REF b49 \* FirstCap	‘usa’ today
+C097	REF b50 \* FirstCap	''usa
+C098	REF b51 \* FirstCap	“usa” today
+C099	REF b52 \* FirstCap	(’usa)
+C100	REF b53 \* Caps	one TWO three
+C101	REF b53 \* Caps \* FirstCap	one TWO three
+C102	REF b53 \* Caps \* Upper	one TWO three
+C103	REF b53 \* Caps \* Lower	one TWO three
+C104	REF b53 \* MERGEFORMAT \* Caps	one TWO three
+C105	REF b53 \* Caps \* MERGEFORMAT	one TWO three
+C106	REF b53 \* CHARFORMAT \* Caps	one TWO three
+C107	REF b53 \* Caps \* CHARFORMAT	one TWO three
+C108	REF b53 \* FirstCap	one TWO three
+C109	REF b53 \* FirstCap \* Caps	one TWO three
+C110	REF b53 \* FirstCap \* Upper	one TWO three
+C111	REF b53 \* FirstCap \* Lower	one TWO three
+C112	REF b53 \* MERGEFORMAT \* FirstCap	one TWO three
+C113	REF b53 \* FirstCap \* MERGEFORMAT	one TWO three
+C114	REF b53 \* CHARFORMAT \* FirstCap	one TWO three
+C115	REF b53 \* FirstCap \* CHARFORMAT	one TWO three
+C116	REF b53 \* Upper	one TWO three
+C117	REF b53 \* Upper \* Caps	one TWO three
+C118	REF b53 \* Upper \* FirstCap	one TWO three
+C119	REF b53 \* Upper \* Lower	one TWO three
+C120	REF b53 \* MERGEFORMAT \* Upper	one TWO three
+C121	REF b53 \* Upper \* MERGEFORMAT	one TWO three
+C122	REF b53 \* CHARFORMAT \* Upper	one TWO three
+C123	REF b53 \* Upper \* CHARFORMAT	one TWO three
+C124	REF b53 \* Lower	one TWO three
+C125	REF b53 \* Lower \* Caps	one TWO three
+C126	REF b53 \* Lower \* FirstCap	one TWO three
+C127	REF b53 \* Lower \* Upper	one TWO three
+C128	REF b53 \* MERGEFORMAT \* Lower	one TWO three
+C129	REF b53 \* Lower \* MERGEFORMAT	one TWO three
+C130	REF b53 \* CHARFORMAT \* Lower	one TWO three
+C131	REF b53 \* Lower \* CHARFORMAT	one TWO three
+C132	REF b53 \* Upper \* Lower \* Caps	one TWO three
+C133	REF b53 \* Caps \* Upper \* FirstCap	one TWO three
+C134	REF b53 \* Lower \* Upper \* Caps	one TWO three
+C135	REF b53 \* Upper \* MERGEFORMAT \* Caps	one TWO three
+C136	REF b53 \* Lower \* FirstCap \* MERGEFORMAT	one TWO three
+C137	REF b53 \* Upper \* Upper	one TWO three
+C138	REF b54 \* Caps	ONE TWO
+C139	REF b54 \* Caps \* FirstCap	ONE TWO
+C140	REF b54 \* Caps \* Upper	ONE TWO
+C141	REF b54 \* Caps \* Lower	ONE TWO
+C142	REF b54 \* MERGEFORMAT \* Caps	ONE TWO
+C143	REF b54 \* Caps \* MERGEFORMAT	ONE TWO
+C144	REF b54 \* CHARFORMAT \* Caps	ONE TWO
+C145	REF b54 \* Caps \* CHARFORMAT	ONE TWO
+C146	REF b54 \* FirstCap	ONE TWO
+C147	REF b54 \* FirstCap \* Caps	ONE TWO
+C148	REF b54 \* FirstCap \* Upper	ONE TWO
+C149	REF b54 \* FirstCap \* Lower	ONE TWO
+C150	REF b54 \* MERGEFORMAT \* FirstCap	ONE TWO
+C151	REF b54 \* FirstCap \* MERGEFORMAT	ONE TWO
+C152	REF b54 \* CHARFORMAT \* FirstCap	ONE TWO
+C153	REF b54 \* FirstCap \* CHARFORMAT	ONE TWO
+C154	REF b54 \* Upper	ONE TWO
+C155	REF b54 \* Upper \* Caps	ONE TWO
+C156	REF b54 \* Upper \* FirstCap	ONE TWO
+C157	REF b54 \* Upper \* Lower	ONE TWO
+C158	REF b54 \* MERGEFORMAT \* Upper	ONE TWO
+C159	REF b54 \* Upper \* MERGEFORMAT	ONE TWO
+C160	REF b54 \* CHARFORMAT \* Upper	ONE TWO
+C161	REF b54 \* Upper \* CHARFORMAT	ONE TWO
+C162	REF b54 \* Lower	ONE TWO
+C163	REF b54 \* Lower \* Caps	ONE TWO
+C164	REF b54 \* Lower \* FirstCap	ONE TWO
+C165	REF b54 \* Lower \* Upper	ONE TWO
+C166	REF b54 \* MERGEFORMAT \* Lower	ONE TWO
+C167	REF b54 \* Lower \* MERGEFORMAT	ONE TWO
+C168	REF b54 \* CHARFORMAT \* Lower	ONE TWO
+C169	REF b54 \* Lower \* CHARFORMAT	ONE TWO
+C170	REF b54 \* Upper \* Lower \* Caps	ONE TWO
+C171	REF b54 \* Caps \* Upper \* FirstCap	ONE TWO
+C172	REF b54 \* Lower \* Upper \* Caps	ONE TWO
+C173	REF b54 \* Upper \* MERGEFORMAT \* Caps	ONE TWO
+C174	REF b54 \* Lower \* FirstCap \* MERGEFORMAT	ONE TWO
+C175	REF b54 \* Upper \* Upper	ONE TWO
+C176	REF b55 \* Caps	one two
+C177	REF b55 \* Caps \* FirstCap	one two
+C178	REF b55 \* Caps \* Upper	one two
+C179	REF b55 \* Caps \* Lower	one two
+C180	REF b55 \* MERGEFORMAT \* Caps	one two
+C181	REF b55 \* Caps \* MERGEFORMAT	one two
+C182	REF b55 \* CHARFORMAT \* Caps	one two
+C183	REF b55 \* Caps \* CHARFORMAT	one two
+C184	REF b55 \* FirstCap	one two
+C185	REF b55 \* FirstCap \* Caps	one two
+C186	REF b55 \* FirstCap \* Upper	one two
+C187	REF b55 \* FirstCap \* Lower	one two
+C188	REF b55 \* MERGEFORMAT \* FirstCap	one two
+C189	REF b55 \* FirstCap \* MERGEFORMAT	one two
+C190	REF b55 \* CHARFORMAT \* FirstCap	one two
+C191	REF b55 \* FirstCap \* CHARFORMAT	one two
+C192	REF b55 \* Upper	one two
+C193	REF b55 \* Upper \* Caps	one two
+C194	REF b55 \* Upper \* FirstCap	one two
+C195	REF b55 \* Upper \* Lower	one two
+C196	REF b55 \* MERGEFORMAT \* Upper	one two
+C197	REF b55 \* Upper \* MERGEFORMAT	one two
+C198	REF b55 \* CHARFORMAT \* Upper	one two
+C199	REF b55 \* Upper \* CHARFORMAT	one two
+C200	REF b55 \* Lower	one two
+C201	REF b55 \* Lower \* Caps	one two
+C202	REF b55 \* Lower \* FirstCap	one two
+C203	REF b55 \* Lower \* Upper	one two
+C204	REF b55 \* MERGEFORMAT \* Lower	one two
+C205	REF b55 \* Lower \* MERGEFORMAT	one two
+C206	REF b55 \* CHARFORMAT \* Lower	one two
+C207	REF b55 \* Lower \* CHARFORMAT	one two
+C208	REF b55 \* Upper \* Lower \* Caps	one two
+C209	REF b55 \* Caps \* Upper \* FirstCap	one two
+C210	REF b55 \* Lower \* Upper \* Caps	one two
+C211	REF b55 \* Upper \* MERGEFORMAT \* Caps	one two
+C212	REF b55 \* Lower \* FirstCap \* MERGEFORMAT	one two
+C213	REF b55 \* Upper \* Upper	one two
+C214	=121 \* CardText	
+C215	=121 \* Caps \* CardText	
+C216	=121 \* Upper \* CardText	
+C217	=121 \* CardText \* Upper \* Caps	
+C218	=121 \* CardText \* Upper \* Lower	
+C219	=121 \* MERGEFORMAT \* CardText \* Caps	
+C220	=121 \* CardText \* MERGEFORMAT \* Caps	
+C221	=121 \* roman	
+C222	=121 \* Roman	
+C223	=121 \* ROMAN	
+C224	=121 \* roman \* Upper	
+C225	=121 \* Roman \* Lower	
+C226	=121 \* Upper \* roman	
+C227	=121 \* Lower \* Roman	
+C228	=121 \* MERGEFORMAT \* roman	
+C229	=121 \* MERGEFORMAT \* Roman	
+C230	=121 \* roman \* MERGEFORMAT	
+C231	=121 \* roman \* Caps	
+C232	=121 \* roman \* FirstCap	
+C233	=121 \* ROMAN \* FirstCap	
+C234	=121 \* alphabetic \* Upper	
+C235	=121 \* ALPHABETIC \* Lower	
+C236	=121 \* MERGEFORMAT \* Arabic	
+C237	=121 \* Ordinal \* Upper	
+C238	=121 \* Upper \* Ordinal	
+C239	=121 \* CardText \* OrdText	
+C240	=121 \* roman \* Arabic	
+C241	=121 \* Hex \* Lower	
+C242	CREATEDATE \@ "d MMMM yyyy" \* Upper	
+C243	CREATEDATE \* Upper \@ "d MMMM yyyy"	
+C244	CREATEDATE \@ "d MMMM yyyy" \* Upper \* Caps	
+C245	CREATEDATE \@ "d MMMM yyyy" \* MERGEFORMAT \* Upper	
+C246	CREATEDATE \* MERGEFORMAT \@ "d MMMM yyyy" \* Upper	
+C247	DOCPROPERTY Title \* Caps	one TWO 'USA'
+C248	DOCPROPERTY Title \* Upper \* Caps	one TWO 'USA'
+C249	DOCPROPERTY Title \* Lower \* Caps	one TWO 'USA'
+C250	DOCPROPERTY Title \* Caps \* Upper	one TWO 'USA'
+C251	DOCPROPERTY Title \* MERGEFORMAT \* Upper	one TWO 'USA'
+C252	DOCPROPERTY Title \* Upper \* MERGEFORMAT	one TWO 'USA'

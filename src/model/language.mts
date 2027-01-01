@@ -32,6 +32,11 @@ export function assertLanguageTag(value: unknown): string {
   return tag;
 }
 
+/** A tag's first subtag, in small letters: `tr` for `tr-TR`, `az` for `az-Latn-AZ`; `''` where there is none. */
+export function primaryLanguageOf(language: string | undefined): string {
+  return (language ?? '').trim().split(/[-_]/, 1)[0]!.toLowerCase();
+}
+
 /**
  * The scripts, by ISO 15924 code, whose languages fill a slot of their own in a new document's `w:lang` and `w:themeFontLang`: the
  * portfolio's list for all three engines (its language policy, section 8.1; Jason, 2027-01-01), which follows the scripts Word gives

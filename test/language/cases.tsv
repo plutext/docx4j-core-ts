@@ -179,6 +179,51 @@ w3-fields	C087	date field	th-TH	CREATEDATE \@ "d MMM yyyy"
 w3-fields	C088	date field	th-TH	CREATEDATE \@ "dddd, d MMMM yyyy"
 w3-fields	C089	date field	th-TH	CREATEDATE \@ "MMMM"
 w3-fields	C090	date field	th-TH	CREATEDATE \@ "h:mm am/pm"
+w4-case	C001	case switch	tr-TR	QUOTE "istanbul ILIK ılık İZMİR" \* Upper
+w4-case	C002	case switch	tr-TR	QUOTE "istanbul ILIK ılık İZMİR" \* Lower
+w4-case	C003	case switch	tr-TR	QUOTE "istanbul ILIK ılık İZMİR" \* Caps
+w4-case	C004	case switch	tr-TR	QUOTE "istanbul ILIK ılık İZMİR" \* FirstCap
+w4-case	C005	w:caps	tr-TR	istanbul ILIK ılık İZMİR
+w4-case	C006	case switch	en-US	QUOTE "istanbul ILIK ılık İZMİR" \* Upper
+w4-case	C007	case switch	en-US	QUOTE "istanbul ILIK ılık İZMİR" \* Lower
+w4-case	C008	case switch	en-US	QUOTE "istanbul ILIK ılık İZMİR" \* Caps
+w4-case	C009	case switch	en-US	QUOTE "istanbul ILIK ılık İZMİR" \* FirstCap
+w4-case	C010	w:caps	en-US	istanbul ILIK ılık İZMİR
+w4-case	C011	case switch	az-Latn-AZ	QUOTE "istanbul ILIK" \* Upper
+w4-case	C012	case switch	az-Latn-AZ	QUOTE "istanbul ILIK" \* Lower
+w4-case	C013	case switch	az-Latn-AZ	QUOTE "istanbul ILIK" \* Caps
+w4-case	C014	case switch	az-Latn-AZ	QUOTE "istanbul ILIK" \* FirstCap
+w4-case	C015	w:caps	az-Latn-AZ	istanbul ILIK
+w4-case	C016	case switch	de-DE	QUOTE "straße GROSS öl" \* Upper
+w4-case	C017	case switch	de-DE	QUOTE "straße GROSS öl" \* Lower
+w4-case	C018	case switch	de-DE	QUOTE "straße GROSS öl" \* Caps
+w4-case	C019	case switch	de-DE	QUOTE "straße GROSS öl" \* FirstCap
+w4-case	C020	w:caps	de-DE	straße GROSS öl
+w4-case	C021	case switch	en-US	QUOTE "straße GROSS öl" \* Upper
+w4-case	C022	case switch	en-US	QUOTE "straße GROSS öl" \* Lower
+w4-case	C023	case switch	en-US	QUOTE "straße GROSS öl" \* Caps
+w4-case	C024	case switch	en-US	QUOTE "straße GROSS öl" \* FirstCap
+w4-case	C025	w:caps	en-US	straße GROSS öl
+w4-case	C026	case switch	el-GR	QUOTE "άνοιξη ΟΔΥΣΣΕΥΣ ώρα" \* Upper
+w4-case	C027	case switch	el-GR	QUOTE "άνοιξη ΟΔΥΣΣΕΥΣ ώρα" \* Lower
+w4-case	C028	case switch	el-GR	QUOTE "άνοιξη ΟΔΥΣΣΕΥΣ ώρα" \* Caps
+w4-case	C029	case switch	el-GR	QUOTE "άνοιξη ΟΔΥΣΣΕΥΣ ώρα" \* FirstCap
+w4-case	C030	w:caps	el-GR	άνοιξη ΟΔΥΣΣΕΥΣ ώρα
+w4-case	C031	case switch	en-US	QUOTE "άνοιξη ΟΔΥΣΣΕΥΣ ώρα" \* Upper
+w4-case	C032	case switch	en-US	QUOTE "άνοιξη ΟΔΥΣΣΕΥΣ ώρα" \* Lower
+w4-case	C033	case switch	en-US	QUOTE "άνοιξη ΟΔΥΣΣΕΥΣ ώρα" \* Caps
+w4-case	C034	case switch	en-US	QUOTE "άνοιξη ΟΔΥΣΣΕΥΣ ώρα" \* FirstCap
+w4-case	C035	w:caps	en-US	άνοιξη ΟΔΥΣΣΕΥΣ ώρα
+w4-case	C036	case switch	nl-NL	QUOTE "ijsselmeer IJMUIDEN" \* Upper
+w4-case	C037	case switch	nl-NL	QUOTE "ijsselmeer IJMUIDEN" \* Lower
+w4-case	C038	case switch	nl-NL	QUOTE "ijsselmeer IJMUIDEN" \* Caps
+w4-case	C039	case switch	nl-NL	QUOTE "ijsselmeer IJMUIDEN" \* FirstCap
+w4-case	C040	w:caps	nl-NL	ijsselmeer IJMUIDEN
+w4-case	C041	case switch	lt-LT	QUOTE "i̇̀ Ì Įj" \* Upper
+w4-case	C042	case switch	lt-LT	QUOTE "i̇̀ Ì Įj" \* Lower
+w4-case	C043	case switch	lt-LT	QUOTE "i̇̀ Ì Įj" \* Caps
+w4-case	C044	case switch	lt-LT	QUOTE "i̇̀ Ì Įj" \* FirstCap
+w4-case	C045	w:caps	lt-LT	i̇̀ Ì Įj
 w5-en-us	C001	list cardinalText	en-US (document)	0
 w5-en-us	C002	list cardinalText	en-US (document)	1
 w5-en-us	C003	list cardinalText	en-US (document)	2

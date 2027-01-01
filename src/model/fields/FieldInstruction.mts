@@ -92,6 +92,11 @@ export class FieldInstruction {
     return value ?? '';
   }
 
+  /** The value of every occurrence of the switch from a parameter on, in order, as `switchValue` gives one: `''` where it has none. */
+  switchValues(name: string, from = 0): string[] {
+    return this.parameters.flatMap((p, i) => (i >= from && p === name ? [this.valueAt(i + 1) ?? ''] : []));
+  }
+
   /** The parameter at the index with its quotes removed, or undefined where there is none or it is a switch. */
   valueAt(index: number): string | undefined {
     const p = this.parameters[index];

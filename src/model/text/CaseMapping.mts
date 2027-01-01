@@ -1,35 +1,15 @@
 // CR-012 section 24: the capitals Word shows for w:caps (WD REQ-607), docx4j's org.docx4j.model.text.CaseMapping
 // (its CR-069 phase 1, released in 17.3.5).
-import { CASE_MAPPING_UNICODE_VERSION, UPPERCASE_RUNS } from './caseMapping.generated.mjs';
+import { CASE_MAPPING_UNICODE_VERSION } from './caseMapping.generated.mjs';
 import { DEFAULT_LANGUAGE } from '../language.mjs';
+import { upperCase } from '../letterCase.mjs';
 import type { TextOptions } from './TextOptions.mjs';
 import { TextBlock, TextComment, TextRun } from './TextResult.mjs';
 
 /**
- * The code point's simple uppercase mapping, by binary search over the generated runs; itself where it has none: Java's
- * `Character.toUpperCase(int)` at Unicode 15.0, with no language (the inspector's face tests read it, CR-036 section 2.6.2).
- */
-export function upperOf(cp: number): number {
-  let lo = 0;
-  let hi = UPPERCASE_RUNS.length / 4 - 1;
-  while (lo <= hi) {
-    const mid = (lo + hi) >> 1;
-    const start = UPPERCASE_RUNS[mid * 4]!;
-    if (cp < start) {
-      hi = mid - 1;
-    } else if (cp > UPPERCASE_RUNS[mid * 4 + 1]!) {
-      lo = mid + 1;
-    } else {
-      return (cp - start) % UPPERCASE_RUNS[mid * 4 + 3]! === 0 ? cp + UPPERCASE_RUNS[mid * 4 + 2]! : cp;
-    }
-  }
-  return cp;
-}
-
-/**
  * The capitals Word shows for `w:caps`, written by the plain-text and Markdown writers (WD REQ-607; docx4j CR-069): each
  * code point mapped to its single uppercase code point (Unicode's simple mapping, Java's `Character.toUpperCase(int)`),
- * by the run's language, so that Turkish and Azeri `i` gives `İ` (U+0130); nothing expands, so `ß` stays `ß`, the
+ * by the run's language, so that Turkish and Azeri `i` gives `İ` (U+0130) and a Greek `ά` gives `Α`; nothing expands, so `ß` stays `ß`, the
  * ligature `ﬁ` stays `ﬁ`, and `ǆ` gives `Ǆ`, not the titlecase `ǅ`. Measured in Word for Microsoft 365 on 31 October 2026
  * (docx4j's `caps-lang` probes, `test/text-extraction/suite/dpp/caps/`). Not `toUpperCase()` or `toLocaleUpperCase()`,
  * whose full mapping expands `ß` to `SS` and `ﬁ` to `FI`, which Word does not.
@@ -52,18 +32,12 @@ export const CaseMapping = {
 
   /**
    * A text in capitals by a language (`w:lang/@w:val`, a BCP 47 tag such as `tr-TR`; undefined for `DEFAULT_LANGUAGE`):
-   * each code point to its single uppercase code point, `i` to `İ` where the language is Turkish or Azeri. A code point
+   * each code point to its single uppercase code point, `i` to `İ` where the language is Turkish or Azeri, and without its
+   * accent where it is Greek (`άνοιξη` is `ΑΝΟΙΞΗ`: Word's round core-ts-language, CR-042 section 12). A code point
    * whose uppercase would change its length in UTF-16 is kept (none at 15.0; the generator leaves such a pair out).
    */
   upper(text: string, language?: string): string {
-    if (text === '') return text;
-    const dotted = dottedI(language);
-    let out = '';
-    for (const ch of text) {
-      const cp = ch.codePointAt(0)!;
-      out += String.fromCodePoint(dotted && cp === 0x69 ? 0x130 : upperOf(cp));
-    }
-    return out;
+    return upperCase(text, language);
   },
 
   /** Whether a writer writes a run in capitals: a caps run, or a small-caps one under `small_caps: upper`. */
@@ -81,10 +55,3 @@ export const CaseMapping = {
     return item.blocks.map((b) => CaseMapping.written(b, options)).join('\n');
   },
 };
-
-/** Whether a language's capital of `i` is the dotted `İ`: Turkish and Azeri, as Java's own casing has it. */
-function dottedI(language: string | undefined): boolean {
-  if (language === undefined) return false;
-  const primary = language.trim().split(/[-_]/, 1)[0]!.toLowerCase();
-  return primary === 'tr' || primary === 'az';
-}

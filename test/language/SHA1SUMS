@@ -1,4 +1,4 @@
-925a557952eddb8878f237f4f8d54bde1d5efa01  cases.tsv
+7ee300ff45918d11f3eddfcb6ce6c6e1d34a060a  cases.tsv
 15cf20718812eca283c5b510fc999efc4c0a7c27  w1-ar-alone.docx
 9288f3ce668f8301ae446603d06f7f2474142030  w1-en.docx
 1af095927b0b346513cac8aa044fbdd79c9458f0  w1-en-ea-en.docx
@@ -16,5 +16,7 @@ a17e6245f4aa031c77af063b2dff64cbf4733709  w1-zhcn-ea.docx
 93138de144830dab5e30b8912d784935b538f494  w2-controls-word365.txt
 2974ea60cfdb7e4dbd1b21ca8836579bb7223e74  w3-fields.docx
 7c6f230a0c14ba4ec4fec094722cceb55c47ae08  w3-fields-word365.txt
+2c6fbf3673a35bf756f47c5f3244623a2aba0353  w4-case.docx
+2fed017c6ef44b1cc0dcdcdda915032faa332907  w4-case-word365.txt
 24ac6e9a8776b063fc0af9352357afd04a56ca60  w5-en-us.docx
 bda511d6f122db2f164bd5015915000fffff38c0  w5-en-us-word365.txt

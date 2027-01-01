@@ -19,7 +19,9 @@ What `test/fields.test.mjs` holds the text model's computed fields to. `SHA1SUMS
   each was run twice, opened silently, and gave the same both times (CR-012 section 36.9).
 
 - **`case-switches/`**: Word's round `core-ts-numfmt-2` (2027-01-01, the same build): 231 fields with `\* Caps` or `\* FirstCap`, `cases.tsv` saying what each is, with Word's
-  text save after it updated them (CR-012 section 38). Written by this package's session; run twice, the same both times.
+  text save after it updated them (CR-012 section 38). Written by this package's session; run twice, the same both times. And docx4j's round `caps-w1` (the same day and build), copied
+  unedited from its session: 252 fields, `caps-w1.tsv`, with Word's own save: `\* Caps` beside apostrophes and quotation marks, two and three `\*` switches, number formats and date pictures
+  among them (CR-042 section 12).
 
 `instructions.tsv` and `readings.tsv` were made against docx4j `4f78b9c15` in UTC and en-US, docx4j-core on the class path:
 

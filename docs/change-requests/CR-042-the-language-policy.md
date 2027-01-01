@@ -1,6 +1,6 @@
 # CR-042: A document's language, read and written by the portfolio's policy
 
-**Status:** Decided 2027-01-01. Phase 0 run and read (section 9), phases 1 and 2 built (section 10) and phase 3 (section 11) the same day, unreleased; phase 4 to come. Proposed the same day (Jason: "write a CR for implementing the language
+**Status:** Decided 2027-01-01. Phase 0 run and read (section 9), and all four phases built the same day, unreleased: 1 and 2 (section 10), 3 (section 11) and 4 (section 12). Proposed the same day (Jason: "write a CR for implementing the language
 policy"). Jason decided D2 first ("it all goes in 0.10.0"), then the rest as recommended ("yes to all, commit and push
 CR-042"): D1 (b), D3 (b), D4 no, D5 yes. So:
 - all four phases go in 0.10.0;
@@ -330,7 +330,7 @@ Jason: "yes" to building both, and to D6: a language that is East Asian or in a 
 **Phase 1.** `pkg.defaultLanguage` is on `OpcPackage`, and every row of section 2's table but the last three takes it. `src/model/language.mts` has the default and the tag's grammar, which the text option shares.
 - An option `default_language` given for a reading comes over it, `en-US` too; `toMap()` is unchanged. A package in a chunk is read by the outer one's.
 - **Dates.** `formatDate` and a field's picture share `nameOf` and `designator`. The month rule is section 9.2's, not section 3.1's: the genitive only where the picture has the day of the month, never in Finnish, always in Croatian; Thai in English; Japanese in
-  English in a control. Against Word: controls 73 of 90 (34 before), fields 72 (51). The 17 that differ in both are ru, hr, fa, ar and co names, for which a table read from Windows is in hand; the field's other is Japanese `MMM`.
+  English in a control. Against Word: controls 73 of 90 (34 before), fields 72 (51). The 17 that differ in both are ru, hr, fa, ar and co names, section 10.1's; the field's other is Japanese `MMM`.
 - Finnish short months are stated here (`helmi`), since Node 18's runtime has other names than the later ones and Word (found by CI after the push; mended with phase 3).
 - `Mapper.getDecisions` sorts by code unit, and the search's `Intl.Segmenter` is given `en`.
 
@@ -341,10 +341,20 @@ Jason: "yes" to building both, and to D6: a language that is East Asian or in a 
   whole document 20 pt. Where the document defines no default style, the source's now goes in as Word's plain one. (Before, a document with no styles part was given docx4j's Normal first. One with a styles part and no Normal had the fault.) An inserted table style takes Normal Table's margins as its own, since Word gives Word 365's Table Grid none without it (docx4j-python's round `cr047-c`, `grid365`).
 - Comments still add no styles part, as before.
 
-**Not done:** our own output through Word, which section 3.2 asks for before a release.
+**Our own output in Word** (the round `core-ts-styles-added`, 1 January 2027, which section 3.2 asks for): eight documents with no styles part, or with one that has no Normal, each given a heading, a list, a hyperlink, a table or an inserted package. Word opened every one silently and
+drew all that was there before in the same place and font as in the document unedited. The one exception was meant: Normal Table added by name moves the tables' text, so the comparison does see a change. Results: `~/claude-scratch-archive/core-ts/core-ts-styles-added-results/`.
 
 **Checked.** `language.test.mjs`: the two date files against Word, the month rule in nine languages and three pictures, a child process on a German locale, every reader and writer of a document that names no language, and six routes that add a style to a document with no
 styles part, in the session and after a reload.
+
+### 10.1 Windows' own month and day names aren't Word's
+
+They were read from a Windows 10 on 1 January 2027 (`~/claude-scratch-archive/core-ts/windows-names/`, 574 cultures) to mend the 17 dates that still differ. Against what Word wrote for February and Monday in the 15 languages:
+
+- **The same** in English, Polish, Czech, Lithuanian, Greek, German and Corsican, and the names in Persian.
+- **Otherwise:** Russian and Ukrainian (a capital Word doesn't have: `Февраль`, `Лют`), Finnish (`helmikuuta`), Croatian (`veljača` alone, `vlj` with no stop), Arabic (`فبراير` where Word has `شباط`), and Thai and a Japanese control, which Word writes in English.
+
+So the table isn't used. One month in 15 languages can't say which of its names are Word's; a Word round of all twelve months and seven days would.
 
 ## 11. Phase 3, built (1 January 2027)
 
@@ -369,3 +379,48 @@ Jason: "yes" to starting it. `createPackage` takes `language`, `eastAsianLanguag
 **Not done:** new documents in these languages through Word. W1's twelve files had the same attributes, written by hand.
 
 **Checked.** `language.test.mjs`: fourteen sets of options against the table, the refusals, 67 languages against the list, and the fonts, dates and capitals a new document is read with.
+
+## 12. Phase 4, built (1 January 2027)
+
+Jason: "yes" to building it with number words in English only.
+
+**Letters, by the language of the field's own runs** (section 9.4): `src/model/letterCase.mts`, which `w:caps` shares.
+
+| | In | Word and here |
+|---|---|---|
+| `\* Upper`, `Caps`, `FirstCap` of `i` | Turkish, Azeri | `İ` |
+| `\* Lower` of `I` | Turkish, Azeri | `ı` |
+| `\* Lower` of `İ` | every language | `i` |
+| `\* Upper` of `ß` | German | `SS`; in any other language `ß` stays |
+| `\* Upper` of `ά` | Greek | `Α`; in any other language `Ά` |
+| `\* Lower` of a word's last `Σ` | Greek | `ς`; in any other language `σ` |
+| `w:caps` of `ά` | Greek | `Α`, new. `ß` stays under `w:caps` in every language, as before |
+
+- `\* Caps` and `\* FirstCap` keep a Greek word's accent: `Άνοιξη`.
+- **The Greek `w:caps` changes text that released versions write**: `ΑΝΟΙΞΗ` where 0.9.0 has `ΆΝΟΙΞΗ`, in plain text and Markdown. REQ-607 doesn't say it yet.
+
+**Two `\*` switches in one field** are applied in order, each to what the one before it gave: `\* CardText \* Caps` is `One Hundred Twenty-One`. Here, as in docx4j, only the first was. A `\* MERGEFORMAT` changes no text, wherever it stands. docx4j's round `caps-w1` (252 fields, the same day) added:
+- A number format writes the field's own number, whatever came before it: `\* roman \* Arabic` is `121`.
+- `\* ROMAN` is as `Roman`. `\* alphabetic` is `qqqqq` for 121, `ALPHABETIC` `QQQQQ`, and `Hex` `79`.
+- A `CREATEDATE` or `SAVEDATE` has its `\*` switches applied: `15 JUNE 2026`. docx4j left them out, and so did this package.
+- A `\@` picture after a `\*` gives Word's `Error! Picture switch must be first formatting switch.`, and the switches after it are applied to that text.
+- `\* Caps` leaves `the NASA'S` as it is at the end of the text too, where `the O'NEIL` becomes `The O'neil`: a final `'S` counts as coming after the word. The letter apostrophe U+02BC ends a word.
+- `\* FirstCap` changes nothing where an apostrophe stands before the first letter, `'usa'`, and passes over an opening curly quotation mark, `‘Usa’`.
+
+**Numbers in words.** `\* CardText`, `\* OrdText`, `\* DollarText` and `\* Ordinal`, in English and in small letters: `one hundred twenty-one and 00/100`. `DollarText` writes the cents (ECMA-376's example: `=9.20+5.35` is `fourteen and 55/100`).
+
+**The field keeps the result Word stored** where its words can't be given:
+- in any language but English, so that a French field still reads `cent vingt et un`, and not in English;
+- a number Word wasn't asked about: below zero, with decimals (but for `DollarText`), or a million and over.
+
+A **list label** has no stored result, so in another language it is in English words, as before.
+
+**Not asked of Word:**
+- Greek: a capital that already has its accent (`Άνοιξη` under `w:caps`, `ΑΝΟΙΞΗ` here), a dialytika (kept here), and the old accents of polytonic Greek (kept);
+- French: whether `w:caps` keeps `É`. Word has an option for that, and this package keeps it;
+- a number in words below zero, with decimals, or a million and over, and the cents of `DollarText`;
+- `Alphabetic` past 780, and `Roman` and `Hex` past 32,766 (the value stays as it is), and any number format after a `\#` picture (docx4j's rule: the picture's text, where it is a plain whole number);
+- a `\#` picture after a `\*`, which is applied first here. Word's error may be for it too, but `\* MERGEFORMAT \# "0.00"` is common, so it waits for an answer;
+- a possessive with a curly apostrophe, taken as a straight one.
+
+**Checked.** All 45 of Word's case switches (`test/language/w4-case.docx`), all 294 numbers in words and ordinals (`w5-en-us.docx`), all 231 fields of the round `core-ts-numfmt-2`, where 220 were Word's before, and all 252 of `caps-w1`. Of docx4j's answers to 3,000 field codes, 63 (62 with a decimal comma) now differ, each by one of these rules.

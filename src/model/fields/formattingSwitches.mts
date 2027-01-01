@@ -2,33 +2,46 @@
 // CR-067, and CR-089's round 9 and phase 10 for a numeric picture, held there to Word's rounds cr089-p9 and -at1 to -at4).
 import type { FieldInstruction } from './FieldInstruction.mjs';
 import type { NumberSymbols } from './NumberSymbols.mjs';
-import { formatValue } from '../listnumbering/formats.mjs';
+import { DEFAULT_LANGUAGE, primaryLanguageOf } from '../language.mjs';
+import { capitalised, lowerCase, titleCase, upperCase } from '../letterCase.mjs';
+import { cardinalWords, formatValue, ordinal, ordinalWords } from '../listnumbering/formats.mjs';
 import { dateOfText, formatClock } from './dates.mjs';
 import { numberOf } from './Formula.mjs';
-import { halfEven, isDigit, parseDoubleJava, parseIntJava } from './javaText.mjs';
+import { halfEven, halfUp, isDigit, parseDoubleJava, parseIntJava } from './javaText.mjs';
 
 const NO_ARGUMENT = 'Error! Switch argument not specified.';
 
+/** Word's result where a field's `\@` comes after a `\*`. */
+const PICTURE_FIRST = 'Error! Picture switch must be first formatting switch.';
+
 /**
  * The field's switches applied to its value: `\@`, the names in `lang`, where the value is a date docx4j reads; else `\#`,
- * in the document's number symbols; then `\*`. Throws where a picture is one docx4j refuses.
+ * in the document's number symbols; then each `\*`, in `lang` too. Throws where a picture is one docx4j refuses, and is undefined
+ * where the field keeps its stored result (`applyGeneralSwitches`).
  */
-export function applyFormattingSwitches(instruction: FieldInstruction, value: string, symbols: NumberSymbols, lang: string | undefined): string {
+export function applyFormattingSwitches(instruction: FieldInstruction, value: string, symbols: NumberSymbols, lang: string | undefined): string | undefined {
   const datePicture = instruction.switchValue('\\@');
   if (datePicture === '') return NO_ARGUMENT;
   const clock = datePicture === undefined ? undefined : dateOfText(value);
-  if (clock !== undefined) {
-    value = formatClock(datePicture!, clock, lang);
-  } else {
-    const picture = instruction.switchValue('\\#');
-    if (picture === '') return NO_ARGUMENT;
-    if (picture !== undefined) {
-      const number = numberIn(instruction, value, symbols);
-      if (number === undefined) return '!Syntax Error';
-      value = formatNumber(picture, number, symbols);
-    }
+  if (clock !== undefined) return applyAfterDate(instruction, () => formatClock(datePicture!, clock, lang), symbols, lang);
+  const picture = instruction.switchValue('\\#');
+  if (picture === '') return NO_ARGUMENT;
+  if (picture !== undefined) {
+    const number = numberIn(instruction, value, symbols);
+    if (number === undefined) return '!Syntax Error';
+    value = formatNumber(picture, number, symbols);
   }
-  return applyGeneralSwitch(instruction, value);
+  return applyGeneralSwitches(instruction, value, symbols, lang);
+}
+
+/**
+ * A date as written, with the field's `\*` switches applied. Where its `\@` comes after a `\*`, Word's error stands in the date's place, and the
+ * `\*` switches after the `\@` are applied to that (docx4j's round caps-w1).
+ */
+export function applyAfterDate(instruction: FieldInstruction, date: () => string, symbols: NumberSymbols, lang: string | undefined): string | undefined {
+  const [format, picture] = ['\\*', '\\@'].map((name) => instruction.parameters.indexOf(name)) as [number, number];
+  return format >= 0 && format < picture ? applyGeneralSwitches(instruction, PICTURE_FIRST, symbols, lang, picture)
+    : applyGeneralSwitches(instruction, date(), symbols, lang);
 }
 
 /** A field's value as a number: a DOCPROPERTY's or MERGEFIELD's the first in its text (Word reads `€180,000.00 EUR` as one), any other's the whole text. */
@@ -46,43 +59,105 @@ function numberIn(instruction: FieldInstruction, value: string, symbols: NumberS
 // --- the general switch, \* ---------------------------------------------------------------------------
 
 /**
- * The field's `\*` switch alone. Its formats are docx4j's (`Caps`, `FirstCap`, `Upper`, `Lower`, `ARABIC`, `Roman`,
- * `roman`); any other leaves the value as it is, and so does a number format of a value that is no whole number, as the
- * standard has it (docx4j's gives `1`).
+ * The field's `\*` switches alone, those from the parameter `from` on, each applied to what the one before it gave, as Word applies them:
+ * `\* CardText \* Caps` is `One Hundred Twenty-One`. But a number format writes the field's own number, whatever came before it: `\* roman
+ * \* Arabic` is `121` (docx4j's round caps-w1); after a `\#` picture the number is the picture's, where that is a plain whole one, as docx4j has it. Undefined where the field keeps its stored result: a number in words that isn't
+ * written here (`inWords`).
  */
-export function applyGeneralSwitch(instruction: FieldInstruction, value: string): string {
-  const format = instruction.switchValue('\\*', true);
-  if (format === undefined) return value;
-  if (format === '') return NO_ARGUMENT;
-  const upper = format.toUpperCase();
-  if (upper.includes('CAPS')) return caps(value);
-  if (upper.includes('FIRSTCAP')) return firstCap(value);
-  if (upper.includes('UPPER')) return value.toUpperCase();
-  if (upper.includes('LOWER')) return value.toLowerCase();
-  const numFmt = format === 'ARABIC' ? 'decimal' : format === 'Roman' ? 'upperRoman' : format === 'roman' ? 'lowerRoman' : undefined;
-  const number = numFmt === undefined ? undefined : parseIntJava(value);
-  return number === undefined ? value : formatValue(numFmt, number);
+export function applyGeneralSwitches(instruction: FieldInstruction, value: string, symbols: NumberSymbols, language: string | undefined,
+  from = 0): string | undefined {
+  const formats = instruction.switchValues('\\*', from);
+  if (formats[0] === '') return NO_ARGUMENT;                           // a later one with no format is passed over, as docx4j does
+  const number = instruction.hasSwitch('\\#') ? parseIntJava(value) : numberOf(value, symbols);
+  let out: string | undefined = value;
+  for (const format of formats) {
+    const write = numberFormat(format);
+    if (write === undefined) {
+      if (out !== undefined) out = changeCase(format, out, language);
+    } else if (number !== undefined) {
+      out = write(number, value, language);
+    }
+  }
+  return out;
 }
 
-/** A word as `\* Caps` and `\* FirstCap` take one: letters and digits, with an apostrophe inside it. A hyphen, a slash or a bracket ends it. */
-const WORD = /[\p{L}\p{M}\p{N}]+(?:['\u2019][\p{L}\p{M}\p{N}]+)*/gu;
-const capital = (word: string): string => word.replace(/^./u, (c) => c.toUpperCase());
+/** A `\*` switch that changes letters, in any case: `Caps`, `FirstCap`, `Upper` and `Lower`, by the language of the field's own runs. Any other changes nothing. */
+function changeCase(format: string, value: string, language: string | undefined): string {
+  const upper = format.toUpperCase();
+  if (upper.includes('CAPS')) return caps(value, language);
+  if (upper.includes('FIRSTCAP')) return firstCap(value, language);
+  // Word's German capital of ß is SS in a field, and ß itself under w:caps
+  if (upper.includes('UPPER')) return upperCase(primaryLanguageOf(language) === 'de' ? value.replace(/ß/g, 'SS') : value, language);
+  if (upper.includes('LOWER')) return lowerCase(value, language);
+  return value;
+}
 
-/** `\* FirstCap` as Word 365 has it: the first word's first letter a capital, where it starts with one, and nothing else changed (CR-012 section 38). */
-function firstCap(value: string): string {
-  let first = true;
-  return value.replace(WORD, (word) => { const out = first ? capital(word) : word; first = false; return out; });
+/** How a number format writes a number, given the value's own text for one it has no form of; undefined where the field keeps its stored result. */
+type NumberWriter = (number: number, text: string, language: string | undefined) => string | undefined;
+
+/** The most the lists' Roman numerals and letters go to, so far as Word was asked. */
+const MOST: Readonly<Record<string, number>> = { ROMAN: 32766, ALPHABETIC: 780, HEX: 32766 };
+
+/**
+ * A `\*` switch that is a number format, in any case: `CardText`, `OrdText`, `DollarText` and `Ordinal` in words; `Arabic`, `Hex`, and `Roman` and
+ * `Alphabetic`, whose first letter says which case they are in. A number these four have no form of, 2.5 or -1, stays as it is, as the standard
+ * has it (docx4j's gives `1`).
+ */
+function numberFormat(format: string): NumberWriter | undefined {
+  const name = format.toUpperCase();
+  const words = IN_WORDS[name];
+  if (words !== undefined) return (number, _text, language) => inWords(words, number, language);
+  if (name === 'ARABIC') return (_number, text) => String(parseIntJava(text) ?? text);      // a grouped one stays so
+  const most = MOST[name];
+  if (most === undefined) return undefined;
+  const small = format[0] !== name[0];
+  const numFmt = name === 'HEX' ? 'hex' : name === 'ROMAN' ? small ? 'lowerRoman' : 'upperRoman' : small ? 'lowerLetter' : 'upperLetter';
+  return (number, text) => (Number.isInteger(number) && number >= 1 && number <= most ? formatValue(numFmt, number) : text);
+}
+
+/** The formats that write a number in a language's own words, each in English and in small letters, as Word's are (CR-042 section 9.5). */
+const IN_WORDS: Readonly<Record<string, (value: number) => string | undefined>> = {
+  CARDTEXT: (value) => (Number.isInteger(value) ? cardinalWords(value) : undefined),
+  ORDTEXT: (value) => (Number.isInteger(value) ? ordinalWords(value) : undefined),
+  ORDINAL: (value) => (Number.isInteger(value) ? ordinal(value) : undefined),
+  DOLLARTEXT: (value) => {                                             // the standard's 14.55: fourteen and 55/100
+    const [whole, cents] = halfUp(value, 2).split('.') as [string, string];
+    return `${cardinalWords(Number(whole))} and ${cents}/100`;
+  },
+};
+
+/**
+ * A number in words, in English. Undefined, so that the field keeps the result Word stored, in any other language, whose words
+ * are not built (CR-042 section 12), and for a number Word wasn't asked about: one below zero, one with decimals but for `DollarText`, and a
+ * million or more.
+ */
+function inWords(words: (value: number) => string | undefined, value: number, language: string | undefined): string | undefined {
+  return primaryLanguageOf(language ?? DEFAULT_LANGUAGE) === 'en' && value >= 0 && value < 999999.995 ? words(value) : undefined;
+}
+
+/**
+ * A word as `\* Caps` takes one: letters and digits, with an apostrophe inside it. A hyphen, a slash or a bracket ends it, and so does the letter that
+ * looks like an apostrophe (U+02BC).
+ */
+const WORD = /(?:(?!\u02bc)[\p{L}\p{M}\p{N}])+(?:['\u2019](?:(?!\u02bc)[\p{L}\p{M}\p{N}])+)*/gu;
+
+/**
+ * `\* FirstCap` as Word 365 has it: the first letter of the text a capital and nothing else changed (CR-012 section 38). A digit or an apostrophe before it
+ * stops it, `2nd` and `'usa'`, where a bracket or an opening quotation mark doesn't: `(One)`, `‘Usa’`.
+ */
+function firstCap(value: string, language: string | undefined): string {
+  return value.replace(/(?!\u02bc)['\u2019\p{L}\p{M}\p{N}]/u, (first) => capitalised(first, language));
 }
 
 /**
  * `\* Caps` as Word 365 has it (CR-012 section 38): each word's first letter a capital and its others small. But in a text that has a
  * small letter anywhere, a word with none stays as it is wherever any character comes after it: `one TWO three` is `One TWO Three`,
- * `one TWO` is `One Two`, and `ONE TWO` is too.
+ * `one TWO` is `One Two`, and `ONE TWO` is too. A possessive's `'S` counts as coming after: `the NASA'S` is `The NASA'S`, where `the O'NEIL` is `The O'neil`.
  */
-function caps(value: string): string {
+function caps(value: string, language: string | undefined): string {
   const mixed = /\p{Ll}/u.test(value);
   return value.replace(WORD, (word, at: number) =>
-    mixed && !/\p{Ll}/u.test(word) && at + word.length < value.length ? word : capital(word.toLowerCase()));
+    mixed && !/\p{Ll}/u.test(word) && (at + word.length < value.length || /['\u2019]S$/.test(word)) ? word : titleCase(word, language));
 }
 
 // --- the numeric picture, \# --------------------------------------------------------------------------

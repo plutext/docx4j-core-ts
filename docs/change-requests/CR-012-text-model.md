@@ -4412,7 +4412,7 @@ Section 36.4 took docx4j's rule: each word, or the text's first letter, a capita
 
 `fields: update` was never in a release, so no output that has been out changes. docx4j has `FirstCap` so since its `f79d25de6`.
 
-**Not here yet**, all CR-042 phase 4's: capitals by the run's language (`İstanbul`); two such switches in one field, which Word applies in order; `CardText`, `OrdText` and `DollarText`. Not asked of Word: a typographic apostrophe, taken as a plain one, and text all in capitals that ends
-in punctuation.
+Capitals by the run's language (`İstanbul`), two such switches in one field, and `CardText`, `OrdText` and `DollarText` came the same day, with CR-042 phase 4 (its section 12). docx4j's round `caps-w1`, that day, has Word's answers for a typographic apostrophe,
+which is as a plain one, and text all in capitals that ends in punctuation, which changes: `One Two.`. It added three rules on apostrophes (CR-042 section 12).
 
-**Checked.** `fields.test.mjs`: 220 of the 231 as Word's, the other eleven the last two of those. Of docx4j's answers to 3,000 field codes, 40 (35 with a decimal comma) differ now, by the case of letters or a space at the end.
+**Checked.** `fields.test.mjs`: 220 of the 231 as Word's (all of them since CR-042 phase 4). Of docx4j's answers to 3,000 field codes, 40 (35 with a decimal comma) differ now, by the case of letters or a space at the end.

@@ -90,24 +90,67 @@ test('the evaluators give docx4j\'s answer to each of 3,000 instructions, in "."
   const bookmarks = { x: '5', words: 'abc', greeting: 'Hello World', big: '1234567.891', neg: '-2.5', comma: '1,234.5' };
   for (const [column, name] of [[1, 'symbols-point.docx'], [2, 'symbols-comma.docx']]) {
     const evaluate = await evaluator(await WordprocessingMLPackage.load(bytes(name)), bookmarks);
-    // \* Caps and \* FirstCap are Word's since CR-012 section 38, where docx4j put the rest of a word in small letters and dropped spaces at the end
-    const byCase = (row, here) => /\\\* *\S*caps?\b/i.test(row[0]) && here.trimEnd().toLowerCase() === row[column].toLowerCase();
+    // Word's own rules since, where docx4j had others (CR-012 section 38, CR-042 section 12), each told from the code and both answers:
+    const same = (here, there) => here.trimEnd().toLowerCase() === there.toLowerCase();
+    const byWord = ([code], here, there) =>
+      (/\\\* *\S*caps?\b/i.test(code) && same(here, there))                    // the rest of a word kept, and spaces at the end
+      || (/^ ?CREATEDATE .*\\\* Upper/.test(code) && same(here, there))         // a date's own switches
+      || (/\\\* (ROMAN|Arabic|alphabetic)/.test(code) && /^\s*0*[1-9]|^0[1-9]/.test(there) && /^([IVXLCDM]+|[a-z]|\d+)$/.test(here))   // a number format's name in any case
+      || (code === 'IF 5 >= nope \\* Upper no \\* Lower' && same(here, there));  // two switches, in order
     const differ = rows.map((row) => [row, evaluate(row[0]) ?? '\u2400']).filter(([row, here]) => here !== row[column]);
-    assert.deepEqual(differ.filter(([row, here]) => !byCase(row, here)).map(([row, here]) => `${row[0]}: docx4j ${row[column]}, here ${here}`), [], name);
-    assert.equal(differ.length, column === 1 ? 40 : 35, name);
+    assert.deepEqual(differ.filter(([row, here]) => !byWord(row, here, row[column])).map(([row, here]) => `${row[0]}: docx4j ${row[column]}, here ${here}`), [], name);
+    assert.equal(differ.length, column === 1 ? 63 : 62, name);
   }
 });
 
-test('\\* Caps and \\* FirstCap: Word 365\'s results for 220 of the 231 fields of the round core-ts-numfmt-2; two switches at once, and a number in words, are still to come (CR-012 section 38)', async () => {
+test('\\* Caps and \\* FirstCap, two switches in one field and a number in words: Word 365\'s results for all 231 fields of the round core-ts-numfmt-2 (CR-012 section 38, CR-042 section 12)', async () => {
   const file = (name) => readFileSync(join(dir, 'case-switches', name), 'utf8').replace(/^\uFEFF/, '');
   // Word's text save has an en dash as a hyphen and a no-break space as a space; its own save has them as they were
   const cases = (text) => new Map([...text.replace(/\u00a0/g, ' ').replace(/\u2013/g, '-').matchAll(/^(C\d+) \[(.*?)\]\r?$/gm)].map((m) => [m[1], m[2]]));
   const word = cases(file('nw6-caps-word365.txt'));
   const ours = cases(PlainText.of(await Texts.of(await WordprocessingMLPackage.load(bytes('case-switches/nw6-caps.docx')), { fields: 'update' })));
-  const differ = file('cases.tsv').trim().split('\n').slice(1).map((l) => l.split('\t')).filter(([, id]) => ours.get(id) !== word.get(id));
+  const all = file('cases.tsv').trim().split('\n').slice(1).map((l) => l.split('\t'));
   assert.equal(word.size, 231);
-  assert.deepEqual(differ.map(([, id]) => id), ['C214', 'C215', 'C220', 'C221', 'C225', 'C226', 'C227', 'C228', 'C229', 'C230', 'C231']);
-  assert.ok(differ.every(([, , , , code]) => /\\\* (Lower|Upper) \\\* Caps$|^=121 \\\* (Card|Ord|Dollar)Text/.test(code)));
+  assert.deepEqual(all.filter(([, id]) => ours.get(id) !== word.get(id)).map(([, id, , , code]) => `${id} ${code}`), []);
+  assert.equal(word.get(all.find(([, , , , code]) => code === '=121 \\* DollarText \\* Caps')[1]), 'One Hundred Twenty-One And 00/100');
+});
+
+test('a field\'s \\* switches beside an apostrophe or a quotation mark, two and three at a time, and with a number format or a date picture: Word 365\'s results for all 252 fields of docx4j\'s round caps-w1 (CR-042 section 12)', async () => {
+  const cases = (text) => new Map([...text.matchAll(/^(C\d+) \[(.*)\]\r?$/gm)].map((m) => [m[1], m[2]]));
+  const read = async (name, options) => cases(PlainText.of(await Texts.of(await WordprocessingMLPackage.load(bytes(`case-switches/${name}.docx`)), options)));
+  const word = await read('caps-w1-word365');                             // its own save, since its text save has curly quotes straight
+  const ours = await read('caps-w1', { fields: 'update' });
+  const all = readFileSync(join(dir, 'case-switches/caps-w1.tsv'), 'utf8').trim().split('\n').map((l) => l.split('\t'));
+  assert.deepEqual([word.size, ours.size, all.length], [252, 252, 252]);
+  assert.deepEqual(all.filter(([id]) => ours.get(id) !== word.get(id)).map(([id, code]) => `${id} ${code}: Word ${word.get(id)}, here ${ours.get(id)}`), []);
+  const result = (code) => word.get(all.find((row) => row[1] === code)[0]);
+  assert.equal(result('QUOTE "the NASA\'S" \\* Caps'), "The NASA'S");
+  assert.equal(result('CREATEDATE \\* MERGEFORMAT \\@ "d MMMM yyyy" \\* Upper'), 'ERROR! PICTURE SWITCH MUST BE FIRST FORMATTING SWITCH.');
+});
+
+test('what a field\'s \\* switches do that no Word file has: the order, the cents, and a number in words left as Word stored it (CR-042 section 12)', async () => {
+  const evaluate = await evaluator(await WordprocessingMLPackage.load(bytes('symbols-point.docx')), { words: 'abc' });
+  for (const [instr, result] of [
+    ['QUOTE "one TWO" \\* MERGEFORMAT \\* Upper', 'ONE TWO'],                // MERGEFORMAT changes no text, wherever it stands
+    ['QUOTE "one" \\* Upper \\* Lower \\* FirstCap', 'One'],
+    ['QUOTE "one" \\* Upper \\*', 'ONE'],
+    ['QUOTE "one" \\*', 'Error! Switch argument not specified.'],
+    ['=9.20+5.35 \\* DollarText \\* Upper', 'FOURTEEN AND 55/100'],         // ECMA-376 17.16.4.3.1's own example
+    ['=1,000*2 \\* cardtext', 'two thousand'],                             // a grouped value is a number, and the switch takes any case
+    ['=999999 \\* CardText', 'nine hundred ninety-nine thousand nine hundred ninety-nine'],
+    ['REF words \\* CardText', 'abc'],
+    ['=1,000 \\* roman', 'm'], ['=1,000 \\* Arabic', '1,000'], ['=2.5 \\* Roman', '2.5'], ['=0 \\* alphabetic', '0'], ['=781 \\* alphabetic', '781'], ['=255 \\* hex', 'FF'],
+    ['=-5 \\* CardText', undefined], ['=2.5 \\* OrdText', undefined], ['=1000000 \\* CardText', undefined], ['=-5 \\* DollarText', undefined],
+  ]) assert.equal(evaluate(instr), result, instr);
+
+  // English words only: in any other language the field keeps the result Word stored; digits and letters are computed there
+  const inLanguage = (lang, instr) => field(instr, 'stored').replace('<w:r>', `<w:r><w:rPr>${lang}</w:rPr>`);   // the run its begin is in
+  const body = (lang) => ['=3 \\* CardText', '=3 \\* Ordinal', '=1+2 \\* roman', 'QUOTE "ii" \\* Upper'].map((instr, i) => p(run(`F${i} = `), inLanguage(lang, instr))).join('');
+  const read = async (lang, options = {}) => [...lines(PlainText.of(await Texts.of(await packageOf(body(lang)), { fields: 'update', ...options }))).values()];
+  assert.deepEqual(await read('<w:lang w:val="fr-FR"/>'), ['stored', 'stored', 'iii', 'II']);
+  assert.deepEqual(await read('<w:lang w:val="en-AU"/>'), ['three', '3rd', 'iii', 'II']);
+  assert.deepEqual(await read(''), ['three', '3rd', 'iii', 'II']);                                 // no language stated anywhere: the stand-in's
+  assert.deepEqual(await read('', { default_language: 'tr-TR' }), ['stored', 'stored', 'iii', 'İİ']);
 });
 
 /** The harness's records (java/FieldReadings.java), by document: `view`, then a line per block holding a field and per field. */

@@ -3,7 +3,7 @@
 // (unicodeLetters.generated.mts, held to JDK 21 at generation), CaseMapping's uppercase, and the Adobe and Zapf Dingbats
 // glyph lists (glyphNames.generated.mts). Normalisation is the runtime's (`String.prototype.normalize`), which Unicode's
 // stability policy keeps 15.0's for every 15.0 character. Imported by the walk only when a package embeds a face.
-import { upperOf } from './CaseMapping.mjs';
+import { upperOf } from '../letterCase.mjs';
 import type { InspectFace } from './InspectFace.mjs';
 import { GLYPH_NAMES } from './glyphNames.generated.mjs';
 import { CATEGORIES, CATEGORY_OF_RUN, CATEGORY_STARTS, LOWERCASE_RUNS, NAME_RUNS, NAME_WORDS } from './unicodeLetters.generated.mjs';

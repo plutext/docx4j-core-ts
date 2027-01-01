@@ -71,6 +71,14 @@ test('the dotted I is Turkish\'s and Azeri\'s, by the primary subtag in any case
   assert.equal(CaseMapping.upper('ı', 'en-US'), 'I');
 });
 
+test('Greek capitals have no accent where the run is Greek, and keep it in any other language (Word\'s round core-ts-language; CR-042 section 12)', () => {
+  assert.equal(CaseMapping.upper('άνοιξη ΟΔΥΣΣΕΥΣ ώρα', 'el-GR'), 'ΑΝΟΙΞΗ ΟΔΥΣΣΕΥΣ ΩΡΑ');   // w4-case C030
+  assert.equal(CaseMapping.upper('άνοιξη ΟΔΥΣΣΕΥΣ ώρα', 'en-US'), 'ΆΝΟΙΞΗ ΟΔΥΣΣΕΥΣ ΏΡΑ');   // C035
+  assert.equal(CaseMapping.upper('άέήίόύώ Άνοιξη', 'el'), 'ΑΕΗΙΟΥΩ ΑΝΟΙΞΗ');
+  assert.equal(CaseMapping.upper('ϊϋΐΰ', 'el-CY'), 'ΪΫΪΫ');                                 // a dialytika is no accent (not asked of Word)
+  assert.equal(CaseMapping.upper('ΐΰ', 'en-US'), 'ΐΰ');
+});
+
 test('Unicode\'s simple mapping, never the full mapping toUpperCase() is: the differences pinned', () => {
   assert.equal('straße'.toUpperCase(), 'STRASSE');
   assert.equal('ﬁne'.toUpperCase(), 'FINE');
@@ -87,7 +95,7 @@ test('Unicode\'s simple mapping, never the full mapping toUpperCase() is: the di
 test('the mapping keeps the length in code points and in UTF-16 units, for every code point, so offsets hold', () => {
   let all = '';
   for (let cp = 0; cp <= 0x10FFFF; cp++) if (cp < 0xD800 || cp > 0xDFFF) all += String.fromCodePoint(cp);
-  for (const lang of ['en-US', 'tr-TR']) {
+  for (const lang of ['en-US', 'tr-TR', 'el-GR']) {
     const upper = CaseMapping.upper(all, lang);
     assert.equal(upper.length, all.length);
     assert.equal([...upper].length, [...all].length);

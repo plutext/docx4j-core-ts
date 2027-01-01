@@ -49,7 +49,7 @@ function decimalZero(value: number): string {
 }
 
 /** docx4j `NumberFormatOrdinal`: 1st, 2nd, 3rd, 4th, 11th, 21st, 101st, 111th. */
-function ordinal(value: number): string {
+export function ordinal(value: number): string {
   return `${value}${ordinalSuffix(value)}`;
 }
 
@@ -75,7 +75,7 @@ const ORDINAL_ONES = ['zeroth', 'first', 'second', 'third', 'fourth', 'fifth', '
   'sixteenth', 'seventeenth', 'eighteenth', 'nineteenth'];
 
 /** docx4j `NumberFormatCardinalText.words`, in small letters: one hundred twenty-one, with no "and". */
-function cardinalWords(value: number): string {
+export function cardinalWords(value: number): string {
   if (value < 20) return ONES[value]!;
   let n = value;
   const groups: number[] = [];
@@ -118,13 +118,16 @@ function cardinalText(value: number): string {
   return capitalised(cardinalWords(value));
 }
 
-/** docx4j `NumberFormatOrdinalText`: the cardinal words with the last word made ordinal. */
-function ordinalText(value: number): string {
-  if (value < 0) throw new RangeError(`No words for ${value}`);
+/** docx4j `NumberFormatOrdinalText`, in small letters: the cardinal words with the last word made ordinal. */
+export function ordinalWords(value: number): string {
   const cardinal = cardinalWords(value);
   const cut = Math.max(cardinal.lastIndexOf(' '), cardinal.lastIndexOf('-'));
-  const head = cut < 0 ? '' : cardinal.slice(0, cut + 1);
-  return capitalised(head + ordinalWord(cardinal.slice(cut + 1)));
+  return cardinal.slice(0, cut + 1) + ordinalWord(cardinal.slice(cut + 1));
+}
+
+function ordinalText(value: number): string {
+  if (value < 0) throw new RangeError(`No words for ${value}`);
+  return capitalised(ordinalWords(value));
 }
 
 function ordinalWord(word: string): string {

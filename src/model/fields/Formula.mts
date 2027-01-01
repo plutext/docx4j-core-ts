@@ -3,7 +3,7 @@
 import type { FieldInstruction } from './FieldInstruction.mjs';
 import type { FieldContext } from './FieldContext.mjs';
 import type { NumberSymbols } from './NumberSymbols.mjs';
-import { applyGeneralSwitch, formatNumber } from './formattingSwitches.mjs';
+import { applyGeneralSwitches, formatNumber } from './formattingSwitches.mjs';
 import { halfUp, isDigit, isLetter, isWhitespace, parseIntJava, trimJava } from './javaText.mjs';
 
 /** An error Word prints as the field's result. */
@@ -22,7 +22,7 @@ const DIRECTIONS = new Set(['ABOVE', 'BELOW', 'LEFT', 'RIGHT']);
 /**
  * The field's result text, or undefined where it keeps its cached result (a formula naming a table cell). In Word's default
  * format (to the most decimals among the operands, 2 where none has any, trailing zeros dropped; grouped where an operand
- * was), or through the field's `\#` picture from the unrounded value, then its `\*` switch. Word's error texts as measured,
+ * was), or through the field's `\#` picture from the unrounded value, then its `\*` switches. Word's error texts as measured,
  * and `!Invalid Character Setting` for every formula where the decimal symbol is `/`.
  */
 export function evaluateFormula(instruction: FieldInstruction, context: FieldContext): string | undefined {
@@ -38,7 +38,7 @@ export function evaluateFormula(instruction: FieldInstruction, context: FieldCon
   }
   const picture = instruction.switchValue('\\#');
   const value = picture ? formatNumber(picture, r.value, symbols) : formatDefault(r.value, r.decimals, r.grouping, symbols);
-  return applyGeneralSwitch(instruction, value);
+  return applyGeneralSwitches(instruction, value, symbols, context.language);
 }
 
 /** The expression: the instruction's text after `=`, up to its first switch. */

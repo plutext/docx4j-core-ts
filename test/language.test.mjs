@@ -1,5 +1,5 @@
-// CR-042 phases 1 to 3: the language that stands in where a document names none, the names in a date, a styles part added to a
-// document with none, and the languages of a new document; held to Word 365's round core-ts-language (test/language/).
+// CR-042: the language that stands in where a document names none, the names in a date, a styles part added to a
+// document with none, the languages of a new document, and letters and numbers in words by a run's language; held to Word 365's round core-ts-language (test/language/).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -20,7 +20,7 @@ const NS = 'http://schemas.openxmlformats.org/', W = `${NS}wordprocessingml/2006
 
 test('the files are the round\'s, unedited', () => {
   const sums = read('SHA1SUMS').toString().trim().split('\n').map((l) => l.split(/\s+/));
-  assert.equal(sums.length, 20);
+  assert.equal(sums.length, 22);
   for (const [sum, name] of sums) assert.equal(createHash('sha1').update(read(name)).digest('hex'), sum, name);
 });
 
@@ -344,11 +344,21 @@ test("the font of Latin text under each w:themeFontLang is the one Word draws", 
   }
 });
 
-test('English number words in a list: Word\'s capital on the first word alone', async () => {
+test('numbers in English words, 42 in each of three list formats and four field switches: a capital on the first word of a list\'s alone, a field\'s small', async () => {
   const words = word('w5-en-us');
-  const ours = cases(PlainText.of(await Texts.of(await load('w5-en-us.docx'))));
-  const lists = rows('cases.tsv').filter(([file, , kind]) => file === 'w5-en-us' && kind.startsWith('list '));
-  assert.equal(lists.length, 126);
-  for (const [, id, kind, , value] of lists) assert.equal(ours.get(id), words.get(id), `${kind} ${value}`);
-  assert.equal(words.get(lists.find(([, , kind, , value]) => kind === 'list ordinalText' && value === '121')[1]), 'One hundred twenty-first');
+  const ours = cases(PlainText.of(await Texts.of(await load('w5-en-us.docx'), { fields: 'update' })));
+  const all = rows('cases.tsv').filter(([file]) => file === 'w5-en-us');
+  assert.equal(all.length, 294);
+  for (const [, id, kind, , value] of all) assert.equal(ours.get(id), words.get(id), `${kind} ${value}`);
+  const of121 = Object.fromEntries(all.filter(([, , , , value]) => value === '121').map(([, id, kind]) => [kind, words.get(id)]));
+  assert.deepEqual(of121, { 'list cardinalText': 'One hundred twenty-one', 'list ordinalText': 'One hundred twenty-first', 'list ordinal': '121st',
+    'field CardText': 'one hundred twenty-one', 'field OrdText': 'one hundred twenty-first', 'field Ordinal': '121st', 'field DollarText': 'one hundred twenty-one and 00/100' });
+});
+
+test('a field\'s \\* Upper, Lower, Caps and FirstCap, and w:caps, by the language of their run: all 45 of Word\'s', async () => {
+  const words = word('w4-case');
+  const ours = cases(PlainText.of(await Texts.of(await load('w4-case.docx'), { fields: 'update' })));
+  const all = picturesOf('w4-case');
+  assert.equal(all.length, 45);
+  for (const { id, language, content } of all) assert.equal(ours.get(id), words.get(id), `${language}: ${content}`);
 });
