@@ -105,7 +105,7 @@ test('the evaluators give docx4j\'s answer to each of 3,000 instructions, in "."
       || (/\\@ "(T|hh:mm tt)"/.test(code) && /T|tt$/i.test(here));              // a letter that is no part of a date is itself (section 14.7)
     const differ = rows.map((row) => [row, evaluate(row[0]) ?? '\u2400']).filter(([row, here]) => here !== row[column]);
     assert.deepEqual(differ.filter(([row, here]) => !byWord(row, here, row[column])).map(([row, here]) => `${row[0]}: docx4j ${row[column]}, here ${here}`), [], name);
-    assert.deepEqual([name, differ.length], [name, column === 1 ? 481 : 477]);
+    assert.deepEqual([name, differ.length], [name, column === 1 ? 483 : 479]);
   }
 });
 
@@ -147,7 +147,7 @@ test('what a field\'s \\* switches do that no Word file has: the order, a pictur
     ['REF words \\* CardText', 'abc'],
     ['=1,000 \\* roman', 'm'], ['=1,000 \\* Arabic', '1000'], ['=255 \\* hex', 'FF'], ['=12 \\* arabicdash', '- 12 -'],
     ['QUOTE "3 cats and 4 dogs" \\* Arabic', '7'],                        // added up, as Word does a date's
-    ['QUOTE "13/04/2013" \\* Arabic', '0'],                              // and with a sign between them worked out as a formula
+    ['QUOTE "13/04 and 2" \\* Arabic', '5'],                             // and with a sign between them worked out as a formula
     ['=1/0 \\* CardText', '!Zero Divide'],
   ]) assert.equal(evaluate(instr), result, instr);
 
@@ -837,12 +837,14 @@ test("REQ-529: a value computed where Word shows an error is said, with Word's w
 
 // ---------------------------------------------------------------- a number worked out of a text (CR-042 section 14.7)
 
-test('docx4j\'s round hash-w1: a \\# picture on 37 texts and five kinds of property, in QUOTE, REF and DOCPROPERTY, all 599 as Word 365 has them', async () => {
+test('docx4j\'s round hash-w1: a \\# picture on 37 texts and five kinds of property, in QUOTE, REF and DOCPROPERTY, all 599 as Word 365 has them but for a date', async () => {
   const rows = readFileSync(join(dir, 'hash-w1/word.tsv'), 'utf8').replace(/\n$/, '').split('\n').map((l) => l.split('\t'));
   const text = PlainText.of(await Texts.of(await WordprocessingMLPackage.load(bytes('hash-w1/hash-w1.docx')), { fields: 'update' }));
   const ours = new Map([...text.matchAll(/^(C\d+) \[(.*)\]$/gm)].map((m) => [m[1], m[2]]));
   assert.deepEqual([rows.length, ours.size], [599, 599]);
-  assert.deepEqual(rows.filter(([id, , , , word]) => ours.get(id) !== word).map(([id, , code, , word]) => [code, word, ours.get(id)]), []);
+  assert.deepEqual(rows.filter(([id, , , , word]) => ours.get(id) !== word).map(([id, , code, , word]) => [code.replace(/^.*(?=\\#)/, ''), word, ours.get(id)]),
+    [['"0.0"', '2007.0'], ['"#,##0.00"', '2,007.00'], ['"$#,##0.00;($#,##0.00);zero"', '$2,007.00'], ['"0%"', '2007%']]      // a date is no sum here (section 14.8)
+      .flatMap(([picture, word]) => Array(3).fill([`\\# ${picture}`, word, '2027-12-08'])));
 });
 
 test('what no Word file has of a text\'s number: a comma for the point, digits in a name, and a sum nobody can finish', async () => {
@@ -851,7 +853,8 @@ test('what no Word file has of a text\'s number: a comma for the point, digits i
   for (const [text, inPoint, inComma] of [
     ['1,1 and 2,2', '6', '3,3'], ['1.1 and 2.2', '3.3', '6'], ['1.234,5', '6.2', '1234,5'], ['-1,5', '-1,5', '-1,5'],
     ['\u00a31\u00a0000', '1000', '1000'],                                // a no-break space groups, whatever the symbols
-    ['08T20', '8', '8'], ['\u5408\u8a081,234\u5186', '1234', '1,2'], ['USD14.55', '14.6', '69'], ['Q3', 'Q3', 'Q3'],   // a name is one letter and its digits, as a cell's is ['5 - days', '5', '5'], ['((2))', '-2', '-2'], ['(', '(', '('], ['3 * (', '3 * (', '3 * ('], ['5 $ - 3 $', '2', '2'],
+    ['08T20', '8', '8'], ['\u5408\u8a081,234\u5186', '1234', '1,2'], ['USD14.55', '14.6', '69'], ['Q3', 'Q3', 'Q3'],   // a name is one letter and its digits, as a cell's is
+    ['5 - days', '5', '5'], ['((2))', '-2', '-2'], ['(', '(', '('], ['3 * (', '3 * (', '3 * ('], ['5 $ - 3 $', '2', '2'],
     [`${'('.repeat(60)}5`, `${'('.repeat(60)}5`, `${'('.repeat(60)}5`], ['9^9^9^9', '9^9^9^9', '9^9^9^9'],
   ]) {
     assert.equal(point(`QUOTE "${text}" \\# "0.#"`).trim().replace(/\.$/, ''), inPoint, text);
@@ -863,4 +866,23 @@ test('what no Word file has of a text\'s number: a comma for the point, digits i
   const start = performance.now();
   assert.equal(point(`QUOTE "${long}" \\# "0"`), long, 'a page of numbers is no sum');
   assert.ok(performance.now() - start < 2000);
+});
+
+test('a text that is a date and nothing else is left as it is, where Word adds it up (CR-042 section 14.8, docx4j\'s testADateIsNoNumber)', async () => {
+  const point = await evaluator(await WordprocessingMLPackage.load(bytes('symbols-point.docx')));
+  const comma = await evaluator(await WordprocessingMLPackage.load(bytes('symbols-comma.docx')));
+  const dates = ['2027-12-08T20:05:06', '2027-12-08T20:05:06Z', '2027-12-08T20:05:06.123+11:00', '2027-12-08', '2027/12/08', '2027-12-08 20:05', '8/12/2027', '13/04/2013', '04/13/2013',
+    '8/12/2027 1:05:00 PM', '8-12-2027', '8.12.2027', '8 December 2027', '8 Dec 2027', '8-Dec-2027', '8th December 2027', 'December 8, 2027', 'Wednesday, 8 December 2027',
+    'Wednesday, December 8, 2027 8:05 PM', '8. Dezember 2027', '8 décembre 2027', '8 de diciembre de 2027', '2027年12月8日', ' 8 December 2027 ',
+    '8 DECEMBER 2027', '8 décembre 2027'.normalize('NFD'), '1 февраля 2027', '8 Δεκεμβρίου 2027', '8\u00a0décembre\u00a02027', '2027년 12월 8일'];
+  for (const date of dates) for (const evaluate of [point, comma]) for (const switches of ['\\* Arabic', '\\* Roman', '\\* CardText', '\\# "#,##0.00"']) {
+    assert.equal(evaluate(`QUOTE "${date}" ${switches}`), date, `${date} ${switches}`);
+  }
+  // not surely a date: as Word has it
+  for (const [text, sum] of [['12 dogs 2027', '2039'], ['10:30', '40'], ['12-5', '7'], ['1 February', '1'], ['2027', '2027'], ['13/13/2027', '0'], ['2027-13-45', '1969'], ['20-12-5', '3'],
+    ['due 8 December 2027 or 9', '2044'], ['8/12/27', '0'], ['8 Decembrist 2027', '2035']]) assert.equal(point(`QUOTE "${text}" \\* Arabic`), sum, text);
+  // what a \@ picture wrote is its text, so its year alone is a number and its date isn't
+  assert.deepEqual(['yyyy', 'd MMMM yyyy', 'd MMMM'].map((p) => point(`QUOTE "2027-12-08" \\@ "${p}" \\* Arabic`)), ['2027', '8 December 2027', '8']);
+  // and a formula is a formula
+  assert.equal(point('=8/12/2027 \\# "0.0000"'), '0.0003');
 });

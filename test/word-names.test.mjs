@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CaseMapping, formatDate, PlainText, Texts, WordprocessingMLPackage } from '../dist/index.mjs';
-import { formatClock } from '../dist/model/fields/dates.mjs';
+import { formatClock, isDate } from '../dist/model/fields/dates.mjs';
 import { lowerCase, titleCase, upperCase } from '../dist/model/letterCase.mjs';
 import { applyGeneralSwitches } from '../dist/model/fields/formattingSwitches.mjs';
 import { FieldInstruction } from '../dist/model/fields/FieldInstruction.mjs';
@@ -117,8 +117,8 @@ for (const file of ['e1-first-fields', 'e1-first-controls']) {
   });
 }
 
-test('k1-punctuation: the commas and hyphens of a date, and a text of several numbers in a format: all 391 as Word has them but for 30', async () => {
-  const ours = await read('k1-punctuation'), all = ANSWERS_2.filter((a) => a.file === 'k1-punctuation'), why = { names: 0, words: 0, half: 0 };
+test('k1-punctuation: the commas and hyphens of a date, and a text of several numbers in a format: all 391 as Word has them but for 37', async () => {
+  const ours = await read('k1-punctuation'), all = ANSWERS_2.filter((a) => a.file === 'k1-punctuation'), why = { names: 0, words: 0, half: 0, dates: 0 };
   assert.equal(all.length, 391);
   for (const { id, language, content, word } of all) {
     const mine = ours.get(id);
@@ -129,9 +129,11 @@ test('k1-punctuation: the commas and hyphens of a date, and a text of several nu
     else if (/CardText$/.test(content) && !language.startsWith('en') && mine === 'stale') why.words++;
     // a half rounds to one, where Word has an error (section 13.6)
     else if (content.startsWith('QUOTE "1/2"') && word === NO_FORM && ['1', 'one'].includes(mine)) why.half++;
+    // a date is no sum (section 14.8)
+    else if (/\\\*/.test(content) && isDate(mine) && /^(-?\d+|zero|two thousand twenty-four)$/.test(word)) why.dates++;
     else assert.fail(`${id} ${language} ${content}: Word ${word}, here ${mine}`);
   }
-  assert.deepEqual(why, { names: 25, words: 3, half: 2 });
+  assert.deepEqual(why, { names: 25, words: 3, half: 2, dates: 7 });
 });
 
 test('the letters by a language\'s tag: a region Word doesn\'t know has its language\'s own here', () => {
@@ -150,7 +152,7 @@ test('the letters by a language\'s tag: a region Word doesn\'t know has its lang
 });
 
 const NO_FORM = 'Error! Number cannot be represented in specified format.';
-/** What Word gets wrong, and isn't copied (section 13.6): a Belarusian or a Croatian month, an error from 0.5 up to 1, and dollars cut apart from their cents. */
+/** What Word gets wrong, and isn't copied (section 13.6): a Belarusian or a Croatian month, an error from 0.5 up to 1, dollars cut apart from their cents, and a date added up (section 14.8). */
 const ONE = { CardText: 'one', OrdText: 'first', Ordinal: '1st', Arabic: '1', ArabicDash: '- 1 -', roman: 'i', Roman: 'I', alphabetic: 'a', Alphabetic: 'A', Hex: '1' };
 const DOLLARS = { '=-0.5': ['zero and 50/100', NO_FORM], '=0.995': ['zero and 00/100', 'one and 00/100'], '=0.999': ['zero and 00/100', 'one and 00/100'],
   '=14.999': ['fourteen and 00/100', 'fifteen and 00/100'], '=999999.999': ['nine hundred ninety-nine thousand nine hundred ninety-nine and 00/100', NO_FORM] };
@@ -158,13 +160,14 @@ function corrected(content, word) {
   if (word.includes('лютыа')) return word.replace(/лютыа/g, 'лютага');
   const picture = /\\@ "(.*)"/.exec(content)?.[1] ?? content;             // the form after a day, where no day comes before
   if (word.includes('veljače') && !/(?<!d)dd?(?!d).*MMMM/.test(picture.replace(/'[^']*'/g, ''))) return word.replace('veljače', 'veljača');
+  if (content === 'CREATEDATE \\@ "d MMMM yyyy" \\* CardText' && word === 'two thousand twenty-eight') return '1 February 2027';
   const [, value, format] = /^(\S+) \\\* (\w+)$/.exec(content) ?? [];
   const [wrong, right] = format === 'DollarText' ? DOLLARS[value] ?? [] : /^=0\.(5|55|99|995|999)$/.test(value) ? [NO_FORM, ONE[format]] : [];
   if (right !== undefined) assert.equal(word, wrong, content);
   return right;
 }
 
-for (const [file, n, mistakes] of [['o1-pictures-fields', 280, 16], ['o1-pictures-controls', 280, 16], ['n1-words', 328, 20], ['n2-numerals', 511, 35], ['s1-switches', 123, 0]]) {
+for (const [file, n, mistakes] of [['o1-pictures-fields', 280, 16], ['o1-pictures-controls', 280, 16], ['n1-words', 328, 20], ['n2-numerals', 511, 35], ['s1-switches', 123, 1]]) {
   test(`${file}: all ${n} as Word has them${mistakes ? `, but for ${mistakes} it gets wrong` : ''}`, async () => {
     const ours = await read(file), all = ANSWERS.filter((a) => a.file === file);
     assert.equal(all.length, n);

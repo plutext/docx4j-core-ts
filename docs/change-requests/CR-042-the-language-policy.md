@@ -1,6 +1,6 @@
 # CR-042: A document's language, read and written by the portfolio's policy
 
-**Status:** Decided 2027-01-01. Phase 0 run and read (section 9), and all four phases built the same day, unreleased: 1 and 2 (section 10), 3 (section 11) and 4 (section 12). Word's own names, its accented capitals and its number formats built 2027-01-02, unreleased (section 13), and the same day the rest of Windows' languages, every letter and the corrections to Word that Jason approved, and Japanese dates, a document property's date and sums in a text (section 14). Proposed the same day (Jason: "write a CR for implementing the language
+**Status:** Decided 2027-01-01. Phase 0 run and read (section 9), and all four phases built the same day, unreleased: 1 and 2 (section 10), 3 (section 11) and 4 (section 12). Word's own names, its accented capitals and its number formats built 2027-01-02, unreleased (section 13), and the same day the rest of Windows' languages, every letter and the corrections to Word that Jason approved, and Japanese dates, a document property's date and sums in a text (section 14), where a date is no sum (section 14.8). Proposed the same day (Jason: "write a CR for implementing the language
 policy"). Jason decided D2 first ("it all goes in 0.10.0"), then the rest as recommended ("yes to all, commit and push
 CR-042"): D1 (b), D3 (b), D4 no, D5 yes. So:
 - all four phases go in 0.10.0;
@@ -518,9 +518,10 @@ The departures here:
 | Pashto months (`ps-AF`) | another calendar's, `سلواغه` for January | the Gregorian ones, as Windows has them: `جنوري` |
 | Turkmen June and July, and January in Azeri's Cyrillic | `lýun`, `lýul`; `jанвар` with a Latin `j` | `iýun`, `iýul`; `јанвар` |
 | `\* Lower` in Greek, a `Σ` at the very end of the text | `σ` | `ς`, as at the end of any other word |
+| A text that is a date and nothing else, under a number format or a `\#` picture (section 14.8) | added up: `2027-12-08` is 2007 | left as it is |
 | Capitals of Latin letters with a mark in `el-GR` (information lost), and of any letter with one in `fr-FR`, `ą`, `č` and `ł` among them | `CAFE` | `CAFÉ` |
 
-The first of these is what Word does on one machine and not on another (section 14.1), so its answer isn't the document's at all. Jason approved the last seven rows on 2 January 2027 ("yes to all"), but for the bare tag `el`, which was added in building them. An eighth, `\* Caps` on a text's last word, was approved with them and withdrawn the same day (section 14.4).
+The first of these is what Word does on one machine and not on another (section 14.1), so its answer isn't the document's at all. Jason approved the last eight rows on 2 January 2027 ("yes to all", and "yes" for the date), but for the bare tag `el`, which was added in building them. One more, `\* Caps` on a text's last word, was approved with the others and withdrawn the same day (section 14.4).
 
 Word may put its own spelling or amount back when it next updates the field or refreshes the control. Word's answers stay in `test/language/names/` beside these, and `word-names.test.mjs` holds each departure to both.
 
@@ -631,7 +632,7 @@ The round `core-ts-japanese-2`: four documents, 788 cases (`test/language/japane
 - A currency sign counts for nothing: `$5 - $3` is 2, `14.55 USD` 14.55. `$-5` is left as it is.
 - **A text that holds no number, or a sum that isn't finished, is left as it is:** `hello`, an empty one, `5 -`, `1/0`, `1e3`. Under a `\#` it was `!Syntax Error`, so that a `REF` to `$14.55` with `\# "0.0"` was an error.
 - A comma between digits that groups none, in a text with an operator, leaves the text as it is: `12 * 1,5`. With none it parts two numbers: `12,5` is 17.
-- A letter on its own with digits right after it is a name, a cell's perhaps, and no number: `2027-12-08T20:05:06` is 2018, without the 20. Word was asked about no other, so digits after a word, `USD14.55`, or after a letter of another script, `合計1,234円`, are a number here.
+- A letter on its own with digits right after it is a name, a cell's perhaps, and no number: `2027-12-08T20:05:06` is 2018 in Word, without the 20 (here a date, section 14.8). Word was asked about no other, so digits after a word, `USD14.55`, or after a letter of another script, `合計1,234円`, are a number here.
 
 **In a `\#` picture** a half is rounded up, `0.5` under `0%` is `1%`, where the nearest even digit was taken; and the minus sign is before the picture's spaces, `-   5.00`. An `x` as the first place before the point drops the digits before its own, `x0.0` of 1234.56 being `34.6` (ECMA-376's `x##`; Word's 14.6 for 14.55).
 
@@ -652,4 +653,16 @@ On a Windows set to Taiwan Word writes `e` as the year of the Republic, 116 (14 
 **Not asked of Word:** a property that is a `No`; `W` and `w` but for a `w` in Japanese; a text with its currency sign last, `14.55 €`; a text that is a name alone, `Q3`, which is left as it is here; the same in a document with a decimal comma, where the rules are taken with the symbols exchanged; and a half in a formula's
 own picture, `=0.5 \# "0"`, which is rounded as a text's.
 
-**Checked.** `word-names.test.mjs` holds all 93,456 names, 468 pictures of `1er` in a field and in a control, 1,146 cases of letters, 154 of `\* Caps` and 391 of punctuation and numbers to what Word wrote, each difference from it listed by cause. `japanese-dates.test.mjs` holds the 510 of section 14.6 and the 788 of section 14.7, and `fields.test.mjs` the 599 of `hash-w1`. Of docx4j's answers to 3,000 field codes, which are older than both rounds, 481 (477 with a decimal comma) differ, each by one of these rules.
+### 14.8 A date is no sum
+
+Word adds up a date as it does any text, `2027-12-08` to 2007 and `8 December 2027` to 2035. Jason decided for docx4j on 2 January 2027 that it shouldn't be: "\"2027-12-08T20:05:06\" is obviously a date, so it shouldn't be adding up numbers in that
+case!", and the same day for this package ("yes"). So a text that is a date and nothing else is left as it is by every `\*` number format and `\#` picture (`isDate`, `src/model/fields/dates.mts`), in docx4j's forms:
+- a year of four digits, first or last, with the day and month in digits, `-`, `/` or `.` between them: `2027-12-08`, `8/12/2027`, `8.12.2027`;
+- a day, a month's name and a year, or the month first, with a weekday before or not: `8 December 2027`, `Dec 8, 2027`, `8 de diciembre de 2027`. The names are Word's and Windows' in every language;
+- `2027年12月8日` and Korean's;
+- any of them with a time after it, and a zone.
+
+What a `\@` picture wrote is such a text too, `\@ "d MMMM yyyy" \* CardText`, where `\@ "yyyy" \* Roman` is the year's numeral. A document property that is a date is no sum in whatever form its language writes it. A year of two digits, a time alone, a day and
+month, and a date among other words could be something else, and are worked out as Word does: `8/12/27` is 0 and `10:30` 40. Of Word's answers 52 differ by this rule: 40 cases of the rounds and 12 of `hash-w1`.
+
+**Checked.** `word-names.test.mjs` holds all 93,456 names, 468 pictures of `1er` in a field and in a control, 1,146 cases of letters, 154 of `\* Caps` and 391 of punctuation and numbers to what Word wrote, each difference from it listed by cause. `japanese-dates.test.mjs` holds the 510 of section 14.6 and the 788 of section 14.7, and `fields.test.mjs` the 599 of `hash-w1`. Of docx4j's answers to 3,000 field codes, which are older than both rounds, 483 (479 with a decimal comma) differ, each by one of these rules.

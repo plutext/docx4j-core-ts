@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { formatDate, PlainText, Texts, WordprocessingMLPackage } from '../dist/index.mjs';
-import { formatClock } from '../dist/model/fields/dates.mjs';
+import { formatClock, isDate } from '../dist/model/fields/dates.mjs';
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), 'language', 'japanese');
 const bytes = (name) => new Uint8Array(readFileSync(join(dir, name)));
@@ -63,7 +63,7 @@ function inFormatOf(language, text) {
 }
 
 for (const [file, n, why] of [
-  ['q1-fields', 468, { 'the computer\'s format': 25, 'printed': 2, 'from run to run': 7, 'ko': 3, 'before 1900': 15 }],
+  ['q1-fields', 468, { 'a date is no sum': 32, 'the computer\'s format': 25, 'printed': 2, 'from run to run': 7, 'ko': 3, 'before 1900': 15 }],
   ['q2-fields-de', 22, { 'the computer\'s format': 12, 'printed': 2 }],
   ['q3-controls', 292, { 'seconds': 1, 'a nominal date': 1, 'before 1900': 9, 'spaces': 8, 'ko': 3 }],
   ['q4-fields-odd', 6, { 'the computer\'s format': 2, 'vt:date': 2 }],
@@ -81,6 +81,7 @@ for (const [file, n, why] of [
       const picture = content.replace(/^.*\\@ "(.*)"$/, '$1');
       const reason = word === '\u2400' ? 'from run to run'                // a character from Word's memory: never copied
         : mine === inFormatOf(file === 'q2-fields-de' ? 'de-DE' : 'en-US', word) ? 'the computer\'s format'
+          : /\\[*#]/.test(content) && /^(zero|two thousand \w+|[\d.]+)$/.test(word) && isDate(mine) ? 'a date is no sum'   // section 14.8
           : /^PRINTDATE/.test(content) ? 'printed'                       // kept as stored (WD REQ-506)
             : day < '1900-01-03' ? 'before 1900'
               : language === 'ko' ? 'ko'                                 // no region: as ko-KR, where Word has Japan's eras
@@ -168,7 +169,7 @@ test('a document property that is a date: its day in the package\'s zone, or for
   assert.equal(await oneField('DOCPROPERTY Due \\@ "dddd" \\* Upper', { custom: day }), 'THURSDAY');
   assert.equal(await oneField('DOCPROPERTY Due', { custom: day }), '12/9/2027');
   assert.equal(await oneField('DOCPROPERTY Due', { custom: day, language: 'de-DE' }), '09.12.2027');
-  assert.equal(await oneField('DOCPROPERTY Due \\* CardText', { custom: day }), 'zero');                       // 12 / 9 / 2027
+  assert.equal(await oneField('DOCPROPERTY Due \\* CardText', { custom: day }), '12/9/2027');                  // and no sum (section 14.8)
   assert.equal(await oneField('DOCPROPERTY CreateTime', { core: '2027-12-08T20:05:06Z' }), '12/9/2027 7:05 AM');
   assert.equal(await oneField('DOCPROPERTY CreateTime', { core: '2027-12-08T04:05:06Z', language: 'fi-FI' }), '8.12.2027 15.05');
   assert.equal(await oneField('DOCPROPERTY Due \\@ "d MMMM yyyy"', { custom: [['Due', 'lpwstr', 'next week']] }), 'next week');

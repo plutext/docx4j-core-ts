@@ -1,5 +1,6 @@
 // CR-042 section 14.7: the number a text comes to where a field's number format (`\* Arabic`) or numeric picture (`\# "0.00"`) is put on it. Word works the
 // text out as a formula; docx4j's org.docx4j.model.fields.TextWorth, held to the rounds core-ts-names, -names-2, -japanese-2 and docx4j's hash-w1.
+import { isDate } from './dates.mjs';
 import type { NumberSymbols } from './NumberSymbols.mjs';
 
 /** A text no number can be worked out of: an operator with nothing to act on, a sum too deep, too long or not finite. */
@@ -15,14 +16,16 @@ const MAX_TOKENS = 10_000;
 /**
  * What a text comes to, in the document's symbols; undefined where it holds no number or is an unfinished sum, which Word leaves as it is.
  *
- * - Numbers with words, commas, colons or spaces between them are added: `1 February 2027` is 2028, `10:30` 40, `1 234` 235.
+ * - Numbers with words, commas, colons or spaces between them are added: `due 1 February 2027` is 2028, `10:30` 40, `1 234` 235.
  * - Operators and brackets act as in a formula, `2 * (3 + 4)` 14, `50% * 4` 2, `2 ^ 3` 8, with signs before a number, `3 - -2` 5. But a number alone in
  *   brackets is below zero, `(5)`, and so `5 - (2)` is 7.
  * - A group separator is one before three digits alone: `1,234` is a number and `12,5` two. In a text with an operator one that groups nothing spoils the sum: `12 * 1,5`.
  * - A currency sign counts for nothing, `$5 - $3` 2, but for one a sign comes after, `$-5`, which is left as it is. So is a number with an exponent, `1e3`.
- * - A letter from A to Z on its own with digits right after it is a name, a cell's perhaps, and no number: `T20` in `2027-12-08T20:05:06`.
+ * - A letter from A to Z on its own with digits right after it is a name, a cell's perhaps, and no number: `T20` in `rooms 7T20 and 8`.
+ * - A text that is a date and nothing else is no sum, and is left as it is: `2027-12-08`, where Word has 2007, and `8 December 2027` (`isDate`; CR-042 section 14.8).
  */
 export function worthOf(text: string, symbols: NumberSymbols): number | undefined {
+  if (isDate(text)) return undefined;
   try {
     const worth = new Sum(tokensOf(text, symbols)).all();
     if (worth === undefined || !Number.isFinite(worth)) return undefined;

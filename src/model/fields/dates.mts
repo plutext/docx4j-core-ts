@@ -4,6 +4,7 @@
 // calendar's in ASCII digits whatever the language; AM and PM are Windows' own for it. Never the host's language.
 import { type WallClock, wallClockIn } from '../dateZone.mjs';
 import { primaryLanguageOf, scriptOf } from '../language.mjs';
+import { lowerCase } from '../letterCase.mjs';
 import { EAST_ASIAN_HALF_DAY, EAST_ASIAN_LETTER, eastAsianPart } from './eastAsianDates.mjs';
 import { WINDOWS_DATE_FORMATS } from './windowsDateFormats.generated.mjs';
 import { WORD_DATE_NAMES } from './wordDateNames.generated.mjs';
@@ -314,6 +315,52 @@ export function dateOfText(text: string): WallClock | undefined {
     return wallClockIn(date, 'UTC');
   }
   return undefined;
+}
+
+// A text that is a date and nothing else, docx4j's forms (TextWorth.isDate): its year has four digits, and it may have a time and a zone after it.
+const TIME = String.raw`(?:(?:\s*T|,?\s+)\d{1,2}:\d{2}(?::\d{2}(?:[.,]\d{1,9})?)?(?:\s?[AaPp]\.?[Mm]\.?)?\s?(?:Z|[-+]\d{2}:?\d{2})?)?`;
+const WEEKDAY = String.raw`(?:\p{L}{2,20}\.?,?\s)?`;
+const ORDINAL = String.raw`(?:\.|st|nd|rd|th|er|º)?`;
+const OF = String.raw`(?:\sde)?`;
+const MONTH_NAME = String.raw`(?<name>\p{L}[\p{L}\p{M}]{0,20})`;
+const WHOLE_DATES: readonly RegExp[] = [
+  String.raw`\d{4}(?<sep>[-/.])(?<M>\d{1,2})\k<sep>(?<d>\d{1,2})`,
+  String.raw`(?<d>\d{1,2})(?<sep>[-/.])(?<M>\d{1,2})\k<sep>\d{4}`,
+  String.raw`\d{4}\s?[年년]\s?(?<M>\d{1,2})\s?[月월]\s?(?<d>\d{1,2})\s?[日일]`,
+  String.raw`${WEEKDAY}(?<d>\d{1,2})${ORDINAL}${OF}[\s-]${MONTH_NAME}\.?,?${OF}[\s-]\d{4}`,
+  String.raw`${WEEKDAY}${MONTH_NAME}\.?\s(?<d>\d{1,2})${ORDINAL},?\s\d{4}`,
+].map((form) => new RegExp(`^${form}${TIME}$`, 'u'));
+
+let monthNames: Set<string> | undefined;
+/** A month's name as `monthNames` has it: in small letters, with no point after a short one. */
+const monthKey = (name: string): string => lowerCase(name.normalize('NFC'), undefined).replace(/\.$/, '');
+
+/** Whether a word is a month's name, long or short, in any language Word or Windows has names for. */
+function isMonthName(word: string): boolean {
+  if (monthNames === undefined) {
+    monthNames = new Set();
+    for (const row of WORD_DATE_NAMES.split('\n')) {
+      for (const name of row.split('\t').slice(1, 4).join('|').split('|')) if (name.length > 1) monthNames.add(monthKey(name));
+    }
+  }
+  return monthNames.has(monthKey(word));
+}
+
+/**
+ * Whether the whole text is a date, with a time or not: `2027-12-08T20:05:06`, `8/12/2027`, `8.12.2027`, `8 December 2027`, `Dec 8, 2027`, `2027年12月8日`. A date
+ * is no sum, though Word makes one of it (CR-042 section 14.8). `8/12/27` and `10:30` could be something else, and so could a date among other words.
+ */
+export function isDate(text: string): boolean {
+  const t = text.trim();
+  if (t.length < 8 || t.length > 80) return false;
+  for (const form of WHOLE_DATES) {
+    const g = form.exec(t)?.groups;
+    if (!g) continue;
+    const day = Number(g.d), month = g.name === undefined ? Number(g.M) : 1;
+    const is = (d: number, m: number): boolean => d >= 1 && d <= 31 && m >= 1 && m <= 12;
+    if ((is(day, month) || (form === WHOLE_DATES[1] && is(month, day))) && (g.name === undefined || isMonthName(g.name))) return true;
+  }
+  return false;
 }
 
 const W3CDTF = /^(\d{4})(?:-(\d{2})(?:-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?)?)?)?(Z|[+-]\d{2}:\d{2})?$/;

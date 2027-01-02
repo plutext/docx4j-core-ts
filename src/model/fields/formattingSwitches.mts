@@ -38,13 +38,14 @@ export function applyFormattingSwitches(instruction: FieldInstruction, value: st
   if (datePicture === '') return NO_ARGUMENT;
   const clock = datePicture === undefined ? undefined : date ?? dateOfText(value);
   if (clock !== undefined) return applyAfterPicture(instruction, '\\@', () => formatClock(datePicture!, clock, context.language), context);
+  const own = (): string => (date === undefined ? value : '');           // a date is no number, in whatever form its language writes it
   const picture = instruction.switchValue('\\#');
   if (picture === '') return NO_ARGUMENT;
-  if (picture === undefined) return applyGeneralSwitches(instruction, value, context);
+  if (picture === undefined) return applyGeneralSwitches(instruction, value, context, 0, own);
   return applyAfterPicture(instruction, '\\#', () => {
-    const number = worthOf(value, symbols);
+    const number = worthOf(own(), symbols);
     return number === undefined ? value : formatNumber(picture, number, symbols);
-  }, context, () => value);
+  }, context, own);
 }
 
 /**
