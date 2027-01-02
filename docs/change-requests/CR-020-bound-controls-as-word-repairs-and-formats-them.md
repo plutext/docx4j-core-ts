@@ -8,7 +8,7 @@ section 5), D3 to be held to check 73, that read (`test/README.md`). Check 73 ru
 binds two-parts' B7 to part 2 where its October save had part 1; check 73b the same day (section 5.2): in four fresh
 sessions part 1, as docx4j's rule, and Office JS's `customXmlPart` the repaired part (D3 stands). D7 (keep the
 part-name order) and D8 (`isMapped` false where the XPath selects nothing) decided the same day, as recommended (Jason:
-"CR-020's D7 and D8 as recommended"). Implemented 2026-11-02 (section 8), unreleased (D6: with the next release). docx4j's
+"CR-020's D7 and D8 as recommended"). Implemented 2026-11-02 (section 8), released in 0.7.0 (2026-11-09), as D6 has it. docx4j's
 CR-058 is complete (phase 1 `FormattingSwitchHelper`, phase 2 `StoreItemResolver`, `35cdeaee6`), released in 17.3.5;
 docx4j-python's counterpart is `python/CR-014.1c`.
 

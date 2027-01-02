@@ -4,7 +4,7 @@
 whose write side is CR-002 section 65. Objects 0.6.0, which brings its CR-015 and CR-016, was released 2026-10-26 and is the
 floor since `b19d935` (2026-10-27), which did P1: `ValueKeptWarning`'s two new kinds, a decimal loading as Word reads it.
 **P2 and P3 implemented 2026-10-27** (Jason: "start CR-002 section 65.3 then CR-017 P2 and P3"), with section 65.3's table
-move, E1 to E5 taken as recommended (section 7); unreleased. **Objects 0.7.0 the floor since 2026-10-28** (the raise, section
+move, E1 to E5 taken as recommended (section 7); released in 0.7.0 (2026-11-09). **Objects 0.7.0 the floor since 2026-10-28** (the raise, section
 7.1): a report names its table entry, so the storage-string lookup and the save-side deferral went.
 
 ## 1. Why

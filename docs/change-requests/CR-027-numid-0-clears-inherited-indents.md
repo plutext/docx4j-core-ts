@@ -1,7 +1,7 @@
 # CR-027: `w:numId 0` clears every inherited left, hanging and first-line indent, docx4j's rule of 2026-11-05
 
 **Status:** Proposed 2026-11-06, at Jason's "w:numId 0: CR", on the portfolio session's hand-off of docx4j `9e3100351` (`VERSION_17_3_6`, local and
-unpushed when this was written). Measured here 2026-11-05 and again 2026-11-06 (section 1). Implemented 2026-11-06 (Jason: "commit then build CR-027 now"; section 8), unreleased.
+unpushed when this was written). Measured here 2026-11-05 and again 2026-11-06 (section 1). Implemented 2026-11-06 (Jason: "commit then build CR-027 now"; section 8), released in 0.7.0 (2026-11-09).
 
 ## 0. Summary
 

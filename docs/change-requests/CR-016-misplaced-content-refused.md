@@ -2,7 +2,7 @@
 
 **Status:** Proposed 2026-10-26, at Jason's request ("yes, open a CR for refusing misplaced content"), on docx4j
 CR-064's hand-off (its section 7: whether the ports refuse misplaced children is theirs to decide, with its table of
-mistakes as the list worth catching). Today's behaviour measured the same day (section 2). D1 to D6 decided 2026-10-27 as recommended (section 4); check 72 (D5) written and run the same day (sections 7 and 7.1: 11 of the 18 files don't open in Word 365, no repair offered, 7 are repaired silently, one losing its content). Phase 1 is the objects package's CR-017, released in objects 0.7.0 (2026-10-28), the floor since the raise the same day (CR-017 section 7.1); D7 decided (section 4). **Phase 2 implemented 2026-10-28** (section 8): a save refused for a misplaced child unless `pkg.checkContentOnSave` is off, `checkContent()` on request, a `target.misplaced` part warning per child read, the gate over 806 files. Unreleased.
+mistakes as the list worth catching). Today's behaviour measured the same day (section 2). D1 to D6 decided 2026-10-27 as recommended (section 4); check 72 (D5) written and run the same day (sections 7 and 7.1: 11 of the 18 files don't open in Word 365, no repair offered, 7 are repaired silently, one losing its content). Phase 1 is the objects package's CR-017, released in objects 0.7.0 (2026-10-28), the floor since the raise the same day (CR-017 section 7.1); D7 decided (section 4). **Phase 2 implemented 2026-10-28** (section 8): a save refused for a misplaced child unless `pkg.checkContentOnSave` is off, `checkContent()` on request, a `target.misplaced` part warning per child read, the gate over 806 files. Released in 0.7.0 (2026-11-09).
 
 ## 1. Why
 

@@ -3,7 +3,7 @@
 **Status:** Proposed 2026-11-03, from docx4j CR-073's hand-off (its phase 2, D5), relayed by the portfolio session
 (docx4j-portfolio-10, registry `74da802`). Measured here the same day (section 1), and docx4j's three rules tried as a
 prototype outside `src/` (section 2). D1 to D6 decided 2026-11-03, all as recommended (Jason: "CR-021 as recommended";
-section 5). Implemented 2026-11-03 (section 10), unreleased (D6: with the next release). docx4j's CR-073 is complete (phase 1
+section 5). Implemented 2026-11-03 (section 10), released in 0.7.0 (2026-11-09), as D6 has it. docx4j's CR-073 is complete (phase 1
 `95c6b42d3`, on `VERSION_17_3_6`, unreleased: its rules are in `mc-preprocessor.xslt`, `BrOutsideARunTest`); docx4j-python's
 and the editor's checks are their own entries.
 

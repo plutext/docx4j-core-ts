@@ -4,8 +4,8 @@
 ruling "refuse the package, with an optional config option to read the first copy and warn", made in this session; its five
 details ruled as recommended in 0.77, portfolio `b0d333d`, from this session's suggestions). Measured here the same day
 (section 1). D1 to D7 decided 2026-11-04, all as recommended, subject to Word check 75 on a non-ASCII case pair, which left
-the key as proposed (section 5). Implemented 2026-11-04 (section 8), unreleased (D7: with 0.7.0). docx4j-python's sibling is its CR-032 (proposed at
-`778b3bf`, done at `3a884a5`), whose names this CR follows where the two packages' shapes allow; docx4j built it as its CR-075 (phase 1 at `27d94d04b`). Phase 2, more than one officeDocument relationship, WD 0.100's REQ-206 statement, implemented 2026-11-07 (Jason: "build CR-024 phase 2"; section 9), unreleased, with 0.7.0 as D7 has it.
+the key as proposed (section 5). Implemented 2026-11-04 (section 8), released in 0.7.0 (2026-11-09), as D7 has it. docx4j-python's sibling is its CR-032 (proposed at
+`778b3bf`, done at `3a884a5`), whose names this CR follows where the two packages' shapes allow; docx4j built it as its CR-075 (phase 1 at `27d94d04b`). Phase 2, more than one officeDocument relationship, WD 0.100's REQ-206 statement, implemented 2026-11-07 (Jason: "build CR-024 phase 2"; section 9), released in 0.7.0 (2026-11-09) too.
 
 ## 0. Summary
 
