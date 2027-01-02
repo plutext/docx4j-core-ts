@@ -3,7 +3,7 @@
 import type * as core from '@docx4j/generated-objects-ts/modules/org_docx4j_docProps_core';
 import type * as custom from '@docx4j/generated-objects-ts/modules/org_docx4j_docProps_custom';
 import type * as extended from '@docx4j/generated-objects-ts/modules/org_docx4j_docProps_extended';
-import { calendarText, clockMs } from '../calendarText.mjs';
+import { calendarText, clockMs, zoneMinutes } from '../calendarText.mjs';
 import { type WallClock, wallClockIn } from '../dateZone.mjs';
 import { instantOfProperty } from './dates.mjs';
 
@@ -82,12 +82,18 @@ const inAnyCase = (names: readonly string[], key: string): string | undefined =>
   return names.find((name) => name.toLowerCase() === wanted);
 };
 
+/** A custom property by its name, in any case where none has it as it is written. */
+function customProperty(parts: DocumentPropertiesParts, key: string): custom.Properties.Property | undefined {
+  const properties = parts.custom?.property ?? [];
+  return properties.find((p) => p.name === key) ?? properties.find((p) => p.name?.toLowerCase() === key.toLowerCase());
+}
+
 /**
  * A property's value by the name DOCPROPERTY gives it, in any case: a built-in one, else a custom one. Throws
  * `PropertyAbsentError` where Word shows a result of its own for want of a value, `NoFieldValueError` for the rest. `needs`
- * is called with the part looked in.
+ * is called with the part looked in. A custom property that is a number has the document's `decimal` symbol, and one that is a yes or a no is `Y` or `N`, as in Word.
  */
-export function documentProperty(parts: DocumentPropertiesParts, key: string, needs?: (role: PropertiesRole) => void): string {
+export function documentProperty(parts: DocumentPropertiesParts, key: string, needs?: (role: PropertiesRole) => void, decimal = '.'): string {
   const coreName = inAnyCase(Object.keys(CORE), key);
   const appName = coreName === undefined ? inAnyCase(Object.keys(APP), key) : undefined;
   let value: unknown;
@@ -99,10 +105,10 @@ export function documentProperty(parts: DocumentPropertiesParts, key: string, ne
     value = parts.app && APP[appName]!(parts.app);
   } else {
     needs?.('custom');
-    const properties = parts.custom?.property ?? [];
-    const property = properties.find((p) => p.name === key) ?? properties.find((p) => p.name?.toLowerCase() === key.toLowerCase());
+    const property = customProperty(parts, key);
     if (property === undefined) throw inAnyCase(NOT_READ, key) === undefined ? new PropertyAbsentError(key, UNKNOWN) : new NoFieldValueError(key);
-    value = property.lpwstr ?? calendarText(property.filetime ?? property.date);
+    value = property.lpwstr ?? calendarText(property.filetime ?? property.date)
+      ?? (property.bool === undefined ? (property.r8 ?? property.i4)?.toString().replace('.', decimal) : property.bool ? 'Y' : 'N');
   }
   if (value !== undefined && value !== null) return String(value);
   const word = WITHOUT_A_VALUE[coreName ?? appName ?? ''];
@@ -110,24 +116,34 @@ export function documentProperty(parts: DocumentPropertiesParts, key: string, ne
   throw new PropertyAbsentError(key, word);
 }
 
+/** The date a document property holds: a wall clock, and whether its time is part of it. */
+export interface PropertyDate { readonly clock: WallClock; readonly timed: boolean }
+
 /**
- * The date a property holds, for DOCPROPERTY's `\@` picture, by the name the field gives it; undefined for one that is no date. A custom property is its date
- * alone, as Word shows it, its time midnight (CR-042 section 14.6): the day the file states, which is nominal (docx4j CR-067). A built-in one is its
- * instant on the wall clock of `zone`, as CREATEDATE and SAVEDATE have it.
+ * The date a property holds, for DOCPROPERTY, by the name the field gives it; undefined for one that is no date. It is on the wall clock of `zone`, as CREATEDATE
+ * and SAVEDATE have theirs, one that states no zone taken as UTC. A custom property is its day there alone, as Word shows it, so that 13:00 UTC on
+ * 8 December is 9 December in Sydney (CR-042 section 14.7).
  */
-export function datePropertyOf(parts: DocumentPropertiesParts, key: string, zone: string | undefined): WallClock | undefined {
+export function datePropertyOf(parts: DocumentPropertiesParts, key: string, zone: string | undefined): PropertyDate | undefined {
   const coreName = inAnyCase(Object.keys(CORE), key);
   if (coreName !== undefined) {
     if (!/^(?:CreateTime|LastSavedTime|LastPrinted)$/.test(coreName)) return undefined;
     const value = parts.core && CORE[coreName]!(parts.core);
     const date = value === undefined || value === null ? undefined : instantOfProperty(String(value));
-    return date && wallClockIn(date, zone);
+    return date && { clock: wallClockIn(date, zone), timed: true };
   }
   if (inAnyCase(Object.keys(APP), key) !== undefined) return undefined;
-  const properties = parts.custom?.property ?? [];
-  const property = properties.find((p) => p.name === key) ?? properties.find((p) => p.name?.toLowerCase() === key.toLowerCase());
+  const property = customProperty(parts, key);
   if (property === undefined || property.lpwstr !== undefined) return undefined;
-  const { year, month, day } = (property.filetime ?? property.date ?? {}) as { year?: number; month?: number; day?: number };
-  const ms = clockMs({ year, month, day });
-  return ms === undefined ? undefined : wallClockIn(new Date(ms), 'UTC');
+  const calendar = (property.filetime ?? property.date ?? {}) as Parameters<typeof clockMs>[0] & { timezone?: number };
+  const ms = clockMs(calendar);
+  return ms === undefined ? undefined
+    : { clock: { ...wallClockIn(new Date(ms - (zoneMinutes(calendar) ?? 0) * 60_000), zone), hour: 0, minute: 0, second: 0 }, timed: false };
+}
+
+/** What Word shows for DOCPROPERTY of a property there is a value of here, where that is its error: one stored as a `vt:date`, a type it doesn't read. */
+export function errorInWordFor(parts: DocumentPropertiesParts, key: string): string | undefined {
+  if (inAnyCase([...Object.keys(CORE), ...Object.keys(APP)], key) !== undefined) return undefined;
+  const property = customProperty(parts, key);
+  return property !== undefined && property.lpwstr === undefined && property.filetime === undefined && property.date !== undefined ? UNKNOWN : undefined;
 }

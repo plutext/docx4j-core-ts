@@ -1,7 +1,7 @@
 // CR-012 phase 5a: the fields recomputed under `fields: update` (WD REQ-506), docx4j's org.docx4j.model.fields.FieldEvaluators
 // (its CR-067, measured against Word 365 field by field) and the text model's FieldValues, which says which are computed.
 import { compareField, ifField } from './Conditional.mjs';
-import { formatInPicture, instantOfProperty, shortDateLongTime } from './dates.mjs';
+import { formatInPicture, instantOfProperty, shortDateLongTime, shortDateOf } from './dates.mjs';
 import { NoFieldValueError, PropertyAbsentError } from './documentProperties.mjs';
 import type { FieldContext } from './FieldContext.mjs';
 import { FieldInstruction } from './FieldInstruction.mjs';
@@ -140,14 +140,17 @@ const EVALUATORS = new Map<string, Evaluator>([
 /** A field's value with its switches applied. */
 function valueOf(instruction: FieldInstruction, context: FieldContext): string | undefined {
   const evaluator = instruction.name === undefined ? undefined : EVALUATORS.get(instruction.name);
-  const value = evaluator?.(instruction, context);
+  let value = evaluator?.(instruction, context);
   if (value === undefined || FORMAT_THEMSELVES.has(instruction.name!)) return value;
+  const date = instruction.name === 'DOCPROPERTY' ? context.dateProperty(instruction.argument!) : undefined;
+  if (date !== undefined) value = shortDateOf(date.clock, context.documentLanguage, date.timed);
   try {
-    const date = instruction.name === 'DOCPROPERTY' ? context.dateProperty(instruction.argument!) : undefined;
-    return applyFormattingSwitches(instruction, value, context, date);
+    value = applyFormattingSwitches(instruction, value, context, date?.clock);
   } catch {
-    return value;                                                      // a picture that is refused
+    // a picture that is refused: the value as it is
   }
+  if (date !== undefined) context.wordShows = context.errorInWordFor(instruction.argument!) ?? context.wordShows;
+  return value;
 }
 
 /**

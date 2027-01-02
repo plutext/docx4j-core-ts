@@ -23,6 +23,9 @@ What `test/fields.test.mjs` holds the text model's computed fields to. `SHA1SUMS
   unedited from its session: 252 fields, `caps-w1.tsv`, with Word's own save: `\* Caps` beside apostrophes and quotation marks, two and three `\*` switches, number formats and date pictures
   among them (CR-042 section 12).
 
+- **`hash-w1/`**: docx4j's Word round `hash-w1` (2 January 2027, the same build), copied unedited from its session: a `\#` picture on 37 texts and five kinds of property, 599 fields, `word.tsv` saying what each is
+  and what Word wrote (CR-042 section 14.7).
+
 `instructions.tsv` and `readings.tsv` were made against docx4j `4f78b9c15` in UTC and en-US, docx4j-core on the class path:
 
     javac -cp <docx4j> -d <classes> java/*.java

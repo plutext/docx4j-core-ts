@@ -87,6 +87,9 @@ test('every file under fields/ is the one its manifest names', () => {
 test('the evaluators give docx4j\'s answer to each of 3,000 instructions, in "." and "," documents', async () => {
   const rows = readFileSync(join(dir, 'instructions.tsv'), 'utf8').replace(/\n$/, '').split('\n').map((l) => l.split('\t'));
   assert.equal(rows.length, 3000);
+  /** docx4j's round hash-w1, which these answers are older than (CR-042 section 14.7): what a text comes to under a picture, a half rounded up, the sign before the spaces, and an x before the point. */
+  const byHash = (code, here, there) => /\\#/.test(code) && (/\\# "[^0#"]*x/.test(code) || /^ ?(QUOTE|REF|DOCPROPERTY) /i.test(code)
+    || here.replace(/[- ]/g, '') === there.replace(/[- ]/g, '') || Math.abs(Number(here.replace(/\D/g, '')) - Number(there.replace(/\D/g, ''))) === 1);
   const bookmarks = { x: '5', words: 'abc', greeting: 'Hello World', big: '1234567.891', neg: '-2.5', comma: '1,234.5' };
   for (const [column, name] of [[1, 'symbols-point.docx'], [2, 'symbols-comma.docx']]) {
     const evaluate = await evaluator(await WordprocessingMLPackage.load(bytes(name)), bookmarks);
@@ -97,10 +100,12 @@ test('the evaluators give docx4j\'s answer to each of 3,000 instructions, in "."
       || (/^ ?CREATEDATE .*\\\* Upper/.test(code) && same(here, there))         // a date's own switches
       // a number format writes the field's own number, rounded, whatever its name's case, and a text's several worked out as a formula
       || (/\\\* *(ROMAN|ARABIC|ALPHABETIC)/i.test(code) && /^(Error! Number cannot be represented in specified format\.| |-?\d+|[ivxlcdm]+|[a-z]+)$/i.test(here))
-      || (code === 'IF 5 >= nope \\* Upper no \\* Lower' && same(here, there));  // two switches, in order
+      || (code === 'IF 5 >= nope \\* Upper no \\* Lower' && same(here, there))  // two switches, in order
+      || byHash(code, here, there)
+      || (/\\@ "(T|hh:mm tt)"/.test(code) && /T|tt$/i.test(here));              // a letter that is no part of a date is itself (section 14.7)
     const differ = rows.map((row) => [row, evaluate(row[0]) ?? '\u2400']).filter(([row, here]) => here !== row[column]);
     assert.deepEqual(differ.filter(([row, here]) => !byWord(row, here, row[column])).map(([row, here]) => `${row[0]}: docx4j ${row[column]}, here ${here}`), [], name);
-    assert.deepEqual([name, differ.length], [name, column === 1 ? 186 : 170]);
+    assert.deepEqual([name, differ.length], [name, column === 1 ? 481 : 477]);
   }
 });
 
@@ -178,11 +183,15 @@ function recorded(blocks, into) {
 /** Where a field's own language decides the names in a date (REQ-524, as Word): docx4j's text model has the document's for all. */
 const IN_THE_RUNS_LANGUAGE = new Set(['at22-dates', 'at31-dates-theme-de', 'at32-dates-defaults-de']);
 
+/** A built-in date property with no picture: docx4j has it as the file does, Word as a date, here in the document's language (CR-042 section 14.7). */
+const AS_A_DATE = { '2001-01-01T01:01:00Z': '1/1/2001 1:01 AM', '2002-02-02T02:02:00Z': '2/2/2002 2:02 AM', '2003-03-03T03:03:00Z': '3/3/2003 3:03 AM' };
+
 test('the text model gives docx4j\'s fields and text for every committed document holding a field it computes, in the three views', async () => {
   const documents = readings();
   assert.equal(documents.size, 99);
   const pinned = new Set();
-  for (const [name, theirs] of documents) {
+  for (const [name, lines] of documents) {
+    const theirs = lines.map((l) => (/DOCPROPERTY/.test(l) ? l.replace(/200\d-0\d-0\dT0\d:0\d:00Z/, (iso) => AS_A_DATE[iso] ?? iso) : l));
     const ours = [];
     for (const view of ['accepted', 'original', 'markup']) {
       ours.push(`V\t${view}`);
@@ -824,4 +833,34 @@ test("REQ-529: a value computed where Word shows an error is said, with Word's w
   assert.deepEqual(await warnedIn(german, update), ['OLD', []], 'so does one in words that are not built');
   const operand = `${char('begin')}${code(' IF ')}${field(' = 0.5 \\* Arabic ')}${code(' = 1 "a" "b" ')}${char('separate')}${run('OLD')}${char('end')}`;
   assert.deepEqual(await warnedIn(operand, update), ['a', []], 'an operand is not in the text');
+});
+
+// ---------------------------------------------------------------- a number worked out of a text (CR-042 section 14.7)
+
+test('docx4j\'s round hash-w1: a \\# picture on 37 texts and five kinds of property, in QUOTE, REF and DOCPROPERTY, all 599 as Word 365 has them', async () => {
+  const rows = readFileSync(join(dir, 'hash-w1/word.tsv'), 'utf8').replace(/\n$/, '').split('\n').map((l) => l.split('\t'));
+  const text = PlainText.of(await Texts.of(await WordprocessingMLPackage.load(bytes('hash-w1/hash-w1.docx')), { fields: 'update' }));
+  const ours = new Map([...text.matchAll(/^(C\d+) \[(.*)\]$/gm)].map((m) => [m[1], m[2]]));
+  assert.deepEqual([rows.length, ours.size], [599, 599]);
+  assert.deepEqual(rows.filter(([id, , , , word]) => ours.get(id) !== word).map(([id, , code, , word]) => [code, word, ours.get(id)]), []);
+});
+
+test('what no Word file has of a text\'s number: a comma for the point, digits in a name, and a sum nobody can finish', async () => {
+  const point = await evaluator(await WordprocessingMLPackage.load(bytes('symbols-point.docx')));
+  const comma = await evaluator(await WordprocessingMLPackage.load(bytes('symbols-comma.docx')));
+  for (const [text, inPoint, inComma] of [
+    ['1,1 and 2,2', '6', '3,3'], ['1.1 and 2.2', '3.3', '6'], ['1.234,5', '6.2', '1234,5'], ['-1,5', '-1,5', '-1,5'],
+    ['\u00a31\u00a0000', '1000', '1000'],                                // a no-break space groups, whatever the symbols
+    ['08T20', '8', '8'], ['\u5408\u8a081,234\u5186', '1234', '1,2'], ['USD14.55', '14.6', '69'], ['Q3', 'Q3', 'Q3'],   // a name is one letter and its digits, as a cell's is ['5 - days', '5', '5'], ['((2))', '-2', '-2'], ['(', '(', '('], ['3 * (', '3 * (', '3 * ('], ['5 $ - 3 $', '2', '2'],
+    [`${'('.repeat(60)}5`, `${'('.repeat(60)}5`, `${'('.repeat(60)}5`], ['9^9^9^9', '9^9^9^9', '9^9^9^9'],
+  ]) {
+    assert.equal(point(`QUOTE "${text}" \\# "0.#"`).trim().replace(/\.$/, ''), inPoint, text);
+    assert.equal(comma(`QUOTE "${text}" \\# "0,#"`).trim().replace(/,$/, ''), inComma, `${text}, in a document with a decimal comma`);
+  }
+  // an x before the point drops the digits before its place: ECMA-376 17.16.4.3.2's own example
+  for (const [instr, result] of [['=111053+111439 \\# x##', '492'], ['=1.5 \\# "x##"', '  2'], ['QUOTE "1234.56" \\# "x0.0"', '34.6']]) assert.equal(point(instr), result, instr);
+  const long = Array(200_000).fill('1').join(' ');
+  const start = performance.now();
+  assert.equal(point(`QUOTE "${long}" \\# "0"`), long, 'a page of numbers is no sum');
+  assert.ok(performance.now() - start < 2000);
 });

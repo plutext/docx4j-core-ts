@@ -2,8 +2,7 @@
 import type * as wml from '@docx4j/generated-objects-ts/modules/org_docx4j_wml';
 import type { Element } from '../content/tree.mjs';
 import type { PropertyResolver } from '../properties/PropertyResolver.mjs';
-import type { WallClock } from '../dateZone.mjs';
-import { type DocumentPropertiesParts, type PropertiesRole, datePropertyOf, documentProperty } from './documentProperties.mjs';
+import { type DocumentPropertiesParts, type PropertiesRole, type PropertyDate, datePropertyOf, documentProperty, errorInWordFor } from './documentProperties.mjs';
 import { ListNumbers, noteNumbers, storyCounts } from './mainStory.mjs';
 import { NumberSymbols } from './NumberSymbols.mjs';
 
@@ -110,12 +109,17 @@ export class FieldContext {
 
   /** A document property by the name DOCPROPERTY gives it (`documentProperty`). */
   property(key: string): string {
-    return documentProperty(this.source.properties, key, this.place.needs);
+    return documentProperty(this.source.properties, key, this.place.needs, this.numberSymbols.decimal);
   }
 
   /** The date a document property holds, where it is one (`datePropertyOf`). */
-  dateProperty(key: string): WallClock | undefined {
+  dateProperty(key: string): PropertyDate | undefined {
     return datePropertyOf(this.source.properties, key, this.source.zone);
+  }
+
+  /** Word's error for a document property there is a value of here (`errorInWordFor`). */
+  errorInWordFor(key: string): string | undefined {
+    return errorInWordFor(this.source.properties, key);
   }
 
   /** The language a picture's names are written in: the field's own runs', else the document's. */

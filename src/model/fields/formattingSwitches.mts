@@ -7,8 +7,8 @@ import { DEFAULT_LANGUAGE, primaryLanguageOf } from '../language.mjs';
 import { capitalised, lowerCase, titleCase, upperCase } from '../letterCase.mjs';
 import { cardinalWords, formatValue, ordinal, ordinalWords } from '../listnumbering/formats.mjs';
 import { dateOfText, formatClock } from './dates.mjs';
-import { numberOf } from './Formula.mjs';
-import { halfEven, halfUp, isDigit, parseDoubleJava } from './javaText.mjs';
+import { halfUp } from './javaText.mjs';
+import { worthOf } from './textWorth.mjs';
 
 const NO_ARGUMENT = 'Error! Switch argument not specified.';
 
@@ -28,9 +28,9 @@ export interface SwitchContext {
 }
 
 /**
- * The field's switches applied to its value: `\@`, the names in the context's language, where the value is a date (`date`) or a text docx4j reads as one; else `\#`,
- * in the document's number symbols; then each `\*`, in that language too. Throws where a picture is one docx4j refuses, and is undefined
- * where the field keeps its stored result (`applyGeneralSwitches`).
+ * The field's switches applied to its value: `\@`, the names in the context's language, where the value is a date (`date`) or a text docx4j reads as one;
+ * else `\#`, in the document's number symbols, of what the text comes to (`worthOf`), one with no number left as it is; then each `\*`, in that language
+ * too. Throws where a picture is one docx4j refuses, and is undefined where the field keeps its stored result (`applyGeneralSwitches`).
  */
 export function applyFormattingSwitches(instruction: FieldInstruction, value: string, context: SwitchContext, date?: WallClock): string | undefined {
   const { numberSymbols: symbols } = context;
@@ -42,8 +42,8 @@ export function applyFormattingSwitches(instruction: FieldInstruction, value: st
   if (picture === '') return NO_ARGUMENT;
   if (picture === undefined) return applyGeneralSwitches(instruction, value, context);
   return applyAfterPicture(instruction, '\\#', () => {
-    const number = numberIn(instruction, value, symbols);
-    return number === undefined ? undefined : formatNumber(picture, number, symbols);
+    const number = worthOf(value, symbols);
+    return number === undefined ? value : formatNumber(picture, number, symbols);
   }, context, () => value);
 }
 
@@ -52,64 +52,14 @@ export function applyFormattingSwitches(instruction: FieldInstruction, value: st
  * Where the picture comes after a `\*`, Word's error stands in the value's place, and the `\*` switches after the picture are applied to that
  * (docx4j's round caps-w1, and core-ts-names).
  */
-export function applyAfterPicture(instruction: FieldInstruction, picture: '\\@' | '\\#', written: () => string | undefined, context: SwitchContext,
+export function applyAfterPicture(instruction: FieldInstruction, picture: '\\@' | '\\#', written: () => string, context: SwitchContext,
   own?: () => string): string | undefined {
   const [format, at] = ['\\*', picture].map((name) => instruction.parameters.indexOf(name)) as [number, number];
   const late = format >= 0 && format < at;
-  const value = late ? PICTURE_FIRST : written();
-  return value === undefined ? '!Syntax Error' : applyGeneralSwitches(instruction, value, context, late ? at : 0, own);
-}
-
-/** The numbers in a text, each with its sign, in the document's symbols: `€-180,000.55 EUR` holds one. */
-function numbersIn(text: string, symbols: NumberSymbols): number[] {
-  let plain = '';
-  for (const c of text) {
-    if (c === symbols.decimal) plain += '.';
-    else if (!symbols.groups(c)) plain += c === '.' ? ' ' : c;
-  }
-  return (plain.match(/[+-]?\.\d+|[+-]?0\.\d+|[+-]?\d+(?:\.\d*)?/g) ?? []).map(Number);
-}
-
-/** A field's value as a number: a DOCPROPERTY's or MERGEFIELD's the first in its text (Word reads `€180,000.00 EUR` as one), any other's the whole text. */
-function numberIn(instruction: FieldInstruction, value: string, symbols: NumberSymbols): number | undefined {
-  return instruction.name === 'DOCPROPERTY' || instruction.name === 'MERGEFIELD' ? numbersIn(value, symbols)[0] : numberOf(value, symbols) ?? parseDoubleJava(value);
+  return applyGeneralSwitches(instruction, late ? PICTURE_FIRST : written(), context, late ? at : 0, own);
 }
 
 // --- the general switch, \* ---------------------------------------------------------------------------
-
-/**
- * What a text is worth to a number format, undefined where it holds no number: Word works it out as a formula (CR-042 section 14.5). Numbers with words, commas
- * or colons between them are added, `1 February 2027` 2028 and `10:30` 40; an operator acts, `12-5` 7 and `3 * 4` 12; a number in brackets is below zero,
- * and `5%` a twentieth. A group separator counts as one before three digits alone: `1,234` is a number, `12,5` two. One divided by zero, which Word
- * wasn't asked about, holds none, so its text stays as it is.
- */
-function worthOf(text: string, symbols: NumberSymbols): number | undefined {
-  const chars = [...text];
-  const plain = chars.map((c, i) => {
-    if (c === symbols.decimal) return '.';
-    if (symbols.groups(c)) return /^\d$/.test(chars[i - 1] ?? '') && /^\d{3}(?!\d)/.test(chars.slice(i + 1, i + 5).join('')) ? '' : ' ';
-    return c === '.' ? ' ' : c;
-  }).join('');
-  // every other item is a number, the rest what stands between them
-  const items = plain.split(/(\d+(?:\.\d*)?|\.\d+)/);
-  let sum = 0;
-  let term: number | undefined;                                        // the product so far, added once no `*` or `/` goes on with it
-  for (let i = 1; i < items.length; i += 2) {
-    const [gap, after] = [items[i - 1]!, items[i + 1]!];
-    const signs = /[-+*/\s]*$/.exec(gap)![0];                           // `3 - -2` is 5: two of them undo each other
-    const operator = /[*/]/.exec(signs)?.[0];
-    const negative = signs.split('-').length % 2 === 0 || (/\(\s*$/.test(gap) && /^\s*\)/.test(after));
-    const number = Number(items[i]) * (/^\s*%/.test(after) ? 0.01 : 1) * (negative ? -1 : 1);
-    if (term !== undefined && operator === '*') term *= number;
-    else if (term !== undefined && operator === '/') term /= number;
-    else {
-      sum += term ?? 0;
-      term = number;
-    }
-  }
-  const worth = sum + (term ?? NaN);
-  return Number.isFinite(worth) ? worth : undefined;
-}
 
 /**
  * The field's `\*` switches alone, those from the parameter `from` on, each applied to what the one before it gave, as Word applies them:
@@ -251,9 +201,9 @@ function staysAsItIs(word: string, followed: boolean): boolean {
  * formatted on its magnitude, zero the third where there is one. In a section the decimal symbol marks the point, a group
  * separator turns grouping by threes on, and any other character among the places is a literal at its place counted from the
  * point. Before the point each `0` is a digit and each `#` with no digit a space; after it, each `0` a digit and each `#` a
- * digit or, on a trailing zero, a space, those at the end not written. A negative number's sign, where the picture has no
- * `-` or `+` of its own, comes before its first digit. Throws for a picture docx4j refuses: two points, an `x` before the
- * point, and one with no place before the point where Word's result loses the sign or the whole part.
+ * digit or, on a trailing zero, a space, those at the end not written. A half is rounded up. A negative number's sign, where the picture has no
+ * `-` or `+` of its own, comes before the number's first place, `-   5.00` (docx4j's round hash-w1). Throws for a picture docx4j refuses: two points, an `x` before the
+ * point but as its first place, where it drops the digits before its own (`x##` of 222492 is 492, ECMA-376's example), and one with no place before the point where Word's result loses the sign or the whole part.
  */
 export function formatNumber(picture: string, value: number, symbols: NumberSymbols): string {
   if (picture.split("'").length % 2 === 0) return 'Error! Picture string contains unmatched quotes.';
@@ -313,6 +263,7 @@ function formatSection(picture: string, value: number, symbols: NumberSymbols): 
   const whole: PictureItem[] = [];
   const fraction: PictureItem[] = [];
   let point = false;
+  let drops = false;
   let grouping = '';
   quoted = false;
   for (let i = start; i <= end; i++) {
@@ -325,7 +276,12 @@ function formatSection(picture: string, value: number, symbols: NumberSymbols): 
       point = true;
     } else if (symbols.groups(c)) grouping ||= c;
     else if (c === 'x') {
-      if (!point) throw new Error('an x before the decimal point');
+      if (!point) {
+        if (whole.some((item) => item.place !== undefined)) throw new Error('an x before the decimal point, after another place');
+        whole.push({ place: '#' });
+        drops = true;
+        continue;
+      }
       // the kind of the place before it
       fraction.push({ place: [...fraction].reverse().find((item) => item.place !== undefined)?.place ?? '#' });
     } else if (c === '0' || c === '#') items.push({ place: c });
@@ -336,7 +292,7 @@ function formatSection(picture: string, value: number, symbols: NumberSymbols): 
     throw new Error('Word loses the sign or the whole part here, which is not written');
   }
 
-  const [wholeDigits, fractionDigits = ''] = halfEven(Math.abs(value), fractionPlaces).split('.') as [string, string | undefined];
+  const [wholeDigits, fractionDigits = ''] = halfUp(Math.abs(value), fractionPlaces).split('.') as [string, string | undefined];
   const digits = wholeDigits === '0' ? '' : wholeDigits;
 
   // before the point, from the right: a place takes the next digit, else a 0 a zero and a # a space; a literal stands at
@@ -355,7 +311,7 @@ function formatSection(picture: string, value: number, symbols: NumberSymbols): 
     if (item.place === undefined) number = item.literal + number;
     else place(item.place);
   }
-  while (used < digits.length) place('0');
+  while (used < digits.length && !drops) place('0');
 
   const lastNonZero = fractionDigits.replace(/0+$/, '').length - 1;
   let at = 0;
@@ -370,13 +326,7 @@ function formatSection(picture: string, value: number, symbols: NumberSymbols): 
   decimals = decimals.replace(/ +$/, '');
   if (point && (decimals !== '' || fractionPlaces === 0)) number += symbols.decimal + decimals;
 
-  if (negative && !(before + after).includes(SIGN)) {
-    // the sign before the first digit (Word: $-1,234.50)
-    let digit = 0;
-    while (digit < number.length && !isDigit(number[digit]) && number[digit] !== symbols.decimal) digit++;
-    if (digit === number.length) digit = 0;
-    number = `${number.slice(0, digit)}-${number.slice(digit)}`;
-  }
+  if (negative && !(before + after).includes(SIGN)) number = `-${number}`;   // Word: $-1,234.50
   return signed(before + number + after, negative);
 }
 

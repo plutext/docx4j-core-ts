@@ -121,10 +121,16 @@ function designator(clock: WallClock, lang: string): string {
   return value?.toLocaleUpperCase(locale) ?? (clock.hour < 12 ? 'AM' : 'PM');
 }
 
+/** What Word shows for a picture with a part its language hasn't, a Korean `E`. */
+const UNKNOWN_CHARACTER = 'Error! Unknown character in picture string.';
+
+/** A part of a date its language hasn't. */
+class NoSuchPart extends Error {}
+
 /**
  * An instant in a `\@` picture (`d MMMM yyyy`, `h:mm am/pm`), on the wall clock of `zone`, its names in `lang` (en-US where
- * none is known). Throws for a picture holding a letter that is no part of a date outside quotes, which docx4j's refuses
- * too: the field keeps its cached result.
+ * none is known). A letter that is no part of a date is itself, as in Word: `tt`, or the `t` of a `the` without its quotes, `t129`. Throws for a picture with a
+ * quote that doesn't end, and for one in another script with no part of a date in it, Thai Word's `ว ดดดด ปปปป`, which is a date where it was written: the field keeps its cached result.
  */
 export function formatInPicture(picture: string, date: Date, lang: string | undefined, zone: string | undefined): string {
   return formatClock(picture, wallClockIn(date, zone), lang);
@@ -132,7 +138,14 @@ export function formatInPicture(picture: string, date: Date, lang: string | unde
 
 /** The same, of a wall clock already read (a date parsed from a text, which names no zone). */
 export function formatClock(picture: string, clock: WallClock, lang = EN_US.name): string {
-  return writeItems(itemsOf(picture), clock, lang);
+  const items = itemsOf(picture);
+  if (items.every((item) => 'literal' in item) && /(?![A-Za-z])\p{L}/u.test(picture.replace(/'[^']*'/g, ''))) throw new Error(`No date part in ${picture}`);
+  try {
+    return writeItems(items, clock, lang);
+  } catch (e) {
+    if (e instanceof NoSuchPart) return UNKNOWN_CHARACTER;
+    throw e;
+  }
 }
 
 /** An item of a picture: text as it stands, a run of one letter that stands for a part of the date (`a` for AM or PM), or an East Asian part (`eastAsianPart`). */
@@ -153,9 +166,13 @@ export function writeItems(items: readonly PictureItem[], clock: WallClock, lang
   return items.map((item, i) => {
     if ('literal' in item) return punctuated(item.literal, lang);
     if ('eastAsian' in item) {
-      const next = items.slice(i + 1).find((other) => !('literal' in other) || other.literal !== '');
-      const part = eastAsianPart(item.eastAsian, clock, own, next !== undefined && 'literal' in next && next.literal.startsWith('年'));
-      if (part === undefined) throw new Error(`No date part ${item.eastAsian} in ${own}`);
+      const next = items.slice(i + 1).find((other) => !('literal' in other) || other.literal.trim() !== '');
+      const before = items[i - 1];
+      const part = EAST_ASIAN_HALF_DAY.test(item.eastAsian) && primaryLanguageOf(own) === 'ii' ? designator(clock, own) : eastAsianPart(item.eastAsian, clock, own, {
+        beforeYear: next !== undefined && 'literal' in next && next.literal.trimStart().startsWith('年'),
+        afterEra: before !== undefined && 'eastAsian' in before && /^g/i.test(before.eastAsian),
+      });
+      if (part === undefined) throw new NoSuchPart(`No date part ${item.eastAsian} in ${own}`);
       return part;
     }
     const n = item.field.length;
@@ -189,7 +206,7 @@ function punctuated(literal: string, lang: string): string {
 /** Word's picture letters, whichever case it takes them in, as the field each names: `M` (month), `d`, `y`, `H`, `h`, `m`, `s`. */
 const LETTERS: Readonly<Record<string, string>> = { M: 'M', d: 'd', D: 'd', y: 'y', Y: 'y', H: 'H', h: 'h', m: 'm', s: 's' };
 
-/** A picture's items: runs of one letter, `am/pm` in any case, text in single quotes, and any other character itself. */
+/** A picture's items: runs of one letter, `am/pm` in any case and `a/p` in small letters, text in single quotes, and any other character itself. */
 function itemsOf(picture: string): PictureItem[] {
   const out: PictureItem[] = [];
   let i = 0;
@@ -200,12 +217,12 @@ function itemsOf(picture: string): PictureItem[] {
       if (close < 0) throw new Error(`Unterminated quote in ${picture}`);
       out.push({ literal: picture.slice(i + 1, close) });
       i = close + 1;
-    } else if (/^am\/pm/i.test(picture.slice(i, i + 5))) {
+    } else if (picture.startsWith('a/p', i) || /^am\/pm/i.test(picture.slice(i, i + 5))) {
       out.push({ field: 'a' });
-      i += 5;
-    } else if (picture.startsWith(EAST_ASIAN_HALF_DAY, i)) {
-      out.push({ eastAsian: EAST_ASIAN_HALF_DAY });
-      i += EAST_ASIAN_HALF_DAY.length;
+      i += picture[i + 1] === '/' ? 3 : 5;
+    } else if (EAST_ASIAN_HALF_DAY.test(picture.slice(i, i + 4))) {
+      out.push({ eastAsian: picture.slice(i, i + 4) });
+      i += 4;
     } else {
       let end = i + 1;
       while (picture[end] === c) end++;
@@ -213,7 +230,6 @@ function itemsOf(picture: string): PictureItem[] {
       const letter = LETTERS[c];
       if (letter !== undefined) out.push({ field: letter.repeat(run.length) });
       else if (EAST_ASIAN_LETTER.test(c)) out.push({ eastAsian: run });
-      else if (/[A-Za-z]/.test(c)) throw new Error(`No date part ${run} in ${picture}`);
       else out.push({ literal: run });
       i = end;
     }
@@ -229,6 +245,16 @@ export function shortDateLongTime(date: Date, lang: string | undefined, zone: st
   const culture = cultureOf(lang) ?? EN_US;
   const clock = wallClockIn(date, zone);
   return `${inWindowsPattern(culture.shortDate, clock, culture)} ${inWindowsPattern(culture.longTime, clock, culture)}`;
+}
+
+/**
+ * The date a document property holds, where its field has no picture: the short date of the document's default language and, where it is `timed`, the time to the
+ * minute, in Windows' patterns. Word writes it in the format its own computer is set to, whatever the document says, which no reader can know.
+ */
+export function shortDateOf(clock: WallClock, lang: string | undefined, timed: boolean): string {
+  const culture = cultureOf(lang) ?? EN_US;
+  const date = inWindowsPattern(culture.shortDate, clock, culture);
+  return timed ? `${date} ${inWindowsPattern(culture.longTime.replace(/[:.]s+/, ''), clock, culture)}` : date;
 }
 
 /** A Windows date or time pattern applied; a quoted text or a character after `\` is itself, as is any other character. */
@@ -260,7 +286,7 @@ function inWindowsPattern(pattern: string, clock: WallClock, culture: Culture): 
 const DATE_FORMS: readonly RegExp[] = [
   /^(?<y>\d{4})(?<M>\d{2})(?<d>\d{2})$/,
   /^(?<d>\d{1,2})-(?<M>\d{1,2})-(?<y>\d{4})(?: (?<H>\d{1,2}):(?<m>\d{2})(?::(?<s>\d{2}))?)?$/,
-  /^(?<y>\d{4})-(?<M>\d{1,2})-(?<d>\d{1,2})(?:[ T](?<H>\d{1,2}):(?<m>\d{2})(?::(?<s>\d{2}))?)?$/i,
+  /^(?<y>\d{4})-(?<M>\d{1,2})-(?<d>\d{1,2})(?:[ T](?<H>\d{1,2}):(?<m>\d{2})(?::(?<s>\d{2}))?Z?)?$/i,
   /^(?<y>\d{4})-(?<M>\d{1,2})-(?<d>\d{1,2}) (?<H>\d{1,2}):(?<m>\d{2}):(?<s>\d{2})\.\d{1,3}$/,
   /^(?<d>\d{1,2})\/(?<M>\d{1,2})\/(?<y>\d{4})(?: (?<H>\d{1,2}):(?<m>\d{2}):(?<s>\d{2}))?$/,
   /^(?<d>\d{1,2}) (?<name>[a-z]{3,}) (?<y>\d{4})(?: (?<H>\d{1,2}):(?<m>\d{2})(?::(?<s>\d{2}))?)?$/i,

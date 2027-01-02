@@ -50,15 +50,6 @@ export function parseIntJava(s: string): number | undefined {
   return n >= -2147483648 && n <= 2147483647 ? n : undefined;
 }
 
-const JAVA_DOUBLE = /^[+-]?(?:NaN|Infinity|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?[fFdD]?)$/;
-
-/** Java's `Double.parseDouble` of a decimal form, or undefined where it throws (a hexadecimal form, which no field holds, too). */
-export function parseDoubleJava(s: string): number | undefined {
-  const t = trimJava(s);
-  if (!JAVA_DOUBLE.test(t)) return undefined;
-  return Number(/(?:NaN|Infinity)$/.test(t) ? t : t.replace(/[fFdD]$/, ''));
-}
-
 // --- decimal digits ---------------------------------------------------------------------------------
 
 /** A finite number's shortest decimal digits, as `Double.toString` and `BigDecimal.valueOf` give them: `digits` times ten to the `-scale`. */
@@ -105,22 +96,4 @@ export function halfUp(x: number, places: number): string {
   const digits = rounded(d, places, (cut) => cut.charCodeAt(0) >= 0x35).replace(/^0+(?=\d)/, '');
   const text = plain(digits, places);
   return d.negative && /[1-9]/.test(text) ? `-${text}` : text;
-}
-
-/**
- * A number not negative as `DecimalFormat` writes it to `places` decimals (its default, half even): the shortest digits,
- * a five exactly half way by the number's own binary value rounded to the even digit, any other by which side it is.
- */
-export function halfEven(x: number, places: number): string {
-  const d = decimalOf(x);
-  const digits = rounded(d, places, (cut, kept) => {
-    if (cut.charCodeAt(0) !== 0x35 || /[1-9]/.test(cut.slice(1))) return cut.charCodeAt(0) >= 0x35;
-    // the shortest digits end at the five: the binary value is a little more, a little less, or exactly that
-    const exact = x < 1e21 ? x.toFixed(100) : '';
-    const after = exact.slice(exact.indexOf('.') + 1).slice(places);
-    if (after !== '' && after.charCodeAt(0) < 0x35) return false;
-    if (/^5.*[1-9]/.test(after)) return true;
-    return Number(kept[kept.length - 1]) % 2 === 1;
-  }).replace(/^0+(?=\d)/, '');
-  return plain(digits, places);
 }

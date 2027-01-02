@@ -1,6 +1,6 @@
 # CR-042: A document's language, read and written by the portfolio's policy
 
-**Status:** Decided 2027-01-01. Phase 0 run and read (section 9), and all four phases built the same day, unreleased: 1 and 2 (section 10), 3 (section 11) and 4 (section 12). Word's own names, its accented capitals and its number formats built 2027-01-02, unreleased (section 13), and the same day the rest of Windows' languages, every letter and the corrections to Word that Jason approved, and Japanese dates and a document property's date (section 14). Proposed the same day (Jason: "write a CR for implementing the language
+**Status:** Decided 2027-01-01. Phase 0 run and read (section 9), and all four phases built the same day, unreleased: 1 and 2 (section 10), 3 (section 11) and 4 (section 12). Word's own names, its accented capitals and its number formats built 2027-01-02, unreleased (section 13), and the same day the rest of Windows' languages, every letter and the corrections to Word that Jason approved, and Japanese dates, a document property's date and sums in a text (section 14). Proposed the same day (Jason: "write a CR for implementing the language
 policy"). Jason decided D2 first ("it all goes in 0.10.0"), then the rest as recommended ("yes to all, commit and push
 CR-042"): D1 (b), D3 (b), D4 no, D5 yes. So:
 - all four phases go in 0.10.0;
@@ -569,7 +569,7 @@ Every letter that has another case in Unicode 15.0 was asked about.
 ### 14.5 Numbers
 
 - **A text of several numbers is worked out as a formula** by a number format: numbers with words, spaces, commas or colons between them are added (`10:30` is 40), `+ - * / %` act (`12-5` is 7), and brackets mean below zero. `1,234` is one number, `12,5` two. So no field keeps its stored result for this any more.
-- `1/2` is 1 here, where Word has its error, by section 13.6's rule for 0.5. A text that divides by zero, `1/0`, stays as it is, here and in docx4j; Word wasn't asked.
+- `1/2` is 1 here, where Word has its error, by section 13.6's rule for 0.5. A text that divides by zero, `1/0`, stays as it is, as in Word. Signs, brackets and powers are in section 14.7.
 - A `CREATEDATE` or `SAVEDATE` with a number format and no picture is the date as it is with no switch.
 
 ### 14.6 Japanese dates, and a document property that is a date
@@ -605,6 +605,51 @@ The round `core-ts-japanese`, the same day: 251 `DOCPROPERTY` fields and 259 bou
 - A control whose picture writes nothing (`gg` in Taiwan's Chinese, `am/pm` alone in German) shows its value as stored, as in Word.
 - **A `DOCPROPERTY` date**: a custom property has its day alone, as in Word. `CreateTime`, `LastSavedTime` and `LastPrinted` have their time in the package's zone, as `CREATEDATE` has.
 
-**Not asked of Word:** whether a custom property's day is the day its `Z` time names, as here, or the day it is where Word runs (the round's times fall on the same day in both); what a date property with no picture is, which keeps its stored form here; the built-in properties with a picture; `午後`; `E` and `e` in an era's first year but for `ggge年`; and dates before 1900 in pictures that aren't Japanese.
+What this round left open was asked next (section 14.7), which changed three things above: a custom property's day is the one in the package's zone, `ee年` and `ggge 年` have `元` too, and Korean has an error, `O` and `A`.
 
-**Checked.** `word-names.test.mjs` holds all 93,456 names, 468 pictures of `1er` in a field and in a control, 1,146 cases of letters, 154 of `\* Caps` and 391 of punctuation and numbers to what Word wrote, each difference from it listed by cause. `japanese-dates.test.mjs` holds the 510 of section 14.6. Of docx4j's answers to 3,000 field codes, 186 (170 with a decimal comma) differ, as before.
+### 14.7 What was left open: property dates, afternoons, other letters, and sums in a text
+
+The round `core-ts-japanese-2`: four documents, 788 cases (`test/language/japanese/`, `answers-2.tsv`). It agreed with what was here in 500. docx4j's round `hash-w1` the same day: 599 cases of a `\#` picture on
+37 texts and five kinds of property (`test/fields/hash-w1/`), of which 193 were as here. Jason was shown both and answered "yes to both", to following Word in all of it but for four things listed below.
+
+**A document property that is a date**
+- A custom one is a day, and the day is the one where Word runs: 13:00 UTC on 8 December is 9 December in Sydney. Here it is in the package's zone, `pkg.dateTimeZone`, as `CREATEDATE` is.
+- With no picture it is a date, not the file's `2027-12-08T02:05:06Z`. Word writes it in the format its computer is set to, `8/12/2027`, whatever the document's language. No reader can know that, so here it is the short date of the document's
+  language, `12/8/2027` or `08.12.2027`. `CreateTime`, `LastSavedTime` and `LastPrinted` have their time after it, to the minute.
+- A property that is a number has its value, `14.5`, in the document's own symbols, and a yes or no is `Y` or `N` (Word was asked about `Y`). They kept the field's stored result.
+
+**A date's picture**
+- **A letter that is no part of a date is itself:** `h:mm tt` is `4:04 tt`, and a `the` without its quotes `t129`. In a field such a picture was refused; in a control `tt` was `PM`.
+- `ampm` is `AMPM` in any case. `a/p` in small letters is `am/pm`, and in `A/P` the `A` is the day, `八/P`. `w` is the weekday, `水`; so is `W`, which Chinese documents have after `星期`, `星期三`.
+- Of 3,242,806 real documents (the portfolio's count), 26,511 have a field with a `\@` picture and 104 of those a letter other than `d`, `M`, `y`, `H`, `h`, `m` and `s`: 45 that `W`, most others the Japanese parts. None has the letters
+  of German or French, `TT.MM.JJJJ`, in whose place a letter written as itself would spoil a right date. One has Thai's, `ว ดดดด ปปปป`: a picture in another script with no part of a date in it keeps the field's stored result.
+- An era's first year is `元` in `ee年` and before a space, `ggge 年`. `EE年` is the year of four digits.
+- **Korean** has `O` and `A`, its era for `GGG`, and the year for an `e` with no era before it; `E` is Word's error in a field. **Taiwan's Chinese** has the year for such an `e`. **Yi** has its year and weekday as Chinese has, and its own half-days.
+
+**A number in a text** (`src/model/fields/textWorth.mts`), for `\* Arabic` and its like and for `\#` alike
+- Brackets and powers act as in a formula: `2 * (3 + 4)` is 14 and `2 ^ 3` 8. But a number alone in brackets is below zero, so `5 - (2)` is 7.
+- A currency sign counts for nothing: `$5 - $3` is 2, `14.55 USD` 14.55. `$-5` is left as it is.
+- **A text that holds no number, or a sum that isn't finished, is left as it is:** `hello`, an empty one, `5 -`, `1/0`, `1e3`. Under a `\#` it was `!Syntax Error`, so that a `REF` to `$14.55` with `\# "0.0"` was an error.
+- A comma between digits that groups none, in a text with an operator, leaves the text as it is: `12 * 1,5`. With none it parts two numbers: `12,5` is 17.
+- A letter on its own with digits right after it is a name, a cell's perhaps, and no number: `2027-12-08T20:05:06` is 2018, without the 20. Word was asked about no other, so digits after a word, `USD14.55`, or after a letter of another script, `合計1,234円`, are a number here.
+
+**In a `\#` picture** a half is rounded up, `0.5` under `0%` is `1%`, where the nearest even digit was taken; and the minus sign is before the picture's spaces, `-   5.00`. An `x` as the first place before the point drops the digits before its own, `x0.0` of 1234.56 being `34.6` (ECMA-376's `x##`; Word's 14.6 for 14.55).
+
+**What isn't copied**
+
+| | Word | Here |
+|---|---|---|
+| One `g` or `G` in Korean, and `g` or `G` in Taiwan's, Hong Kong's and Macau's Chinese | in a field a character that differed from one run to the next, `Ɍ` and then `ɚ`; in a control, spaces | the era's name in Korean, `단기`, and nothing in Chinese, as for `gggg` |
+| A date before 1900, in any picture | 1 January 1900 in a control, no picture in a field | the date itself (section 14.6) |
+| The seconds of a date control's date | `00` | as they are |
+| A property stored as a `vt:date` | `Error! Unknown document property name.` | its date, and `field.differs_from_word` says what Word shows |
+| Text in Korean of no region, `ko` | Japan's eras, `令和9年` | as `ko-KR`, as `ja` is as `ja-JP` |
+
+On a Windows set to Taiwan Word writes `e` as the year of the Republic, 116 (14 real documents); on an Australian one the year of our calendar, as here.
+
+`PRINTDATE` keeps its stored result, since WD REQ-506 has it so; Word gives the date it was last printed.
+
+**Not asked of Word:** a property that is a `No`; `W` and `w` but for a `w` in Japanese; a text with its currency sign last, `14.55 €`; a text that is a name alone, `Q3`, which is left as it is here; the same in a document with a decimal comma, where the rules are taken with the symbols exchanged; and a half in a formula's
+own picture, `=0.5 \# "0"`, which is rounded as a text's.
+
+**Checked.** `word-names.test.mjs` holds all 93,456 names, 468 pictures of `1er` in a field and in a control, 1,146 cases of letters, 154 of `\* Caps` and 391 of punctuation and numbers to what Word wrote, each difference from it listed by cause. `japanese-dates.test.mjs` holds the 510 of section 14.6 and the 788 of section 14.7, and `fields.test.mjs` the 599 of `hash-w1`. Of docx4j's answers to 3,000 field codes, which are older than both rounds, 481 (477 with a decimal comma) differ, each by one of these rules.

@@ -4244,7 +4244,7 @@ result in the block model, as docx4j has it.
 
 - **A date's names are in the language of the field's own runs**, as REQ-524 and Word 365 have it. docx4j's text model uses the
   document's for every field.
-- **A number format of a value that is no number** (`\* Roman` of a word) leaves the value; docx4j writes `1`.
+- **A number format of a value that is no number** (`\* Roman` of a word) leaves the value; docx4j wrote `1`, until its 17.3.10. So does a `\#` picture since CR-042 section 14.7, where both had `!Syntax Error`.
 - **`NUMWORDS`** counts words divided by a tab or a line break as two, and counts text moved in; docx4j doesn't.
 - **`part.not_read`** is raised for a properties part a field reads, as REQ-801 asks; docx4j raises none there.
 - **`USERNAME`, `USERINITIALS`, `USERADDRESS`, `FILENAME` and `FILESIZE`** keep their stored results: a package here knows no user
@@ -4430,11 +4430,11 @@ Not raised: for what a person typed (`FORMTEXT`, `FILLIN`); for a result that is
 another field's code; or for text in no field.
 
 **`field.differs_from_word`** is raised under `fields: update` where a value is computed here and Word is known to show an error message in its place. Its `detail` is that message, with any `\* Upper` after
-the switch that failed applied. There is one such case: a number from 0.5 up to 1 in a format of whole numbers, 1 here (CR-042 section 13.6). `FieldContext.wordShows` carries it. Nowhere does this package write a
+the switch that failed applied. There are two such cases: a number from 0.5 up to 1 in a format of whole numbers, 1 here (CR-042 section 13.6); and a custom property stored as a `vt:date`, which Word doesn't read (CR-042 section 14.7). `FieldContext.wordShows` carries it. Nowhere does this package write a
 value where Word is known to show nothing. An amount that only differs from Word's, `\* DollarText` of 14.999, isn't said, by the rule; and where Word's own error is written here for an amount
 Word writes, -0.5, it is `field.error_result`.
 
-**Differences from docx4j**, neither in the rule: docx4j takes `Erreur!` with no space too; and it raises both for a computed field in hidden text, which the text leaves out.
+**A difference from docx4j**, not in the rule: docx4j takes `Erreur!` with no space too. It also raised both for a computed field in hidden text, which the text leaves out, until its `5bb246c52`.
 
 **Checked.** `fields.test.mjs`: docx4j's `FieldWarningsTest` where this package computes the same, each case in both forms of a field, and the cases above. Two of the 338 documents of the text goldens hold such results, nine of
 them, each a real message of Word's; the goldens are older than docx4j's warning, so `text-parity.test.mjs` names them.

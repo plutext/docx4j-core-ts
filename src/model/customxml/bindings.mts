@@ -12,7 +12,7 @@ import type * as wml from '@docx4j/generated-objects-ts/modules/org_docx4j_wml';
 import { calendarText } from '../calendarText.mjs';
 import { wallClockIn } from '../dateZone.mjs';
 import { type PictureItem, shortDatePattern, writeItems } from '../fields/dates.mjs';
-import { EAST_ASIAN_HALF_DAY, EAST_ASIAN_LETTER } from '../fields/eastAsianDates.mjs';
+import { EAST_ASIAN_LETTER } from '../fields/eastAsianDates.mjs';
 import { DEFAULT_LANGUAGE, primaryLanguageOf } from '../language.mjs';
 import { deepCopy } from '@docx4j/generated-objects-ts';
 import * as el from '@docx4j/generated-objects-ts/el/org_docx4j_wml';
@@ -155,10 +155,10 @@ export function placeholderRun(rPr: wml.RPr | undefined, text = PLACEHOLDER_TEXT
 /**
  * A date in Word's `w:dateFormat` pattern (the .NET forms Word writes: `d MMMM yyyy`,
  * `dddd, d MMMM yyyy`, `d/MM/yyyy`), in the control's `w:lid` locale. Month and day names, and `am/pm` (any
- * mix of cases), are a date field's (`fields/dates.mts`; WD REQ-509, CR-042 sections 3.1, 13 and 14): Word's own for the language, and Windows' AM and
+ * mix of cases) or `a/p`, are a date field's (`fields/dates.mts`; WD REQ-509, CR-042 sections 3.1, 13 and 14): Word's own for the language, and Windows' AM and
  * PM, which German hasn't. A Japanese, Korean, Chinese or Yi control's are English, unlike such a field's, as Word has them. Text inside single or
  * double quotes is literal. A day's or a year's letter may be a capital, `D MMMM YYYY`. The Japanese parts, `ggge年M月d日` and
- * `aaa`, are written as the picture asks, in any language (`fields/eastAsianDates.mts`).
+ * `aaa`, are written as the picture asks, in any language (`fields/eastAsianDates.mts`). Any other letter is itself, .NET's `tt` too, as in Word.
  *
  * The date's **UTC fields** are formatted: a bound date is its nominal date, the fields as written,
  * which `w:fullDate` keeps with a `Z` and `DatePickerContentControl.fullDate` returns as a `Date` in
@@ -172,14 +172,12 @@ export function formatDate(pattern: string, date: Date, locale = DEFAULT_LANGUAG
     hour: date.getUTCHours(), minute: date.getUTCMinutes(), second: date.getUTCSeconds(),
   };
   // every other item is a token, the rest the text between them
-  const items = pattern.split(/([aA][mM]\/[pP][mM]|[aA]\/[pP]|AMPM|g+|G+|e+|E+|O+|A+|a+|d{1,4}|D{1,4}|M{1,4}|y{2,4}|Y{2,4}|H{1,2}|h{1,2}|m{1,2}|s{1,2}|tt|'[^']*'|"[^"]*")/).map((token, i): PictureItem => {
+  const items = pattern.split(/([aA][mM]\/[pP][mM]|a\/p|[aA][mM][pP][mM]|g+|G+|e+|E+|O+|A+|a+|w+|W+|d{1,4}|D{1,4}|M{1,4}|y{2,4}|Y{2,4}|H{1,2}|h{1,2}|m{1,2}|s{1,2}|'[^']*'|"[^"]*")/).map((token, i): PictureItem => {
     if (i % 2 === 0) return { literal: token };
     if (/^['"]/.test(token)) return { literal: token.slice(1, -1) };
-    if (/^a\/p$/i.test(token)) return { literal: token };
-    if (token === EAST_ASIAN_HALF_DAY || (EAST_ASIAN_LETTER.test(token) && !token.includes('/'))) return { eastAsian: token };
-    if (token === 'tt') return { literal: clock.hour < 12 ? 'AM' : 'PM' };
+    if (EAST_ASIAN_LETTER.test(token) && !token.includes('/')) return { eastAsian: token };
     return { field: token.includes('/') ? 'a' : /^[DY]/.test(token) ? token.toLowerCase() : token };
-  });
+  }).filter((item) => !('literal' in item) || item.literal !== '');
   try {
     return writeItems(items, clock, /^(?:ja|ko|zh|ii)$/.test(primaryLanguageOf(locale)) ? 'en-US' : locale, locale);
   } catch {
