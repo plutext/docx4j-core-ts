@@ -1,6 +1,6 @@
 # CR-035: universal measures, table widths and a cell's start and end margins, read as Word reads them
 
-**Status:** Implemented 2026-12-30, unreleased (section 6.2). Proposed 2026-11-29 (Jason: "do it"); D2 to D5 decided
+**Status:** Implemented 2026-12-30, released in 0.10.0 (2027-01-02) (section 6.2). Proposed 2026-11-29 (Jason: "do it"); D2 to D5 decided
 2026-12-30 as recommended (Jason: "yes, D2 to D5 as recommended"). Phase B's first item, the raise to the objects package's
 0.10.0, came with CR-041 on 2026-12-23 (Jason: "Yes, port + raise"; section 6.1), and D1 with it.
 

@@ -7,6 +7,7 @@ day: Word reads both shapes as D6 (a) has them, in every position. It also found
 decides a nested element's `Requires` after its outer element's declarations are gone. D2 to D5 are decided as
 recommended (Jason: "CR-034 D2 to D5 as recommended", 20 December 2026). Phase 1 is implemented, 20 December 2026
 (section 10), following docx4j CR-091 phase 3 (`8dc4f5b03`). Phase 2, the hand-off, followed the same day (section 11).
+Both released in 0.10.0 (2027-01-02).
 
 **Counterparts:**
 - docx4j's CR-091, the reference: accepted 2026-11-28, its phase 1 built and uncommitted in docx4j's working tree; its phase 3

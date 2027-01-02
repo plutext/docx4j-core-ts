@@ -4,7 +4,7 @@
 ports do their work"): the portfolio's date rule (`../docx4j-portfolio/docs/date_handling_across_ports.md` section 3.6,
 `4ac305b`), ruled the same day, applied here. Mirrors docx4j CR-067 D12 (`c3e9920e5`: `OpcPackage.setDateTimeZone`,
 `setBoundDatesConvertedAsWord`, its `PackageDateTimeZoneTest`) and docx4j's `docx4j.dcterms.write`. Released in 0.7.0. Section 7 (2026-12-31): a malformed date read as Word reads it, on objects 0.11.1, and one that
-doesn't exist no date; not released.
+doesn't exist no date; released in 0.10.0 (2027-01-02).
 
 ## 1. Why
 

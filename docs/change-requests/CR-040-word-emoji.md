@@ -17,7 +17,7 @@ all four into the emoji port", 22 December 2026; recorded first in CR-034 sectio
   `core-ts-emoji-search` ran first (section 4.2): to Office JS's `search` an emoji is atomic, so a hit takes its `12`
   whole or leaves it. Sections 3.1 to 3.6 are built as decided, with that search rule. `test/emoji.test.mjs` holds both
   rounds' jobs, run through the Word shim, to Word's reports and saves, and mirrors docx4j's `TrackedChangesEmojiTest`.
-- **Done.** Committed `5458739` (Jason: "commit", 22 December 2026). Phases 0 and 1 are the CR's two; nothing is left
+- **Done**, and released in 0.10.0 (2027-01-02), section 6.2 with it. Committed `5458739` (Jason: "commit", 22 December 2026). Phases 0 and 1 are the CR's two; nothing is left
   open.
 - **Section 6.2 is implemented** (Jason: "yes to both" and "commit", 22 December 2026): docx4j-python's two rules for a
   `Range` made from offsets. An edge inside an emoji widens to take it whole, and an insertion point inside one is refused

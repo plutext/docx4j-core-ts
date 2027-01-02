@@ -1,7 +1,7 @@
 # CR-007: Table conditions in the `PropertyResolver`
 
 **Status:** Implemented 2026-10-04 and **released as 0.3.2** the same day: phase 1 (the resolver, held by the goldens; section
-5) and phase 2 (the content API reads in context; section 6). Section 9, docx4j 56c8370a4 followed (a `w:cnfStyle` with no `w:val` is absent, and since objects 0.11.0 its twelve attributes read), implemented 2026-12-29, unreleased. Proposed 2026-10-04, on docx4j CR-030's
+5) and phase 2 (the content API reads in context; section 6). Section 9, docx4j 56c8370a4 followed (a `w:cnfStyle` with no `w:val` is absent, and since objects 0.11.0 its twelve attributes read), implemented 2026-12-29, released in 0.10.0 (2027-01-02). Proposed 2026-10-04, on docx4j CR-030's
 hand-off (its section 9). CR-001 Phase B left table conditional formatting out (its sections 15.1 and 19) because
 docx4j did not have it; docx4j CR-030 (VERSION_17_3_1, phases 1 to 5 done 2026-10-03 and 2026-10-04,
 commits 3577e5181, ecaa95c1d, 8c387f484, 446d65c5d, 843ac12df) now does, and this is its port.

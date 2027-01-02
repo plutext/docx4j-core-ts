@@ -38,7 +38,7 @@ empty paragraph between adjacent tables in HTML paste and the XHTML binding, and
   table"; "Section 7.10's three findings: fix 1 and 3, run the round for 2"). `outline()` names a joined table by its first
   part's address. `Table.style` reads the default table style's name. `insertTable` writes Office JS's Table Grid and
   `w:tblLook`. `headerRowCount` and `isHeader` follow Word's rule, measured by the round `core-ts-header-rows`.
-- **Done.** Committed `79bb65c` and pushed (Jason: "Commit and push CR-038", 22 December 2026). Section 7.7's items are not
+- **Done**, and released in 0.10.0 (2027-01-02). Committed `79bb65c` and pushed (Jason: "Commit and push CR-038", 22 December 2026). Section 7.7's items are not
   scheduled.
 
 **Counterparts:**

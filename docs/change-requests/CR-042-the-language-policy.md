@@ -1,6 +1,6 @@
 # CR-042: A document's language, read and written by the portfolio's policy
 
-**Status:** Decided 2027-01-01. Phase 0 run and read (section 9), and all four phases built the same day, unreleased: 1 and 2 (section 10), 3 (section 11) and 4 (section 12). Word's own names, its accented capitals and its number formats built 2027-01-02, unreleased (section 13), and the same day the rest of Windows' languages, every letter and the corrections to Word that Jason approved, and Japanese dates, a document property's date and sums in a text (section 14), where a date is no sum (section 14.8). Proposed the same day (Jason: "write a CR for implementing the language
+**Status:** Decided 2027-01-01. Phase 0 run and read (section 9), and all four phases built the same day, released in 0.10.0 (2027-01-02): 1 and 2 (section 10), 3 (section 11) and 4 (section 12). Word's own names, its accented capitals and its number formats built 2027-01-02, released in 0.10.0 (2027-01-02) (section 13), and the same day the rest of Windows' languages, every letter and the corrections to Word that Jason approved, and Japanese dates, a document property's date and sums in a text (section 14), where a date is no sum (section 14.8). Proposed the same day (Jason: "write a CR for implementing the language
 policy"). Jason decided D2 first ("it all goes in 0.10.0"), then the rest as recommended ("yes to all, commit and push
 CR-042"): D1 (b), D3 (b), D4 no, D5 yes. So:
 - all four phases go in 0.10.0;

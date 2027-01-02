@@ -1,6 +1,6 @@
 # CR-041: a deletion inside an insertion in an equation, kept, listed, resolved and read as docx4j does
 
-**Status:** Implemented 2026-12-23 (Jason, in the objects session: "push then do the port"; here, to "Should I
+**Status:** Implemented 2026-12-23, released in 0.10.0 (2027-01-02) (Jason, in the objects session: "push then do the port"; here, to "Should I
 start that here?": "Yes, port + raise", 23 December 2026). A port of docx4j `28b5a4e91` and `c8c09a13d` (both on
 `VERSION_17_3_10`, in no release yet), with no decision of its own: section 6 lists what it leaves.
 - It needs the objects package's 0.10.0 (its CR-025, `modules/` regenerated from docx4j `c8c09a13d`), which types both forms.

@@ -1,6 +1,6 @@
 # CR-039: Word's defaults where a package states none (docx4j CR-085)
 
-**Status:** Phase 1 built 2026-12-29 (Jason: "run the Word check then start CR-039"), as section 6.1 records.
+**Status:** Phase 1 built 2026-12-29 (Jason: "run the Word check then start CR-039"), as section 6.1 records, and released in 0.10.0 (2027-01-02).
 Every decision is made: D1, D3 and D4 are (a) as recommended and built (Jason, 2026-12-29: "yes", to "Do you confirm D1, D3
 and D4 as built"). Proposed 2026-12-13. Jason answered "yes to all 4" to a list whose first two items were "CR for
 Word's defaults: should I draft a CR to port docx4j CR-085? I recommend it." and "East Asian and right-to-left probe: do

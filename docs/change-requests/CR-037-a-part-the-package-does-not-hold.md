@@ -6,7 +6,7 @@ D10 (which missing part is XML, raised by WD 0.109's draft) is decided (c), the 
 "decisions as recommended", 15 December 2026), after check 84 (sections 3.3 and 3.4, 13 December 2026) found Word goes by
 the relationship type alone; REQ-209's draft changing to it is the portfolio's. A missing XML part stays refused
 until D2's own
-section is written. Phase 1 is implemented (section 10, 2026-12-23; Jason: "fix the parity workflow, then build CR-037 phase
+section is written. Phase 1 is implemented and released in 0.10.0 (2027-01-02) (section 10, 2026-12-23; Jason: "fix the parity workflow, then build CR-037 phase
 1"). Phase 0 is done: Word's opens
 and saves of every shape are measured, by docx4j-76's bridge round `dx17-mp-w1` and by check 83, the bridge round
 `core-ts-missing-parts` run on 2 December 2026 (sections 3 and 3.2; the results in `test/missing-parts/`). Word opened

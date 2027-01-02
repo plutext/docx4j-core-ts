@@ -17,7 +17,8 @@ adapter claiming REQ-901, REQ-902, REQ-904 to REQ-907 and REQ-1204. docx4j CR-05
 font tests (`d0566e30b`, `13d12be39`) and its narrowed SYMBOL text (`4a59d6fe9`) followed 2026-12-01 (Jason: "docx4j's
 d0566e30b, 13d12be39 and 4a59d6fe9 here as CR-036 section 5.6"; section 5.6), the suite copied at `4a59d6fe9`. Whether a
 finding is in an output judged by the formatting that output's view reads, docx4j `15ce88760` (WD 0.114), done 2026-12-29
-(Jason: "yes"; section 5.7). Phase 4 not built.
+(Jason: "yes"; section 5.7). Phases 0 to 3 released in 0.10.0 (2027-01-02).
+Phase 4 not built.
 Phases 0 to 4 (section 5).
 
 **Counterparts:**

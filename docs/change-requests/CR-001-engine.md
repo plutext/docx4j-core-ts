@@ -8,8 +8,8 @@ discovery over private reads, requested by the editor); all four released. Secti
 regenerated at docx4j `84d0f8a5b`, objects `^0.3.2` over jsonix 3.4.1, and a styles part that cannot
 be read refusing the document with an error that says so) implemented, **released in 0.5.0** (2026-10-19).
 Section 29 (2026-12-29: a list's custom number format, `001, 002, 003, ...`, and `japaneseCounting`, numbered as Word
-does; docx4j CR-088 part 3) implemented, unreleased. Section 30 (2026-12-31: a level with no `w:start` counted from 0, and a 0
-in letters or roman numerals shown as no numeral, as Word does; docx4j `c107a79c3`) implemented, unreleased.
+does; docx4j CR-088 part 3) implemented, released in 0.10.0 (2027-01-02). Section 30 (2026-12-31: a level with no `w:start` counted from 0, and a 0
+in letters or roman numerals shown as no numeral, as Word does; docx4j `c107a79c3`) implemented, released in 0.10.0 (2027-01-02).
 **Depends on:** `@docx4j/generated-objects-ts` 0.1.0 (the object model and its facade),
 `@docx4j/jsonix` 3.2.0 (`parentPointers`, `deepCopy`); one small runtime addition is listed in
 section 9.
