@@ -171,6 +171,11 @@ test('a document property that is a date: its day in the package\'s zone, or for
   assert.equal(await oneField('DOCPROPERTY Due', { custom: day, language: 'de-DE' }), '09.12.2027');
   assert.equal(await oneField('DOCPROPERTY Due \\* CardText', { custom: day }), '12/9/2027');                  // and no sum (section 14.8)
   assert.equal(await oneField('DOCPROPERTY CreateTime', { core: '2027-12-08T20:05:06Z' }), '12/9/2027 7:05 AM');
+  // a picture nobody can read keeps the stored result, as it does for a CREATEDATE, and as docx4j has it
+  for (const picture of ['ว ดดดด ปปปป', "d 'of"]) {
+    assert.equal(await oneField(`DOCPROPERTY Due \\@ "${picture}"`, { custom: day }), 'stored');
+    for (const name of ['DOCPROPERTY CreateTime', 'CREATEDATE']) assert.equal(await oneField(`${name} \\@ "${picture}"`, { core: '2027-12-08T20:05:06Z' }), 'stored');
+  }
   assert.equal(await oneField('DOCPROPERTY CreateTime', { core: '2027-12-08T04:05:06Z', language: 'fi-FI' }), '8.12.2027 15.05');
   assert.equal(await oneField('DOCPROPERTY Due \\@ "d MMMM yyyy"', { custom: [['Due', 'lpwstr', 'next week']] }), 'next week');
   assert.equal(await oneField('DOCPROPERTY CreateTime \\@ "d MMMM yyyy HH:mm"', { core: '2027-12-08T20:05:06Z' }), '9 December 2027 07:05');

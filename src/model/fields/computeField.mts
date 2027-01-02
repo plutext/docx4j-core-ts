@@ -147,7 +147,8 @@ function valueOf(instruction: FieldInstruction, context: FieldContext): string |
   try {
     value = applyFormattingSwitches(instruction, value, context, date?.clock);
   } catch {
-    // a picture that is refused: the value as it is
+    if (date !== undefined) return undefined;                          // a date's picture nobody can read: the stored result, as a CREATEDATE keeps
+    // any other picture that is refused: the value as it is
   }
   if (date !== undefined) context.wordShows = context.errorInWordFor(instruction.argument!) ?? context.wordShows;
   return value;
