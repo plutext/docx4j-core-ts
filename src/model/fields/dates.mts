@@ -4,6 +4,7 @@
 // calendar's in ASCII digits whatever the language; AM and PM are Windows' own for it. Never the host's language.
 import { type WallClock, wallClockIn } from '../dateZone.mjs';
 import { primaryLanguageOf, scriptOf } from '../language.mjs';
+import { EAST_ASIAN_HALF_DAY, EAST_ASIAN_LETTER, eastAsianPart } from './eastAsianDates.mjs';
 import { WINDOWS_DATE_FORMATS } from './windowsDateFormats.generated.mjs';
 import { WORD_DATE_NAMES } from './wordDateNames.generated.mjs';
 
@@ -134,21 +135,29 @@ export function formatClock(picture: string, clock: WallClock, lang = EN_US.name
   return writeItems(itemsOf(picture), clock, lang);
 }
 
-/** An item of a picture: text as it stands, or a run of one letter that stands for a part of the date (`a` for AM or PM). */
-export type PictureItem = { readonly literal: string } | { readonly field: string };
+/** An item of a picture: text as it stands, a run of one letter that stands for a part of the date (`a` for AM or PM), or an East Asian part (`eastAsianPart`). */
+export type PictureItem = { readonly literal: string } | { readonly field: string } | { readonly eastAsian: string };
 
 /**
  * A picture's items written for a date, as Word writes them in a field and a date control alike. A month is in the form it has beside its day
  * only where the day comes before it in the picture, whatever stands between (`1 2027 lutego`, but `luty 1`); in Lithuanian, either side. In French
  * the first of a month is `1er` where one space and the long name follow it: `1er avril`, but `1 avr.` and `1/avril`. And what stands between the parts
  * of a date has the language's own comma or hyphen (`punctuated`).
+ *
+ * `own` is the language the East Asian parts go by, where that isn't `lang`: a date control's, whose names may be in English. Throws for a part it hasn't.
  */
-export function writeItems(items: readonly PictureItem[], clock: WallClock, lang: string): string {
+export function writeItems(items: readonly PictureItem[], clock: WallClock, lang: string, own = lang): string {
   const language = primaryLanguageOf(lang);
   const fields = items.map((item) => ('field' in item ? item.field : ''));
   const firstDay = fields.findIndex((f) => f === 'd' || f === 'dd');
   return items.map((item, i) => {
     if ('literal' in item) return punctuated(item.literal, lang);
+    if ('eastAsian' in item) {
+      const next = items.slice(i + 1).find((other) => !('literal' in other) || other.literal !== '');
+      const part = eastAsianPart(item.eastAsian, clock, own, next !== undefined && 'literal' in next && next.literal.startsWith('年'));
+      if (part === undefined) throw new Error(`No date part ${item.eastAsian} in ${own}`);
+      return part;
+    }
     const n = item.field.length;
     switch (item.field[0]) {
       case 'M': return n >= 3 ? nameOf(clock, 'month', n >= 4 ? 'long' : 'short', lang, firstDay >= 0 && (firstDay < i || language === 'lt')) : pad(clock.month, n);
@@ -194,12 +203,16 @@ function itemsOf(picture: string): PictureItem[] {
     } else if (/^am\/pm/i.test(picture.slice(i, i + 5))) {
       out.push({ field: 'a' });
       i += 5;
+    } else if (picture.startsWith(EAST_ASIAN_HALF_DAY, i)) {
+      out.push({ eastAsian: EAST_ASIAN_HALF_DAY });
+      i += EAST_ASIAN_HALF_DAY.length;
     } else {
       let end = i + 1;
       while (picture[end] === c) end++;
       const run = picture.slice(i, end);
       const letter = LETTERS[c];
       if (letter !== undefined) out.push({ field: letter.repeat(run.length) });
+      else if (EAST_ASIAN_LETTER.test(c)) out.push({ eastAsian: run });
       else if (/[A-Za-z]/.test(c)) throw new Error(`No date part ${run} in ${picture}`);
       else out.push({ literal: run });
       i = end;

@@ -1,0 +1,510 @@
+p1-fields	C001	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "g"	R
+p2-controls	C001	date control 2027-12-08	ja-JP	g	R
+p1-fields	C002	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "gg"	令
+p2-controls	C002	date control 2027-12-08	ja-JP	gg	令
+p1-fields	C003	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "ggg"	令和
+p2-controls	C003	date control 2027-12-08	ja-JP	ggg	令和
+p1-fields	C004	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "gggg"	令和R
+p2-controls	C004	date control 2027-12-08	ja-JP	gggg	令和R
+p1-fields	C005	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "ggggg"	令和令
+p2-controls	C005	date control 2027-12-08	ja-JP	ggggg	令和令
+p1-fields	C006	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "e"	9
+p2-controls	C006	date control 2027-12-08	ja-JP	e	9
+p1-fields	C007	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "ee"	09
+p2-controls	C007	date control 2027-12-08	ja-JP	ee	09
+p1-fields	C008	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "eee"	099
+p2-controls	C008	date control 2027-12-08	ja-JP	eee	099
+p1-fields	C009	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "ge"	R9
+p2-controls	C009	date control 2027-12-08	ja-JP	ge	R9
+p1-fields	C010	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "gge"	令9
+p2-controls	C010	date control 2027-12-08	ja-JP	gge	令9
+p1-fields	C011	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "ggge"	令和9
+p2-controls	C011	date control 2027-12-08	ja-JP	ggge	令和9
+p1-fields	C012	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "gggee"	令和09
+p2-controls	C012	date control 2027-12-08	ja-JP	gggee	令和09
+p1-fields	C013	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "ggge年M月d日"	令和9年12月8日
+p2-controls	C013	date control 2027-12-08	ja-JP	ggge年M月d日	令和9年12月8日
+p1-fields	C014	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "gggee年MM月dd日"	令和09年12月08日
+p2-controls	C014	date control 2027-12-08	ja-JP	gggee年MM月dd日	令和09年12月08日
+p1-fields	C015	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "ggge年M月d日(aaa)"	令和9年12月8日(水)
+p2-controls	C015	date control 2027-12-08	ja-JP	ggge年M月d日(aaa)	令和9年12月8日(水)
+p1-fields	C016	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "ggge'年'M'月'd'日'"	令和9年12月8日
+p2-controls	C016	date control 2027-12-08	ja-JP	ggge'年'M'月'd'日'	令和9年12月8日
+p1-fields	C017	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "GGGE年M月d日"	令和令九年12月8日
+p2-controls	C017	date control 2027-12-08	ja-JP	GGGE年M月d日	令和令九年12月8日
+p1-fields	C018	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "ggg e 年"	令和 9 年
+p2-controls	C018	date control 2027-12-08	ja-JP	ggg e 年	令和 9 年
+p1-fields	C019	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "a"	a
+p2-controls	C019	date control 2027-12-08	ja-JP	a	a
+p1-fields	C020	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "aa"	a
+p2-controls	C020	date control 2027-12-08	ja-JP	aa	a
+p1-fields	C021	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "aaa"	水
+p2-controls	C021	date control 2027-12-08	ja-JP	aaa	水
+p1-fields	C022	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "aaaa"	水a
+p2-controls	C022	date control 2027-12-08	ja-JP	aaaa	水a
+p1-fields	C023	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "aaaaa"	水a
+p2-controls	C023	date control 2027-12-08	ja-JP	aaaaa	水a
+p1-fields	C024	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "AAA"	八八八
+p2-controls	C024	date control 2027-12-08	ja-JP	AAA	八八八
+p1-fields	C025	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "yyyy年M月d日"	2027年12月8日
+p2-controls	C025	date control 2027-12-08	ja-JP	yyyy年M月d日	2027年12月8日
+p1-fields	C026	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "yyyy年M月d日(aaa)"	2027年12月8日(水)
+p2-controls	C026	date control 2027-12-08	ja-JP	yyyy年M月d日(aaa)	2027年12月8日(水)
+p1-fields	C027	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "yyyy年M月d日aaaa"	2027年12月8日水a
+p2-controls	C027	date control 2027-12-08	ja-JP	yyyy年M月d日aaaa	2027年12月8日水a
+p1-fields	C028	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "yyyy/M/d (aaa)"	2027/12/8 (水)
+p2-controls	C028	date control 2027-12-08	ja-JP	yyyy/M/d (aaa)	2027/12/8 (水)
+p1-fields	C029	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "yyyy年M月d日 dddd"	2027年12月8日 水曜日
+p2-controls	C029	date control 2027-12-08	ja-JP	yyyy年M月d日 dddd	2027年12月8日 Wednesday
+p1-fields	C030	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "E"	九
+p2-controls	C030	date control 2027-12-08	ja-JP	E	九
+p1-fields	C031	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "EE"	二○二七
+p2-controls	C031	date control 2027-12-08	ja-JP	EE	二○二七
+p1-fields	C032	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "EEE"	二○二七九
+p2-controls	C032	date control 2027-12-08	ja-JP	EEE	二○二七九
+p1-fields	C033	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "EEEE"	二○二七二○二七
+p2-controls	C033	date control 2027-12-08	ja-JP	EEEE	二○二七二○二七
+p1-fields	C034	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "O"	十二
+p2-controls	C034	date control 2027-12-08	ja-JP	O	十二
+p1-fields	C035	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "OO"	十二十二
+p2-controls	C035	date control 2027-12-08	ja-JP	OO	十二十二
+p1-fields	C036	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "A"	八
+p2-controls	C036	date control 2027-12-08	ja-JP	A	八
+p1-fields	C037	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "EEEE年O月A日"	二○二七二○二七年十二月八日
+p2-controls	C037	date control 2027-12-08	ja-JP	EEEE年O月A日	二○二七二○二七年十二月八日
+p1-fields	C038	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "e年O月A日"	9年十二月八日
+p2-controls	C038	date control 2027-12-08	ja-JP	e年O月A日	9年十二月八日
+p1-fields	C039	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "H時m分"	0時0分
+p2-controls	C039	date control 2027-12-08	ja-JP	H時m分	0時0分
+p1-fields	C040	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "h時m分"	12時0分
+p2-controls	C040	date control 2027-12-08	ja-JP	h時m分	12時0分
+p1-fields	C041	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "am/pmh時m分"	午前12時0分
+p2-controls	C041	date control 2027-12-08	ja-JP	am/pmh時m分	AM12時0分
+p1-fields	C042	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "AMPMh時m分"	午前12時0分
+p2-controls	C042	date control 2027-12-08	ja-JP	AMPMh時m分	午前12時0分
+p1-fields	C043	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "ggge年M月d日 H時m分"	令和9年12月8日 0時0分
+p2-controls	C043	date control 2027-12-08	ja-JP	ggge年M月d日 H時m分	令和9年12月8日 0時0分
+p1-fields	C044	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "MMMMd日"	12月8日
+p2-controls	C044	date control 2027-12-08	ja-JP	MMMMd日	December8日
+p1-fields	C045	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "MMMd日(ddd)"	128日(水)
+p2-controls	C045	date control 2027-12-08	ja-JP	MMMd日(ddd)	Dec8日(Wed)
+p1-fields	C046	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "g"	R
+p2-controls	C046	date control 2027-12-08	en-US	g	R
+p1-fields	C047	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "gg"	令
+p2-controls	C047	date control 2027-12-08	en-US	gg	令
+p1-fields	C048	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "ggg"	令和
+p2-controls	C048	date control 2027-12-08	en-US	ggg	令和
+p1-fields	C049	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "gggg"	令和R
+p2-controls	C049	date control 2027-12-08	en-US	gggg	令和R
+p1-fields	C050	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "ggggg"	令和令
+p2-controls	C050	date control 2027-12-08	en-US	ggggg	令和令
+p1-fields	C051	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "e"	9
+p2-controls	C051	date control 2027-12-08	en-US	e	9
+p1-fields	C052	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "ee"	09
+p2-controls	C052	date control 2027-12-08	en-US	ee	09
+p1-fields	C053	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "eee"	099
+p2-controls	C053	date control 2027-12-08	en-US	eee	099
+p1-fields	C054	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "ge"	R9
+p2-controls	C054	date control 2027-12-08	en-US	ge	R9
+p1-fields	C055	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "gge"	令9
+p2-controls	C055	date control 2027-12-08	en-US	gge	令9
+p1-fields	C056	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "ggge"	令和9
+p2-controls	C056	date control 2027-12-08	en-US	ggge	令和9
+p1-fields	C057	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "gggee"	令和09
+p2-controls	C057	date control 2027-12-08	en-US	gggee	令和09
+p1-fields	C058	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "ggge年M月d日"	令和9年12月8日
+p2-controls	C058	date control 2027-12-08	en-US	ggge年M月d日	令和9年12月8日
+p1-fields	C059	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "gggee年MM月dd日"	令和09年12月08日
+p2-controls	C059	date control 2027-12-08	en-US	gggee年MM月dd日	令和09年12月08日
+p1-fields	C060	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "ggge年M月d日(aaa)"	令和9年12月8日(水)
+p2-controls	C060	date control 2027-12-08	en-US	ggge年M月d日(aaa)	令和9年12月8日(水)
+p1-fields	C061	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "ggge'年'M'月'd'日'"	令和9年12月8日
+p2-controls	C061	date control 2027-12-08	en-US	ggge'年'M'月'd'日'	令和9年12月8日
+p1-fields	C062	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "GGGE年M月d日"	令和令九年12月8日
+p2-controls	C062	date control 2027-12-08	en-US	GGGE年M月d日	令和令九年12月8日
+p1-fields	C063	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "ggg e 年"	令和 9 年
+p2-controls	C063	date control 2027-12-08	en-US	ggg e 年	令和 9 年
+p1-fields	C064	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "a"	a
+p2-controls	C064	date control 2027-12-08	en-US	a	a
+p1-fields	C065	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "aa"	a
+p2-controls	C065	date control 2027-12-08	en-US	aa	a
+p1-fields	C066	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "aaa"	水
+p2-controls	C066	date control 2027-12-08	en-US	aaa	水
+p1-fields	C067	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "aaaa"	水a
+p2-controls	C067	date control 2027-12-08	en-US	aaaa	水a
+p1-fields	C068	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "aaaaa"	水a
+p2-controls	C068	date control 2027-12-08	en-US	aaaaa	水a
+p1-fields	C069	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "AAA"	八八八
+p2-controls	C069	date control 2027-12-08	en-US	AAA	八八八
+p1-fields	C070	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "yyyy年M月d日"	2027年12月8日
+p2-controls	C070	date control 2027-12-08	en-US	yyyy年M月d日	2027年12月8日
+p1-fields	C071	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "yyyy年M月d日(aaa)"	2027年12月8日(水)
+p2-controls	C071	date control 2027-12-08	en-US	yyyy年M月d日(aaa)	2027年12月8日(水)
+p1-fields	C072	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "yyyy年M月d日aaaa"	2027年12月8日水a
+p2-controls	C072	date control 2027-12-08	en-US	yyyy年M月d日aaaa	2027年12月8日水a
+p1-fields	C073	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "yyyy/M/d (aaa)"	2027/12/8 (水)
+p2-controls	C073	date control 2027-12-08	en-US	yyyy/M/d (aaa)	2027/12/8 (水)
+p1-fields	C074	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "yyyy年M月d日 dddd"	2027年12月8日 Wednesday
+p2-controls	C074	date control 2027-12-08	en-US	yyyy年M月d日 dddd	2027年12月8日 Wednesday
+p1-fields	C075	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "E"	九
+p2-controls	C075	date control 2027-12-08	en-US	E	九
+p1-fields	C076	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "EE"	二○二七
+p2-controls	C076	date control 2027-12-08	en-US	EE	二○二七
+p1-fields	C077	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "EEE"	二○二七九
+p2-controls	C077	date control 2027-12-08	en-US	EEE	二○二七九
+p1-fields	C078	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "EEEE"	二○二七二○二七
+p2-controls	C078	date control 2027-12-08	en-US	EEEE	二○二七二○二七
+p1-fields	C079	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "O"	十二
+p2-controls	C079	date control 2027-12-08	en-US	O	十二
+p1-fields	C080	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "OO"	十二十二
+p2-controls	C080	date control 2027-12-08	en-US	OO	十二十二
+p1-fields	C081	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "A"	八
+p2-controls	C081	date control 2027-12-08	en-US	A	八
+p1-fields	C082	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "EEEE年O月A日"	二○二七二○二七年十二月八日
+p2-controls	C082	date control 2027-12-08	en-US	EEEE年O月A日	二○二七二○二七年十二月八日
+p1-fields	C083	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "e年O月A日"	9年十二月八日
+p2-controls	C083	date control 2027-12-08	en-US	e年O月A日	9年十二月八日
+p1-fields	C084	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "H時m分"	0時0分
+p2-controls	C084	date control 2027-12-08	en-US	H時m分	0時0分
+p1-fields	C085	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "h時m分"	12時0分
+p2-controls	C085	date control 2027-12-08	en-US	h時m分	12時0分
+p1-fields	C086	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "am/pmh時m分"	AM12時0分
+p2-controls	C086	date control 2027-12-08	en-US	am/pmh時m分	AM12時0分
+p1-fields	C087	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "AMPMh時m分"	午前12時0分
+p2-controls	C087	date control 2027-12-08	en-US	AMPMh時m分	午前12時0分
+p1-fields	C088	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "ggge年M月d日 H時m分"	令和9年12月8日 0時0分
+p2-controls	C088	date control 2027-12-08	en-US	ggge年M月d日 H時m分	令和9年12月8日 0時0分
+p1-fields	C089	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "MMMMd日"	December8日
+p2-controls	C089	date control 2027-12-08	en-US	MMMMd日	December8日
+p1-fields	C090	date field 2027-12-08	en-US	DOCPROPERTY D19 \@ "MMMd日(ddd)"	Dec8日(Wed)
+p2-controls	C090	date control 2027-12-08	en-US	MMMd日(ddd)	Dec8日(Wed)
+p1-fields	C091	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "g"	R
+p2-controls	C091	date control 2027-12-08	zh-CN	g	R
+p1-fields	C092	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "gg"	令
+p2-controls	C092	date control 2027-12-08	zh-CN	gg	令
+p1-fields	C093	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "ggg"	令和
+p2-controls	C093	date control 2027-12-08	zh-CN	ggg	令和
+p1-fields	C094	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "gggg"	令和R
+p2-controls	C094	date control 2027-12-08	zh-CN	gggg	令和R
+p1-fields	C095	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "ggggg"	令和令
+p2-controls	C095	date control 2027-12-08	zh-CN	ggggg	令和令
+p1-fields	C096	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "e"	2027
+p2-controls	C096	date control 2027-12-08	zh-CN	e	2027
+p1-fields	C097	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "ee"	2027
+p2-controls	C097	date control 2027-12-08	zh-CN	ee	2027
+p1-fields	C098	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "eee"	2027
+p2-controls	C098	date control 2027-12-08	zh-CN	eee	2027
+p1-fields	C099	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "ge"	R2027
+p2-controls	C099	date control 2027-12-08	zh-CN	ge	R2027
+p1-fields	C100	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "gge"	令2027
+p2-controls	C100	date control 2027-12-08	zh-CN	gge	令2027
+p1-fields	C101	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "ggge"	令和2027
+p2-controls	C101	date control 2027-12-08	zh-CN	ggge	令和2027
+p1-fields	C102	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "gggee"	令和2027
+p2-controls	C102	date control 2027-12-08	zh-CN	gggee	令和2027
+p1-fields	C103	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "ggge年M月d日"	令和2027年12月8日
+p2-controls	C103	date control 2027-12-08	zh-CN	ggge年M月d日	令和2027年12月8日
+p1-fields	C104	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "gggee年MM月dd日"	令和2027年12月08日
+p2-controls	C104	date control 2027-12-08	zh-CN	gggee年MM月dd日	令和2027年12月08日
+p1-fields	C105	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "ggge年M月d日(aaa)"	令和2027年12月8日(aaa)
+p2-controls	C105	date control 2027-12-08	zh-CN	ggge年M月d日(aaa)	令和2027年12月8日(aaa)
+p1-fields	C106	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "ggge'年'M'月'd'日'"	令和2027年12月8日
+p2-controls	C106	date control 2027-12-08	zh-CN	ggge'年'M'月'd'日'	令和2027年12月8日
+p1-fields	C107	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "GGGE年M月d日"	令和令二〇二七年12月8日
+p2-controls	C107	date control 2027-12-08	zh-CN	GGGE年M月d日	令和令二〇二七年12月8日
+p1-fields	C108	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "ggg e 年"	令和 2027 年
+p2-controls	C108	date control 2027-12-08	zh-CN	ggg e 年	令和 2027 年
+p1-fields	C109	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "a"	a
+p2-controls	C109	date control 2027-12-08	zh-CN	a	a
+p1-fields	C110	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "aa"	aa
+p2-controls	C110	date control 2027-12-08	zh-CN	aa	aa
+p1-fields	C111	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "aaa"	aaa
+p2-controls	C111	date control 2027-12-08	zh-CN	aaa	aaa
+p1-fields	C112	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "aaaa"	aaaa
+p2-controls	C112	date control 2027-12-08	zh-CN	aaaa	aaaa
+p1-fields	C113	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "aaaaa"	aaaaa
+p2-controls	C113	date control 2027-12-08	zh-CN	aaaaa	aaaaa
+p1-fields	C114	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "AAA"	八八八
+p2-controls	C114	date control 2027-12-08	zh-CN	AAA	八八八
+p1-fields	C115	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "yyyy年M月d日"	2027年12月8日
+p2-controls	C115	date control 2027-12-08	zh-CN	yyyy年M月d日	2027年12月8日
+p1-fields	C116	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "yyyy年M月d日(aaa)"	2027年12月8日(aaa)
+p2-controls	C116	date control 2027-12-08	zh-CN	yyyy年M月d日(aaa)	2027年12月8日(aaa)
+p1-fields	C117	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "yyyy年M月d日aaaa"	2027年12月8日aaaa
+p2-controls	C117	date control 2027-12-08	zh-CN	yyyy年M月d日aaaa	2027年12月8日aaaa
+p1-fields	C118	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "yyyy/M/d (aaa)"	2027/12/8 (aaa)
+p2-controls	C118	date control 2027-12-08	zh-CN	yyyy/M/d (aaa)	2027/12/8 (aaa)
+p1-fields	C119	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "yyyy年M月d日 dddd"	2027年12月8日 星期三
+p2-controls	C119	date control 2027-12-08	zh-CN	yyyy年M月d日 dddd	2027年12月8日 Wednesday
+p1-fields	C120	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "E"	二〇二七
+p2-controls	C120	date control 2027-12-08	zh-CN	E	二〇二七
+p1-fields	C121	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "EE"	二〇二七
+p2-controls	C121	date control 2027-12-08	zh-CN	EE	二〇二七
+p1-fields	C122	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "EEE"	二〇二七
+p2-controls	C122	date control 2027-12-08	zh-CN	EEE	二〇二七
+p1-fields	C123	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "EEEE"	二〇二七
+p2-controls	C123	date control 2027-12-08	zh-CN	EEEE	二〇二七
+p1-fields	C124	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "O"	十二
+p2-controls	C124	date control 2027-12-08	zh-CN	O	十二
+p1-fields	C125	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "OO"	十二十二
+p2-controls	C125	date control 2027-12-08	zh-CN	OO	十二十二
+p1-fields	C126	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "A"	八
+p2-controls	C126	date control 2027-12-08	zh-CN	A	八
+p1-fields	C127	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "EEEE年O月A日"	二〇二七年十二月八日
+p2-controls	C127	date control 2027-12-08	zh-CN	EEEE年O月A日	二〇二七年十二月八日
+p1-fields	C128	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "e年O月A日"	2027年十二月八日
+p2-controls	C128	date control 2027-12-08	zh-CN	e年O月A日	2027年十二月八日
+p1-fields	C129	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "H時m分"	0時0分
+p2-controls	C129	date control 2027-12-08	zh-CN	H時m分	0時0分
+p1-fields	C130	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "h時m分"	12時0分
+p2-controls	C130	date control 2027-12-08	zh-CN	h時m分	12時0分
+p1-fields	C131	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "am/pmh時m分"	上午12時0分
+p2-controls	C131	date control 2027-12-08	zh-CN	am/pmh時m分	AM12時0分
+p1-fields	C132	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "AMPMh時m分"	上午12時0分
+p2-controls	C132	date control 2027-12-08	zh-CN	AMPMh時m分	上午12時0分
+p1-fields	C133	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "ggge年M月d日 H時m分"	令和2027年12月8日 0時0分
+p2-controls	C133	date control 2027-12-08	zh-CN	ggge年M月d日 H時m分	令和2027年12月8日 0時0分
+p1-fields	C134	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "MMMMd日"	十二月8日
+p2-controls	C134	date control 2027-12-08	zh-CN	MMMMd日	December8日
+p1-fields	C135	date field 2027-12-08	zh-CN	DOCPROPERTY D19 \@ "MMMd日(ddd)"	12月8日(周三)
+p2-controls	C135	date control 2027-12-08	zh-CN	MMMd日(ddd)	Dec8日(Wed)
+p1-fields	C136	date field 2027-12-08	ja	DOCPROPERTY D19 \@ "ggge年M月d日"	令和9年12月8日
+p2-controls	C136	date control 2027-12-08	ja	ggge年M月d日	令和9年12月8日
+p1-fields	C137	date field 2027-12-08	ja	DOCPROPERTY D19 \@ "aaa"	a
+p2-controls	C137	date control 2027-12-08	ja	aaa	a
+p1-fields	C138	date field 2027-12-08	ja	DOCPROPERTY D19 \@ "aaaa"	aa
+p2-controls	C138	date control 2027-12-08	ja	aaaa	aa
+p1-fields	C139	date field 2027-12-08	ja	DOCPROPERTY D19 \@ "gg"	令
+p2-controls	C139	date control 2027-12-08	ja	gg	令
+p1-fields	C140	date field 2027-12-08	ja	DOCPROPERTY D19 \@ "EEEE年O月A日"	Error! Unknown character in picture string.
+p2-controls	C140	date control 2027-12-08	ja	EEEE年O月A日	2027-12-08
+p1-fields	C141	date field 2027-12-08	ja	DOCPROPERTY D19 \@ "am/pmh時m分"	午前12時0分
+p2-controls	C141	date control 2027-12-08	ja	am/pmh時m分	AM12時0分
+p1-fields	C142	date field 2027-12-08	ko-KR	DOCPROPERTY D19 \@ "ggge年M月d日"	단기e年12月8日
+p2-controls	C142	date control 2027-12-08	ko-KR	ggge年M月d日	단기e年12月8日
+p1-fields	C143	date field 2027-12-08	ko-KR	DOCPROPERTY D19 \@ "aaa"	수
+p2-controls	C143	date control 2027-12-08	ko-KR	aaa	수
+p1-fields	C144	date field 2027-12-08	ko-KR	DOCPROPERTY D19 \@ "aaaa"	수a
+p2-controls	C144	date control 2027-12-08	ko-KR	aaaa	수a
+p1-fields	C145	date field 2027-12-08	ko-KR	DOCPROPERTY D19 \@ "gg"	단기
+p2-controls	C145	date control 2027-12-08	ko-KR	gg	단기
+p1-fields	C146	date field 2027-12-08	ko-KR	DOCPROPERTY D19 \@ "EEEE年O月A日"	Error! Unknown character in picture string.
+p2-controls	C146	date control 2027-12-08	ko-KR	EEEE年O月A日	2027-12-08
+p1-fields	C147	date field 2027-12-08	ko-KR	DOCPROPERTY D19 \@ "am/pmh時m分"	오전12時0分
+p2-controls	C147	date control 2027-12-08	ko-KR	am/pmh時m分	AM12時0分
+p1-fields	C148	date field 2027-12-08	zh-TW	DOCPROPERTY D19 \@ "ggge年M月d日"	e年12月8日
+p2-controls	C148	date control 2027-12-08	zh-TW	ggge年M月d日	e年12月8日
+p1-fields	C149	date field 2027-12-08	zh-TW	DOCPROPERTY D19 \@ "aaa"	aaa
+p2-controls	C149	date control 2027-12-08	zh-TW	aaa	aaa
+p1-fields	C150	date field 2027-12-08	zh-TW	DOCPROPERTY D19 \@ "aaaa"	aaaa
+p2-controls	C150	date control 2027-12-08	zh-TW	aaaa	aaaa
+p1-fields	C151	date field 2027-12-08	zh-TW	DOCPROPERTY D19 \@ "gg"	
+p2-controls	C151	date control 2027-12-08	zh-TW	gg	2027-12-08
+p1-fields	C152	date field 2027-12-08	zh-TW	DOCPROPERTY D19 \@ "EEEE年O月A日"	二○二七年十二月八日
+p2-controls	C152	date control 2027-12-08	zh-TW	EEEE年O月A日	二○二七年十二月八日
+p1-fields	C153	date field 2027-12-08	zh-TW	DOCPROPERTY D19 \@ "am/pmh時m分"	上午12時0分
+p2-controls	C153	date control 2027-12-08	zh-TW	am/pmh時m分	AM12時0分
+p1-fields	C154	date field 2027-12-08	de-DE	DOCPROPERTY D19 \@ "ggge年M月d日"	令和9年12月8日
+p2-controls	C154	date control 2027-12-08	de-DE	ggge年M月d日	令和9年12月8日
+p1-fields	C155	date field 2027-12-08	de-DE	DOCPROPERTY D19 \@ "aaa"	水
+p2-controls	C155	date control 2027-12-08	de-DE	aaa	水
+p1-fields	C156	date field 2027-12-08	de-DE	DOCPROPERTY D19 \@ "aaaa"	水a
+p2-controls	C156	date control 2027-12-08	de-DE	aaaa	水a
+p1-fields	C157	date field 2027-12-08	de-DE	DOCPROPERTY D19 \@ "gg"	令
+p2-controls	C157	date control 2027-12-08	de-DE	gg	令
+p1-fields	C158	date field 2027-12-08	de-DE	DOCPROPERTY D19 \@ "EEEE年O月A日"	二○二七二○二七年十二月八日
+p2-controls	C158	date control 2027-12-08	de-DE	EEEE年O月A日	二○二七二○二七年十二月八日
+p1-fields	C159	date field 2027-12-08	de-DE	DOCPROPERTY D19 \@ "am/pmh時m分"	12時0分
+p2-controls	C159	date control 2027-12-08	de-DE	am/pmh時m分	12時0分
+p1-fields	C160	date field 1867-12-31	ja-JP	DOCPROPERTY D00 \@ "ggge年M月d日"	31/12/1867
+p2-controls	C160	date control 1867-12-31	ja-JP	ggge年M月d日	明治33年1月1日
+p1-fields	C161	date field 1867-12-31	ja-JP	DOCPROPERTY D00 \@ "gge"	31/12/1867
+p2-controls	C161	date control 1867-12-31	ja-JP	gge	明33
+p1-fields	C162	date field 1867-12-31	ja-JP	DOCPROPERTY D00 \@ "ge"	31/12/1867
+p2-controls	C162	date control 1867-12-31	ja-JP	ge	M33
+p1-fields	C163	date field 1867-12-31	ja-JP	DOCPROPERTY D00 \@ "ee"	31/12/1867
+p2-controls	C163	date control 1867-12-31	ja-JP	ee	33
+p1-fields	C164	date field 1868-01-01	ja-JP	DOCPROPERTY D01 \@ "ggge年M月d日"	1/01/1868
+p2-controls	C164	date control 1868-01-01	ja-JP	ggge年M月d日	明治33年1月1日
+p1-fields	C165	date field 1868-01-01	ja-JP	DOCPROPERTY D01 \@ "gge"	1/01/1868
+p2-controls	C165	date control 1868-01-01	ja-JP	gge	明33
+p1-fields	C166	date field 1868-01-01	ja-JP	DOCPROPERTY D01 \@ "ge"	1/01/1868
+p2-controls	C166	date control 1868-01-01	ja-JP	ge	M33
+p1-fields	C167	date field 1868-01-01	ja-JP	DOCPROPERTY D01 \@ "ee"	1/01/1868
+p2-controls	C167	date control 1868-01-01	ja-JP	ee	33
+p1-fields	C168	date field 1868-01-25	ja-JP	DOCPROPERTY D02 \@ "ggge年M月d日"	25/01/1868
+p2-controls	C168	date control 1868-01-25	ja-JP	ggge年M月d日	明治33年1月1日
+p1-fields	C169	date field 1868-01-25	ja-JP	DOCPROPERTY D02 \@ "gge"	25/01/1868
+p2-controls	C169	date control 1868-01-25	ja-JP	gge	明33
+p1-fields	C170	date field 1868-01-25	ja-JP	DOCPROPERTY D02 \@ "ge"	25/01/1868
+p2-controls	C170	date control 1868-01-25	ja-JP	ge	M33
+p1-fields	C171	date field 1868-01-25	ja-JP	DOCPROPERTY D02 \@ "ee"	25/01/1868
+p2-controls	C171	date control 1868-01-25	ja-JP	ee	33
+p1-fields	C172	date field 1868-09-08	ja-JP	DOCPROPERTY D03 \@ "ggge年M月d日"	8/09/1868
+p2-controls	C172	date control 1868-09-08	ja-JP	ggge年M月d日	明治33年1月1日
+p1-fields	C173	date field 1868-09-08	ja-JP	DOCPROPERTY D03 \@ "gge"	8/09/1868
+p2-controls	C173	date control 1868-09-08	ja-JP	gge	明33
+p1-fields	C174	date field 1868-09-08	ja-JP	DOCPROPERTY D03 \@ "ge"	8/09/1868
+p2-controls	C174	date control 1868-09-08	ja-JP	ge	M33
+p1-fields	C175	date field 1868-09-08	ja-JP	DOCPROPERTY D03 \@ "ee"	8/09/1868
+p2-controls	C175	date control 1868-09-08	ja-JP	ee	33
+p1-fields	C176	date field 1868-10-23	ja-JP	DOCPROPERTY D04 \@ "ggge年M月d日"	23/10/1868
+p2-controls	C176	date control 1868-10-23	ja-JP	ggge年M月d日	明治33年1月1日
+p1-fields	C177	date field 1868-10-23	ja-JP	DOCPROPERTY D04 \@ "gge"	23/10/1868
+p2-controls	C177	date control 1868-10-23	ja-JP	gge	明33
+p1-fields	C178	date field 1868-10-23	ja-JP	DOCPROPERTY D04 \@ "ge"	23/10/1868
+p2-controls	C178	date control 1868-10-23	ja-JP	ge	M33
+p1-fields	C179	date field 1868-10-23	ja-JP	DOCPROPERTY D04 \@ "ee"	23/10/1868
+p2-controls	C179	date control 1868-10-23	ja-JP	ee	33
+p1-fields	C180	date field 1873-01-01	ja-JP	DOCPROPERTY D05 \@ "ggge年M月d日"	1/01/1873
+p2-controls	C180	date control 1873-01-01	ja-JP	ggge年M月d日	明治33年1月1日
+p1-fields	C181	date field 1873-01-01	ja-JP	DOCPROPERTY D05 \@ "gge"	1/01/1873
+p2-controls	C181	date control 1873-01-01	ja-JP	gge	明33
+p1-fields	C182	date field 1873-01-01	ja-JP	DOCPROPERTY D05 \@ "ge"	1/01/1873
+p2-controls	C182	date control 1873-01-01	ja-JP	ge	M33
+p1-fields	C183	date field 1873-01-01	ja-JP	DOCPROPERTY D05 \@ "ee"	1/01/1873
+p2-controls	C183	date control 1873-01-01	ja-JP	ee	33
+p1-fields	C184	date field 1912-07-29	ja-JP	DOCPROPERTY D06 \@ "ggge年M月d日"	明治45年7月29日
+p2-controls	C184	date control 1912-07-29	ja-JP	ggge年M月d日	明治45年7月29日
+p1-fields	C185	date field 1912-07-29	ja-JP	DOCPROPERTY D06 \@ "gge"	明45
+p2-controls	C185	date control 1912-07-29	ja-JP	gge	明45
+p1-fields	C186	date field 1912-07-29	ja-JP	DOCPROPERTY D06 \@ "ge"	M45
+p2-controls	C186	date control 1912-07-29	ja-JP	ge	M45
+p1-fields	C187	date field 1912-07-29	ja-JP	DOCPROPERTY D06 \@ "ee"	45
+p2-controls	C187	date control 1912-07-29	ja-JP	ee	45
+p1-fields	C188	date field 1912-07-30	ja-JP	DOCPROPERTY D07 \@ "ggge年M月d日"	大正元年7月30日
+p2-controls	C188	date control 1912-07-30	ja-JP	ggge年M月d日	大正元年7月30日
+p1-fields	C189	date field 1912-07-30	ja-JP	DOCPROPERTY D07 \@ "gge"	大1
+p2-controls	C189	date control 1912-07-30	ja-JP	gge	大1
+p1-fields	C190	date field 1912-07-30	ja-JP	DOCPROPERTY D07 \@ "ge"	T1
+p2-controls	C190	date control 1912-07-30	ja-JP	ge	T1
+p1-fields	C191	date field 1912-07-30	ja-JP	DOCPROPERTY D07 \@ "ee"	01
+p2-controls	C191	date control 1912-07-30	ja-JP	ee	01
+p1-fields	C192	date field 1926-12-24	ja-JP	DOCPROPERTY D08 \@ "ggge年M月d日"	大正15年12月24日
+p2-controls	C192	date control 1926-12-24	ja-JP	ggge年M月d日	大正15年12月24日
+p1-fields	C193	date field 1926-12-24	ja-JP	DOCPROPERTY D08 \@ "gge"	大15
+p2-controls	C193	date control 1926-12-24	ja-JP	gge	大15
+p1-fields	C194	date field 1926-12-24	ja-JP	DOCPROPERTY D08 \@ "ge"	T15
+p2-controls	C194	date control 1926-12-24	ja-JP	ge	T15
+p1-fields	C195	date field 1926-12-24	ja-JP	DOCPROPERTY D08 \@ "ee"	15
+p2-controls	C195	date control 1926-12-24	ja-JP	ee	15
+p1-fields	C196	date field 1926-12-25	ja-JP	DOCPROPERTY D09 \@ "ggge年M月d日"	昭和元年12月25日
+p2-controls	C196	date control 1926-12-25	ja-JP	ggge年M月d日	昭和元年12月25日
+p1-fields	C197	date field 1926-12-25	ja-JP	DOCPROPERTY D09 \@ "gge"	昭1
+p2-controls	C197	date control 1926-12-25	ja-JP	gge	昭1
+p1-fields	C198	date field 1926-12-25	ja-JP	DOCPROPERTY D09 \@ "ge"	S1
+p2-controls	C198	date control 1926-12-25	ja-JP	ge	S1
+p1-fields	C199	date field 1926-12-25	ja-JP	DOCPROPERTY D09 \@ "ee"	01
+p2-controls	C199	date control 1926-12-25	ja-JP	ee	01
+p1-fields	C200	date field 1989-01-07	ja-JP	DOCPROPERTY D10 \@ "ggge年M月d日"	昭和64年1月7日
+p2-controls	C200	date control 1989-01-07	ja-JP	ggge年M月d日	昭和64年1月7日
+p1-fields	C201	date field 1989-01-07	ja-JP	DOCPROPERTY D10 \@ "gge"	昭64
+p2-controls	C201	date control 1989-01-07	ja-JP	gge	昭64
+p1-fields	C202	date field 1989-01-07	ja-JP	DOCPROPERTY D10 \@ "ge"	S64
+p2-controls	C202	date control 1989-01-07	ja-JP	ge	S64
+p1-fields	C203	date field 1989-01-07	ja-JP	DOCPROPERTY D10 \@ "ee"	64
+p2-controls	C203	date control 1989-01-07	ja-JP	ee	64
+p1-fields	C204	date field 1989-01-08	ja-JP	DOCPROPERTY D11 \@ "ggge年M月d日"	平成元年1月8日
+p2-controls	C204	date control 1989-01-08	ja-JP	ggge年M月d日	平成元年1月8日
+p1-fields	C205	date field 1989-01-08	ja-JP	DOCPROPERTY D11 \@ "gge"	平1
+p2-controls	C205	date control 1989-01-08	ja-JP	gge	平1
+p1-fields	C206	date field 1989-01-08	ja-JP	DOCPROPERTY D11 \@ "ge"	H1
+p2-controls	C206	date control 1989-01-08	ja-JP	ge	H1
+p1-fields	C207	date field 1989-01-08	ja-JP	DOCPROPERTY D11 \@ "ee"	01
+p2-controls	C207	date control 1989-01-08	ja-JP	ee	01
+p1-fields	C208	date field 2019-04-30	ja-JP	DOCPROPERTY D12 \@ "ggge年M月d日"	平成31年4月30日
+p2-controls	C208	date control 2019-04-30	ja-JP	ggge年M月d日	平成31年4月30日
+p1-fields	C209	date field 2019-04-30	ja-JP	DOCPROPERTY D12 \@ "gge"	平31
+p2-controls	C209	date control 2019-04-30	ja-JP	gge	平31
+p1-fields	C210	date field 2019-04-30	ja-JP	DOCPROPERTY D12 \@ "ge"	H31
+p2-controls	C210	date control 2019-04-30	ja-JP	ge	H31
+p1-fields	C211	date field 2019-04-30	ja-JP	DOCPROPERTY D12 \@ "ee"	31
+p2-controls	C211	date control 2019-04-30	ja-JP	ee	31
+p1-fields	C212	date field 2019-05-01	ja-JP	DOCPROPERTY D13 \@ "ggge年M月d日"	令和元年5月1日
+p2-controls	C212	date control 2019-05-01	ja-JP	ggge年M月d日	令和元年5月1日
+p1-fields	C213	date field 2019-05-01	ja-JP	DOCPROPERTY D13 \@ "gge"	令1
+p2-controls	C213	date control 2019-05-01	ja-JP	gge	令1
+p1-fields	C214	date field 2019-05-01	ja-JP	DOCPROPERTY D13 \@ "ge"	R1
+p2-controls	C214	date control 2019-05-01	ja-JP	ge	R1
+p1-fields	C215	date field 2019-05-01	ja-JP	DOCPROPERTY D13 \@ "ee"	01
+p2-controls	C215	date control 2019-05-01	ja-JP	ee	01
+p1-fields	C216	date field 2019-12-31	ja-JP	DOCPROPERTY D14 \@ "ggge年M月d日"	令和元年12月31日
+p2-controls	C216	date control 2019-12-31	ja-JP	ggge年M月d日	令和元年12月31日
+p1-fields	C217	date field 2019-12-31	ja-JP	DOCPROPERTY D14 \@ "gge"	令1
+p2-controls	C217	date control 2019-12-31	ja-JP	gge	令1
+p1-fields	C218	date field 2019-12-31	ja-JP	DOCPROPERTY D14 \@ "ge"	R1
+p2-controls	C218	date control 2019-12-31	ja-JP	ge	R1
+p1-fields	C219	date field 2019-12-31	ja-JP	DOCPROPERTY D14 \@ "ee"	01
+p2-controls	C219	date control 2019-12-31	ja-JP	ee	01
+p1-fields	C220	date field 2020-01-01	ja-JP	DOCPROPERTY D15 \@ "ggge年M月d日"	令和2年1月1日
+p2-controls	C220	date control 2020-01-01	ja-JP	ggge年M月d日	令和2年1月1日
+p1-fields	C221	date field 2020-01-01	ja-JP	DOCPROPERTY D15 \@ "gge"	令2
+p2-controls	C221	date control 2020-01-01	ja-JP	gge	令2
+p1-fields	C222	date field 2020-01-01	ja-JP	DOCPROPERTY D15 \@ "ge"	R2
+p2-controls	C222	date control 2020-01-01	ja-JP	ge	R2
+p1-fields	C223	date field 2020-01-01	ja-JP	DOCPROPERTY D15 \@ "ee"	02
+p2-controls	C223	date control 2020-01-01	ja-JP	ee	02
+p1-fields	C224	date field 1867-12-31	en-US	DOCPROPERTY D00 \@ "ggge年M月d日"	31/12/1867
+p2-controls	C224	date control 1867-12-31	en-US	ggge年M月d日	明治33年1月1日
+p1-fields	C225	date field 1868-10-23	en-US	DOCPROPERTY D04 \@ "ggge年M月d日"	23/10/1868
+p2-controls	C225	date control 1868-10-23	en-US	ggge年M月d日	明治33年1月1日
+p1-fields	C226	date field 1912-07-30	en-US	DOCPROPERTY D07 \@ "ggge年M月d日"	大正元年7月30日
+p2-controls	C226	date control 1912-07-30	en-US	ggge年M月d日	大正元年7月30日
+p1-fields	C227	date field 1926-12-25	en-US	DOCPROPERTY D09 \@ "ggge年M月d日"	昭和元年12月25日
+p2-controls	C227	date control 1926-12-25	en-US	ggge年M月d日	昭和元年12月25日
+p1-fields	C228	date field 2027-12-05	ja-JP	DOCPROPERTY D16 \@ "aaa"	日
+p2-controls	C228	date control 2027-12-05	ja-JP	aaa	日
+p1-fields	C229	date field 2027-12-05	ja-JP	DOCPROPERTY D16 \@ "aaaa"	日a
+p2-controls	C229	date control 2027-12-05	ja-JP	aaaa	日a
+p1-fields	C230	date field 2027-12-06	ja-JP	DOCPROPERTY D17 \@ "aaa"	月
+p2-controls	C230	date control 2027-12-06	ja-JP	aaa	月
+p1-fields	C231	date field 2027-12-06	ja-JP	DOCPROPERTY D17 \@ "aaaa"	月a
+p2-controls	C231	date control 2027-12-06	ja-JP	aaaa	月a
+p1-fields	C232	date field 2027-12-07	ja-JP	DOCPROPERTY D18 \@ "aaa"	火
+p2-controls	C232	date control 2027-12-07	ja-JP	aaa	火
+p1-fields	C233	date field 2027-12-07	ja-JP	DOCPROPERTY D18 \@ "aaaa"	火a
+p2-controls	C233	date control 2027-12-07	ja-JP	aaaa	火a
+p1-fields	C234	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "aaa"	水
+p2-controls	C234	date control 2027-12-08	ja-JP	aaa	水
+p1-fields	C235	date field 2027-12-08	ja-JP	DOCPROPERTY D19 \@ "aaaa"	水a
+p2-controls	C235	date control 2027-12-08	ja-JP	aaaa	水a
+p1-fields	C236	date field 2027-12-09	ja-JP	DOCPROPERTY D20 \@ "aaa"	木
+p2-controls	C236	date control 2027-12-09	ja-JP	aaa	木
+p1-fields	C237	date field 2027-12-09	ja-JP	DOCPROPERTY D20 \@ "aaaa"	木a
+p2-controls	C237	date control 2027-12-09	ja-JP	aaaa	木a
+p1-fields	C238	date field 2027-12-10	ja-JP	DOCPROPERTY D21 \@ "aaa"	金
+p2-controls	C238	date control 2027-12-10	ja-JP	aaa	金
+p1-fields	C239	date field 2027-12-10	ja-JP	DOCPROPERTY D21 \@ "aaaa"	金a
+p2-controls	C239	date control 2027-12-10	ja-JP	aaaa	金a
+p1-fields	C240	date field 2027-12-11	ja-JP	DOCPROPERTY D22 \@ "aaa"	土
+p2-controls	C240	date control 2027-12-11	ja-JP	aaa	土
+p1-fields	C241	date field 2027-12-11	ja-JP	DOCPROPERTY D22 \@ "aaaa"	土a
+p2-controls	C241	date control 2027-12-11	ja-JP	aaaa	土a
+p1-fields	C242	date field 2027-10-20	ja-JP	DOCPROPERTY D23 \@ "EEEE年O月A日"	二○二七二○二七年十月二十日
+p2-controls	C242	date control 2027-10-20	ja-JP	EEEE年O月A日	二○二七二○二七年十月二十日
+p1-fields	C243	date field 2027-10-20	ja-JP	DOCPROPERTY D23 \@ "O"	十
+p2-controls	C243	date control 2027-10-20	ja-JP	O	十
+p1-fields	C244	date field 2027-10-20	ja-JP	DOCPROPERTY D23 \@ "A"	二十
+p2-controls	C244	date control 2027-10-20	ja-JP	A	二十
+p1-fields	C245	date field 2027-10-20	ja-JP	DOCPROPERTY D23 \@ "ggge年O月A日"	令和9年十月二十日
+p2-controls	C245	date control 2027-10-20	ja-JP	ggge年O月A日	令和9年十月二十日
+p1-fields	C246	date field 2027-12-08	en-US, eastAsia ja-JP	DOCPROPERTY D19 \@ "ggge年M月d日"	令和9年12月8日
+p1-fields	C247	date field 2027-12-08	en-US, eastAsia ja-JP	DOCPROPERTY D19 \@ "yyyy年M月d日(aaa)"	2027年12月8日(水)
+p1-fields	C248	date field 2027-12-08	en-US, eastAsia ja-JP	DOCPROPERTY D19 \@ "aaaa"	水a
+p1-fields	C249	date field 2027-12-08	en-US, eastAsia ja-JP	DOCPROPERTY D19 \@ "dddd"	Wednesday
+p1-fields	C250	date field 2027-12-08	en-US, eastAsia ja-JP	DOCPROPERTY D19 \@ "MMMM"	December
+p1-fields	C251	date field 2027-12-08	en-US, eastAsia ja-JP	DOCPROPERTY D19 \@ "am/pmh時m分"	AM12時0分
+p2-controls	C246	date control 2027-12-08, calendar japan	ja-JP	ggge年M月d日	令和9年12月8日
+p2-controls	C247	date control 2027-12-08, calendar japan	ja-JP	yyyy年M月d日	2027年12月8日
+p2-controls	C248	date control 2027-12-08, calendar japan	ja-JP	yy	27
+p2-controls	C249	date control 2027-12-08, calendar japan	ja-JP	yyyy	2027
+p2-controls	C250	date control 2027-12-08, calendar japan	ja-JP	e	9
+p2-controls	C251	date control 2027-12-08, calendar japan	ja-JP	MMMM	December
+p2-controls	C252	date control 2027-12-08, calendar japan	ja-JP	aaa	水
+p2-controls	C253	date control 2027-12-08, calendar japan	en-US	ggge年M月d日	令和9年12月8日
+p2-controls	C254	date control 2027-12-08, calendar japan	en-US	yyyy年M月d日	2027年12月8日
+p2-controls	C255	date control 2027-12-08, calendar japan	en-US	yy	27
+p2-controls	C256	date control 2027-12-08, calendar japan	en-US	yyyy	2027
+p2-controls	C257	date control 2027-12-08, calendar japan	en-US	e	9
+p2-controls	C258	date control 2027-12-08, calendar japan	en-US	MMMM	December
+p2-controls	C259	date control 2027-12-08, calendar japan	en-US	aaa	水

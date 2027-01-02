@@ -143,7 +143,8 @@ function valueOf(instruction: FieldInstruction, context: FieldContext): string |
   const value = evaluator?.(instruction, context);
   if (value === undefined || FORMAT_THEMSELVES.has(instruction.name!)) return value;
   try {
-    return applyFormattingSwitches(instruction, value, context.numberSymbols, context.language);
+    const date = instruction.name === 'DOCPROPERTY' ? context.dateProperty(instruction.argument!) : undefined;
+    return applyFormattingSwitches(instruction, value, context.numberSymbols, context.language, date);
   } catch {
     return value;                                                      // a picture that is refused
   }

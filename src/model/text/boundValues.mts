@@ -73,7 +73,7 @@ export function shownValue(pr: wml.SdtPr, value: string, language: string): stri
     const format = date.dateFormat?.val;
     if (!format) return undefined;
     const nominal = nominalDateOf(stored);
-    return nominal ? formatDate(format, nominal, date.lid?.val?.trim() || language) : value;   // one that is no date, as stored (docx4j's bind-typed-formats, DF8 and DF9)
+    return (nominal && formatDate(format, nominal, date.lid?.val?.trim() || language)) || value;   // one that is no date, as stored (docx4j's bind-typed-formats, DF8 and DF9)
   }
   const list = valueOf<wml.CTSdtDropDownList | wml.CTSdtComboBox>(pr, 'dropDownList') ?? valueOf<wml.CTSdtComboBox>(pr, 'comboBox');
   if (!list || value === '') return value;

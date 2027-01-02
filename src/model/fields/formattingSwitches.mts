@@ -2,6 +2,7 @@
 // CR-067, and CR-089's round 9 and phase 10 for a numeric picture, held there to Word's rounds cr089-p9 and -at1 to -at4).
 import type { FieldInstruction } from './FieldInstruction.mjs';
 import type { NumberSymbols } from './NumberSymbols.mjs';
+import type { WallClock } from '../dateZone.mjs';
 import { DEFAULT_LANGUAGE, primaryLanguageOf } from '../language.mjs';
 import { capitalised, lowerCase, titleCase, upperCase } from '../letterCase.mjs';
 import { cardinalWords, formatValue, ordinal, ordinalWords } from '../listnumbering/formats.mjs';
@@ -18,14 +19,15 @@ const PICTURE_FIRST = 'Error! Picture switch must be first formatting switch.';
 const NO_FORM = 'Error! Number cannot be represented in specified format.';
 
 /**
- * The field's switches applied to its value: `\@`, the names in `lang`, where the value is a date docx4j reads; else `\#`,
+ * The field's switches applied to its value: `\@`, the names in `lang`, where the value is a date (`date`) or a text docx4j reads as one; else `\#`,
  * in the document's number symbols; then each `\*`, in `lang` too. Throws where a picture is one docx4j refuses, and is undefined
  * where the field keeps its stored result (`applyGeneralSwitches`).
  */
-export function applyFormattingSwitches(instruction: FieldInstruction, value: string, symbols: NumberSymbols, lang: string | undefined): string | undefined {
+export function applyFormattingSwitches(instruction: FieldInstruction, value: string, symbols: NumberSymbols, lang: string | undefined,
+  date?: WallClock): string | undefined {
   const datePicture = instruction.switchValue('\\@');
   if (datePicture === '') return NO_ARGUMENT;
-  const clock = datePicture === undefined ? undefined : dateOfText(value);
+  const clock = datePicture === undefined ? undefined : date ?? dateOfText(value);
   if (clock !== undefined) return applyAfterPicture(instruction, '\\@', () => formatClock(datePicture!, clock, lang), symbols, lang);
   const picture = instruction.switchValue('\\#');
   if (picture === '') return NO_ARGUMENT;
@@ -69,7 +71,8 @@ function numberIn(instruction: FieldInstruction, value: string, symbols: NumberS
 /**
  * What a text is worth to a number format, undefined where it holds no number: Word works it out as a formula (CR-042 section 14.5). Numbers with words, commas
  * or colons between them are added, `1 February 2027` 2028 and `10:30` 40; an operator acts, `12-5` 7 and `3 * 4` 12; a number in brackets is below zero,
- * and `5%` a twentieth. A group separator counts as one before three digits alone: `1,234` is a number, `12,5` two.
+ * and `5%` a twentieth. A group separator counts as one before three digits alone: `1,234` is a number, `12,5` two. One divided by zero, which Word
+ * wasn't asked about, holds none, so its text stays as it is.
  */
 function worthOf(text: string, symbols: NumberSymbols): number | undefined {
   const chars = [...text];
@@ -84,8 +87,10 @@ function worthOf(text: string, symbols: NumberSymbols): number | undefined {
   let term: number | undefined;                                        // the product so far, added once no `*` or `/` goes on with it
   for (let i = 1; i < items.length; i += 2) {
     const [gap, after] = [items[i - 1]!, items[i + 1]!];
-    const operator = /([-+*/])\s*$/.exec(gap)?.[1];
-    const number = Number(items[i]) * (/^\s*%/.test(after) ? 0.01 : 1) * (operator === '-' || (/\(\s*$/.test(gap) && /^\s*\)/.test(after)) ? -1 : 1);
+    const signs = /[-+*/\s]*$/.exec(gap)![0];                           // `3 - -2` is 5: two of them undo each other
+    const operator = /[*/]/.exec(signs)?.[0];
+    const negative = signs.split('-').length % 2 === 0 || (/\(\s*$/.test(gap) && /^\s*\)/.test(after));
+    const number = Number(items[i]) * (/^\s*%/.test(after) ? 0.01 : 1) * (negative ? -1 : 1);
     if (term !== undefined && operator === '*') term *= number;
     else if (term !== undefined && operator === '/') term /= number;
     else {
@@ -93,7 +98,8 @@ function worthOf(text: string, symbols: NumberSymbols): number | undefined {
       term = number;
     }
   }
-  return term === undefined ? undefined : sum + term;
+  const worth = sum + (term ?? NaN);
+  return Number.isFinite(worth) ? worth : undefined;
 }
 
 /**

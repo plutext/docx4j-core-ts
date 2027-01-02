@@ -12,6 +12,7 @@ import type * as wml from '@docx4j/generated-objects-ts/modules/org_docx4j_wml';
 import { calendarText } from '../calendarText.mjs';
 import { wallClockIn } from '../dateZone.mjs';
 import { type PictureItem, shortDatePattern, writeItems } from '../fields/dates.mjs';
+import { EAST_ASIAN_HALF_DAY, EAST_ASIAN_LETTER } from '../fields/eastAsianDates.mjs';
 import { DEFAULT_LANGUAGE, primaryLanguageOf } from '../language.mjs';
 import { deepCopy } from '@docx4j/generated-objects-ts';
 import * as el from '@docx4j/generated-objects-ts/el/org_docx4j_wml';
@@ -156,11 +157,14 @@ export function placeholderRun(rPr: wml.RPr | undefined, text = PLACEHOLDER_TEXT
  * `dddd, d MMMM yyyy`, `d/MM/yyyy`), in the control's `w:lid` locale. Month and day names, and `am/pm` (any
  * mix of cases), are a date field's (`fields/dates.mts`; WD REQ-509, CR-042 sections 3.1, 13 and 14): Word's own for the language, and Windows' AM and
  * PM, which German hasn't. A Japanese, Korean, Chinese or Yi control's are English, unlike such a field's, as Word has them. Text inside single or
- * double quotes is literal. A day's or a year's letter may be a capital, `D MMMM YYYY`.
+ * double quotes is literal. A day's or a year's letter may be a capital, `D MMMM YYYY`. The Japanese parts, `ggge年M月d日` and
+ * `aaa`, are written as the picture asks, in any language (`fields/eastAsianDates.mts`).
  *
  * The date's **UTC fields** are formatted: a bound date is its nominal date, the fields as written,
  * which `w:fullDate` keeps with a `Z` and `DatePickerContentControl.fullDate` returns as a `Date` in
  * UTC, so the day shown is the same whatever the machine's time zone (CR-002 section 56).
+ *
+ * Empty where the pattern writes nothing in the language, as `am/pm` alone does in German; Word shows a bound value as stored there.
  */
 export function formatDate(pattern: string, date: Date, locale = DEFAULT_LANGUAGE): string {
   const clock = {
@@ -168,13 +172,19 @@ export function formatDate(pattern: string, date: Date, locale = DEFAULT_LANGUAG
     hour: date.getUTCHours(), minute: date.getUTCMinutes(), second: date.getUTCSeconds(),
   };
   // every other item is a token, the rest the text between them
-  const items = pattern.split(/([aA][mM]\/[pP][mM]|d{1,4}|D{1,4}|M{1,4}|y{2,4}|Y{2,4}|H{1,2}|h{1,2}|m{1,2}|s{1,2}|tt|'[^']*'|"[^"]*")/).map((token, i): PictureItem => {
+  const items = pattern.split(/([aA][mM]\/[pP][mM]|[aA]\/[pP]|AMPM|g+|G+|e+|E+|O+|A+|a+|d{1,4}|D{1,4}|M{1,4}|y{2,4}|Y{2,4}|H{1,2}|h{1,2}|m{1,2}|s{1,2}|tt|'[^']*'|"[^"]*")/).map((token, i): PictureItem => {
     if (i % 2 === 0) return { literal: token };
     if (/^['"]/.test(token)) return { literal: token.slice(1, -1) };
+    if (/^a\/p$/i.test(token)) return { literal: token };
+    if (token === EAST_ASIAN_HALF_DAY || (EAST_ASIAN_LETTER.test(token) && !token.includes('/'))) return { eastAsian: token };
     if (token === 'tt') return { literal: clock.hour < 12 ? 'AM' : 'PM' };
     return { field: token.includes('/') ? 'a' : /^[DY]/.test(token) ? token.toLowerCase() : token };
   });
-  return writeItems(items, clock, /^(?:ja|ko|zh|ii)$/.test(primaryLanguageOf(locale)) ? 'en-US' : locale);
+  try {
+    return writeItems(items, clock, /^(?:ja|ko|zh|ii)$/.test(primaryLanguageOf(locale)) ? 'en-US' : locale, locale);
+  } catch {
+    return '';                                                         // a part the language hasn't, a Korean `EEEE`
+  }
 }
 
 /** Word's stored date form, `2015-01-29T00:00:00`: a nominal date's fields, with no zone (CR-002 section 56). */
@@ -334,7 +344,7 @@ function bindValue(control: ContentControl, stored: string, notes: string[] | un
     if (date && parsed) {
       date.fullDate = parsed;
       // Word shows the date in w:dateFormat, not the stored form (docx4j formats it the same way)
-      if (date.dateFormat !== '') display = formatDate(date.dateFormat, parsed, dateLanguageOf(control));
+      if (date.dateFormat !== '') display = formatDate(date.dateFormat, parsed, dateLanguageOf(control)) || value;
     }
   }
 
@@ -368,7 +378,7 @@ function dateLanguageOf(control: ContentControl): string | undefined {
  */
 export function dateTextOf(control: ContentControl, date: Date): string {
   const language = dateLanguageOf(control);
-  return formatDate(control.datePickerContentControl?.dateFormat || shortDatePattern(language), date, language);
+  return formatDate(control.datePickerContentControl?.dateFormat || shortDatePattern(language), date, language) || isoOf(date);
 }
 
 /** Empties the node a control is bound to, where `updateFromControl` would write its value: Word shows the placeholder for an empty one. Silent where the node can't be had. */

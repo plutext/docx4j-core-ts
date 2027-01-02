@@ -1,6 +1,6 @@
 # CR-042: A document's language, read and written by the portfolio's policy
 
-**Status:** Decided 2027-01-01. Phase 0 run and read (section 9), and all four phases built the same day, unreleased: 1 and 2 (section 10), 3 (section 11) and 4 (section 12). Word's own names, its accented capitals and its number formats built 2027-01-02, unreleased (section 13), and the same day the rest of Windows' languages, every letter and the corrections to Word that Jason approved (section 14). Proposed the same day (Jason: "write a CR for implementing the language
+**Status:** Decided 2027-01-01. Phase 0 run and read (section 9), and all four phases built the same day, unreleased: 1 and 2 (section 10), 3 (section 11) and 4 (section 12). Word's own names, its accented capitals and its number formats built 2027-01-02, unreleased (section 13), and the same day the rest of Windows' languages, every letter and the corrections to Word that Jason approved, and Japanese dates and a document property's date (section 14). Proposed the same day (Jason: "write a CR for implementing the language
 policy"). Jason decided D2 first ("it all goes in 0.10.0"), then the rest as recommended ("yes to all, commit and push
 CR-042"): D1 (b), D3 (b), D4 no, D5 yes. So:
 - all four phases go in 0.10.0;
@@ -569,16 +569,16 @@ Every letter that has another case in Unicode 15.0 was asked about.
 ### 14.5 Numbers
 
 - **A text of several numbers is worked out as a formula** by a number format: numbers with words, spaces, commas or colons between them are added (`10:30` is 40), `+ - * / %` act (`12-5` is 7), and brackets mean below zero. `1,234` is one number, `12,5` two. So no field keeps its stored result for this any more.
-- `1/2` is 1 here, where Word has its error, by section 13.6's rule for 0.5.
+- `1/2` is 1 here, where Word has its error, by section 13.6's rule for 0.5. A text that divides by zero, `1/0`, stays as it is, here and in docx4j; Word wasn't asked.
 - A `CREATEDATE` or `SAVEDATE` with a number format and no picture is the date as it is with no switch.
 
-### 14.6 Japanese dates: measured, not built
+### 14.6 Japanese dates, and a document property that is a date
 
-The round `core-ts-japanese`, the same day: 251 `DOCPROPERTY` fields and 259 bound date controls, each document run twice with the same text, all opened silently. No code follows from it until Jason has decided. The files are in `~/claude-scratch-archive/core-ts/core-ts-japanese-results/`.
+The round `core-ts-japanese`, the same day: 251 `DOCPROPERTY` fields and 259 bound date controls, each document run twice with the same text, all opened silently. Jason saw the results and said yes to following Word but for the two exceptions below. The files and Word's answers are in `test/language/japanese/`.
 
 **What Word writes for 8 December 2027**, in a field and a control alike:
 
-| Picture | `ja-JP`, and English and German too | `zh-CN` | Here now, in a control |
+| Picture | `ja-JP`, and English and German too | `zh-CN` | Here before, in a control |
 |---|---|---|---|
 | `ggge年M月d日` | `令和9年12月8日` | `令和2027年12月8日` | `ggge年12月8日` |
 | `yyyy年M月d日(aaa)` | `2027年12月8日(水)` | `2027年12月8日(aaa)` | `2027年12月8日(aaa)` |
@@ -591,7 +591,20 @@ The round `core-ts-japanese`, the same day: 251 `DOCPROPERTY` fields and 259 bou
 - **The picture decides, not the language**, but for Chinese (the year for `e`, and no weekday for `aaa`), Korean (`수`; `ggge年` is `단기e年`) and Taiwan's Chinese (no era). The bare tag `ja` gets no weekday, `a`.
 - **Eras change on their days**: 大正 from 30 July 1912, 昭和 from 25 December 1926, 平成 from 8 January 1989, 令和 from 1 May 2019. An era's first year is `元年` before `年`, and 1 otherwise (`T1`).
 - **A date before 1900** is 1 January 1900 in a control (`明治33年1月1日` for 31 December 1867), and in a field the property's date with no picture (`31/12/1867`).
-- **A `DOCPROPERTY` that is a date is written by its `\@` picture**, without its time, in any language. Here it keeps its stored form, `2027-12-08T02:05:06Z` (CR-012 section 36.7).
-- Here a field with such a picture keeps the result Word stored, where it is a `CREATEDATE` or a `SAVEDATE`. A control is read, and filled, as the last column has it.
+- **A `DOCPROPERTY` that is a date is written by its `\@` picture**, without its time, in any language. Here it kept its stored form, `2027-12-08T02:05:06Z` (CR-012 section 36.7).
+- A field with such a picture kept the result Word stored here, where it is a `CREATEDATE` or a `SAVEDATE`. A control was read, and filled, as the last column has it.
 
-**Checked.** `word-names.test.mjs` holds all 93,456 names, 468 pictures of `1er` in a field and in a control, 1,146 cases of letters, 154 of `\* Caps` and 391 of punctuation and numbers to what Word wrote, each difference from it listed by cause. Of docx4j's answers to 3,000 field codes, 186 (170 with a decimal comma) differ, as before.
+**Built** (`src/model/fields/eastAsianDates.mts`), in every field with a `\@` picture and in date controls, as Word has it in 451 of the 510 cases. The rest:
+
+| | Word | Here |
+|---|---|---|
+| A date before 1900 (52 cases) | 1 January 1900 in a control, no picture in a field | the date itself: `明治6年1月1日` for 1873, and before Meiji began, on 23 October 1868, the year with no era, `1867年12月31日`. Approved by Jason |
+| Text in Japanese of no region, `ja` (6) | `aaa` is `a`, and `EEEE` an error | as `ja-JP`, `水`. Approved by Jason |
+| `EEEE` in a Korean field (1) | `Error! Unknown character in picture string.` | the property as stored, as for any picture that can't be read |
+
+- A control whose picture writes nothing (`gg` in Taiwan's Chinese, `am/pm` alone in German) shows its value as stored, as in Word.
+- **A `DOCPROPERTY` date**: a custom property has its day alone, as in Word. `CreateTime`, `LastSavedTime` and `LastPrinted` have their time in the package's zone, as `CREATEDATE` has.
+
+**Not asked of Word:** whether a custom property's day is the day its `Z` time names, as here, or the day it is where Word runs (the round's times fall on the same day in both); what a date property with no picture is, which keeps its stored form here; the built-in properties with a picture; `午後`; `E` and `e` in an era's first year but for `ggge年`; and dates before 1900 in pictures that aren't Japanese.
+
+**Checked.** `word-names.test.mjs` holds all 93,456 names, 468 pictures of `1er` in a field and in a control, 1,146 cases of letters, 154 of `\* Caps` and 391 of punctuation and numbers to what Word wrote, each difference from it listed by cause. `japanese-dates.test.mjs` holds the 510 of section 14.6. Of docx4j's answers to 3,000 field codes, 186 (170 with a decimal comma) differ, as before.

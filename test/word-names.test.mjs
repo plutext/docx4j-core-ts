@@ -238,7 +238,8 @@ test('\\* FirstCap: what stops it, and what it passes over', () => {
 
 test('a text of several numbers in a number format is worked out as a formula (core-ts-names-2)', () => {
   const arabic = (text, symbols = NumberSymbols.DEFAULT) => applyGeneralSwitches(FieldInstruction.parse('QUOTE "" \\* Arabic'), text, symbols, 'en-US');
-  for (const [text, result] of [['3 cats and 4 dogs', '7'], ['10:30', '40'], ['12-5', '7'], ['3 * 4', '12'], ['(5) and 7', '2'], ['1,234', '1234'], ['12,5', '17'], ['no numbers', 'no numbers']]) assert.equal(arabic(text), result, text);
+  for (const [text, result] of [['3 cats and 4 dogs', '7'], ['10:30', '40'], ['12-5', '7'], ['3 * 4', '12'], ['(5) and 7', '2'], ['1,234', '1234'], ['12,5', '17'], ['no numbers', 'no numbers'],
+    ['3 * -2', '-6'], ['6 / -2', '-3'], ['3 - -2', '5'], ['3 + -2', '1'], ['-5', '-5'], ['555-1234', '-679'], ['1/0', '1/0'], ['0/0 and 5', '0/0 and 5']]) assert.equal(arabic(text), result, text);
 });
 
 test('letters by a language, past what the round asks in a text', () => {

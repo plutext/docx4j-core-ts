@@ -4260,7 +4260,7 @@ result in the block model, as docx4j has it.
   reads it as Word does, as midnight with no zone. `dates.test.mjs` pins the failure until the range is raised. Found with it, and
   fixed here: a `w:date` with a time but no offset gave an invalid `TrackedChange.date`, since the runtime gives an absent zone as
   NaN (`zoneMinutes`, `model/calendarText.mts`).
-- **A `DOCPROPERTY` date that ends in `Z`** isn't reformatted by its `\@` picture, here and in docx4j; Word does.
+- **A `DOCPROPERTY` date that ends in `Z`** isn't reformatted by its `\@` picture, here and in docx4j; Word does. Here it is since CR-042 section 14.6.
 
 ### 36.9 A field with no end (2026-12-30, as Word shows it 2026-12-31)
 

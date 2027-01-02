@@ -3,7 +3,9 @@
 import type * as core from '@docx4j/generated-objects-ts/modules/org_docx4j_docProps_core';
 import type * as custom from '@docx4j/generated-objects-ts/modules/org_docx4j_docProps_custom';
 import type * as extended from '@docx4j/generated-objects-ts/modules/org_docx4j_docProps_extended';
-import { calendarText } from '../calendarText.mjs';
+import { calendarText, clockMs } from '../calendarText.mjs';
+import { type WallClock, wallClockIn } from '../dateZone.mjs';
+import { instantOfProperty } from './dates.mjs';
 
 /** The three properties parts' contents, each undefined where the package lacks the part or it can't be read. */
 export interface DocumentPropertiesParts {
@@ -106,4 +108,26 @@ export function documentProperty(parts: DocumentPropertiesParts, key: string, ne
   const word = WITHOUT_A_VALUE[coreName ?? appName ?? ''];
   if (word === undefined) throw new NoFieldValueError(key);            // Word's own value, or a custom property of a type not read
   throw new PropertyAbsentError(key, word);
+}
+
+/**
+ * The date a property holds, for DOCPROPERTY's `\@` picture, by the name the field gives it; undefined for one that is no date. A custom property is its date
+ * alone, as Word shows it, its time midnight (CR-042 section 14.6): the day the file states, which is nominal (docx4j CR-067). A built-in one is its
+ * instant on the wall clock of `zone`, as CREATEDATE and SAVEDATE have it.
+ */
+export function datePropertyOf(parts: DocumentPropertiesParts, key: string, zone: string | undefined): WallClock | undefined {
+  const coreName = inAnyCase(Object.keys(CORE), key);
+  if (coreName !== undefined) {
+    if (!/^(?:CreateTime|LastSavedTime|LastPrinted)$/.test(coreName)) return undefined;
+    const value = parts.core && CORE[coreName]!(parts.core);
+    const date = value === undefined || value === null ? undefined : instantOfProperty(String(value));
+    return date && wallClockIn(date, zone);
+  }
+  if (inAnyCase(Object.keys(APP), key) !== undefined) return undefined;
+  const properties = parts.custom?.property ?? [];
+  const property = properties.find((p) => p.name === key) ?? properties.find((p) => p.name?.toLowerCase() === key.toLowerCase());
+  if (property === undefined || property.lpwstr !== undefined) return undefined;
+  const { year, month, day } = (property.filetime ?? property.date ?? {}) as { year?: number; month?: number; day?: number };
+  const ms = clockMs({ year, month, day });
+  return ms === undefined ? undefined : wallClockIn(new Date(ms), 'UTC');
 }
