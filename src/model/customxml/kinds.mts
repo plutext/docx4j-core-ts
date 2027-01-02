@@ -96,8 +96,8 @@ export class DatePickerContentControl {
    * into the node a bound control is bound to. The date's **UTC fields** are used, as in `fullDate`: `new Date('2026-05-05')` is
    * 5 May wherever it runs. `undefined` takes the date away and shows the placeholder.
    *
-   * Word dates the control from its text when it saves, so a part the format leaves out, the time say, goes at Word's next save
-   * (section 78).
+   * Word dates the control from its text when it saves, so a part the format leaves out, the time say, goes at Word's next save, and
+   * the whole date goes, its text kept, where Word can't read the text: some formats with a weekday, and Thai dates (section 78).
    */
   setDate(value: Date | undefined): void {
     this.guard();

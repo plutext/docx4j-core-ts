@@ -376,7 +376,14 @@ Jason: "yes" to starting it. `createPackage` takes `language`, `eastAsianLanguag
 - The scripts that rebuild the inputs of older Word rounds take that element out (`test/created-parts.mjs`), so that those inputs stay the bytes Word was given.
 - PresentationML and SpreadsheetML packages are left as they were: the policy is for Word documents.
 
-**Not done:** new documents in these languages through Word. W1's twelve files had the same attributes, written by hand.
+**In Word 365** (the round `core-ts-new-documents`, 2 January 2027, build 20326.20440; Jason: "do those 3 things for the release"): eighteen new documents, with nothing given, `null`, fourteen languages, one document with three, and Cantonese (`yue-HK`), each filled through the
+content API: a heading, lists, a table, a comment, headers in two sections, date controls, a placeholder, tracked insertions, capitals and an emoji. Word opened and saved all eighteen with no prompt, and its saves hold every word, control, comment and tracked change. The files, `build.mjs` and the
+results are in the archive (`core-ts-new-documents-staged`, `-results`), not here. What it showed:
+- **`w:lang` and `w:themeFontLang` stay as written**, but that Word adds its own machine's `w:eastAsia="ja-JP"` to the second where there is none. A document with none stated (`null`) gets that machine's languages, as said above.
+- **Word doesn't know `yue-HK`**, and puts its machine's languages in its place. `zh-HK` is the tag to give for Cantonese in Word.
+- **Word drops a date control's stored date where it can't read the text back**, and keeps the text: `dddd, d. MMMM yyyy` in German, `ggge年M月d日(aaa)`, a Korean date with its weekday, and either Thai form tried. It kept `d MMMM yyyy` in the other languages, and `yyyy年M月d日`. That is its rule for
+  every date control (CR-002 section 78).
+- **Arabic and Hebrew paragraphs are laid out from left to right**, as ours are in any new document: `createPackage` sets a language, not a direction.
 
 **Checked.** `language.test.mjs`: fourteen sets of options against the table, the refusals, 67 languages against the list, and the fonts, dates and capitals a new document is read with.
 

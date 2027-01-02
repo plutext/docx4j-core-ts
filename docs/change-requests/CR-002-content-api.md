@@ -8962,6 +8962,9 @@ attribute held, and drops it where the text is no date. So a date set by `fullDa
 
 **A format that leaves something out:** Word would date the control from what the text says, so a time the format doesn't show goes at Word's next save.
 
+**A format Word can't read back** loses the date at that save, and keeps the text (the round `core-ts-new-documents`, 2 January 2027, CR-042 section 11): one with a weekday in German or Korean, a Japanese era with its weekday, and the two Thai forms tried. A control linked to data
+wasn't in the round.
+
 **Left.** Text typed into a linked date control by `insertText` doesn't change its date, and the node is written from the date. So the node keeps the old date, and Word
 shows that when it opens the file. As before; `setDate` is the way to change one.
 
