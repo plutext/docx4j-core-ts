@@ -55,7 +55,7 @@ const propertyDate = (property: string): Evaluator => (instruction, context) => 
   if (date === undefined) return undefined;
   const picture = instruction.switchValue('\\@');
   return applyAfterPicture(instruction, '\\@', () => (picture ? formatInPicture(picture, date, context.language, zone) : shortDateLongTime(date, context.documentLanguage, zone)),
-    context.numberSymbols, context.language, picture ? undefined : () => '');
+    context, picture ? undefined : () => '');
 };
 
 /** SEQ: the next of its sequence, `\r` a number to set it to, `\c` the last again, `\h` nothing shown. `\s` is not honoured. */
@@ -144,7 +144,7 @@ function valueOf(instruction: FieldInstruction, context: FieldContext): string |
   if (value === undefined || FORMAT_THEMSELVES.has(instruction.name!)) return value;
   try {
     const date = instruction.name === 'DOCPROPERTY' ? context.dateProperty(instruction.argument!) : undefined;
-    return applyFormattingSwitches(instruction, value, context.numberSymbols, context.language, date);
+    return applyFormattingSwitches(instruction, value, context, date);
   } catch {
     return value;                                                      // a picture that is refused
   }
@@ -152,10 +152,12 @@ function valueOf(instruction: FieldInstruction, context: FieldContext): string |
 
 /**
  * A field's result as Word's update writes it, or undefined where it keeps its cached one: a field not computed here, or one
- * whose value can't be found. `place` says where the field stands.
+ * whose value can't be found. `place` says where the field stands. `context.wordShows` is then what Word shows in its place, where
+ * that is known to be an error message (WD REQ-529).
  */
 export function computeField(instr: string, context: FieldContext, place: FieldContext['place']): string | undefined {
   context.place = place;
+  context.wordShows = undefined;
   try {
     return valueOf(FieldInstruction.parse(instr), context);
   } catch (e) {

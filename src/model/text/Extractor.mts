@@ -40,6 +40,7 @@ import { type ComputedState, FieldContext } from '../fields/FieldContext.mjs';
 import { FieldInstruction } from '../fields/FieldInstruction.mjs';
 import { isListNumber, storyItemsOf } from '../fields/mainStory.mjs';
 import { symbolFieldText } from '../fields/SymbolField.mjs';
+import { isFieldError } from './fieldErrors.mjs';
 import { isSymEx, symExText } from '../../opc/mce/symEx.mjs';
 import { enhanceXPath, repeatXPathBase } from '../customxml/repeatXPath.mjs';
 import { LinkedPlace, type Control } from './linkedPlace.mjs';
@@ -267,6 +268,9 @@ interface FieldPairs {
 class FieldState {
   instr = '';
   result = '';
+  /** How its result in the text begins, before the tracked changes in it and after them: apart in the `markup` view, where the text has both (REQ-529). */
+  before = '';
+  after = '';
   separated = false;
   /** `w:fldLock` on its beginning: never recomputed (REQ-506). */
   locked = false;
@@ -296,6 +300,8 @@ class FieldState {
     const f = new FieldState();
     f.instr = this.instr;
     f.result = this.result;
+    f.before = this.before;
+    f.after = this.after;
     f.separated = this.separated;
     f.locked = this.locked;
     f.computed = this.computed;
@@ -306,6 +312,18 @@ class FieldState {
     f.language = this.language;
     return f;
   }
+
+  /** Text in the document that is this field's result. */
+  addResult(s: string, revision: TextRevision | undefined): void {
+    this.result += s;
+    if (revision?.type !== 'INSERTION') this.before = opening(this.before, s);
+    if (revision?.type !== 'DELETION') this.after = opening(this.after, s);
+  }
+}
+
+/** The first characters of a result, as many as an error message is known by, without the white space before them. */
+function opening(start: string, s: string): string {
+  return start.length >= 40 ? start : (start + s).trimStart().slice(0, 40);
 }
 
 /**
@@ -559,6 +577,8 @@ export class Extractor {
   private bookmarkTexts: Map<string, string> | undefined;
   /** `fieldsAtBlocks`' walk: paragraphs read for their field characters and instructions alone, nothing emitted. */
   private fieldsOnly = false;
+  /** What Word shows in place of the field result computed last, where that is known to be an error message (REQ-529). */
+  private wordShows: string | undefined;
   /** In `pairsIn`'s walk, the simple fields crossed, and the fewest fields open since the innermost began, one less at a `separate`. */
   private readonly crossed = new Set<object>();
   private fewestOpen = 0;
@@ -1751,7 +1771,7 @@ export class Extractor {
             }
             const value = suppressed(para.story) ? undefined : this.update(f, para.story);
             if (value !== undefined) {
-              this.text(para, value, hidden, state);
+              this.computedText(f.instr, value, para, hidden, state);
               f.computed = value;                                      // the cached result that follows is not read
             }
           }
@@ -1768,13 +1788,16 @@ export class Extractor {
             if (!f.separated && !suppressed(para.story)) {
               const value = this.update(f, para.story);
               if (value !== undefined) {
-                this.text(para, value, hidden, state);
+                this.computedText(f.instr, value, para, hidden, state);
                 f.computed = value;
               }
             }
             if (f.computed !== undefined) para.block.fields.push(new TextField(f.instr, f.computed, true));
             else if (this.isOmitted(f.instr)) para.block.fields.push(new TextField(f.instr, undefined));   // the omission is the rule: no warning
-            else this.endField(f.instr, f.separated ? f.result : undefined, para);
+            else {
+              this.endField(f.instr, f.separated ? f.result : undefined, para);
+              this.warnOfError(f, para);
+            }
             // a nested field's result, computed or else stored, is an operand of the outer's instruction (REQ-506)
             const outer = fields[0];
             if (outer && !outer.separated) outer.instr += FieldInstruction.asOperand(f.computed ?? f.result);
@@ -1908,20 +1931,21 @@ export class Extractor {
     }
   }
 
-  /** Document text: a field's code where a field is in its code (shown only under `field_codes`), else text. */
-  private text(para: ParagraphState, s: string | undefined | null, hidden: boolean, state: RunState, source?: ItemSource): void {
-    if (s === undefined || s === null || s === '') return;
+  /** Document text: a field's code where a field is in its code (shown only under `field_codes`), else text. Whether the text has it. */
+  private text(para: ParagraphState, s: string | undefined | null, hidden: boolean, state: RunState, source?: ItemSource): boolean {
+    if (s === undefined || s === null || s === '') return false;
     if (inCode(para.story)) {
       // a nested field's stored result, in the outer's code: the nested field's, for the outer's instruction
       const f = para.story.fields[0]!;
       if (f.separated && f.computed === undefined) f.result += s;
       if (this.options.fieldCodes) this.addText(para, s, 'FIELD_CODE', hidden, state);
-      return;
+      return false;
     }
-    if (suppressed(para.story)) return;
-    if (para.story.fields.some((f) => f.hiddenResult)) return;      // a SET's stored value: never shown
-    if (!(hidden && !this.options.hidden)) {
-      for (const f of para.story.fields) f.result += s;
+    if (suppressed(para.story)) return false;
+    if (para.story.fields.some((f) => f.hiddenResult)) return false;   // a SET's stored value: never shown
+    const shown = !hidden || this.options.hidden;
+    if (shown) {
+      for (const f of para.story.fields) f.addResult(s, state.revision);
       for (const b of this.openBookmarks.values()) {
         if (b.paragraphEnded && b.text.length > 0) b.text += '\n';
         b.paragraphEnded = false;
@@ -1929,6 +1953,21 @@ export class Extractor {
       }
     }
     this.addText(para, s, 'TEXT', hidden, state, source);
+    return shown;
+  }
+
+  /** A field's result computed here, and its warnings (REQ-529) where it is in the text, not an operand of another field. */
+  private computedText(instr: string, value: string, para: ParagraphState, hidden: boolean, state: RunState): void {
+    if (!this.text(para, value, hidden, state)) return;
+    const word = this.wordShows;
+    if (word !== undefined) this.warn(new TextWarning(TextWarning.FIELD_DIFFERS_FROM_WORD, para.block.address, undefined, undefined, undefined, word));
+    if (isFieldError(instr, value)) this.warn(new TextWarning(TextWarning.FIELD_ERROR_RESULT, para.block.address));
+  }
+
+  /** The warning of a stored result that is one of Word's error messages, as either side of the tracked changes in it has it (REQ-529). */
+  private warnOfError(f: FieldState, para: ParagraphState): void {
+    if (inCode(para.story) || !(isFieldError(f.instr, f.before) || isFieldError(f.instr, f.after))) return;
+    this.warn(new TextWarning(TextWarning.FIELD_ERROR_RESULT, para.block.address));
   }
 
   private addText(para: ParagraphState, s: string, kind: TextRunKind, hidden: boolean, state: RunState, source?: ItemSource): void {
@@ -1996,6 +2035,7 @@ export class Extractor {
 
   /** A field's result as Word's update has it, or undefined where it keeps its cached one. */
   private update(f: FieldState, story: Story): string | undefined {
+    this.wordShows = undefined;
     if (this.options.fields !== 'update') return this.symbolField(f.instr);
     if (f.locked) return undefined;
     if (f.begin?.ffData && /^FORMTEXT/i.test(f.instr.trim())) return this.formText(f.begin.ffData);
@@ -2004,7 +2044,7 @@ export class Extractor {
 
   private computed(instr: string, story: Story, node: object | undefined, language: (() => string | undefined) | undefined): string | undefined {
     const fields = this.fields();
-    return fields && computeField(instr, fields, {
+    const value = fields && computeField(instr, fields, {
       node,
       inMainStory: story.part === undefined || story.part === (this.trees.main?.part as unknown),
       section: story.sections && story.sections.length + 1,
@@ -2012,6 +2052,8 @@ export class Extractor {
       defaultLanguage: this.defaultLanguage,
       needs: (role) => this.consult(role),
     });
+    this.wordShows = fields?.wordShows;
+    return value;
   }
 
   /** A SYMBOL's character, which is content, as a `w:sym`'s is, and which Word never stores: given in every mode. */
@@ -2071,12 +2113,13 @@ export class Extractor {
         this.passBy(field, para, state);
         return;
       }
+      this.wordShows = undefined;
       const first = firstRun(field.content as Element[] | undefined);
       const value = this.options.fields !== 'update' ? this.symbolField(instr)
         : field.fldLock === true ? undefined
           : this.computed(instr, para.story, field, first && (() => this.runLanguage(first, para.pPr, para.cell)));
       if (value !== undefined) {
-        this.text(para, value, false, state);
+        this.computedText(instr, value, para, false, state);
         para.block.fields.push(new TextField(instr, value, true));
         this.passBy(field, para, state);
         return;
@@ -2084,25 +2127,23 @@ export class Extractor {
     }
     if (isSetField(instr)) {
       // a SET's stored value is never shown (REQ-505), in this form as in the complex one (FieldState.hiddenResult)
-      this.resultOf(field.content as Element[] | undefined, para, state, undefined, true);
+      const unseen = new FieldState();
+      unseen.hiddenResult = true;
+      this.readInto(unseen, field.content as Element[] | undefined, para, state);
       const stored = (field.content?.length ?? 0) > 0;
       para.block.fields.push(new TextField(instr, stored ? '' : undefined));
       if (!stored) this.warn(new TextWarning(TextWarning.FIELD_NO_RESULT, para.block.address));
       return;
     }
     const before = para.block.runs.length;
-    const text = this.resultOf(field.content as Element[] | undefined, para, state, fieldHyperlinkTarget(instr));
-    const hasResult = text !== '' || para.block.runs.length > before;
-    para.block.fields.push(new TextField(instr, hasResult ? text : undefined));
-    if (!hasResult) this.warn(new TextWarning(TextWarning.FIELD_NO_RESULT, para.block.address));
-  }
-
-  /** The runs of a simple field's result, added to the paragraph; their text. `hidden`: a result never shown (a SET's). */
-  private resultOf(content: Element[] | undefined, para: ParagraphState, state: RunState, link: string | undefined, hidden = false): string {
     const capture = new FieldState();
-    capture.link = link;
-    capture.hiddenResult = hidden;
-    return this.readInto(capture, content, para, state);
+    capture.instr = instr;
+    capture.link = fieldHyperlinkTarget(instr);
+    this.readInto(capture, field.content as Element[] | undefined, para, state);
+    const hasResult = capture.result !== '' || para.block.runs.length > before;
+    para.block.fields.push(new TextField(instr, hasResult ? capture.result : undefined));
+    if (!hasResult) this.warn(new TextWarning(TextWarning.FIELD_NO_RESULT, para.block.address));
+    this.warnOfError(capture, para);
   }
 
   /**
@@ -2130,7 +2171,7 @@ export class Extractor {
   }
 
   /** A simple field's content, read as its result; its text. */
-  private readInto(capture: FieldState, content: Element[] | undefined, para: ParagraphState, state: RunState): string {
+  private readInto(capture: FieldState, content: Element[] | undefined, para: ParagraphState, state: RunState): void {
     capture.separated = true;
     para.story.fields.push(capture);
     try {
@@ -2140,7 +2181,6 @@ export class Extractor {
       const at = fields.lastIndexOf(capture);
       if (at >= 0) fields.splice(at, 1);
     }
-    return capture.result;
   }
 
   // --- math (REQ-604) ---------------------------------------------------------------------------

@@ -38,8 +38,8 @@ export function evaluateFormula(instruction: FieldInstruction, context: FieldCon
   }
   const picture = instruction.switchValue('\\#');
   const own = (): string => formatDefault(r.value, r.decimals, r.grouping, symbols);
-  return picture ? applyAfterPicture(instruction, '\\#', () => formatNumber(picture, r.value, symbols), symbols, context.language, own)
-    : applyGeneralSwitches(instruction, own(), symbols, context.language);
+  return picture ? applyAfterPicture(instruction, '\\#', () => formatNumber(picture, r.value, symbols), context, own)
+    : applyGeneralSwitches(instruction, own(), context);
 }
 
 /** The expression: the instruction's text after `=`, up to its first switch. */

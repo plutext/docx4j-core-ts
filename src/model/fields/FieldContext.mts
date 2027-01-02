@@ -47,6 +47,8 @@ export class FieldContext {
   readonly numberSymbols: NumberSymbols;
   readonly variables: ReadonlyMap<string, string>;
   place: FieldPlace = {};
+  /** What Word shows in place of the value computed last, where that is known to be an error message (`computeField`). */
+  wordShows: string | undefined;
   /** SEQ's counters, by identifier in upper case. */
   private sequences = new Map<string, number>();
   /** Each bookmark's text, by its name in lower case. */

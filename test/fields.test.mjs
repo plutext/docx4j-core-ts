@@ -737,3 +737,91 @@ test('fields: update is an option like any other; embedded: true is still refuse
   assert.equal(TextOptions.of({ fields: 'update' }).fields, 'update');
   await assert.rejects(Texts.of(await packageOf(p(run('x'))), { embedded: true }), /embedded: true \(REQ-512, CR-012 phase 5d\)/);
 });
+
+// ---------------------------------------------------------------- a field that shows an error: WD REQ-529 (CR-012 section 39)
+
+const ERROR = 'field.error_result at body/0';
+const DIFFERS = (word) => `field.differs_from_word at body/0 [${word}]`;
+const NO_FORM = 'Error! Number cannot be represented in specified format.';
+const tracked = (type, t, n = 1) => `<w:${type} w:id="${n}" w:author="A" w:date="2027-01-02T00:00:00Z"><w:r><w:${type === 'del' ? 'delText' : 't'}>${t}</w:${type === 'del' ? 'delText' : 't'}></w:r></w:${type}>`;
+const around = (instr, ...result) => `${char('begin')}${code(instr)}${char('separate')}${result.join('')}${char('end')}`;
+const simple = (instr, ...result) => `<w:fldSimple w:instr="${instr.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}">${result.join('')}</w:fldSimple>`;
+/** The reading's text, and its warnings of these two kinds as words. */
+async function warnedIn(runs, options = {}, parts) {
+  const result = await Texts.of(await packageOf(runs.startsWith('<w:p>') ? runs : p(runs), parts), options);
+  return [PlainText.of(result).replace(/\n$/, ''), result.warnings.filter((w) => /^field\.(error_result|differs_from_word)$/.test(w.kind))
+    .map((w) => String(w) + (w.detail === undefined ? '' : ` [${w.detail}]`))];
+}
+
+test("REQ-529: a stored result that is one of Word's error messages is said, in 18 languages and any case, and the text is as it was", async () => {
+  const messages = ['Error! Reference source not found.', '¡Error! Marcador no definido.', 'Fehler! Textmarke nicht definiert.', 'Erro! Indicador não definido.',
+    'Errore. Il segnalibro non è definito.', 'Fout! Bladwijzer niet gedefinieerd.', 'Erreur\u00a0! Signet non défini.', 'Erreur ! Signet non défini.', 'Erreur\u202f! Signet non défini.',
+    'Fel! Bokmärket är inte definierat.', 'Fejl! Bogmærke er ikke defineret.', 'Feil! Bokmerke er ikke definert.', 'Chyba! Záložka není definována.', 'Błąd! Nie zdefiniowano zakładki.',
+    'Hiba! A könyvjelző nem létezik.', 'Pogreška! Knjižna oznaka nije definirana.', 'Ошибка! Закладка не определена.', 'Σφάλμα! Δεν έχει οριστεί σελιδοδείκτης.', 'שגיאה! הסימניה אינה מוגדרת.', '錯誤! 尚未定義書籤。',
+    'ERROR! PICTURE SWITCH MUST BE FIRST FORMATTING SWITCH.', 'ОШИБКА! ЗАКЛАДКА НЕ ОПРЕДЕЛЕНА.', 'error! bookmark not defined.'];
+  for (const message of messages) {
+    for (const runs of [around(' REF x ', run(message)), simple(' REF x ', run(message))]) assert.deepEqual(await warnedIn(runs), [message, [ERROR]], message);
+  }
+  assert.deepEqual(await warnedIn(around(' REF x ', run(' Err'), run('or! Bookmark not defined.'))), [' Error! Bookmark not defined.', [ERROR]], 'over two runs, after a space');
+  assert.deepEqual(await warnedIn(around(' = 1 + ', run('!Syntax Error'))), ['!Syntax Error', [ERROR]], "a formula's");
+  assert.deepEqual(await warnedIn(around(' HYPERLINK \\l "y" ', run('Title '), around(' PAGEREF y ', run(messages[0])))), [`Title ${messages[0]}`, [ERROR]], "one in another's result");
+  assert.deepEqual(await warnedIn(around(' REF x ', run(messages[0])) + around(' REF y ', run(messages[1]))), [messages[0] + messages[1], [ERROR]], 'once a block');
+  const two = await warnedIn(p(run('a')) + p(around(' REF x ', run(messages[0]))) + p(around(' REF x ', run(messages[0]))));
+  assert.deepEqual(two[1], ['field.error_result at body/1', 'field.error_result at body/2']);
+  const w = (await Texts.of(await packageOf(p(around(' REF x ', run(messages[0])))))).warnings[0];
+  assert.equal(w.detail, undefined, 'the message quotes the document, so only the text has it');
+});
+
+test('REQ-529: no warning where a person typed it, where it is no field, nor for a word like it, nor for what the text leaves out', async () => {
+  const message = 'Error! I typed this';
+  for (const [runs, text = message] of [
+    [around(' FORMTEXT ', run(message))], [around(' FILLIN "?" ', run(message))], [simple(' FILLIN "?" ', run(message))], [run(message)],
+    [around(' QUOTE x ', run('!Important')), '!Important'], [around(' QUOTE x ', run('Errors: none')), 'Errors: none'], [around(' QUOTE x ', run('Erreurs ! Non')), 'Erreurs ! Non'],
+    [around(' QUOTE x ', run(`See ${message}`)), `See ${message}`], [around(' = 1 ', run('!')), '!'],
+    [around(' SET b "x" ', run(message)), ''], [simple(' SET b "x" ', run(message)), ''], [around(' LISTNUM ', run(message)), ''],
+    [around(' REF x ', run(message, '<w:vanish/>')), ''],
+    // an operand in another field's code
+    [`${char('begin')}${code(' IF ')}${around(' REF x ', run(message))}${code(' = 1 "a" "b" ')}${char('separate')}${run('b')}${char('end')}`, 'b'],
+  ]) assert.deepEqual(await warnedIn(runs), [text, []], text || runs);
+  const toc = p(around(' TOC \\o "1-3" ', run('Error! No table of contents entries found.')));
+  assert.deepEqual(await warnedIn(toc), ['', []]);
+  assert.deepEqual(await warnedIn(toc, { toc: true }), ['Error! No table of contents entries found.', [ERROR]]);
+  assert.deepEqual(await warnedIn(around(' REF x ', run(message, '<w:vanish/>')), { hidden: true }), [message, [ERROR]]);
+});
+
+test('REQ-529: under markup a result is read as it was before its tracked changes, and as it is after them', async () => {
+  const error = 'Error! Bookmark not defined.';
+  const replaced = tracked('ins', 'value') + tracked('del', error, 2), broken = tracked('del', 'value') + tracked('ins', error, 2);
+  for (const [result, original, accepted] of [[replaced, [ERROR], []], [broken, [], [ERROR]]]) {
+    for (const runs of [around(' REF x ', result), simple(' REF x ', result)]) {
+      assert.deepEqual((await warnedIn(runs, { view: 'markup' }))[1], [ERROR]);
+      assert.deepEqual((await warnedIn(runs, { view: 'original' }))[1], original);
+      assert.deepEqual((await warnedIn(runs, { view: 'accepted' }))[1], accepted);
+    }
+  }
+});
+
+test("REQ-529: a value computed where Word shows an error is said, with Word's words; Word's own error, written here too, is field.error_result", async () => {
+  const update = { fields: 'update' };
+  const lang = { 'word/styles.xml': { type: `${R}/styles`, contentType: `${OFFICE}wordprocessingml.styles+xml`,
+    xml: `<w:styles ${NS}><w:docDefaults><w:rPrDefault><w:rPr><w:lang w:val="en-US"/></w:rPr></w:rPrDefault></w:docDefaults></w:styles>` } };
+  for (const [instr, text, warnings] of [
+    [' QUOTE "0.5" \\* ARABIC ', '1', [DIFFERS(NO_FORM)]], [' = 0.99 \\* CardText ', 'one', [DIFFERS(NO_FORM)]], [' = 0.5 \\* roman ', 'i', [DIFFERS(NO_FORM)]],
+    [' QUOTE "1/2" \\* Arabic ', '1', [DIFFERS(NO_FORM)]], [' = 0.5 \\* Ordinal ', '1st', [DIFFERS(NO_FORM)]],
+    [' = 0.5 \\* CardText \\* Upper ', 'ONE', [DIFFERS(NO_FORM.toUpperCase())]],       // exactly what Word shows, the switch after it applied
+    [' = 0.5 \\* DollarText ', 'zero and 50/100', []], [' = 0.4 \\* Arabic ', '0', []], [' = 1 \\* Arabic ', '1', []], [' = 2.5 \\* Roman ', 'III', []],
+    [' = -0.5 \\* DollarText ', NO_FORM, [ERROR]], [' = -5 \\* Roman ', NO_FORM, [ERROR]], [' = 121 \\* Arabic \\# "0.00" ', 'Error! Picture switch must be first formatting switch.', [ERROR]],
+    [' = 1 + ', '!Unexpected End of Formula', [ERROR]], [' DOCPROPERTY Nobody ', 'Error! Unknown document property name.', [ERROR]],
+    [' = 14.999 \\* DollarText ', 'fifteen and 00/100', []],                           // only spelt or rounded otherwise than Word's
+  ]) {
+    for (const runs of [field(instr), simple(instr, run('OLD'))]) assert.deepEqual(await warnedIn(runs, update, lang), [text, warnings], instr);
+    assert.deepEqual(await warnedIn(field(instr), {}, lang), ['OLD', []], `${instr} stored: nothing was computed`);
+  }
+  assert.deepEqual(await warnedIn(field(' = 0.5 \\* Arabic ') + field(' = 5 \\* Arabic ') + field(' FORMTEXT '), update), ['15OLD', [DIFFERS(NO_FORM)]], "one field's isn't the next one's");
+  const locked = field(' = 0.5 \\* Arabic ').replace('"begin"', '"begin" w:fldLock="1"');
+  assert.deepEqual(await warnedIn(locked, update), ['OLD', []], 'it keeps its stored result');
+  const german = field(' = 0.5 \\* CardText ', 'OLD', '').replaceAll('<w:r>', '<w:r><w:rPr><w:lang w:val="de-DE"/></w:rPr>');
+  assert.deepEqual(await warnedIn(german, update), ['OLD', []], 'so does one in words that are not built');
+  const operand = `${char('begin')}${code(' IF ')}${field(' = 0.5 \\* Arabic ')}${code(' = 1 "a" "b" ')}${char('separate')}${run('OLD')}${char('end')}`;
+  assert.deepEqual(await warnedIn(operand, update), ['a', []], 'an operand is not in the text');
+});

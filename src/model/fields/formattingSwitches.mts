@@ -18,24 +18,33 @@ const PICTURE_FIRST = 'Error! Picture switch must be first formatting switch.';
 /** Word's result for a number a `\*` format has no form of. */
 const NO_FORM = 'Error! Number cannot be represented in specified format.';
 
+/** What a field's switches are applied by, which a `FieldContext` is. */
+export interface SwitchContext {
+  readonly numberSymbols: NumberSymbols;
+  /** The language its names, capitals and number words are in. */
+  readonly language: string | undefined;
+  /** Set to what Word shows in the field's place, where that is known to be an error message and a value is written here (WD REQ-529). */
+  wordShows?: string | undefined;
+}
+
 /**
- * The field's switches applied to its value: `\@`, the names in `lang`, where the value is a date (`date`) or a text docx4j reads as one; else `\#`,
- * in the document's number symbols; then each `\*`, in `lang` too. Throws where a picture is one docx4j refuses, and is undefined
+ * The field's switches applied to its value: `\@`, the names in the context's language, where the value is a date (`date`) or a text docx4j reads as one; else `\#`,
+ * in the document's number symbols; then each `\*`, in that language too. Throws where a picture is one docx4j refuses, and is undefined
  * where the field keeps its stored result (`applyGeneralSwitches`).
  */
-export function applyFormattingSwitches(instruction: FieldInstruction, value: string, symbols: NumberSymbols, lang: string | undefined,
-  date?: WallClock): string | undefined {
+export function applyFormattingSwitches(instruction: FieldInstruction, value: string, context: SwitchContext, date?: WallClock): string | undefined {
+  const { numberSymbols: symbols } = context;
   const datePicture = instruction.switchValue('\\@');
   if (datePicture === '') return NO_ARGUMENT;
   const clock = datePicture === undefined ? undefined : date ?? dateOfText(value);
-  if (clock !== undefined) return applyAfterPicture(instruction, '\\@', () => formatClock(datePicture!, clock, lang), symbols, lang);
+  if (clock !== undefined) return applyAfterPicture(instruction, '\\@', () => formatClock(datePicture!, clock, context.language), context);
   const picture = instruction.switchValue('\\#');
   if (picture === '') return NO_ARGUMENT;
-  if (picture === undefined) return applyGeneralSwitches(instruction, value, symbols, lang);
+  if (picture === undefined) return applyGeneralSwitches(instruction, value, context);
   return applyAfterPicture(instruction, '\\#', () => {
     const number = numberIn(instruction, value, symbols);
     return number === undefined ? undefined : formatNumber(picture, number, symbols);
-  }, symbols, lang, () => value);
+  }, context, () => value);
 }
 
 /**
@@ -43,12 +52,12 @@ export function applyFormattingSwitches(instruction: FieldInstruction, value: st
  * Where the picture comes after a `\*`, Word's error stands in the value's place, and the `\*` switches after the picture are applied to that
  * (docx4j's round caps-w1, and core-ts-names).
  */
-export function applyAfterPicture(instruction: FieldInstruction, picture: '\\@' | '\\#', written: () => string | undefined, symbols: NumberSymbols,
-  lang: string | undefined, own?: () => string): string | undefined {
+export function applyAfterPicture(instruction: FieldInstruction, picture: '\\@' | '\\#', written: () => string | undefined, context: SwitchContext,
+  own?: () => string): string | undefined {
   const [format, at] = ['\\*', picture].map((name) => instruction.parameters.indexOf(name)) as [number, number];
   const late = format >= 0 && format < at;
   const value = late ? PICTURE_FIRST : written();
-  return value === undefined ? '!Syntax Error' : applyGeneralSwitches(instruction, value, symbols, lang, late ? at : 0, own);
+  return value === undefined ? '!Syntax Error' : applyGeneralSwitches(instruction, value, context, late ? at : 0, own);
 }
 
 /** The numbers in a text, each with its sign, in the document's symbols: `€-180,000.55 EUR` holds one. */
@@ -106,22 +115,29 @@ function worthOf(text: string, symbols: NumberSymbols): number | undefined {
  * The field's `\*` switches alone, those from the parameter `from` on, each applied to what the one before it gave, as Word applies them:
  * `\* CardText \* Caps` is `One Hundred Twenty-One`. But a number format writes the number of `own`, the field's own value, whatever came before
  * it: `\* roman \* Arabic` is `121`, and so is `\# "0.00" \* Arabic` (docx4j's round caps-w1, and core-ts-names). Undefined where the field keeps
- * its stored result: a number in words that isn't written here (`numberFormat`).
+ * its stored result: a number in words that isn't written here (`numberFormat`). A number from 0.5 up to 1 is 1, where Word has its error, a mistake that
+ * isn't copied (CR-042 section 13.6): the context is told.
  */
-export function applyGeneralSwitches(instruction: FieldInstruction, value: string, symbols: NumberSymbols, language: string | undefined,
-  from = 0, own = () => value): string | undefined {
+export function applyGeneralSwitches(instruction: FieldInstruction, value: string, context: SwitchContext, from = 0,
+  own = () => value): string | undefined {
+  const { numberSymbols: symbols, language } = context;
   const formats = instruction.switchValues('\\*', from);
   if (formats[0] === '') return NO_ARGUMENT;                           // a later one with no format is passed over, as docx4j does
   let out: string | undefined = value;
+  let word: string | undefined;                                         // Word's error, where a number is written here
   for (const format of formats) {
     const write = numberFormat(format, language);
     if (write === undefined) {
       if (out !== undefined) out = changeCase(format, out, language);
+      if (word !== undefined) word = changeCase(format, word, language);
       continue;
     }
     const number = worthOf(own(), symbols);
-    if (number !== undefined) out = write(number);
+    if (number === undefined) continue;
+    out = write(number);
+    word = number >= 0.5 && number < 1 && format.toUpperCase() !== 'DOLLARTEXT' ? NO_FORM : undefined;
   }
+  if (out !== undefined) context.wordShows = word;
   return out;
 }
 
@@ -159,7 +175,7 @@ const IN_WORDS: Readonly<Record<string, WholeFormat>> = {
 /**
  * A `\*` switch that is a number format, in any case, as what it writes of a number: `CardText`, `OrdText`, `DollarText` and `Ordinal` in words, `Arabic`,
  * `ArabicDash`, `Hex`, and `Roman` and `Alphabetic`, whose first letter says which case they are in. All but `DollarText` write a whole number,
- * 2.5 as 3 (and 0.5 as 1, where Word gives its error, a mistake of its own that isn't copied: CR-042 section 13.6). In words in any language but English, undefined: the field keeps the result Word stored, since those words are not built
+ * 2.5 as 3 and 0.5 as 1. In words in any language but English, undefined: the field keeps the result Word stored, since those words are not built
  * (CR-042 section 12).
  */
 function numberFormat(format: string, language: string | undefined): ((number: number) => string | undefined) | undefined {

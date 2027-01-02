@@ -593,6 +593,16 @@ export class TextWarning {
    * at every `repair`.
    */
   static readonly FIELD_NO_END = 'field.no_end';
+  /**
+   * A field whose result in the text, stored or computed, is one of Word's error messages and no value, `Error! Bookmark not defined.`
+   * (REQ-529, CR-012 section 39): at the block the field is listed in, once a block. The message is in the text, so there is no `detail`.
+   */
+  static readonly FIELD_ERROR_RESULT = 'field.error_result';
+  /**
+   * Under `fields: update`, a field with a value here where Word shows an error message (REQ-529): once for each block and
+   * `detail`, which is what Word shows. CR-042 section 13.6 lists the mistakes of Word's that aren't copied.
+   */
+  static readonly FIELD_DIFFERS_FROM_WORD = 'field.differs_from_word';
   /** A data-bound control whose surface differs from its bound value (REQ-509). */
   static readonly SDT_BINDING_DIFFERS = 'sdt.binding_differs';
   /** An `altChunk` not expanded (REQ-513). */

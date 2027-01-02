@@ -674,7 +674,8 @@ result.warnings;                      // what couldn't be read, and where
   are Word's own, or Windows' for a region Word doesn't know; a Japanese date has its era, `令和9年12月8日`. `\* Upper` and the other capitals go by the field's language. Word's plain mistakes aren't copied, nor is the accent it
   drops from a French capital ([the list](docs/change-requests/CR-042-the-language-policy.md#136-what-isnt-copied-from-word)). `\* CardText` and the other number words are computed in English alone. A field that
   needs a page layout, the clock or another file (`PAGE`, `DATE`, `INCLUDETEXT`) keeps its stored result. One the document
-  never ends is ordinary text, its code too, as Word shows it; `field.no_end` in the warnings says where.
+  never ends is ordinary text, its code too, as Word shows it; `field.no_end` in the warnings says where. `field.error_result` says where
+  a field shows one of Word's error messages and no value, and `field.differs_from_word` where a value is computed and Word shows an error.
 - An equation is LaTeX between `$`. SmartArt's text comes after the paragraph holding it.
 - An `altChunk` of plain text, or holding a Word document, is read at its place. One of HTML, MHT or RTF isn't, and
   `altchunk.not_expanded` in the warnings says so.

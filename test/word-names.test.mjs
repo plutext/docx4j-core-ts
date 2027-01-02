@@ -224,7 +224,7 @@ test('French has 1er before a long month alone, and a Japanese, Korean or Chines
 });
 
 test('\\* Caps: the words in capitals Word leaves alone, and the last of a text, which it goes by another rule for', () => {
-  const caps = (text, language = 'en-US') => applyGeneralSwitches(FieldInstruction.parse('QUOTE "" \\* Caps'), text, NumberSymbols.DEFAULT, language);
+  const caps = (text, language = 'en-US') => applyGeneralSwitches(FieldInstruction.parse('QUOTE "" \\* Caps'), text, { numberSymbols: NumberSymbols.DEFAULT, language });
   for (const [text, word] of [["the DON'T", "The DON'T"], ['the DON’T', 'The DON’T'], ["the ROCK'N'ROLL", "The ROCK'N'ROLL"], ["the NASA's", "The NASA's"], ["the O'NEIL end", "The O'NEIL End"],
     ['in the USA.', 'In The USA.'], ['the 1990S', 'The 1990S'], ["the 1990'S", "The 1990'S"], ['the USAʼ', 'The USAʼ'], ['the 12Abc end', 'The 12Abc End'], ['the 12aBC', 'The 12abc'], ['12Abc', '12abc'],
     ["the O'NEIL", "The O'neil"], ['in the USA', 'In The Usa'], ['def 12ABC', 'Def 12abc'], ['the 1A2', 'The 1a2'], ['the 1A2 end', 'The 1A2 End'], ['the A12B', 'The A12B'], ["the A'B", "The A'B"],
@@ -232,12 +232,12 @@ test('\\* Caps: the words in capitals Word leaves alone, and the last of a text,
 });
 
 test('\\* FirstCap: what stops it, and what it passes over', () => {
-  const first = (text) => applyGeneralSwitches(FieldInstruction.parse('QUOTE "" \\* FirstCap'), text, NumberSymbols.DEFAULT, 'en-US');
+  const first = (text) => applyGeneralSwitches(FieldInstruction.parse('QUOTE "" \\* FirstCap'), text, { numberSymbols: NumberSymbols.DEFAULT, language: 'en-US' });
   for (const [text, word] of [['½usa', '½Usa'], ['²usa', '²Usa'], ['(usa', '(Usa'], ['‘usa', '‘Usa'], ['ʼusa', 'ʼusa'], ['\u0301usa', '\u0301usa'], ['٣usa', '٣usa'], ['12abc', '12abc'], ["'usa", "'usa"]]) assert.equal(first(text), word, text);
 });
 
 test('a text of several numbers in a number format is worked out as a formula (core-ts-names-2)', () => {
-  const arabic = (text, symbols = NumberSymbols.DEFAULT) => applyGeneralSwitches(FieldInstruction.parse('QUOTE "" \\* Arabic'), text, symbols, 'en-US');
+  const arabic = (text, symbols = NumberSymbols.DEFAULT) => applyGeneralSwitches(FieldInstruction.parse('QUOTE "" \\* Arabic'), text, { numberSymbols: symbols, language: 'en-US' });
   for (const [text, result] of [['3 cats and 4 dogs', '7'], ['10:30', '40'], ['12-5', '7'], ['3 * 4', '12'], ['(5) and 7', '2'], ['1,234', '1234'], ['12,5', '17'], ['no numbers', 'no numbers'],
     ['3 * -2', '-6'], ['6 / -2', '-3'], ['3 - -2', '5'], ['3 + -2', '1'], ['-5', '-5'], ['555-1234', '-679'], ['1/0', '1/0'], ['0/0 and 5', '0/0 and 5']]) assert.equal(arabic(text), result, text);
 });

@@ -249,6 +249,15 @@ const PENDING = {
   'text-extraction/suite/phase0/evidence/extraction-probe-v1-word-repaired.json': PROBE,
 };
 
+/**
+ * The two documents with a field whose stored result is one of Word's error messages, and where: `field.error_result` (REQ-529, CR-012 section 39), which
+ * docx4j raises since its `e50b3c88e`, later than these goldens. Goldens cut from it or after hold the warnings themselves, and this goes.
+ */
+const ERROR_RESULTS = {
+  'fixtures/fields/expr-probe-r1-word365.json': () => [21, 22, 23, 24, 25, 52, 89, 90].map((n) => `body/${n}`),
+  'fixtures/parity/NumberingIndents.json': (reading) => (reading === 'everything' ? ['footer:rId11/0'] : []),   // a footer's, so read there alone
+};
+
 /** The flags, each by what is in the addresses of the blocks it sets aside. */
 const MARKERS = { charts: '/chart:' };
 
@@ -304,7 +313,10 @@ for (const name of goldens) {
       assert.deepStrictEqual(ours.blocks.map((b) => b.address), theirs.blocks.map((b) => b.address), `${at}: the blocks' addresses`);
       ours.blocks.forEach((b, i) => assert.deepStrictEqual(b, theirs.blocks[i], `${at}: block ${b.address}`));
       assert.deepStrictEqual(ours.comments, theirs.comments, `${at}: the comments`);
-      assert.deepStrictEqual(ours.warnings, theirs.warnings, `${at}: the warnings`);
+      const isError = (w) => w.kind === 'field.error_result';
+      const warnings = ours.warnings?.filter((w) => !isError(w));
+      assert.deepStrictEqual((ours.warnings ?? []).filter(isError).map((w) => w.address), ERROR_RESULTS[name]?.(reading) ?? [], `${at}: the fields that show an error`);
+      assert.deepStrictEqual(warnings?.length ? warnings : undefined, theirs.warnings, `${at}: the warnings`);
     }
     for (const flag of Object.keys(pending)) {
       assert.ok(needed.has(flag), `${name}: PENDING's ${flag} sets aside nothing that differs now; if its phase has landed, remove the entry`);
