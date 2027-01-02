@@ -6,6 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { unzipSync, zipSync, strToU8, strFromU8 } from 'fflate';
@@ -251,4 +252,52 @@ test('CR-025 section 12: custom with no w:format, bahtText and dollarText are ke
     levelOf(contents).start.val = 7;
     assert.ok(strFromU8(unzipSync(await pkg.save())['word/numbering.xml']).includes(`<w:start w:val="7"/><w:numFmt w:val="${val}"/>`), val);
   }
+});
+
+// ---------------------------------------------------------------- ONLYOFFICE's pic:nvPr (CR-025 section 16), Word round core-ts-nvpr
+
+const nvprDir = join(here, 'picture-nvpr');
+const nvprFile = (name) => new Uint8Array(readFileSync(join(nvprDir, name)));
+const nvprManifest = JSON.parse(readFileSync(join(nvprDir, 'manifest.json'), 'utf8'));
+const documentXml = (bytes) => strFromU8(unzipSync(bytes)['word/document.xml']);
+const picturesIn = (xml) => xml.split('<pic:pic').length - 1;
+
+test('CR-025 section 16: the round is as the manifest has it, and Word\'s save has each picture without its pic:nvPr', () => {
+  assert.equal(nvprManifest.files.length, 12);
+  for (const f of nvprManifest.files) {
+    assert.equal(createHash('sha1').update(nvprFile(f.name)).digest('hex'), f.sha1, f.name);
+    if (!f.name.endsWith('-word365.docx')) continue;
+    const word = documentXml(nvprFile(f.name));
+    assert.doesNotMatch(word, /<pic:nvPr[ >/]/, f.name);
+    assert.equal(picturesIn(word), 1, f.name);
+  }
+});
+
+for (const mcePreprocess of [false, true]) {
+  test(`CR-025 section 16: a picture's pic:nvPr is dropped as Word's save drops it, never refused${mcePreprocess ? ', its branch resolved' : ''}`, async () => {
+    for (const { name } of nvprManifest.files.filter((f) => !f.name.endsWith('-word365.docx'))) {
+      const source = nvprFile(name);
+      const pkg = await WordprocessingMLPackage.load(source, { mcePreprocess });
+      const body = await pkg.getBody();
+      const items = skippedOf(pkg);
+      assert.deepEqual(items.map((w) => [w.name, w.parentName, w.onSave, w.measured]), name.startsWith('v0') ? [] : [['pic:nvPr', 'pic:nvPicPr', 'dropped', 'nvpr-v1']], name);
+      if (!mcePreprocess) assert.equal(documentXml(await pkg.save()), documentXml(source), `${name}: read and not changed, copied`);
+      body.insertParagraph('More words.', 'End');
+      const saved = documentXml(await pkg.save());
+      assert.match(saved, /More words\./, name);
+      assert.doesNotMatch(saved, /<pic:nvPr[ >/]/, name);
+      assert.equal(picturesIn(saved), 1, name);
+      assert.deepEqual(pkg.lastSave.dropped.map((w) => w.name), items.map((w) => w.name), name);
+      assert.deepEqual(pkg.lastSave.lost, [], name);
+    }
+  });
+}
+
+test('CR-025 section 16: the rule is for that one place: a pic:nvPr anywhere else is still lost', async () => {
+  const files = unzipSync(nvprFile('v1-empty.docx'));
+  const moved = strFromU8(files['word/document.xml']).replace('<pic:nvPr></pic:nvPr></pic:nvPicPr>', '</pic:nvPicPr><pic:nvPr></pic:nvPr>');
+  const pkg = await WordprocessingMLPackage.load(zipSync({ ...files, 'word/document.xml': strToU8(moved) }));
+  (await pkg.getBody()).insertParagraph('More words.', 'End');
+  assert.deepEqual(skippedOf(pkg).map((w) => w.onSave), ['lost']);
+  await assert.rejects(pkg.save(), SaveLossException);
 });

@@ -151,6 +151,11 @@ const NAMESPACE_PREFIXES_BY_PREFIX: Record<string, string> = (() => {
   return out;
 })();
 
+const isSkipped = (w: PartWarning): w is ContentSkippedWarning => w.code === 'part.skipped';
+const isLostValue = (w: PartWarning): w is ValueKeptWarning => w.code === 'value.refused' && w.onSave === 'lost';
+/** What a tree lacks that its source has, and a save is held to (CR-025, CR-035 D5). */
+const isLossOfTheRead = (w: PartWarning): boolean => isSkipped(w) || isLostValue(w);
+
 /** A qualified name for a part's root element. */
 export interface RootName {
   namespaceURI: string;
@@ -183,6 +188,11 @@ export class XmlPart<T = unknown> extends Part {
   doctypeRead = false;
   /** The bytes given to `setBytes` that the tree was read from; undefined where it came from the source container. */
   private parsedBytes: Uint8Array | undefined;
+  /**
+   * Each private tree this part has given out (`readContents`), with what its read dropped and the bytes given to `setBytes` it came
+   * from, if any: what `setContents` needs to hold it to CR-025's rule when it comes back (CR-025 section 15).
+   */
+  private readonly privateTrees = new WeakMap<object, { readonly lost: readonly PartWarning[]; readonly bytes: Uint8Array | undefined }>();
 
   constructor(partName: PartName | string, contentType: string, relationshipType: string, rootName?: RootName) {
     super(partName, contentType, relationshipType);
@@ -215,7 +225,7 @@ export class XmlPart<T = unknown> extends Part {
    * CR-017 P2), and each child its container never admits, kept as read but a string the runtime drops
    * (`target.misplaced`, CR-016 D7), and a w:br outside a w:r read as Word reads it (`br.outside_run`, CR-021).
    * Empty until the part is parsed, by `getContents()` or a private read, and again
-   * once its contents are set.
+   * once its contents are set, but for what a tree from `readContents()` lacks (`setContents`).
    */
   get warnings(): readonly PartWarning[] {
     return this.parseWarnings;
@@ -240,7 +250,9 @@ export class XmlPart<T = unknown> extends Part {
       if (bytes === undefined) throw new Docx4JException(`Part ${this.partName} has no content: set contents or load it from a container`);
       const doc = this.parse(bytes);
       this.preprocess(doc);
-      this.element = await this.unmarshal(doc);
+      const read = await this.unmarshal(doc);
+      this.element = read.element;
+      this.parseWarnings = read.warnings;
       this.rootName ??= { namespaceURI: this.element.name.namespaceURI, localPart: this.element.name.localPart };
       this.bytes = undefined;
     }
@@ -255,6 +267,9 @@ export class XmlPart<T = unknown> extends Part {
    *
    * This is what a reader that must not cost a part its round trip uses: `PropertyResolver`
    * reads the styles and numbering parts of a document nobody has otherwise touched.
+   *
+   * An editor may change the tree and give it back with `setContents`: a save then treats it as it would the part's own contents
+   * changed, and doesn't lose what this read dropped without saying so (CR-025 section 15).
    */
   async readContents(): Promise<T> {
     return (await this.readElement()).value;
@@ -272,11 +287,15 @@ export class XmlPart<T = unknown> extends Part {
   /** `readContents`'s typed element: the live one, else a private tree from the part's bytes. */
   private async readElement(): Promise<Jsonix.TypedNamedValue<T>> {
     if (this.element !== undefined) return this.element;
-    const bytes = this.bytes ?? (await this.loadSourceBytes());
+    const given = this.bytes;
+    const bytes = given ?? (await this.loadSourceBytes());
     if (bytes === undefined) throw new Docx4JException(`Part ${this.partName} has no content: set contents or load it from a container`);
     const doc = this.parse(bytes);
     this.preprocess(doc);
-    return this.unmarshal(doc);
+    const { element, warnings } = await this.unmarshal(doc);
+    const value: unknown = element.value;
+    if (typeof value === 'object' && value !== null) this.privateTrees.set(value, { lost: warnings.filter(isLossOfTheRead), bytes: given });
+    return element;
   }
 
   /**
@@ -326,14 +345,21 @@ export class XmlPart<T = unknown> extends Part {
     return [...rooted, ...resolved, ...read, ...repaired, ...(warnings ?? [])];
   }
 
-  /** Replaces the contents (docx4j setJaxbElement / setContents). The root name defaults to the part's. */
+  /**
+   * Replaces the contents (docx4j setJaxbElement / setContents). The root name defaults to the part's.
+   *
+   * New contents are the caller's own, so what the part's read dropped is forgotten, and a save isn't refused for it: giving a part
+   * the tree `getContents()` gave, or any copy of a tree, is how a caller says so. A tree this part gave out by `readContents()` is
+   * still the part's source, changed: it's held to what that read dropped, however often it's given back (CR-025 section 15).
+   */
   setContents(value: T, rootName?: RootName): void {
     const name = rootName ?? this.element?.name ?? this.rootName;
     if (!name) throw new Docx4JException(`Part ${this.partName}: no root element name; pass one`);
     this.element = { name: { namespaceURI: name.namespaceURI, localPart: name.localPart }, value };
     this.bytes = undefined;
-    this.parsedBytes = undefined;
-    this.parseWarnings = [];
+    const read = typeof value === 'object' && value !== null ? this.privateTrees.get(value) : undefined;
+    this.parsedBytes = read?.bytes;
+    this.parseWarnings = read?.lost ?? [];
   }
 
   /**
@@ -355,16 +381,16 @@ export class XmlPart<T = unknown> extends Part {
     this.parsedBytes = undefined;
   }
 
-  /** What the read of the tree held now dropped (CR-025): nothing for a part not unmarshalled, or given contents. */
+  /** What the read of the tree held now dropped (CR-025): nothing for a part not unmarshalled, or given contents of the caller's own. */
   get skippedByRead(): readonly ContentSkippedWarning[] {
     if (this.element === undefined) return [];
-    return this.parseWarnings.filter((w): w is ContentSkippedWarning => w.code === 'part.skipped');
+    return this.parseWarnings.filter(isSkipped);
   }
 
   /** The attribute values that read dropped and Word may read: `value.refused` nobody measured Word to refuse (CR-035 D5). */
   get valuesLostByRead(): readonly ValueKeptWarning[] {
     if (this.element === undefined) return [];
-    return this.parseWarnings.filter((w): w is ValueKeptWarning => w.code === 'value.refused' && w.onSave === 'lost');
+    return this.parseWarnings.filter(isLostValue);
   }
 
   /** The bytes the tree held now was read from. */
@@ -534,8 +560,9 @@ export class XmlPart<T = unknown> extends Part {
    * is undefined where the parser supplies no position, which is every browser (only xmldom carries a
    * locator).
    */
-  private async unmarshal(doc: Document): Promise<Jsonix.TypedNamedValue<T>> {
+  private async unmarshal(doc: Document): Promise<{ element: Jsonix.TypedNamedValue<T>; warnings: readonly PartWarning[] }> {
     const kept: PartWarning[] = [];
+    const before = this.parseWarnings;
     const partName = this.partName.name;
     // A string CR-016's walk reports as misplaced isn't reported twice: that walk runs after the text's own callback.
     const textHolders = new Map<ContentSkippedWarning, Node | null>();
@@ -558,8 +585,10 @@ export class XmlPart<T = unknown> extends Part {
         },
       });
       const reported = kept.filter((w) => !(w.code === 'part.skipped' && misplacedStrings.has(textHolders.get(w))));
-      if (reported.length > 0) this.parseWarnings = [...this.parseWarnings, ...reported];
-      return element;
+      const warnings = reported.length > 0 ? [...before, ...reported] : before;
+      // not where another read of the part has started meanwhile, or it has been given contents: what they say stands
+      if (this.parseWarnings === before) this.parseWarnings = warnings;
+      return { element, warnings };
     } catch (cause) {
       type LocatedNode = { lineNumber?: number; columnNumber?: number; getAttributeNS?(ns: string | null, local: string): string | null };
       const located = cause as { message?: unknown; node?: LocatedNode | undefined; attributeName?: { namespaceURI?: string; localPart?: string } | undefined; jsonixLocated?: boolean };

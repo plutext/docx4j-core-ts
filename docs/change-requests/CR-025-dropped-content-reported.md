@@ -3,7 +3,7 @@
 **Status:** Proposed 2026-11-05, at Jason's "we'd better draft those CRs please", after the portfolio session's question on the
 repair policy's P7. Measured here the same day (section 1). D1 to D8 decided 2026-11-05, all as recommended (Jason: "CR-025 decisions as
 recommended"; section 5), D1's code agreed with python the same day (its CR-033 Q9, `f96f463`); D2 is P7 for this package. D4, which waited for Word check 76 (run 2026-11-05), decided the same day as recommended (Jason: "CR-025 D4 as recommended"): what a read drops stays dropped. D9, raised afterwards, decided the same day as recommended (Jason: "CR-025 D9 as recommended"): CR-021's pass reports what it removes. Its wording decided 2026-11-06, python's narrower reading (Jason: "CR-025 D9's wording: take python's narrower version"): what goes with its content. Docs only, nothing implemented. Its sibling is docx4j-python's CR-033 (phase B, proposed), whose names this CR follows where the two packages'
-shapes allow. D7 changed 2026-11-06 at Jason's word: this CR goes in 0.7.0. Implemented 2026-11-06, phases 1 to 3 (sections 2.8 to 2.10), unreleased. CR-026 depends on this CR. Section 8, a follow-up proposed 2026-11-08 (Jason: "rn-06/rn-07: CR-025 follow-up"): a relationships part in a wrong namespace, which loses parts past this CR's report and gate. D10 to D13 decided 2026-11-08 as recommended (Jason: "yes, build it as recommended"), built (section 8.5) and committed at his "commit section 8". Section 9, a fault in the copy step after objects 0.8.0, fixed 2026-11-09 (`c65032e`). Section 10, a follow-up proposed 2026-11-09 (Jason: "commit, then read python's CR-033 then draft the CR-025 follow-up"): what Word's own save drops written without it and listed, not refused, as python's CR-033 now has it. D14 to D19 decided the same day as recommended (Jason: "section 10.6 decisions as recommended. please implement"), and implemented (section 10.7), released in 0.7.0. Section 11, a fault in section 10's classes, fixed 2026-12-29 (Jason: "yes, push, then make the password fix"), unreleased: a protection element's ISO password was written away as `dropped`. Section 12, the same day (Jason: "yes"): a custom number format lost, not dropped. Section 13, the same day: objects 0.11.0 binds both, so they are kept and the two rules are gone.
+shapes allow. D7 changed 2026-11-06 at Jason's word: this CR goes in 0.7.0. Implemented 2026-11-06, phases 1 to 3 (sections 2.8 to 2.10), unreleased. CR-026 depends on this CR. Section 8, a follow-up proposed 2026-11-08 (Jason: "rn-06/rn-07: CR-025 follow-up"): a relationships part in a wrong namespace, which loses parts past this CR's report and gate. D10 to D13 decided 2026-11-08 as recommended (Jason: "yes, build it as recommended"), built (section 8.5) and committed at his "commit section 8". Section 9, a fault in the copy step after objects 0.8.0, fixed 2026-11-09 (`c65032e`). Section 10, a follow-up proposed 2026-11-09 (Jason: "commit, then read python's CR-033 then draft the CR-025 follow-up"): what Word's own save drops written without it and listed, not refused, as python's CR-033 now has it. D14 to D19 decided the same day as recommended (Jason: "section 10.6 decisions as recommended. please implement"), and implemented (section 10.7), released in 0.7.0. Section 11, a fault in section 10's classes, fixed 2026-12-29 (Jason: "yes, push, then make the password fix"), unreleased: a protection element's ISO password was written away as `dropped`. Section 12, the same day (Jason: "yes"): a custom number format lost, not dropped. Section 13, the same day: objects 0.11.0 binds both, so they are kept and the two rules are gone. Sections 15 and 16, 2027-01-02 (Jason: "yes to both"), unreleased: a tree from `readContents()` given back by `setContents` is held to what its read dropped, and ONLYOFFICE's `pic:nvPr` is dropped, as Word's save drops it, not refused.
 
 ## 0. Summary
 
@@ -541,3 +541,51 @@ A custom format is still numbered in decimal here. That is the numbering port, C
 The gate now covers `value.refused` too, where Word wasn't measured to refuse the document for the value: `onSave: 'lost'` on
 the warning, a `values` loss on `SaveLossException`, and `pkg.lastSave.lostValues` with `checkLossOnSave` off. It is D15's rule,
 that a shape nobody measured is lost, applied to an attribute's value. CR-035 section 6.2 has the list and the checks.
+
+## 15. A tree from `readContents()`, changed and given back (2027-01-02)
+
+Asked for by the editor's session; Jason: "yes to both", to making it for 0.10.0.
+
+**The gap.** `setContents` forgets what the part's read dropped, since new contents are the caller's own (section 2.3). But an editor reads a part privately, `readContents()`, so that a part nobody
+changes is copied as it was, changes that tree, and gives it back with `setContents`. The tree lacks what the read dropped, as the part's own would, and nothing said so. Of 3,389 edited saves of its sample files, 32 lost
+content with `lastSave.lost` empty. This package did it too: `NumberingDefinitionsPart.makeLive()`, which every change to a list goes through, gives the part its private tree the same way.
+
+**The rule.** A part remembers each private tree it gives out, with what that read dropped and the bytes it came from (a `WeakMap`, so a tree nobody holds is forgotten). Given back, the tree is the part's source, changed:
+
+| Given to `setContents` | What a save does |
+|---|---|
+| A tree this part gave out by `readContents()` or `readTypedElement()`, changed | As for the part's own contents changed: refused for what Word keeps (`SaveLossException`), and the rest listed on `lastSave.dropped` |
+| The same, not changed | The source's bytes copied (section 2.2) |
+| The tree `getContents()` gave, a copy of any tree, a tree of the caller's own | As before: never refused. This is how a file is mended (section 2.4) |
+
+It holds each time the tree is given back, since an editor does so at every save. Once a part holds a tree that came from `readContents()`, `getContents()` gives that tree, so mending such a part takes a copy of it, or `checkLossOnSave` off.
+
+Two reads of one part at once now keep their own lists: each read's warnings were gathered on the part, where the later read's replaced the earlier's. A private read that ends after the part was
+given contents leaves their list alone.
+
+**A caller holding the part's own contents** (`getContents()`) has nothing to give back: changes to them are saved, and held to the rule, as they are. Giving them back says the loss is accepted. The editor did so in a shared room, for another person's change to a style or a list, and was told.
+
+**What a caller sees.** A save that lost content without a word can now throw. That is the same refusal a change made through the content API has had since 0.7.0, with the same way out.
+
+**Deleting what holds the unread content doesn't lift the refusal.** The rule goes by what the read dropped, and the tree doesn't say where that was, so a save is refused for content whose paragraph has gone since. Undoing the edit does lift it. The editor's session found both; it has been so since 0.7.0.
+
+**The editor's run** over this change and section 16's, 2027-01-02, one edit in the body of each of 3,405 sample documents: 31 refused, all test files, each saving with `checkLossOnSave` off and naming its items; section 16's document saved; no loss unreported; none newly failing for another reason.
+With headers, footers and notes edited too, two more test files, rightly.
+
+Tests: `content-skipped.test.mjs`, eight.
+
+## 16. ONLYOFFICE's `pic:nvPr` is dropped, not lost (2027-01-02)
+
+Found by the editor's session while section 15 was being decided; Jason: "yes to both", to a Word check and then the change for 0.10.0.
+
+**The fault.** ONLYOFFICE and its Russian edition, R7-Office, write a `pic:nvPr` in a picture's `pic:nvPicPr`, after `pic:cNvPicPr`. The schema has no such element there (it is PresentationML's `p:nvPr`, by its look), and the model no place for it. `pic` is a namespace Word understands, so
+section 10's rule called it lost, and every save of such a document after an edit has been refused since the check came in, in 0.7.0 (tried on 0.9.0). The portfolio counted it over its 3,242,806 documents the same day: at most 548 have one, all from those two programs, 304 of ONLYOFFICE's 353 documents with a picture among them. In 483 it's
+empty. In 65 it holds something, and in 64 of those only the attributes `isPhoto` and `userDrawn`.
+
+**Word 365** (the round `core-ts-nvpr`, 2 January 2027, build 20326.20440, six documents twice each) opens it with no prompt, and its save drops it and keeps the picture: empty, with those attributes on or off, with an `a:extLst` in it, and in an `mc:Choice` as ONLYOFFICE writes it.
+
+**The rule.** A `pic:nvPr` in a `pic:nvPicPr` is `dropped`, `measured: 'nvpr-v1'`, with whatever it holds, as an element Word doesn't know goes whole. A save writes the part without it and lists it on `lastSave.dropped`. Anywhere else it's lost, as before.
+
+What the one document whose element holds something else has in it wasn't looked at.
+
+Tests: `save-classes.test.mjs`, over `test/picture-nvpr/` (the six documents, Word's saves, a SHA-1 manifest). docx4j's `OpenDoPE boolean semantics.docx`, where it was found, saves after an edit.

@@ -1,0 +1,55 @@
+{
+ "probe": "the round core-ts-nvpr: a pic:nvPr in a picture's pic:nvPicPr, as ONLYOFFICE and R7-Office write it (CR-025 section 16)",
+ "source": "made by this package's own build script, kept with the round in the archive (core-ts-nvpr-staged/build.mjs); made-up words and this package's placeholder picture",
+ "word": "Word 16.0.20326.20440, through the bridge, each file twice, every open silent, 2 January 2027; each -word365.docx is Word's save, the first run's",
+ "files": [
+  {
+   "name": "v0-control.docx",
+   "sha1": "04cd7e57239ec8073226e244892e01b11b6eea6b"
+  },
+  {
+   "name": "v0-control-word365.docx",
+   "sha1": "23335e852e4d37c2326c23c503643543a5b4a73e"
+  },
+  {
+   "name": "v1-empty.docx",
+   "sha1": "05dac8d2d48861e21c174205b11558e040d52b3a"
+  },
+  {
+   "name": "v1-empty-word365.docx",
+   "sha1": "2cc95314a2f23df9994a94854753b6729d391caa"
+  },
+  {
+   "name": "v2-on.docx",
+   "sha1": "b300bf6bdc9317f6f5cf40fb21465645ede812c2"
+  },
+  {
+   "name": "v2-on-word365.docx",
+   "sha1": "13998bac9a4d775dedca3761e99c54ca90c99dd4"
+  },
+  {
+   "name": "v3-off.docx",
+   "sha1": "d60558e51b8259739878f94cabcb0a4e97c91ec5"
+  },
+  {
+   "name": "v3-off-word365.docx",
+   "sha1": "f7ef3eaf4fb2664e7ce677d04be7cbc8b28d63b4"
+  },
+  {
+   "name": "v4-child.docx",
+   "sha1": "76619037e61fc9b6c116852f572b8d8e739e28de"
+  },
+  {
+   "name": "v4-child-word365.docx",
+   "sha1": "2eb9631c000563d980715d1a8774415f5f76e41c"
+  },
+  {
+   "name": "v5-in-choice.docx",
+   "sha1": "0c46f19baaa08f98e3bd2b99163e7c883088cb60"
+  },
+  {
+   "name": "v5-in-choice-word365.docx",
+   "sha1": "5ce8329a8e065d3b8bc9b0e5821158cca4828bdd"
+  }
+ ]
+}

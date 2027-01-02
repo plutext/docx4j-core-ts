@@ -7,6 +7,7 @@ import { UNDERSTOOD_NAMESPACES } from './mce/understood.mjs';
 import { W, hostOf, isUnknown, isW } from './repair/hosts.mjs';
 
 const MC = 'http://schemas.openxmlformats.org/markup-compatibility/2006';
+const PIC = 'http://schemas.openxmlformats.org/drawingml/2006/picture';
 
 /**
  * What a save does with an item when the part holding it has changed (CR-025 section 10, D14): `dropped`, written without it
@@ -118,6 +119,8 @@ function elementClass(el: Element, ignorable: boolean): SaveClass {
     if (el.localName === 'tab' && host === 't') return dropped('76z');
     return lost();
   }
+  // ONLYOFFICE and R7-Office write it in every picture; the schema has no such element, and Word's save drops it with what it holds (section 16)
+  if (ns === PIC && el.localName === 'nvPr' && parent.namespaceURI === PIC && parent.localName === 'nvPicPr') return dropped('nvpr-v1');
   if (UNDERSTOOD_NAMESPACES.has(ns)) return lost(); // Word understands it and its save keeps it (python's 1b)
   // a namespace Word doesn't understand: ignorable, Word ignores it wherever it stands (ISO/IEC 29500-3) and its save drops it
   if (ignorable) return dropped((host !== undefined ? FOREIGN_IGNORABLE[host] : undefined) ?? 'mc:Ignorable');

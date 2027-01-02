@@ -4,8 +4,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { unzipSync, zipSync, strToU8 } from 'fflate';
-import { MemoryPartSink, OpcPackage, PlainText, SaveLossException, Texts, WordprocessingMLPackage } from '../dist/index.mjs';
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
+import { deepCopy, MemoryPartSink, OpcPackage, PlainText, SaveLossException, Texts, WordprocessingMLPackage } from '../dist/index.mjs';
 import { bytesEqual, fixturesDir } from './helpers.mjs';
 
 const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
@@ -421,4 +421,102 @@ test('CR-025 section 2.2 over every fixture: skipped content injected, the part 
   }
   assert.deepEqual(refused, [], 'a read changes nothing a marshal shows');
   assert.ok(held > 200, `${held} files held`);
+});
+
+// ---------------------------------------------------------------- a private tree given back (CR-025 section 15)
+
+const paragraph = (text) => ({ name: { namespaceURI: 'http://schemas.openxmlformats.org/wordprocessingml/2006/main', localPart: 'p' }, value: { TYPE_NAME: 'org_docx4j_wml.P', content: [], rsidR: text } });
+
+test('CR-025 section 15: a tree from readContents, changed and given back, is held to what its read dropped, at every save', async () => {
+  const source = await (await lostOf(DROPPED)).save();
+  const pkg = await WordprocessingMLPackage.load(source);
+  const main = pkg.getMainDocumentPart();
+  const tree = await main.readContents();
+  tree.body.content.push(paragraph('00AB12CD'));
+  for (let save = 0; save < 2; save++) {
+    main.setContents(tree);                                            // an editor gives it back at each save
+    assert.equal(skippedIn(main).length, 1);
+    await assert.rejects(pkg.save(), (e) => e instanceof SaveLossException && e.losses[0].partName === '/word/document.xml' && e.losses[0].kind === 'skipped');
+  }
+  pkg.checkLossOnSave = false;
+  const saved = new TextDecoder().decode(bytesOfDocument(await pkg.save()));
+  assert.match(saved, /00AB12CD/);
+  assert.equal(pkg.lastSave.lost.length, 1);
+});
+
+test('CR-025 section 15: what Word drops too is listed for such a tree, and never refused', async () => {
+  const pkg = await WordprocessingMLPackage.load(await (await documentOf(DROPPED)).save());
+  const main = pkg.getMainDocumentPart();
+  const tree = await main.readContents();
+  tree.body.content.push(paragraph('00AB12CD'));
+  main.setContents(tree);
+  const saved = new TextDecoder().decode(bytesOfDocument(await pkg.save()));
+  assert.match(saved, /00AB12CD/);
+  assert.equal(pkg.lastSave.dropped.length, 1);
+  assert.deepEqual(pkg.lastSave.lost, []);
+});
+
+test('CR-025 section 15: one given back unchanged leaves the part as its source has it', async () => {
+  const source = await (await documentOf(DROPPED)).save();
+  const pkg = await WordprocessingMLPackage.load(source);
+  pkg.getMainDocumentPart().setContents(await pkg.getMainDocumentPart().readContents());
+  assert.ok(bytesEqual(bytesOfDocument(await pkg.save()), bytesOfDocument(source)));
+});
+
+test('CR-025 section 15: a copy of such a tree, or a tree of the caller\'s own, is new contents, and two reads at once keep their own lists', async () => {
+  const pkg = await WordprocessingMLPackage.load(await (await documentOf(DROPPED)).save());
+  const main = pkg.getMainDocumentPart();
+  const [one, two] = await Promise.all([main.readContents(), main.readContents()]);
+  for (const tree of [one, two]) {
+    main.setContents(tree);
+    assert.equal(skippedIn(main).length, 1);
+  }
+  main.setContents(deepCopy(one));
+  assert.deepEqual(skippedIn(main), []);
+  await pkg.save();
+});
+
+test('CR-025 section 15: a tree read from bytes given is held to those bytes', async () => {
+  const pkg = await WordprocessingMLPackage.load(await (await documentOf('<w:p/>')).save());
+  const main = pkg.getMainDocumentPart();
+  const given = inBody(DROPPED);
+  main.setXml(given);
+  main.setContents(await main.readContents());
+  assert.equal(new TextDecoder().decode(bytesOfDocument(await pkg.save())), given);
+});
+
+test('CR-025 section 15: a list edited through the content API no longer loses what the numbering part\'s read dropped', async () => {
+  const from = await WordprocessingMLPackage.createPackage();
+  const list = await (await from.getBody()).insertParagraph('one', 'End').startNewList();
+  assert.ok(list);
+  const files = unzipSync(await from.save());
+  files['word/numbering.xml'] = strToU8(strFromU8(files['word/numbering.xml']).replace(/<w:lvl /, '<ext:opaque xmlns:ext="urn:example:ext"/><w:lvl '));
+  const pkg = await WordprocessingMLPackage.load(zipSync(files));
+  const item = (await pkg.getBody()).paragraphs.find((p) => p.text === 'one');
+  await pkg.getNumberingEmulator();
+  item.list.setLevelNumbering(0, 'LowerLetter', [0, ')']);
+  assert.ok(skippedIn(pkg.getMainDocumentPart().numberingDefinitionsPart).length > 0);
+  await assert.rejects(pkg.save(), (e) => e instanceof SaveLossException && e.losses[0].partName === '/word/numbering.xml');
+});
+
+test('CR-025 section 15: a private read that ends after the part was given contents says nothing about them', async () => {
+  const pkg = await WordprocessingMLPackage.load(await (await lostOf(DROPPED)).save());
+  const main = pkg.getMainDocumentPart();
+  const own = deepCopy(await main.readContents());
+  const reads = [main.readContents(), main.readContents()];
+  for (let turns = 0; turns < 40 && skippedIn(main).length > 0; turns++) await Promise.resolve(); // until a read has parsed the part
+  assert.deepEqual(skippedIn(main), []);
+  main.setContents(own);
+  await Promise.all(reads);
+  assert.deepEqual(main.warnings, []);
+  await pkg.save();
+});
+
+test('CR-025 section 15: contents read while a private read runs keep what was dropped', async () => {
+  const pkg = await WordprocessingMLPackage.load(await (await lostOf(DROPPED)).save());
+  const main = pkg.getMainDocumentPart();
+  const [live] = await Promise.all([main.getContents(), main.readContents()]);
+  assert.equal(skippedIn(main).length, 1);
+  live.body.content.push(paragraph('00AB12CD'));
+  await assert.rejects(pkg.save(), SaveLossException);
 });
