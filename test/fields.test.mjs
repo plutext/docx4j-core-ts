@@ -90,18 +90,17 @@ test('the evaluators give docx4j\'s answer to each of 3,000 instructions, in "."
   const bookmarks = { x: '5', words: 'abc', greeting: 'Hello World', big: '1234567.891', neg: '-2.5', comma: '1,234.5' };
   for (const [column, name] of [[1, 'symbols-point.docx'], [2, 'symbols-comma.docx']]) {
     const evaluate = await evaluator(await WordprocessingMLPackage.load(bytes(name)), bookmarks);
-    // Word's own rules since, where docx4j had others (CR-012 section 38, CR-042 sections 12 and 13), each told from the code and both answers:
+    // Word's own rules since, where docx4j had others (CR-012 section 38, CR-042 sections 12 to 14), each told from the code and both answers:
     const same = (here, there) => here.trimEnd().toLowerCase() === there.toLowerCase();
     const byWord = ([code], here, there) =>
       (/\\\* *\S*caps?\b/i.test(code) && same(here, there))                    // the rest of a word kept, and spaces at the end
       || (/^ ?CREATEDATE .*\\\* Upper/.test(code) && same(here, there))         // a date's own switches
-      // a number format writes the field's own number, rounded, whatever its name's case; a text of several numbers keeps the stored result
-      || (/\\\* *(ROMAN|ARABIC|ALPHABETIC)/i.test(code) && (/^(Error! Number cannot be represented in specified format\.| |-?\d+|[ivxlcdm]+|[a-z]+)$/i.test(here)
-        || (here === '\u2400' && /\\@|DOCPROPERTY Day|\d[-/]\d/.test(code))))
+      // a number format writes the field's own number, rounded, whatever its name's case, and a text's several worked out as a formula
+      || (/\\\* *(ROMAN|ARABIC|ALPHABETIC)/i.test(code) && /^(Error! Number cannot be represented in specified format\.| |-?\d+|[ivxlcdm]+|[a-z]+)$/i.test(here))
       || (code === 'IF 5 >= nope \\* Upper no \\* Lower' && same(here, there));  // two switches, in order
     const differ = rows.map((row) => [row, evaluate(row[0]) ?? '\u2400']).filter(([row, here]) => here !== row[column]);
     assert.deepEqual(differ.filter(([row, here]) => !byWord(row, here, row[column])).map(([row, here]) => `${row[0]}: docx4j ${row[column]}, here ${here}`), [], name);
-    assert.equal(differ.length, column === 1 ? 186 : 170, name);
+    assert.deepEqual([name, differ.length], [name, column === 1 ? 186 : 170]);
   }
 });
 
@@ -130,7 +129,7 @@ test('a field\'s \\* switches beside an apostrophe or a quotation mark, two and 
   assert.equal(result('CREATEDATE \\* MERGEFORMAT \\@ "d MMMM yyyy" \\* Upper'), 'ERROR! PICTURE SWITCH MUST BE FIRST FORMATTING SWITCH.');
 });
 
-test('what a field\'s \\* switches do that no Word file has: the order, a picture Word refuses, several numbers in a text, and a number in words left as Word stored it (CR-042 sections 12 and 13)', async () => {
+test('what a field\'s \\* switches do that no Word file has: the order, a picture Word refuses, several numbers in a text, and a number in words left as Word stored it (CR-042 sections 12 to 14)', async () => {
   const evaluate = await evaluator(await WordprocessingMLPackage.load(bytes('symbols-point.docx')), { words: 'abc' });
   for (const [instr, result] of [
     ['QUOTE "one TWO" \\* MERGEFORMAT \\* Upper', 'ONE TWO'],                // MERGEFORMAT changes no text, wherever it stands
@@ -143,7 +142,7 @@ test('what a field\'s \\* switches do that no Word file has: the order, a pictur
     ['REF words \\* CardText', 'abc'],
     ['=1,000 \\* roman', 'm'], ['=1,000 \\* Arabic', '1000'], ['=255 \\* hex', 'FF'], ['=12 \\* arabicdash', '- 12 -'],
     ['QUOTE "3 cats and 4 dogs" \\* Arabic', '7'],                        // added up, as Word does a date's
-    ['QUOTE "13/04/2013" \\* Arabic', undefined],                        // with a sign between them nobody knows, and the field keeps its stored result
+    ['QUOTE "13/04/2013" \\* Arabic', '0'],                              // and with a sign between them worked out as a formula
     ['=1/0 \\* CardText', '!Zero Divide'],
   ]) assert.equal(evaluate(instr), result, instr);
 

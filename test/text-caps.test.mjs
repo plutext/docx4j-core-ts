@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import {
   WordprocessingMLPackage, Texts, PlainText, TextOptions, TextOptionError, TEXT_OPTION_NAMES, CaseMapping,
 } from '../dist/index.mjs';
+import { upperOf } from '../dist/model/letterCase.mjs';
 import { verifyWordSave } from './text-extraction/conformance.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -71,13 +72,14 @@ test('the dotted I is Turkish\'s and Azeri\'s, by the primary subtag in any case
   assert.equal(CaseMapping.upper('ı', 'en-US'), 'I');
 });
 
-test('in Greece\'s Greek a small letter loses its accent, and a capital keeps the one it has (Word\'s rounds core-ts-language and core-ts-names; CR-042 sections 12 and 13)', () => {
+test('in Greek a small letter loses its accent, and a capital keeps the one it has (Word\'s rounds core-ts-language and core-ts-names; CR-042 sections 12 and 13)', () => {
   assert.equal(CaseMapping.upper('άνοιξη ΟΔΥΣΣΕΥΣ ώρα', 'el-GR'), 'ΑΝΟΙΞΗ ΟΔΥΣΣΕΥΣ ΩΡΑ');   // w4-case C030
   assert.equal(CaseMapping.upper('άνοιξη ΟΔΥΣΣΕΥΣ ώρα', 'en-US'), 'ΆΝΟΙΞΗ ΟΔΥΣΣΕΥΣ ΏΡΑ');   // C035
   assert.equal(CaseMapping.upper('άέήίόύώ Άνοιξη', 'el-GR'), 'ΑΕΗΙΟΥΩ ΆΝΟΙΞΗ');
-  for (const language of ['el', 'el-CY', 'en-US', 'fr-FR']) assert.equal(CaseMapping.upper('άνοιξη', language), 'ΆΝΟΙΞΗ', language);
+  for (const language of ['el', 'el-CY']) assert.equal(CaseMapping.upper('άνοιξη', language), 'ΑΝΟΙΞΗ', language);                  // where Word, which has Greece's alone, keeps it
+  for (const language of ['en-US', 'fr-FR']) assert.equal(CaseMapping.upper('άνοιξη', language), 'ΆΝΟΙΞΗ', language);
   for (const language of ['el-GR', 'el-CY', 'en-US']) assert.equal(CaseMapping.upper('ϊϋΐΰ', language), 'ΪΫΪΫ', language);      // a dialytika stays
-  assert.equal(CaseMapping.upper('café ñandú ü', 'el-GR'), 'CAFE ÑANDU Ü');
+  assert.equal(CaseMapping.upper('café ñandú ü', 'el-GR'), 'CAFÉ ÑANDÚ Ü');                    // and here, where Word has CAFE
   assert.equal(CaseMapping.upper('école été où', 'fr-FR'), 'ÉCOLE ÉTÉ OÙ');                 // where Word, by its user's option, has ECOLE ETE OU
 });
 
@@ -95,8 +97,9 @@ test('Unicode\'s simple mapping, never the full mapping toUpperCase() is: the di
   assert.equal(CaseMapping.upper('ᾳ', 'el-GR'), 'ᾳ');                                       // Word leaves it
   // the titlecase digraph to its uppercase
   assert.equal(CaseMapping.upper('ǅ', 'en-US'), 'Ǆ');
-  // a supplementary letter (Deseret)
-  assert.equal(CaseMapping.upper(String.fromCodePoint(0x10428), 'en-US'), String.fromCodePoint(0x10400));
+  // a supplementary letter (Deseret), which Word leaves; the mapping has it, for the inspector
+  assert.equal(CaseMapping.upper(String.fromCodePoint(0x10428), 'en-US'), String.fromCodePoint(0x10428));
+  assert.equal(upperOf(0x10428), 0x10400);
 });
 
 test('the mapping keeps the length in code points and in UTF-16 units, for every code point, so offsets hold', () => {

@@ -154,9 +154,9 @@ export function placeholderRun(rPr: wml.RPr | undefined, text = PLACEHOLDER_TEXT
 /**
  * A date in Word's `w:dateFormat` pattern (the .NET forms Word writes: `d MMMM yyyy`,
  * `dddd, d MMMM yyyy`, `d/MM/yyyy`), in the control's `w:lid` locale. Month and day names, and `am/pm` (any
- * mix of cases), are a date field's (`fields/dates.mts`; WD REQ-509, CR-042 sections 3.1 and 13): Word's own for the language, and Windows' AM and
- * PM, which German hasn't. A Japanese, Korean or Chinese control's are English, unlike such a field's, as Word has them. Text inside single or
- * double quotes is literal.
+ * mix of cases), are a date field's (`fields/dates.mts`; WD REQ-509, CR-042 sections 3.1, 13 and 14): Word's own for the language, and Windows' AM and
+ * PM, which German hasn't. A Japanese, Korean, Chinese or Yi control's are English, unlike such a field's, as Word has them. Text inside single or
+ * double quotes is literal. A day's or a year's letter may be a capital, `D MMMM YYYY`.
  *
  * The date's **UTC fields** are formatted: a bound date is its nominal date, the fields as written,
  * which `w:fullDate` keeps with a `Z` and `DatePickerContentControl.fullDate` returns as a `Date` in
@@ -168,13 +168,13 @@ export function formatDate(pattern: string, date: Date, locale = DEFAULT_LANGUAG
     hour: date.getUTCHours(), minute: date.getUTCMinutes(), second: date.getUTCSeconds(),
   };
   // every other item is a token, the rest the text between them
-  const items = pattern.split(/([aA][mM]\/[pP][mM]|d{1,4}|M{1,4}|y{2,4}|H{1,2}|h{1,2}|m{1,2}|s{1,2}|tt|'[^']*'|"[^"]*")/).map((token, i): PictureItem => {
+  const items = pattern.split(/([aA][mM]\/[pP][mM]|d{1,4}|D{1,4}|M{1,4}|y{2,4}|Y{2,4}|H{1,2}|h{1,2}|m{1,2}|s{1,2}|tt|'[^']*'|"[^"]*")/).map((token, i): PictureItem => {
     if (i % 2 === 0) return { literal: token };
     if (/^['"]/.test(token)) return { literal: token.slice(1, -1) };
     if (token === 'tt') return { literal: clock.hour < 12 ? 'AM' : 'PM' };
-    return { field: token.includes('/') ? 'a' : token };
+    return { field: token.includes('/') ? 'a' : /^[DY]/.test(token) ? token.toLowerCase() : token };
   });
-  return writeItems(items, clock, /^(?:ja|ko|zh)$/.test(primaryLanguageOf(locale)) ? 'en-US' : locale);
+  return writeItems(items, clock, /^(?:ja|ko|zh|ii)$/.test(primaryLanguageOf(locale)) ? 'en-US' : locale);
 }
 
 /** Word's stored date form, `2015-01-29T00:00:00`: a nominal date's fields, with no zone (CR-002 section 56). */

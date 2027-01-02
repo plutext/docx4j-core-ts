@@ -50,14 +50,18 @@ export const COMPLEX_SCRIPTS: ReadonlySet<string> = new Set(['Arab', 'Hebr', 'Sy
 /** ES2020's `Intl.Locale`, which this build's `lib` has no type for. */
 const { Locale } = Intl as unknown as { Locale: new (tag: string) => { maximize(): { script?: string } } };
 
-/** The slot a language fills by itself: by the script its tag states, else its usual one (CLDR's likely subtags); `latin` for any other. */
-export function scriptSlotOf(language: string): 'latin' | 'eastAsia' | 'bidi' {
-  let script: string | undefined;
+/** The script a language is written in, an ISO 15924 code: the one its tag states, else its usual one (CLDR's likely subtags); undefined where nobody can tell. */
+export function scriptOf(language: string): string | undefined {
   try {
-    script = new Locale(language).maximize().script;
+    return new Locale(language).maximize().script;
   } catch {
-    // a grandfathered or private-use tag: no script anyone can tell
+    return undefined;                                                  // a grandfathered or private-use tag
   }
+}
+
+/** The slot a language fills by itself, by its script; `latin` for any other. */
+export function scriptSlotOf(language: string): 'latin' | 'eastAsia' | 'bidi' {
+  const script = scriptOf(language);
   return script === undefined ? 'latin' : EAST_ASIAN_SCRIPTS.has(script) ? 'eastAsia' : COMPLEX_SCRIPTS.has(script) ? 'bidi' : 'latin';
 }
 

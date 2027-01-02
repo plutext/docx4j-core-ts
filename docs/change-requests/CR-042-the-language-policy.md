@@ -1,6 +1,6 @@
 # CR-042: A document's language, read and written by the portfolio's policy
 
-**Status:** Decided 2027-01-01. Phase 0 run and read (section 9), and all four phases built the same day, unreleased: 1 and 2 (section 10), 3 (section 11) and 4 (section 12). Word's own names, its accented capitals and its number formats built 2027-01-02, unreleased (section 13). Proposed the same day (Jason: "write a CR for implementing the language
+**Status:** Decided 2027-01-01. Phase 0 run and read (section 9), and all four phases built the same day, unreleased: 1 and 2 (section 10), 3 (section 11) and 4 (section 12). Word's own names, its accented capitals and its number formats built 2027-01-02, unreleased (section 13), and the same day the rest of Windows' languages, every letter and the corrections to Word that Jason approved (section 14). Proposed the same day (Jason: "write a CR for implementing the language
 policy"). Jason decided D2 first ("it all goes in 0.10.0"), then the rest as recommended ("yes to all, commit and push
 CR-042"): D1 (b), D3 (b), D4 no, D5 yes. So:
 - all four phases go in 0.10.0;
@@ -443,24 +443,24 @@ Word's own names for 118 languages are in the package, read from Word's saves of
 | Korean and Chinese date controls | English, as a Japanese one's are; a field's are in the language | the language |
 
 - **A month is in the form it has beside its day only where the day comes before it in the picture**, whatever stands between: Polish `1 2027 lutego`, but `luty 1`. Lithuanian has it on either side. Section 9.2's rule was a day anywhere.
-- Word has such a form in Polish, Czech, Slovak, Russian, Ukrainian, Belarusian, Lithuanian and Greek alone. Croatian's months are always in it.
+- Word has such a form in Polish, Czech, Slovak, Russian, Ukrainian, Belarusian, Lithuanian and Greek alone. Croatian's months are always in it, which isn't copied (section 13.6).
 - **Four Belarusian months are misspelt by Word** after a day, and are spelt right here (section 13.6).
-- A language Word wasn't asked about has the names of the first one asked that shares most of its tag (`en-SG`, `de`), else the runtime's as they stand alone, else English.
+- A language Word wasn't asked about has the names of the first one asked that shares most of its tag (`en-SG`, `de`), else the runtime's as they stand alone, else English. Since section 14, the same script is asked for too.
 - Windows' own table (section 10.1) is Word's as it stands in 84 of the 118, and in 105 with three rules, so it isn't used.
 
 ### 13.2 Capitals
 
 | | Word, and now here | Before (section 12) |
 |---|---|---|
-| `el-GR`, a small accented letter | without its accent: `άνοιξη` is `ΑΝΟΙΞΗ`, and `café` `CAFE` | the Greek letters so |
+| `el-GR`, a small accented letter | without its accent: `άνοιξη` is `ΑΝΟΙΞΗ`, and in Word `café` `CAFE` (not here since section 14) | the Greek letters so |
 | `el-GR`, a letter that is a capital already | keeps its accent: `Άνοιξη` is `ΆΝΟΙΞΗ` | lost it |
-| `el` and `el-CY` | not Greece's: accents kept, and a last sigma `σ` | as `el-GR` |
+| `el` and `el-CY` | in Word not Greece's: accents kept, and a last sigma `σ` (here as `el-GR` again since section 14) | as `el-GR` |
 | `ß` in a field's `\* Upper` | `SS` in German but for `de-AT` | `SS` in German |
 | `ΐ`, `ΰ` | `Ϊ`, `Ϋ` in every language | unchanged |
 | polytonic Greek, Georgian, `ẞ`, `µ`, `ſ`, `ⅷ`, `ꭓ` | unchanged, both ways | by Unicode |
 | `ⓐ` | `Ⓐ` under `w:caps`, unchanged in a field | `Ⓐ` |
 | `\* Caps` and `\* FirstCap` of `ǆ`, `ǉ`, `ǌ` | `ǅ`, `ǈ`, `ǋ` | `Ǆ`, `Ǉ`, `Ǌ` |
-| `\* Lower` in `el-GR` of `ΣΣ`, and of `Σ` alone | `σσ`, `ς` | `σς`, `σ` |
+| `\* Lower` in `el-GR` of `ΣΣ` at the end of a text, and of `Σ` alone | in Word `σσ` (here `σς` again since section 14), `ς` | `σς`, `σ` |
 
 **A departure, Jason's: an accent in France's French is kept.** Word writes `école` as `ECOLE` in `fr-FR`, though not in Canada's, Belgium's or Switzerland's French. Word has a user's option for accented capitals in French, which is taken to be the reason and wasn't tested. Here the text keeps them, since a reader of the plain text or the Markdown couldn't get them back (section 13.6).
 
@@ -512,13 +512,86 @@ The departures here:
 | A number from 0.5 up to 1 in any format of whole numbers | the error | 1, as 1.5 is 2: `one`, `i`, `1st` |
 | `DollarText` of 14.999, and of 0.995 | `fourteen and 00/100`, `zero and 00/100` | rounded to the cent first: `fifteen and 00/100`, `one and 00/100` |
 | `DollarText` of -0.5 | `zero and 50/100` | Word's own error for an amount below zero |
+| Dates in a region Word doesn't recognise (236 of the 531 tags of section 14.1, `fr-BF`, `de-BE`, `el-CY`), and in `th-TH` | a field in the language Word's user edits in, a control in English; `th-TH` in English in both | the region's own names, else the language's |
+| Capitals and small letters in such a region, and in the bare tag `el` | by no language's rules: `tr-CY` `i` to `I`, `el-CY` `ΟΔΟΣ` to `οδοσ` | the language's: `İ`, `οδος` |
+| Croatian months | `veljače 2027` in `hr-HR`, `2 veljača 2027` in `hr-BA` and `hr` | `veljača 2027`, `2 veljače 2027` in all three |
+| Pashto months (`ps-AF`) | another calendar's, `سلواغه` for January | the Gregorian ones, as Windows has them: `جنوري` |
+| Turkmen June and July, and January in Azeri's Cyrillic | `lýun`, `lýul`; `jанвар` with a Latin `j` | `iýun`, `iýul`; `јанвар` |
+| `\* Lower` in Greek, a `Σ` at the very end of the text | `σ` | `ς`, as at the end of any other word |
+| Capitals of Latin letters with a mark in `el-GR` (information lost), and of any letter with one in `fr-FR`, `ą`, `č` and `ł` among them | `CAFE` | `CAFÉ` |
+
+The first of these is what Word does on one machine and not on another (section 14.1), so its answer isn't the document's at all. Jason approved the last seven rows on 2 January 2027 ("yes to all"), but for the bare tag `el`, which was added in building them. An eighth, `\* Caps` on a text's last word, was approved with them and withdrawn the same day (section 14.4).
 
 Word may put its own spelling or amount back when it next updates the field or refreshes the control. Word's answers stay in `test/language/names/` beside these, and `word-names.test.mjs` holds each departure to both.
 
 ### 13.7 Not asked of Word, or still to come
 
-- The other 456 languages and regions of Windows, every other letter that has a capital, the other French accents, and which pictures have `1er` (here: a `d` whose next part of the date is `MMMM`): the round `core-ts-names-2`, ordered 2 January 2027.
-- Which other languages have their own comma in a picture, and a number format on a text with several numbers and signs between them, where the field keeps its stored result here: `core-ts-names-3`, the same day.
+- The other 456 languages and regions of Windows, every other letter that has a capital, the other French accents, which pictures have `1er`, which other languages have their own comma in a picture, and a number format on a text with several numbers and signs between them: all asked since, and built (section 14).
 - These formats' words in any language but English.
 
 **Checked.** `word-names.test.mjs`: all 16,992 names, the 560 pictures, the 839 numbers, the 123 cases of switch order and apostrophes, and the 294 of capitals, as Word has them but for section 13.6's departures, each pinned, and `ⓐ` in small capitals under `small_caps: upper`. `language.test.mjs`: all 90 date controls and all 90 date fields of section 9's round, where 73 and 72 were. Of docx4j's answers to 3,000 field codes, 186 (170 with a decimal comma) now differ, each by one of these rules. The full suite passes on Node 24 and on Node 18 in UTC.
+
+## 14. Every language, every letter, and what isn't copied (2 January 2027)
+
+Section 13.7's questions went to Word as the rounds `core-ts-names-2` (80 documents) and `core-ts-names-3` (one). Jason: "yes to all", to the changes that follow Word and to corrections, now in section 13.6. What Word wrote is in `test/language/names/` beside section 13's.
+
+### 14.1 Month and day names
+
+Word was asked for the other 456 cultures of Windows and for 75 bare, old or made-up tags.
+
+- **125 cultures have names of their own in Word**, and 98 are English. They are in the package as Word writes them, with section 13.6's corrections.
+- **Word doesn't recognise the other 233**, among them most French-speaking countries of Africa, `de-BE`, `pt-AO`, `ru-UA`, `tr-CY` and `el-CY`. Nor does it a region nobody has (`de-XX`). A test with other settings (the rounds `core-ts-fallback`) showed where its names come from: a date **field** is in the language Word's user edits in, so the same document is in German on a German's machine and in English on ours; a date **control** was in English in all three tests, for a reason not found.
+- **Here they are in their own language** (section 13.6): Windows' own names for the region, in `test/language/names/windows.tsv`; else its nearest relative's in the same script; else the runtime's; else English. So 236 tags are in another language here than in Word, `th-TH` apart; `bin-NG`, `ibb-NG` and `kr-Latn-NG`, which nobody has names for, stay English.
+- Left as Word has them, since a reader might want Word's: Finnish, Armenian, Sorbian, Greenlandic and Sakha months with no case ending after a day; Catalan, Occitan, Gaelic and Yoruba with no `de` or the like, which an author may have put in the picture; and the Levantine month names in every Arab country Word recognises.
+- **The table is larger:** 630 languages in 289 sets, 80,591 characters, 39 KB compressed, where it was 12.7 KB.
+
+### 14.2 The rest of a date
+
+- **`1er`** is French's alone, and only for a single `d`, then exactly one space, then `MMMM`: `1 de avril`, `1/avril` and `1  avril` have none.
+- A capital `D` or `Y` in a **control's** picture is `d` or `y`, as in a field's.
+- **The comma** is `،` in Arabic, Persian, Dari, Pashto, Urdu, Uyghur, Syriac and Dhivehi, and in Sindhi, Kurdish and Punjabi in Arabic letters; Hebrew and Yiddish have **an en dash for a hyphen** (`1–2–2027`). Word was asked that of fields only; here a control is the same.
+- A Yi control (`ii-CN`) is in English, as Japanese, Korean and Chinese ones are.
+
+### 14.3 Letters
+
+Every letter that has another case in Unicode 15.0 was asked about.
+
+- **Of 1,450 small letters Word changes 605, and of 1,488 capitals 636.** The rest stay as they are: the older and rarer alphabets (Coptic, Glagolitic, Cherokee, Georgian, polytonic Greek, anything past U+FFFF) and some single letters. Here alike. An old Georgian capital's small letter is the modern letter.
+- **`ß` is `SS`** in a German field's `\* Upper` within a word; standing alone it stays.
+- **The last sigma** is `ς` before anything that is no letter, but in Word `σ` at the very end of the text, which explains section 13.2's `ΣΣ`. Not copied.
+
+### 14.4 `\* Caps` and `\* FirstCap`
+
+- 141 more texts show that section 13.5's rule is mostly about the text's **last word**: `the USA` is `The Usa`, and `the USA end` `The USA End`. That was first to be corrected here, as a mistake. Jason decided against it later the same day, in docx4j's session and for all three engines: "depart from Word on a text's last word seems like an arbitrary rule which is likely to do more harm than good". So the last word is as in Word.
+- The rule is now Word's in all 267 texts of five rounds, where docx4j's gives 259: a last word also stays where it ends in a capital that comes after no letter (`the A12B`, `the A'B`), and one whose only capital is followed by a digit doesn't (`the 1A2` is `The 1a2`). After another word, one that begins with a digit keeps a capital with a small letter after it: `the 12Abc`.
+- `\* FirstCap` passes over a fraction or a raised digit, `½Usa`; a digit, an apostrophe or a loose accent stops it.
+
+### 14.5 Numbers
+
+- **A text of several numbers is worked out as a formula** by a number format: numbers with words, spaces, commas or colons between them are added (`10:30` is 40), `+ - * / %` act (`12-5` is 7), and brackets mean below zero. `1,234` is one number, `12,5` two. So no field keeps its stored result for this any more.
+- `1/2` is 1 here, where Word has its error, by section 13.6's rule for 0.5.
+- A `CREATEDATE` or `SAVEDATE` with a number format and no picture is the date as it is with no switch.
+
+### 14.6 Japanese dates: measured, not built
+
+The round `core-ts-japanese`, the same day: 251 `DOCPROPERTY` fields and 259 bound date controls, each document run twice with the same text, all opened silently. No code follows from it until Jason has decided. The files are in `~/claude-scratch-archive/core-ts/core-ts-japanese-results/`.
+
+**What Word writes for 8 December 2027**, in a field and a control alike:
+
+| Picture | `ja-JP`, and English and German too | `zh-CN` | Here now, in a control |
+|---|---|---|---|
+| `ggge年M月d日` | `令和9年12月8日` | `令和2027年12月8日` | `ggge年12月8日` |
+| `yyyy年M月d日(aaa)` | `2027年12月8日(水)` | `2027年12月8日(aaa)` | `2027年12月8日(aaa)` |
+| `ge`, `gge`, `gggee` | `R9`, `令9`, `令和09` | `R2027`, `令2027`, `令和2027` | as the picture |
+| `aaaa` | `水a` | `aaaa` | `aaaa` |
+| `E`, `O`, `A` | `九`, `十二`, `八` | `二〇二七`, `十二`, `八` | as the picture |
+| `EEEE年O月A日` | `二○二七二○二七年十二月八日` | `二〇二七年十二月八日` | as the picture |
+| `AMPMh時m分` | `午前12時0分` | `上午12時0分` | `A12P1212時0分` |
+
+- **The picture decides, not the language**, but for Chinese (the year for `e`, and no weekday for `aaa`), Korean (`수`; `ggge年` is `단기e年`) and Taiwan's Chinese (no era). The bare tag `ja` gets no weekday, `a`.
+- **Eras change on their days**: 大正 from 30 July 1912, 昭和 from 25 December 1926, 平成 from 8 January 1989, 令和 from 1 May 2019. An era's first year is `元年` before `年`, and 1 otherwise (`T1`).
+- **A date before 1900** is 1 January 1900 in a control (`明治33年1月1日` for 31 December 1867), and in a field the property's date with no picture (`31/12/1867`).
+- **A `DOCPROPERTY` that is a date is written by its `\@` picture**, without its time, in any language. Here it keeps its stored form, `2027-12-08T02:05:06Z` (CR-012 section 36.7).
+- Here a field with such a picture keeps the result Word stored, where it is a `CREATEDATE` or a `SAVEDATE`. A control is read, and filled, as the last column has it.
+
+**Checked.** `word-names.test.mjs` holds all 93,456 names, 468 pictures of `1er` in a field and in a control, 1,146 cases of letters, 154 of `\* Caps` and 391 of punctuation and numbers to what Word wrote, each difference from it listed by cause. Of docx4j's answers to 3,000 field codes, 186 (170 with a decimal comma) differ, as before.

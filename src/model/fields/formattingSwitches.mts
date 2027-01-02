@@ -67,10 +67,40 @@ function numberIn(instruction: FieldInstruction, value: string, symbols: NumberS
 // --- the general switch, \* ---------------------------------------------------------------------------
 
 /**
+ * What a text is worth to a number format, undefined where it holds no number: Word works it out as a formula (CR-042 section 14.5). Numbers with words, commas
+ * or colons between them are added, `1 February 2027` 2028 and `10:30` 40; an operator acts, `12-5` 7 and `3 * 4` 12; a number in brackets is below zero,
+ * and `5%` a twentieth. A group separator counts as one before three digits alone: `1,234` is a number, `12,5` two.
+ */
+function worthOf(text: string, symbols: NumberSymbols): number | undefined {
+  const chars = [...text];
+  const plain = chars.map((c, i) => {
+    if (c === symbols.decimal) return '.';
+    if (symbols.groups(c)) return /^\d$/.test(chars[i - 1] ?? '') && /^\d{3}(?!\d)/.test(chars.slice(i + 1, i + 5).join('')) ? '' : ' ';
+    return c === '.' ? ' ' : c;
+  }).join('');
+  // every other item is a number, the rest what stands between them
+  const items = plain.split(/(\d+(?:\.\d*)?|\.\d+)/);
+  let sum = 0;
+  let term: number | undefined;                                        // the product so far, added once no `*` or `/` goes on with it
+  for (let i = 1; i < items.length; i += 2) {
+    const [gap, after] = [items[i - 1]!, items[i + 1]!];
+    const operator = /([-+*/])\s*$/.exec(gap)?.[1];
+    const number = Number(items[i]) * (/^\s*%/.test(after) ? 0.01 : 1) * (operator === '-' || (/\(\s*$/.test(gap) && /^\s*\)/.test(after)) ? -1 : 1);
+    if (term !== undefined && operator === '*') term *= number;
+    else if (term !== undefined && operator === '/') term /= number;
+    else {
+      sum += term ?? 0;
+      term = number;
+    }
+  }
+  return term === undefined ? undefined : sum + term;
+}
+
+/**
  * The field's `\*` switches alone, those from the parameter `from` on, each applied to what the one before it gave, as Word applies them:
  * `\* CardText \* Caps` is `One Hundred Twenty-One`. But a number format writes the number of `own`, the field's own value, whatever came before
  * it: `\* roman \* Arabic` is `121`, and so is `\# "0.00" \* Arabic` (docx4j's round caps-w1, and core-ts-names). Undefined where the field keeps
- * its stored result: a number in words that isn't written here (`numberFormat`), and a text of several numbers Word wasn't asked about.
+ * its stored result: a number in words that isn't written here (`numberFormat`).
  */
 export function applyGeneralSwitches(instruction: FieldInstruction, value: string, symbols: NumberSymbols, language: string | undefined,
   from = 0, own = () => value): string | undefined {
@@ -83,11 +113,8 @@ export function applyGeneralSwitches(instruction: FieldInstruction, value: strin
       if (out !== undefined) out = changeCase(format, out, language);
       continue;
     }
-    const text = own();
-    const numbers = numbersIn(text, symbols);
-    // a date's numbers are added up, as Word's `1 February 2027` is `two thousand twenty-eight`; with anything else between them, nobody knows
-    if (numbers.length > 1 && !/^[^\d]*\d+(?:[\p{L}\s]+\d+)+[^\d]*$/u.test(text)) out = undefined;
-    else if (numbers.length > 0) out = write(numbers.reduce((sum, n) => sum + n));
+    const number = worthOf(own(), symbols);
+    if (number !== undefined) out = write(number);
   }
   return out;
 }
@@ -159,32 +186,38 @@ function dollarText(number: number): string {
 const WORD = /(?:(?!\u02bc)[\p{L}\p{M}\p{N}])+(?:['\u2019\u02bc](?:(?!\u02bc)[\p{L}\p{M}\p{N}])+)*/gu;
 
 /**
- * `\* FirstCap` as Word 365 has it: the first letter of the text a capital and nothing else changed (CR-012 section 38). A digit or an apostrophe before it
- * stops it, `2nd` and `'usa'`, where a bracket or an opening quotation mark doesn't: `(One)`, `‘Usa’`.
+ * `\* FirstCap` as Word 365 has it: the first letter of the text a capital and nothing else changed (CR-012 section 38). A digit, an apostrophe or a loose
+ * accent before it stops it, `2nd` and `'usa'`, where a bracket, an opening quotation mark or a fraction doesn't: `(One)`, `‘Usa’`, `½Usa`.
  */
 function firstCap(value: string, language: string | undefined): string {
-  return value.replace(/(?!\u02bc)['\u2019\p{L}\p{M}\p{N}]/u, (first) => capitalised(first, language));
+  return value.replace(/['\u2019\p{L}\p{M}\p{Nd}]/u, (first) => capitalised(first, language));
 }
 
 /**
- * `\* Caps` as Word 365 has it (CR-012 section 38, CR-042 section 13): each word's first letter a capital and its others small, but for the words
+ * `\* Caps` as Word 365 has it (CR-012 section 38, CR-042 sections 13 and 14): each word's first letter a capital and its others small, but for the words
  * in capitals Word leaves alone in a text that has a small letter somewhere (`staysAsItIs`): `one TWO three` is `One TWO Three`, where `one TWO` is
- * `One Two`, and `ONE TWO` is too. A word that begins with a digit gets no capital: `12abc`.
+ * `One Two`, and `ONE TWO` is too. A word that begins with a digit gets no capital, `12abc`, but after another word keeps one that a small letter follows: `the 12Abc`.
  */
 function caps(value: string, language: string | undefined): string {
   const mixed = /\p{Ll}/u.test(value);
-  return value.replace(WORD, (word, at: number) => (mixed && staysAsItIs(word, at + word.length < value.length) ? word : titleCase(word, language)));
+  return value.replace(WORD, (word, at: number) => {
+    if (!mixed) return titleCase(word, language);
+    if (staysAsItIs(word, at + word.length < value.length)) return word;
+    const start = at === 0 ? '' : /^\p{N}+(?=\p{Lu}\p{Ll})/u.exec(word)?.[0] ?? '';
+    return start + titleCase(word.slice(start.length), language);
+  });
 }
 
 /**
  * Whether `\* Caps` leaves a word alone: no letter before its first apostrophe is small, and a capital after its first letter has something after it that is
  * no letter, which may be what follows the word. So `DON'T` stays wherever it is, `USA` all but at the text's end, and `O'NEIL` not there either.
- * A capital that is its only letter stays too: `1990S`. docx4j's rule (`FormattingSwitchHelper.staysAsItIs`).
+ * A capital that is its only letter stays too, `1A2`; at the text's end, where nothing follows, only one that ends the word and comes after no letter:
+ * `1990S`, `A12B`. docx4j's rule (`FormattingSwitchHelper.staysAsItIs`), but for that last.
  */
 function staysAsItIs(word: string, followed: boolean): boolean {
   const plain = word.replace(/[\u2019\u02bc]/g, "'") + (followed ? ' ' : '');
   if (/\p{Ll}/u.test(plain.split("'", 1)[0]!)) return false;
-  return /^[^\p{L}]*\p{Lu}[^\p{L}]*$/u.test(plain) || /\p{L}.*\p{Lu}[^\p{L}\p{M}]/su.test(plain);
+  return /\p{L}.*\p{Lu}[^\p{L}\p{M}]/su.test(plain) || (followed ? /^[^\p{L}]*\p{Lu}[^\p{L}]*$/u : /[^\p{L}]\p{Lu}$/u).test(plain);
 }
 
 // --- the numeric picture, \# --------------------------------------------------------------------------

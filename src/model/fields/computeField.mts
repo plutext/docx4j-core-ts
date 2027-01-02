@@ -40,7 +40,7 @@ const informationField = (name: string): Evaluator => (instruction, context) => 
 /**
  * CREATEDATE and SAVEDATE: the core property's instant in the reading's zone, through the field's `\@` picture in the
  * language of its own runs, else in Word's default form for the document's default language (WD REQ-524). An absent property
- * keeps the cached result (Word's is its zero date, or the clock). Its `\*` switches are applied to it.
+ * keeps the cached result (Word's is its zero date, or the clock). Its `\*` switches are applied to it; a number format changes nothing where there is no picture.
  */
 const propertyDate = (property: string): Evaluator => (instruction, context) => {
   let value: string;
@@ -55,7 +55,7 @@ const propertyDate = (property: string): Evaluator => (instruction, context) => 
   if (date === undefined) return undefined;
   const picture = instruction.switchValue('\\@');
   return applyAfterPicture(instruction, '\\@', () => (picture ? formatInPicture(picture, date, context.language, zone) : shortDateLongTime(date, context.documentLanguage, zone)),
-    context.numberSymbols, context.language);
+    context.numberSymbols, context.language, picture ? undefined : () => '');
 };
 
 /** SEQ: the next of its sequence, `\r` a number to set it to, `\c` the last again, `\h` nothing shown. `\s` is not honoured. */

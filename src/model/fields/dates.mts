@@ -1,9 +1,9 @@
 // CR-012 phase 5a: a date field's text, as Word writes it (WD REQ-524): in a `\@` picture, docx4j's
 // FormattingSwitchHelper.formatDate over Java's SimpleDateFormat, and in none, its WindowsDateFormats (docx4j CR-089 phase
-// 10, measured in Word's rounds cr089-at1 to -at4). The month and day names are Word's own (CR-042 section 13), the Gregorian
+// 10, measured in Word's rounds cr089-at1 to -at4). The month and day names are Word's own (CR-042 sections 13 and 14), the Gregorian
 // calendar's in ASCII digits whatever the language; AM and PM are Windows' own for it. Never the host's language.
 import { type WallClock, wallClockIn } from '../dateZone.mjs';
-import { primaryLanguageOf } from '../language.mjs';
+import { primaryLanguageOf, scriptOf } from '../language.mjs';
 import { WINDOWS_DATE_FORMATS } from './windowsDateFormats.generated.mjs';
 import { WORD_DATE_NAMES } from './wordDateNames.generated.mjs';
 
@@ -48,12 +48,20 @@ function localeOf(lang: string): string {
   }
 }
 
-/** One language's names as Word writes them: its months alone and beside their day, its short months, its days of the week from Sunday. */
+/** One language's names: its months alone and beside their day, its short months, its days of the week from Sunday. */
 interface Names { readonly months: string[]; readonly dated: string[]; readonly shortMonths: string[]; readonly days: string[]; readonly shortDays: string[] }
 
 let wordNames: Map<string, Names> | undefined;
+/** What `nearestNames` found for a tag the table hasn't. */
+const nearest = new Map<string, Names | undefined>();
 
-/** Word's own names of a language, where Word was asked: the tag's, else those of the first one asked that shares most of it (`en-SG`, `sr-Latn-BA`). */
+/** A tag as the names are kept by: small letters, with hyphens. */
+const keyOf = (lang: string): string => lang.trim().replace(/_/g, '-').toLowerCase();
+
+/**
+ * A language's names: the tag's own, Word's or, where Word has none for the region, Windows'; else those of the first one that shares most of it, in the
+ * same script (`de-XX` has `de`'s, and a Kashmiri in Devanagari not those in Arabic letters).
+ */
 function wordNamesOf(lang: string): Names | undefined {
   if (wordNames === undefined) {
     wordNames = new Map();
@@ -61,23 +69,33 @@ function wordNamesOf(lang: string): Names | undefined {
       const [tags, ...columns] = row.split('\t') as [string, ...string[]];
       const [months, dated, shortMonths, days, shortDays] = columns.map((c) => c.split('|')) as [string[], string[], string[], string[], string[]];
       const names = { months, dated: dated.length === 1 ? months : dated, shortMonths, days, shortDays };
-      for (const tag of tags.split(' ')) wordNames.set(tag.toLowerCase(), names);
+      for (const tag of tags.split(' ')) wordNames.set(keyOf(tag), names);
     }
   }
-  const subtags = lang.trim().replace(/_/g, '-').toLowerCase().split('-');
+  const key = keyOf(lang);
+  const own = wordNames.get(key);
+  if (own !== undefined) return own;
+  if (!nearest.has(key)) nearest.set(key, nearestNames(key, wordNames));
+  return nearest.get(key);
+}
+
+/** The names of the first tag that has the most of this one's subtags, and its script, where it has one anyone can tell. */
+function nearestNames(key: string, table: ReadonlyMap<string, Names>): Names | undefined {
+  const script = scriptOf(key);
+  const subtags = key.split('-');
   for (let n = subtags.length; n > 0; n--) {
     const start = subtags.slice(0, n).join('-');
-    const own = wordNames.get(start);
-    if (own !== undefined) return own;
-    for (const [tag, names] of wordNames) if (tag.startsWith(`${start}-`)) return names;
+    const relatives = [start, ...[...table.keys()].filter((tag) => tag.startsWith(`${start}-`))];
+    const names = table.get(relatives.find((tag) => table.has(tag) && (script === undefined || scriptOf(tag) === script)) ?? '');
+    if (names !== undefined) return names;
   }
   return undefined;
 }
 
 /**
- * A month's or weekday's name in a language as Word writes it, in a field and a date control alike (CR-042 section 13): Word's own, from its
- * rounds, in the form a month has beside its day where `dated` (Polish `1 lutego`, `luty`). In a language Word wasn't asked about, the
- * runtime's, as it stands alone, and English where the runtime hasn't it either.
+ * A month's or weekday's name in a language, in a field and a date control alike (CR-042 sections 13 and 14): `wordNamesOf`'s, in the form a month has
+ * beside its day where `dated` (Polish `1 lutego`, `luty`). In a language neither Word nor Windows has, the runtime's, as it stands alone, and English where
+ * the runtime hasn't it either: never the machine's, which is what Word takes for a region it doesn't recognise.
  */
 function nameOf(clock: WallClock, part: 'month' | 'weekday', length: 'long' | 'short', lang: string, dated = false): string {
   const date = new Date(Date.UTC(2000, clock.month - 1, clock.day));
@@ -122,20 +140,21 @@ export type PictureItem = { readonly literal: string } | { readonly field: strin
 /**
  * A picture's items written for a date, as Word writes them in a field and a date control alike. A month is in the form it has beside its day
  * only where the day comes before it in the picture, whatever stands between (`1 2027 lutego`, but `luty 1`); in Lithuanian, either side. In French
- * the first of a month is `1er` before its long name: `1er avril`, `1 avr.`. In Arabic and Persian a comma is theirs, `،` (the round core-ts-language).
+ * the first of a month is `1er` where one space and the long name follow it: `1er avril`, but `1 avr.` and `1/avril`. And what stands between the parts
+ * of a date has the language's own comma or hyphen (`punctuated`).
  */
 export function writeItems(items: readonly PictureItem[], clock: WallClock, lang: string): string {
   const language = primaryLanguageOf(lang);
   const fields = items.map((item) => ('field' in item ? item.field : ''));
   const firstDay = fields.findIndex((f) => f === 'd' || f === 'dd');
   return items.map((item, i) => {
-    if ('literal' in item) return language === 'ar' || language === 'fa' ? item.literal.replace(/,/g, '\u060c') : item.literal;
+    if ('literal' in item) return punctuated(item.literal, lang);
     const n = item.field.length;
     switch (item.field[0]) {
       case 'M': return n >= 3 ? nameOf(clock, 'month', n >= 4 ? 'long' : 'short', lang, firstDay >= 0 && (firstDay < i || language === 'lt')) : pad(clock.month, n);
       case 'd':
         if (n === 3 || n === 4) return nameOf(clock, 'weekday', n === 4 ? 'long' : 'short', lang);
-        return n === 1 && clock.day === 1 && language === 'fr' && /^M{4}/.test(fields.slice(i + 1).find((f) => f !== '') ?? '') ? '1er' : pad(clock.day, n);
+        return n === 1 && clock.day === 1 && language === 'fr' && isSpace(items[i + 1]) && fields[i + 2]?.startsWith('MMMM') ? '1er' : pad(clock.day, n);
       case 'y': return n === 2 ? pad(clock.year % 100, 2) : pad(clock.year, n);
       case 'H': return pad(clock.hour, n);
       case 'h': return pad(clock.hour % 12 === 0 ? 12 : clock.hour % 12, n);
@@ -144,6 +163,18 @@ export function writeItems(items: readonly PictureItem[], clock: WallClock, lang
       default: return designator(clock, lang);
     }
   }).join('');
+}
+
+const isSpace = (item: PictureItem | undefined): boolean => item !== undefined && 'literal' in item && item.literal === ' ';
+
+/** The languages whose comma in a date is the Arabic one, of those Word has names of (the round core-ts-names-3); Sindhi, Kurdish and Punjabi where they are in Arabic letters. */
+const ARABIC_COMMA = /^(?:ar|fa|prs|ps|ur|ug|syr|dv)(?:-|$)|^(?:sd|ku|pa)-arab(?:-|$)/;
+
+/** What a picture has between the parts of a date, as Word writes it in a language: an Arabic comma for a comma, `،`, and in Hebrew and Yiddish a dash for a hyphen, `1–2–2027`. */
+function punctuated(literal: string, lang: string): string {
+  const key = keyOf(lang);
+  if (ARABIC_COMMA.test(key)) return literal.replace(/,/g, '\u060c');
+  return /^(?:he|yi)(?:-|$)/.test(key) ? literal.replace(/-/g, '\u2013') : literal;
 }
 
 /** Word's picture letters, whichever case it takes them in, as the field each names: `M` (month), `d`, `y`, `H`, `h`, `m`, `s`. */

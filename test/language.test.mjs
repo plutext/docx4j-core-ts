@@ -35,7 +35,11 @@ const picturesOf = (file) => rows('cases.tsv').filter(([f]) => f === file).map((
 
 // ----------------------------------------------------------------- a date's names
 
-test('a date control: all 90 as Word shows them, read as they are filled', async () => {
+/** What Word gets wrong here and isn't copied (CR-042 section 13.6): a Croatian month as it is after its day where it stands alone, and Thai in English. */
+const THAI = { Monday: 'จันทร์', February: 'กุมภาพันธ์', Feb: 'ก.พ.' };
+const CORRECTED = { 'hr-HR': (text) => text.replace(/^veljače/, 'veljača'), 'th-TH': (text) => text.replace(/[A-Z][a-z]+/g, (name) => THAI[name] ?? name) };
+
+test('a date control: all 90 as Word shows them but for the Croatian and Thai it gets wrong, read as they are filled', async () => {
   const pkg = await load('w2-controls.docx');
   await pkg.customXmlParts.load();
   await pkg.customXmlParts.applyBindings();
@@ -43,23 +47,23 @@ test('a date control: all 90 as Word shows them, read as they are filled', async
   const reading = cases(PlainText.of(await Texts.of(await load('w2-controls.docx'))));
   const words = word('w2-controls');
   for (const { id, language, content } of picturesOf('w2-controls')) {
-    assert.equal(filled.get(id), words.get(id), `${language} ${content}`);
+    assert.equal(filled.get(id), CORRECTED[language]?.(words.get(id)) ?? words.get(id), `${language} ${content}`);
     assert.equal(reading.get(id), filled.get(id), `${id}: read as it is filled`);
   }
 });
 
-test('a date field: all 90', async () => {
+test('a date field: all 90, alike', async () => {
   const pkg = await load('w3-fields.docx');
   pkg.dateTimeZone = 'Australia/Melbourne';                            // a created time is shown in the zone of the Windows that made the text
   const ours = cases(PlainText.of(await Texts.of(pkg, { fields: 'update' })));
   const words = word('w3-fields');
-  for (const { id, language, content } of picturesOf('w3-fields')) assert.equal(ours.get(id), words.get(id), `${language} ${content}`);
+  for (const { id, language, content } of picturesOf('w3-fields')) assert.equal(ours.get(id), CORRECTED[language]?.(words.get(id)) ?? words.get(id), `${language} ${content}`);
 });
 
 test('a month is in the form a date has it in only after its day, in a control and a field alike', () => {
   const date = new Date(Date.UTC(2027, 1, 1)), clock = { year: 2027, month: 2, day: 1, hour: 0, minute: 0, second: 0 };
   for (const [language, withDay, alone] of [['pl-PL', 'lutego', 'luty'], ['ru-RU', 'февраля', 'февраль'], ['cs-CZ', 'února', 'únor'], ['uk-UA', 'лютого', 'лютий'],
-    ['lt-LT', 'vasario', 'vasaris'], ['el-GR', 'Φεβρουαρίου', 'Φεβρουάριος'], ['fi-FI', 'helmikuu', 'helmikuu'], ['hr-HR', 'veljače', 'veljače'], ['de-DE', 'Februar', 'Februar']]) {
+    ['lt-LT', 'vasario', 'vasaris'], ['el-GR', 'Φεβρουαρίου', 'Φεβρουάριος'], ['fi-FI', 'helmikuu', 'helmikuu'], ['hr-HR', 'veljače', 'veljača'], ['hr-BA', 'veljače', 'veljača'], ['de-DE', 'Februar', 'Februar']]) {
     for (const format of [(p) => formatDate(p, date, language), (p) => formatClock(p, clock, language)]) {
       assert.equal(format('d MMMM yyyy'), `1 ${withDay} 2027`);
       assert.equal(format('dd MMMM'), `01 ${withDay}`);
@@ -76,17 +80,17 @@ test('a month is in the form a date has it in only after its day, in a control a
     'Μάιος', 'Ιούνιος', 'Ιούλιος', 'Αύγουστος', 'Σεπτέμβριος', 'Οκτώβριος', 'Νοέμβριος', 'Δεκέμβριος']);
 });
 
-test('Thai is English in both, Japanese in a control alone', () => {
+test('Thai is Thai, where Word has English, and Japanese is English in a control alone', () => {
   const date = new Date(Date.UTC(2027, 1, 1, 15, 5)), clock = { year: 2027, month: 2, day: 1, hour: 15, minute: 5, second: 0 };
-  assert.equal(formatDate('dddd, d MMMM yyyy h:mm am/pm', date, 'th-TH'), 'Monday, 1 February 2027 3:05 PM');
-  assert.equal(formatClock('dddd, d MMMM yyyy', clock, 'th-TH'), 'Monday, 1 February 2027');
+  assert.equal(formatDate('dddd, d MMMM yyyy h:mm am/pm', date, 'th-TH'), 'จันทร์, 1 กุมภาพันธ์ 2027 3:05 PM');
+  assert.equal(formatClock('dddd, d MMMM yyyy', clock, 'th-TH'), 'จันทร์, 1 กุมภาพันธ์ 2027');
   assert.equal(formatDate('dddd, d MMMM yyyy h:mm am/pm', date, 'ja-JP'), 'Monday, 1 February 2027 3:05 PM');
   assert.equal(formatClock('dddd, d MMMM yyyy', clock, 'ja-JP'), '月曜日, 1 2月 2027');
 });
 
-test('a language or a calendar of the machine\'s never shows: names the runtime lacks are English, and Persian\'s months the Gregorian ones', () => {
+test('a language or a calendar of the machine\'s never shows: a language nobody has names of is English, and Persian\'s months the Gregorian ones', () => {
   const script = `import { formatDate } from ${JSON.stringify(pathToFileURL(join(here, '..', 'dist', 'index.mjs')).href)};
-    const d = new Date(Date.UTC(2027, 1, 1)); console.log(JSON.stringify(['dv-MV', 'gn-PY', 'fa-IR', 'not a tag'].map((l) => formatDate('dddd d MMMM yyyy', d, l))));`;
+    const d = new Date(Date.UTC(2027, 1, 1)); console.log(JSON.stringify(['ibb-NG', 'xx-XX', 'fa-IR', 'not a tag'].map((l) => formatDate('dddd d MMMM yyyy', d, l))));`;
   const on = (locale) => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', script], { env: { ...process.env, LC_ALL: locale, LANG: locale }, encoding: 'utf8' }));
   const german = on('de_DE.UTF-8');
   assert.deepEqual(german, on('en_AU.UTF-8'));
